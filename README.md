@@ -381,7 +381,7 @@ To add one:
 4. Set **Axis**, **Amount**, **Mode** and **Timing** in the Inspector.
 
 ---
-## 8. Git
+## 9. Git
 
 - **Each person owns a folder.** Ask the owner before you change a file in their folder.
 - **Do not edit the same `.tscn` file at the same time.** Say in the group chat when you take a scene.
