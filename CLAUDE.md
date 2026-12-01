@@ -42,6 +42,10 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
 6. **Do not guess the Godot API.** If you are not sure, say so. Godot 4.7 can differ from your memory.
 7. **Prefer Godot's built-in solutions.** Use the nodes, resources, import options, project settings and Input Map that Godot already has (for example `AnimationTree` and `BlendSpace1D` for animation blending, import settings for models). Write custom code or generate assets only when no built-in fits, and tell the user why.
 
+## 3D modeling with Blender
+
+ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
+
 ## Code rules (short version, see README section 3 and 7)
 
 - Use static types and tabs. Use `snake_case` for names.
