@@ -1,0 +1,571 @@
+[gd_scene format=3 uid="uid://cwlncbl53lkfy"]
+
+[ext_resource type="PackedScene" uid="uid://cyu7opcwl2vow" path="res://scenes/characters/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://b4ea1x7brqo6b" path="res://art/models/town/oh_darling_town_v2.glb" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="3_mood_filter"]
+[ext_resource type="PackedScene" uid="uid://cffcjmc2iqk0w" path="res://art/shaders/distortion_filter.tscn" id="4_distortion_filter"]
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="5_door"]
+[ext_resource type="PackedScene" path="res://art/shaders/environment_controller.tscn" id="6_env_controller"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+
+[sub_resource type="Sky" id="Sky_town"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_town"]
+background_mode = 2
+sky = SubResource("Sky_town")
+tonemap_mode = 3
+tonemap_exposure = 0.6
+tonemap_white = 3.19
+
+[sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0)
+
+[sub_resource type="BoxMesh" id="Mesh_town_hall_door"]
+material = SubResource("Mat_door_hidden")
+size = Vector3(2.44, 2.9, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_pub_door"]
+material = SubResource("Mat_door_hidden")
+size = Vector3(0.3, 2.4, 1.3)
+
+[node name="TownV2Test" type="Node3D" unique_id=224426901]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=423041573]
+transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
+shadow_enabled = true
+shadow_normal_bias = 1.0
+shadow_blur = 0.3
+directional_shadow_max_distance = 1000.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=802577871]
+environment = SubResource("Environment_town")
+
+[node name="TownModel" parent="." unique_id=1324897366 instance=ExtResource("2_model")]
+
+[node name="Player" parent="." unique_id=2054916192 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 12)
+
+[node name="MoodFilter" parent="." unique_id=856611864 instance=ExtResource("3_mood_filter")]
+
+[node name="DistortionFilter" parent="." unique_id=1501293013 instance=ExtResource("4_distortion_filter")]
+
+[node name="EnvironmentController" parent="." unique_id=52017275 instance=ExtResource("6_env_controller")]
+rain_bounds = AABB(-125, -20, -115, 260, 60, 230)
+
+[node name="LampLights" type="Node3D" parent="." unique_id=1502449146]
+
+[node name="Archive" type="Node3D" parent="LampLights" unique_id=1019578225]
+
+[node name="DeskLamp" type="OmniLight3D" parent="LampLights/Archive" unique_id=205991984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.25, 1.28, 25.6)
+light_color = Color(0.424, 1, 0.645, 1)
+light_energy = 0.6
+omni_range = 3.0
+
+[node name="HangLamp01" type="OmniLight3D" parent="LampLights/Archive" unique_id=1067461226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 3.42, 18.95)
+light_color = Color(1, 0.651, 0.169, 1)
+
+[node name="HangLamp02" type="OmniLight3D" parent="LampLights/Archive" unique_id=1468699632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 3.42, 18.95)
+light_color = Color(1, 0.651, 0.169, 1)
+
+[node name="HangLamp03" type="OmniLight3D" parent="LampLights/Archive" unique_id=531418821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 3.42, 22)
+light_color = Color(1, 0.651, 0.169, 1)
+
+[node name="HangLamp04" type="OmniLight3D" parent="LampLights/Archive" unique_id=1063731741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.8, 3.42, 22)
+light_color = Color(1, 0.651, 0.169, 1)
+
+[node name="HangLamp05" type="OmniLight3D" parent="LampLights/Archive" unique_id=792081035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 2.52, 25.9)
+light_color = Color(1, 0.651, 0.169, 1)
+
+[node name="Home" type="Node3D" parent="LampLights" unique_id=2040945141]
+
+[node name="Chandelier" type="OmniLight3D" parent="LampLights/Home" unique_id=52162230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.8, 3.15, -0.9)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="DeskLamp" type="OmniLight3D" parent="LampLights/Home" unique_id=1682830003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.92, 1.17, 1.15)
+light_color = Color(0.424, 1, 0.645, 1)
+light_energy = 0.6
+omni_range = 3.0
+
+[node name="NightstandLamp" type="OmniLight3D" parent="LampLights/Home" unique_id=1039486510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1, 0.94, -2.6)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 0.6
+omni_range = 3.5
+
+[node name="Fireplace" type="OmniLight3D" parent="LampLights/Home" unique_id=1364966156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.8, 0.49, -3.46)
+light_color = Color(1, 0.478, 0.122, 1)
+light_energy = 1.5
+
+[node name="Street" type="Node3D" parent="LampLights" unique_id=1272414658]
+
+[node name="StreetLamp01" type="OmniLight3D" parent="LampLights/Street" unique_id=1630055596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.03, 6.25, 35.65)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp02" type="OmniLight3D" parent="LampLights/Street" unique_id=795040595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.13, 5.97, 37.67)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp03" type="OmniLight3D" parent="LampLights/Street" unique_id=1634387570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.55, 4.95, 21.03)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp04" type="OmniLight3D" parent="LampLights/Street" unique_id=398634159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 4.09, 31.97)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp05" type="OmniLight3D" parent="LampLights/Street" unique_id=2121391974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.23, 4.09, 22.03)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp06" type="OmniLight3D" parent="LampLights/Street" unique_id=1098747991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.18, 4.07, 27.55)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp07" type="OmniLight3D" parent="LampLights/Street" unique_id=1591796457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.48, 3.29, 24.9)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp08" type="OmniLight3D" parent="LampLights/Street" unique_id=1044870225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.69, 4.05, 29.65)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp09" type="OmniLight3D" parent="LampLights/Street" unique_id=1186760845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.37, 4.95, 21)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp10" type="OmniLight3D" parent="LampLights/Street" unique_id=2029173350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 4.09, 16.96)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp11" type="OmniLight3D" parent="LampLights/Street" unique_id=1689557294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.85, 4.95, -1)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp12" type="OmniLight3D" parent="LampLights/Street" unique_id=1487618281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.35, 6.61, -21.99)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp13" type="OmniLight3D" parent="LampLights/Street" unique_id=125381328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.29, 10.96, -50.4)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp14" type="OmniLight3D" parent="LampLights/Street" unique_id=98203961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.67, 13.97, -70.18)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp15" type="OmniLight3D" parent="LampLights/Street" unique_id=1046852586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.92, 4.09, 5.65)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp16" type="OmniLight3D" parent="LampLights/Street" unique_id=763052735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.99, 4.09, -6.96)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp17" type="OmniLight3D" parent="LampLights/Street" unique_id=2146530343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.68, 4.09, -23.52)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp18" type="OmniLight3D" parent="LampLights/Street" unique_id=2020028507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.53, 3.92, 27.71)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp19" type="OmniLight3D" parent="LampLights/Street" unique_id=1402403637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.01, 2.09, 48.07)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp20" type="OmniLight3D" parent="LampLights/Street" unique_id=237483696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.85, 1.25, 55.68)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp21" type="OmniLight3D" parent="LampLights/Street" unique_id=1914479905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.28, 1.01, 69.03)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp22" type="OmniLight3D" parent="LampLights/Street" unique_id=1781708485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.86, 0.89, 63.32)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp23" type="OmniLight3D" parent="LampLights/Street" unique_id=1839506693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 1.05, 67.83)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp24" type="OmniLight3D" parent="LampLights/Street" unique_id=546242793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.05, 1.39, 54.76)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp25" type="OmniLight3D" parent="LampLights/Street" unique_id=585638796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.47, 2.37, 46.9)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp26" type="OmniLight3D" parent="LampLights/Street" unique_id=328556172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.04, 8.59, -34.61)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp27" type="OmniLight3D" parent="LampLights/Street" unique_id=305897562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.35, 8.29, -23.87)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp28" type="OmniLight3D" parent="LampLights/Street" unique_id=1427635677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.1, 8.89, -35.15)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp29" type="OmniLight3D" parent="LampLights/Street" unique_id=1002209075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.35, 3.6, -22.08)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp30" type="OmniLight3D" parent="LampLights/Street" unique_id=1111656125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.02, 2.84, -25.38)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pub" type="Node3D" parent="LampLights" unique_id=1717381266]
+
+[node name="GlassLamp01" type="OmniLight3D" parent="LampLights/Pub" unique_id=1004969656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -18.1)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp02" type="OmniLight3D" parent="LampLights/Pub" unique_id=2033291397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -19.3)
+light_color = Color(1, 0.313, 0.215, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp03" type="OmniLight3D" parent="LampLights/Pub" unique_id=1828460818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -20.5)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp04" type="OmniLight3D" parent="LampLights/Pub" unique_id=302162831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -21.7)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp05" type="OmniLight3D" parent="LampLights/Pub" unique_id=330343354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -22.9)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp06" type="OmniLight3D" parent="LampLights/Pub" unique_id=1799378228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -24.1)
+light_color = Color(0.62, 0.36, 1, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp07" type="OmniLight3D" parent="LampLights/Pub" unique_id=1788811154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 2.11, -25.3)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp08" type="OmniLight3D" parent="LampLights/Pub" unique_id=1010205992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 1.8, -27.15)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp09" type="OmniLight3D" parent="LampLights/Pub" unique_id=898732714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 1.8, -27.15)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp10" type="OmniLight3D" parent="LampLights/Pub" unique_id=820967605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 1.8, -27.15)
+light_color = Color(1, 0.313, 0.215, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp11" type="OmniLight3D" parent="LampLights/Pub" unique_id=607152915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.75, 1.95, -19.2)
+light_color = Color(0.62, 0.36, 1, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp12" type="OmniLight3D" parent="LampLights/Pub" unique_id=1007764094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.95, 2.05, -19)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp13" type="OmniLight3D" parent="LampLights/Pub" unique_id=2070340032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 1.95, -18.7)
+light_color = Color(1, 0.313, 0.215, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp14" type="OmniLight3D" parent="LampLights/Pub" unique_id=1053080099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.7, 2.05, -16.85)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp15" type="OmniLight3D" parent="LampLights/Pub" unique_id=1513684171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.3, 1.95, -16.7)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp16" type="OmniLight3D" parent="LampLights/Pub" unique_id=1432866336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 2.2, -11.4)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp17" type="OmniLight3D" parent="LampLights/Pub" unique_id=989632568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161, 2.2, -11.4)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="GlassLamp18" type="OmniLight3D" parent="LampLights/Pub" unique_id=1935350106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162, 2.2, -11.4)
+light_color = Color(1, 0.313, 0.215, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="Lotus" type="OmniLight3D" parent="LampLights/Pub" unique_id=1103460295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.4, 2.35, -22.85)
+light_color = Color(1, 0.45, 0.5, 1)
+light_energy = 1.2
+
+[node name="Apothecary" type="OmniLight3D" parent="LampLights/Pub" unique_id=1049997663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.6, 2.4, -11.8)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="Entry" type="OmniLight3D" parent="LampLights/Pub" unique_id=1462382696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163, 2.6, -14.3)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="BackBar1" type="OmniLight3D" parent="LampLights/Pub" unique_id=1874904658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.9, 2.2, -17.7)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.7
+omni_range = 3.5
+
+[node name="BackBar2" type="OmniLight3D" parent="LampLights/Pub" unique_id=471028018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.9, 2.2, -23.9)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.7
+omni_range = 3.5
+
+[node name="Mandala1" type="OmniLight3D" parent="LampLights/Pub" unique_id=454083518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 2.3, -27.5)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 0.8
+omni_range = 3.5
+
+[node name="Mandala2" type="OmniLight3D" parent="LampLights/Pub" unique_id=1960540156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 2.3, -27.5)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 3.5
+
+[node name="Mandala3" type="OmniLight3D" parent="LampLights/Pub" unique_id=185439025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 2.3, -27.5)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 3.5
+
+[node name="Mandala4" type="OmniLight3D" parent="LampLights/Pub" unique_id=926627788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.75, 2.3, -20.8)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 0.8
+omni_range = 3.5
+
+[node name="Mandala5" type="OmniLight3D" parent="LampLights/Pub" unique_id=1701597619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.75, 2.4, -27.5)
+light_color = Color(0.1, 0.85, 0.8, 1)
+light_energy = 0.8
+omni_range = 3.5
+
+[node name="Shelter" type="Node3D" parent="LampLights" unique_id=765724410]
+
+[node name="FireBarrel" type="OmniLight3D" parent="LampLights/Shelter" unique_id=706517644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.9, -1.9, -68.9)
+light_color = Color(1, 0.478, 0.122, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="PigLight" type="OmniLight3D" parent="LampLights/Shelter" unique_id=993002637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.2, -0.3, -70.5)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Lantern" type="OmniLight3D" parent="LampLights/Shelter" unique_id=746745744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.4, -2.7, -73.5)
+light_color = Color(1, 0.651, 0.169, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="WeakCampLamp" type="OmniLight3D" parent="LampLights/Shelter" unique_id=522612136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95.8, -2.95, -80.2)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 0.3
+omni_range = 3.0
+
+[node name="NeonPadma" type="Node3D" parent="LampLights" unique_id=1014485070]
+
+[node name="Window1" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=1356517859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 1.8, -1.1)
+light_color = Color(1, 0.651, 0.169, 1)
+omni_range = 4.0
+
+[node name="Window2" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=98748211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 1.8, -5.3)
+light_color = Color(1, 0.651, 0.169, 1)
+omni_range = 4.0
+
+[node name="Window3" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=1275751865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 1.8, -9.7)
+light_color = Color(1, 0.651, 0.169, 1)
+omni_range = 4.0
+
+[node name="Sign" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=263491216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.1, 4.4, -3.45)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 1.2
+
+[node name="Mural" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=1770404888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.9, 4.4, 7)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 1.2
+
+[node name="RoofLotus" type="OmniLight3D" parent="LampLights/NeonPadma" unique_id=1450865228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 11.6, -3)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Windows" type="Node3D" parent="LampLights" unique_id=1864057804]
+
+[node name="Bakery" type="OmniLight3D" parent="LampLights/Windows" unique_id=314206773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.3, 1.7, 12.5)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.0
+
+[node name="Coffee" type="OmniLight3D" parent="LampLights/Windows" unique_id=161789967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 1.7, -17.3)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.0
+
+[node name="Home" type="OmniLight3D" parent="LampLights/Windows" unique_id=784420369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.2, 60.6)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Doors" type="Node3D" parent="." unique_id=1092899222]
+
+[node name="TownHallDoor" parent="Doors" unique_id=1316874993 instance=ExtResource("5_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -37.25)
+destination = Vector3(160, 0.1, 27.5)
+
+[node name="MeshInstance3D" parent="Doors/TownHallDoor" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_town_hall_door")
+
+[node name="TownHallExit" parent="Doors" unique_id=753108254 instance=ExtResource("5_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 28.9)
+destination = Vector3(0, 2.3, -32)
+
+[node name="PubDoor" parent="Doors" unique_id=2016977285 instance=ExtResource("5_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.75, 0.1, 1.8)
+destination = Vector3(162, 0.1, -14.2)
+
+[node name="MeshInstance3D" parent="Doors/PubDoor" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_pub_door")
+
+[node name="PubExit" parent="Doors" unique_id=2121984811 instance=ExtResource("5_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 166, 0, -14.2)
+destination = Vector3(-30, 0.3, 1.8)
+
+[editable path="Doors/TownHallDoor"]
+[editable path="Doors/PubDoor"]
