@@ -47,6 +47,7 @@ const OUTLINE_SPOT: Vector3 = Vector3(-14.0, 0.0, -1.3)
 #   quality      : painterly quality (0 low, 1 medium, 2 high); none = auto
 #   highlight    : hold the "highlight interactables" key
 #   time         : the time of this stop (s)
+#   fxaa         : false = turn the FXAA filter off (default: on)
 var _stops: Array[Dictionary] = [
 	{
 		"title": "Painterly filter: clear",
@@ -113,6 +114,16 @@ var _stops: Array[Dictionary] = [
 		"text": "Two stroke layers, full directions and swirls.",
 		"axes": {}, "spot": Vector3(0, 0, 12), "zoom": 0.6, "quality": 2, "time": 6.0,
 	},
+	{
+		"title": "Anti-aliasing: off",
+		"text": "No FXAA. Look at the small hard pixels of the strokes: they flicker\nwhen the camera moves.",
+		"axes": {}, "spot": Vector3(-14, 0, -1.3), "zoom": 0.5, "fxaa": false, "time": 6.0,
+	},
+	{
+		"title": "Anti-aliasing: on (MSAA 2x + FXAA)",
+		"text": "MSAA 2x smooths the 3D edges. FXAA smooths the whole screen AFTER the painting,\nso the strokes flicker less. The UI is above it and stays sharp.",
+		"axes": {}, "spot": Vector3(-14, 0, -1.3), "zoom": 0.5, "time": 6.0,
+	},
 ]
 
 @onready var _town: Node3D = $Town
@@ -128,10 +139,12 @@ var _highlight_on: bool = false
 var _painterly_camera: Node
 var _start_quality: int = 2
 var _start_auto_quality: bool = true
+var _fxaa: CanvasLayer
 
 
 func _ready() -> void:
 	_painterly_camera = _town.get_node_or_null("MoodFilter/PainterlyCamera")
+	_fxaa = _town.get_node_or_null("MoodFilter/FxaaFilter") as CanvasLayer
 	if _painterly_camera != null:
 		_start_quality = _painterly_camera.get("quality")
 		_start_auto_quality = _painterly_camera.get("auto_quality")
@@ -180,6 +193,8 @@ func _go_to(index: int) -> void:
 	_set_zoom(stop.get("zoom", 1.0), stop.get("zoom_to", -1.0), _time_left)
 	_set_quality(stop.get("quality", -1))
 	_set_highlight(stop.get("highlight", false))
+	if _fxaa != null:
+		_fxaa.visible = stop.get("fxaa", true)
 
 
 func _update_status() -> void:
