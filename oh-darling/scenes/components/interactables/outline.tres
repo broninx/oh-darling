@@ -3,12 +3,14 @@
 [ext_resource type="Shader" uid="uid://cjpbk0li0ssmj" path="res://scenes/components/interactables/outline.gdshader" id="1_outline"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_radial"]
+render_priority = 0
 shader = ExtResource("1_outline")
 shader_parameter/width = 0.006
 shader_parameter/color = Color(1, 1, 0, 1)
 shader_parameter/radial = true
 
 [resource]
+render_priority = 0
 next_pass = SubResource("ShaderMaterial_radial")
 shader = ExtResource("1_outline")
 shader_parameter/width = 0.006

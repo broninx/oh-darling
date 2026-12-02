@@ -42,16 +42,20 @@ uniform float mist_lift : hint_range(0.0, 0.5) = 0.07;
 
 group_uniforms drops;
 // The saturation in the drops and trails (1 = no change).
-uniform float drop_saturation : hint_range(0.0, 4.0) = 2.4;
-uniform float drop_contrast : hint_range(0.5, 2.0) = 1.35;
+uniform float drop_saturation : hint_range(0.0, 4.0) = 3.0;
+uniform float drop_contrast : hint_range(0.5, 2.0) = 1.15;
 // How far the lens bends the image (in drop radii). Above 1, the image flips.
 uniform float refraction : hint_range(0.0, 4.0) = 2.0;
 // Colour split at the edge of the drops (part of the screen).
-uniform float chroma : hint_range(0.0, 0.02) = 0.005;
+uniform float chroma : hint_range(0.0, 0.02) = 0.0015;
+// How soft the edge of a drop is (part of the radius).
+uniform float edge_softness : hint_range(0.0, 1.0) = 0.3;
+// How irregular the outline of a drop is (part of the radius).
+uniform float wobble : hint_range(0.0, 0.5) = 0.18;
 // How dark the rim of a drop is (multiply).
-uniform float rim_dark : hint_range(0.0, 1.0) = 0.6;
+uniform float rim_dark : hint_range(0.0, 1.0) = 0.4;
 // How much lighter the bottom of a drop is (dodge).
-uniform float focus_light : hint_range(0.0, 2.0) = 1.1;
+uniform float focus_light : hint_range(0.0, 3.0) = 1.8;
 
 group_uniforms rain;
 // Splats: cells per screen height, and the part of the cells with a drop at amount 1.
@@ -75,12 +79,18 @@ vec2 hash22(vec2 p) {
 	return fract((p3.xx + p3.yz) * p3.zy);
 }
 
-// A round lens. d = from the centre, r = radius (both in screen heights).
+// A drop shaped like a dab of paint, not a perfect circle: the outline
+// wobbles, and the edge is soft. A soft edge matters: the painterly filter
+// keeps hard edges sharp, so a hard drop would stay a digital sticker.
+// d = from the centre, r = radius (both in screen heights).
 // Returns xy = d / r (-1 to 1 in the drop) times the mask, z = mask.
-vec3 lens(vec2 d, float r, float aa) {
+vec3 lens(vec2 d, float r, float aa, float seed) {
 	float dist = length(d);
-	float m = 1.0 - smoothstep(r - aa, r + aa, dist);
-	return vec3(d / max(r, 1e-4) * m, m);
+	float angle = atan(d.y, d.x);
+	float shape = 1.0 + wobble * (0.6 * sin(3.0 * angle + seed * 40.0) + 0.4 * sin(5.0 * angle + seed * 70.0));
+	float edge = r * shape;
+	float m = 1.0 - smoothstep(edge * (1.0 - edge_softness) - aa, edge + aa, dist);
+	return vec3(d / max(edge, 1e-4) * m, m);
 }
 
 // Drops that hit the glass, stay, and dry. p is in screen heights.
@@ -100,7 +110,7 @@ vec4 splats(vec2 p, float cells, float density, float t, float aa) {
 	// It hits fast, stays, then dries (shrinks) at the end of its life.
 	float r = (0.1 + 0.15 * hash12(key + 9.2)) / cells; // Stays in its cell.
 	r *= smoothstep(0.0, 0.015, phase) * (1.0 - smoothstep(0.6, 1.0, phase));
-	return vec4(lens(p - centre, r, aa), r);
+	return vec4(lens(p - centre, r, aa, hash12(key + 5.5)), r);
 }
 
 // Big drops that slide down in jerks and leave a wet trail.
@@ -123,7 +133,7 @@ vec4 runners(vec2 p, float columns, float density, float t, float aa, out float 
 	vec2 d = p - vec2(cx, y);
 	// The top of the drop is pointed: stretch the upper half.
 	d.y *= d.y < 0.0 ? 0.65 : 1.0;
-	vec4 drop = vec4(lens(d, r, aa), r);
+	vec4 drop = vec4(lens(d, r, aa, s + lap_id * 0.37), r);
 	// The trail above the drop: clear glass that closes again with time.
 	float above = y - p.y;
 	float side = abs(p.x - (col + 0.5 + 0.22 * sin(p.y * 11.0 + s * 30.0)) / columns);
@@ -133,7 +143,7 @@ vec4 runners(vec2 p, float columns, float density, float t, float aa, out float 
 	float row = floor(p.y * columns * 4.0);
 	vec2 dot_c = vec2(cx, (row + 0.5) / (columns * 4.0)) + (hash22(vec2(col, row)) - 0.5) * vec2(r * 0.6, 0.0);
 	float dot_r = r * 0.28 * step(0.45, hash12(vec2(row, col + lap_id))) * step(0.0, above) * exp(-above * 2.0);
-	vec4 droplet = vec4(lens(p - dot_c, dot_r, aa), dot_r);
+	vec4 droplet = vec4(lens(p - dot_c, dot_r, aa, hash12(vec2(row, col))), dot_r);
 	return drop.z >= droplet.z ? drop : droplet;
 }
 
