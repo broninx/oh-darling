@@ -233,6 +233,8 @@ Only the debug panel shows them. The player reads the world.
 - Reason: the strokes on the ground were not well aligned, and walls and other tall things moved in an odd way when the camera moved. The screen look is also the art direction that we want: a good painting with clear edges.
 - The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off.
 - For clearer edges, all moods have `edge_respect` 0.8 and `detail_keep` 0.9 (storm 0.7 and 0.85).
+- 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
+- The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
 
 ---
 

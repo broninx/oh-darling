@@ -16,3 +16,4 @@ shader_parameter/complement = 0.15
 shader_parameter/outline = 0.15
 shader_parameter/edge_respect = 0.8
 shader_parameter/detail_keep = 0.9
+shader_parameter/follow_edges = 0.0
