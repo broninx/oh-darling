@@ -25,16 +25,19 @@
 //       shadows), then light on the paint relief and the canvas grain.
 //
 //  SCREEN OR WORLD (anchor_to_world in painterly_camera.gd)
-//    Default: SCREEN space. The strokes are a 2D painting over the 3D image:
-//    the stroke grid and the swirls stay still on the screen, and the image
-//    moves under them. brush_size is the same on screen at every zoom.
-//    The pattern does not stay fully still: painterly_camera.gd sends
-//    screen_shift, the camera pan of the ground at the screen centre, and the
-//    pattern slides by it (a 2D move, no warp). So the strokes move with the
-//    ground when the camera pans, and stay the same size when it zooms.
-//    Tall things move a little faster than the ground (perspective), so
-//    their strokes drift a little.
-//    With anchor_to_world on, the strokes stay on the world, as below.
+//    Default: SCREEN (view plane) space. The strokes are a flat 2D painting
+//    over the 3D image, with no warp. The pattern lives on the view plane of
+//    the camera, in metres: painterly_camera.gd sends view_origin (where the
+//    camera looks, in metres along its right and up axes) and view_height
+//    (the height of the view, in metres).
+//      - Pan: the pattern moves with the image. With an orthographic camera
+//        this is exact at every depth (walls and people too).
+//      - Zoom: the strokes have a fixed size in metres, so they grow and
+//        shrink with the image. brush_size is their size on screen when
+//        view_height = ref_view_height (the default zoom).
+//    With a perspective camera, tall things move a little faster than the
+//    ground, so their strokes drift a little.
+//    With anchor_to_world on, the strokes stay on the ground plane, as below.
 //
 //  THE STROKES STAY ON THE WORLD (like the dithering of Obra Dinn)
 //    The grid of the strokes, the swirls, the bristle lines and the canvas
@@ -182,15 +185,16 @@ uniform float cam_tan_half_fov = 0.2;
 uniform float plane_height = 0.0;
 // 0 = low, 1 = medium, 2 = high. See QUALITY in the banner.
 uniform int quality = 2;
-// Screen mode only: how far the image has moved on screen (the camera pan),
-// in screen heights. The pattern moves with it.
-uniform vec2 screen_shift = vec2(0.0);
+// Screen mode only (set by painterly_camera.gd). The view plane of the
+// camera: the point at the screen centre (metres, along the camera right
+// and up axes), the view height now, and the view height at the default zoom.
+uniform vec2 view_origin = vec2(0.0);
+uniform float view_height = 10.0;
+uniform float ref_view_height = 10.0;
 group_uniforms;
 
 // A stroke moves at most this part of its grid cell from the cell centre.
 const float CELL_JITTER = 0.3;
-// Without camera data, the screen is this many "metres" high.
-const float FALLBACK_SCREEN_M = 10.0;
 
 // --- Hash and noise ---------------------------------------------------------
 // Hashes without sin(), so they give the same result on all GPUs.
@@ -253,7 +257,7 @@ float ref_depth() {
 // Pixels per metre at this depth.
 float ppm_at(float depth, vec2 res) {
 	if (!cam_valid) {
-		return res.y / FALLBACK_SCREEN_M;
+		return res.y / view_height;
 	}
 	return res.y * 0.5 / (cam_tan_half_fov * depth);
 }
@@ -262,8 +266,8 @@ float ppm_at(float depth, vec2 res) {
 vec2 pix_to_anchor(vec2 pix, vec2 res, out float depth) {
 	if (!cam_valid) {
 		depth = 1.0;
-		vec2 p = pix / res.y - screen_shift; // Screen heights, pan removed.
-		return vec2(p.x, -p.y) * FALLBACK_SCREEN_M;
+		return vec2(pix.x - 0.5 * res.x, 0.5 * res.y - pix.y) * (view_height / res.y)
+				+ view_origin;
 	}
 	vec2 ndc = vec2(pix.x / res.x * 2.0 - 1.0, 1.0 - pix.y / res.y * 2.0);
 	// One unit of t along this ray is one metre of depth.
@@ -280,7 +284,8 @@ vec2 pix_to_anchor(vec2 pix, vec2 res, out float depth) {
 vec2 anchor_to_pix(vec2 a, vec2 res, out float depth) {
 	if (!cam_valid) {
 		depth = 1.0;
-		return (vec2(a.x, -a.y) / FALLBACK_SCREEN_M + screen_shift) * res.y;
+		vec2 d = (a - view_origin) * (res.y / view_height);
+		return vec2(d.x + 0.5 * res.x, 0.5 * res.y - d.y);
 	}
 	// The ground point with these anchor coordinates.
 	float s = (plane_height - a.x * cam_right.y - a.y * cam_up.y) / max(cam_back.y, 0.05);
@@ -548,9 +553,10 @@ void fragment() {
 	float depth_p;
 	vec2 a_pix = pix_to_anchor(pix, res, depth_p);
 	float ppm_pix = ppm_at(depth_p, res);
-	float ppm_ref = cam_valid ? ppm_at(ref_depth(), res) : res.y / FALLBACK_SCREEN_M;
+	float ppm_ref = cam_valid ? ppm_at(ref_depth(), res) : res.y / view_height;
 	// The stroke width (metres) that gives brush_size on screen at the centre.
-	float s_want = brush_size * res.y / ppm_ref;
+	// Screen mode: a fixed size in metres, so the strokes zoom with the image.
+	float s_want = cam_valid ? brush_size * res.y / ppm_ref : brush_size * ref_view_height;
 	float level = log2(s_want);
 	float s_a = exp2(floor(level));
 	float s_b = s_a * 2.0;
