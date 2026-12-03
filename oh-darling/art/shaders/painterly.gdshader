@@ -9,8 +9,9 @@
 //
 //  HOW TO USE
 //    Put it on a full-screen ColorRect (mouse_filter = Ignore) in a
-//    CanvasLayer. mood_filter.tscn uses it for clear, overcast and bright.
-//    Each mood has its own ShaderMaterial with its own values.
+//    CanvasLayer. mood_filter.tscn uses it for all 5 moods.
+//    Each mood has its own ShaderMaterial with its own values, in
+//    art/shaders/moods/<mood>_painterly.tres.
 //    painterly_camera.gd (in mood_filter.tscn) sets the "camera" uniforms
 //    every frame. Do not set them by hand.
 //

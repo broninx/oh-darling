@@ -8,8 +8,9 @@
 #
 #  HOW TO USE
 #    It is the node "PainterlyCamera" in mood_filter.tscn. "Materials" has
-#    the painterly ShaderMaterials of clear, overcast and bright. If you add
-#    a mood that uses painterly.gdshader, add its material to the list.
+#    the painterly ShaderMaterials of all 5 moods
+#    (art/shaders/moods/<mood>_painterly.tres). If you add a mood that uses
+#    painterly.gdshader, add its material to the list.
 #
 #  DATA IT SENDS (shader uniforms)
 #    cam_valid, cam_origin, cam_right, cam_up, cam_back, cam_tan_half_fov,

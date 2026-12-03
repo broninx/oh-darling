@@ -197,7 +197,7 @@ Only the debug panel shows them. The player reads the world.
 - Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`.
 
 ### D16. Mood and Distortion visuals are screen filters
-**Status:** In code. **Check:** the README says something different.
+**Status:** Replaced by D33 (2026-12-03).
 - Code: `art/shaders/mood_filter.tscn` has one child for each mood. The child name is the mood name. It fades between them when `mood_changed` comes. `distortion_filter.tscn` shows level 2 (sway) and level 3 (shatter). Add both to a level scene.
 - README (T05): `MoodPreset` Resources and an `EnvironmentController` that tweens light, fog and camera values. This is not in the code.
 - Ask the team: do the filters replace the presets, or do both stay? Change the README or the code to match.
@@ -212,6 +212,20 @@ Only the debug panel shows them. The player reads the world.
 - `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
 - It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
 - It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+
+### D33. Mood visuals: screen filters AND MoodPresets
+**Status:** In code (2026-12-03). This replaces D16 and answers Q3.
+- Both systems stay. Each one has a different job:
+
+| System | Job | Values |
+| --- | --- | --- |
+| `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
+| `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
+| `art/shaders/painted_backdrop/` | The painted canvas in the void, and a wash under the strokes. | `palettes` and `strengths` in the node |
+| `art/vfx/glass_rain/` (in `distortion_filter.tscn`) | The storm Distortion: rain on the screen glass. Fog has no Distortion effect yet. | `level_amounts` in the node |
+
+- The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
+- `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
 
 ---
 
@@ -302,7 +316,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | --- | --- | --- |
 | Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
-| Q3 | Mood visuals: screen filters or `MoodPreset` Resources? (D16) | T05, T10 |
+| Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
 | Q4 | The GDD says exploration uses "point-and-click mouse and keyboard". The player uses WASD only. Change the GDD or the player. | GDD, T03 |
 | Q5 | Above mental state 0.75, nothing new happens (the "Echo zone"). What should happen? | T11 |
 | Q6 | Answered on 2026-11-26: no sprint. The player walks, and jogs while Shift is held (D30). `SPRINT_SPEED` was replaced by `JOG_SPEED`. | T03 |
