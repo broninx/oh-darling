@@ -4,22 +4,25 @@
 
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/intensity = 1.0
+shader_parameter/intensity = 0.8350000396625
 shader_parameter/brush_size = 0.0145
 shader_parameter/stroke_length = 3.0
 shader_parameter/stroke_jitter = 0.8
 shader_parameter/angle_jitter = 0.05
-shader_parameter/fine_strokes = 0.4
+shader_parameter/fine_strokes = 0.75
 shader_parameter/underpaint_smear = 0.5
-shader_parameter/follow_edges = 0.45
+shader_parameter/follow_edges = 0.8
 shader_parameter/swirl = 0.4
 shader_parameter/swirl_size = 14.0
 shader_parameter/swirl_speed = 0.0
-shader_parameter/hatch_angle = -36.283
+shader_parameter/hatch_angle = -36.2829974484425
 shader_parameter/edge_respect = 0.85
-shader_parameter/detail_keep = 0.0
-shader_parameter/impasto = 0.0
-shader_parameter/bristles = 0.8
+shader_parameter/paint_over = 0.35
+shader_parameter/smear_cross_edges = 0.35
+shader_parameter/soften = 0.75
+shader_parameter/detail_keep = 0.4
+shader_parameter/impasto = 0.0230000010925
+shader_parameter/bristles = 0.2
 shader_parameter/light_angle = 225.0
 shader_parameter/canvas_grain = 0.0
 shader_parameter/saturation = 0.95
