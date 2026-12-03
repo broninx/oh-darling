@@ -1,8 +1,4 @@
 [gd_scene format=3 uid="uid://cffcjmc2iqk0w"]
 
-[ext_resource type="PackedScene" path="res://art/vfx/glass_rain/glass_rain.tscn" id="1_glass_rain"]
-
 [node name="DistortionFilter" type="CanvasLayer" unique_id=609285505]
 layer = 0
-
-[node name="GlassRain" parent="." unique_id=1836402551 instance=ExtResource("1_glass_rain")]

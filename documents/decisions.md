@@ -222,7 +222,7 @@ Only the debug panel shows them. The player reads the world.
 | `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
 | `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
 | `art/shaders/painted_backdrop/` | The painted canvas in the void, and a wash under the strokes. | `palettes` and `strengths` in the node |
-| `art/vfx/glass_rain/` (in `distortion_filter.tscn`) | The storm Distortion: rain on the screen glass. Fog has no Distortion effect yet. | `level_amounts` in the node |
+| `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
 
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
 - `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
