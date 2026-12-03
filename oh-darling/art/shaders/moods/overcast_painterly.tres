@@ -1,22 +1,49 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://lb3j1ojqmvbo"]
 
 [ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
 
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/brush_size = 0.014
-shader_parameter/stroke_length = 3.0
-shader_parameter/swirl = 0.15
-shader_parameter/fine_strokes = 0.4
-shader_parameter/underpaint_smear = 0.95
-shader_parameter/impasto = 0.12
-shader_parameter/bristles = 0.35
-shader_parameter/saturation = 0.7
-shader_parameter/color_jitter = 0.04
+shader_parameter/intensity = 1.0
+shader_parameter/brush_size = 0.021
+shader_parameter/stroke_length = 3.4
+shader_parameter/stroke_jitter = 0.8
+shader_parameter/angle_jitter = 0.0
+shader_parameter/fine_strokes = 0.5
+shader_parameter/underpaint_smear = 0.3
+shader_parameter/follow_edges = 0.542
+shader_parameter/swirl = 0.5
+shader_parameter/swirl_size = 13.0
+shader_parameter/swirl_speed = 0.0
+shader_parameter/hatch_angle = -36.283
+shader_parameter/edge_respect = 0.9
+shader_parameter/detail_keep = 0.0
+shader_parameter/impasto = 0.0
+shader_parameter/bristles = 0.9
+shader_parameter/light_angle = 225.0
+shader_parameter/canvas_grain = 0.0
+shader_parameter/saturation = 0.75
+shader_parameter/value_steps = 0.0
+shader_parameter/step_softness = 0.45
+shader_parameter/color_jitter = 0.05
 shader_parameter/shadow_color = Color(0.3, 0.34, 0.42, 1)
 shader_parameter/light_color = Color(0.85, 0.86, 0.86, 1)
-shader_parameter/complement = 0.35
-shader_parameter/outline = 0.2
-shader_parameter/edge_respect = 0.8
-shader_parameter/detail_keep = 0.9
-shader_parameter/follow_edges = 0.0
+shader_parameter/complement = 0.3
+shader_parameter/outline = 0.22
+shader_parameter/outline_threshold = 0.25
+shader_parameter/outline_color = Color(0.06, 0.07, 0.16, 1)
+shader_parameter/backdrop_amount = 0.0
+shader_parameter/backdrop_a = Color(1, 0.8, 0.3, 1)
+shader_parameter/backdrop_b = Color(0.3, 0.5, 1, 1)
+shader_parameter/boil_fps = 0.0
+shader_parameter/cam_valid = false
+shader_parameter/cam_origin = Vector3(0, 0, 0)
+shader_parameter/cam_right = Vector3(1, 0, 0)
+shader_parameter/cam_up = Vector3(0, 1, 0)
+shader_parameter/cam_back = Vector3(0, 0, 1)
+shader_parameter/cam_tan_half_fov = 0.2
+shader_parameter/plane_height = 0.0
+shader_parameter/quality = 2
+shader_parameter/view_origin = Vector2(0, 0)
+shader_parameter/view_height = 10.0
+shader_parameter/ref_view_height = 10.0
