@@ -104,7 +104,6 @@ func _show_line(line: DialogueLine) -> void:
 		return
 	_line = line
 	_waiting_for_continue = false
-	AudioManager.play_sfx(&"ui_click")
 	_continue_button.hide()
 	_clear_responses()
 	_dim_old_lines()
@@ -246,6 +245,7 @@ func _continue() -> void:
 	if not _waiting_for_continue:
 		return
 	_waiting_for_continue = false
+	AudioManager.play_sfx(&"ui_click")
 	_continue_button.hide()
 	_show_line(await _resource.get_next_dialogue_line(_line.next_id, _game_states))
 

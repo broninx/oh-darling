@@ -62,6 +62,14 @@ const SFX_PATHS: Dictionary[StringName, String] = {
 	&"mood_down": "res://audio/sfx/mood_down.ogg",
 	&"clock_tick": "res://audio/sfx/clock_tick.ogg",
 }
+## Volume change in dB for some sound effects. The others play at 0 dB.
+const SFX_VOLUME_DB: Dictionary[StringName, float] = {
+	&"dialogue_open": 3.0,
+}
+## Silence at the start of some files, in seconds. play_sfx() skips it.
+const SFX_START_SECONDS: Dictionary[StringName, float] = {
+	&"ui_click": 0.009,
+}
 ## How many copies of one sound effect can play at the same time.
 const SFX_POLYPHONY: int = 4
 ## Game minutes between two clock ticks.
@@ -115,7 +123,7 @@ func play_sfx(sfx_name: StringName) -> void:
 	if player == null:
 		push_warning("AudioManager: no sound effect named '%s'." % sfx_name)
 		return
-	player.play()
+	player.play(SFX_START_SECONDS.get(sfx_name, 0.0))
 
 
 func _create_players() -> void:
@@ -141,6 +149,7 @@ func _create_sfx_players() -> void:
 		player.stream = load(path)
 		player.bus = &"SFX"
 		player.max_polyphony = SFX_POLYPHONY
+		player.volume_db = SFX_VOLUME_DB.get(sfx_name, 0.0)
 		add_child(player)
 		_sfx_players[sfx_name] = player
 
