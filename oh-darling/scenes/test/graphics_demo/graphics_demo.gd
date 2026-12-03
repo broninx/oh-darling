@@ -9,9 +9,12 @@
 #    and shows a caption.
 #
 #  HOW TO USE
+#    It shows town v3 (scenes/test/town_v3/town_v3.tscn). The stop spots are
+#    positions in that town: change them if the town moves.
 #    Open graphics_demo.tscn and press F6 (Run Current Scene).
 #      Right arrow : next stop        Left arrow : previous stop
 #      P           : pause / resume the automatic tour
+#      B           : painted backdrop: A + B, only A (canvas), only B (wash), off
 #    The mouse still moves the camera, like in the game. F1 shows the debug
 #    panel. Add a stop: add a Dictionary to _stops (keys below).
 #
@@ -38,6 +41,13 @@ extends Node3D
 
 const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
 const OUTLINE_SPOT: Vector3 = Vector3(-14.0, 0.0, -1.3)
+# Town v3: inside the archive of the Town Hall (an interior out of the town),
+# in an aisle between the filing cabinets.
+const ARCHIVE_SPOT: Vector3 = Vector3(191.0, 0.0, 32.0)
+# Town v3: in front of the Neon Padma pub (the banyan pub).
+const PUB_SPOT: Vector3 = Vector3(-27.0, 0.0, -3.0)
+# Town v3: inside the Neon Padma pub (an interior out of the town).
+const PUB_INSIDE_SPOT: Vector3 = Vector3(159.0, 0.0, -19.0)
 
 # Keys of a stop:
 #   title, text  : the caption
@@ -57,12 +67,12 @@ var _stops: Array[Dictionary] = [
 	{
 		"title": "Strokes anchored to the world",
 		"text": "The strokes stay on the world, like in Return of the Obra Dinn.\nZoom and walk: the paint does not swim on the screen.",
-		"axes": {}, "spot": Vector3(0, 0, 12), "zoom": 0.5, "zoom_to": 1.4, "time": 10.0,
+		"axes": {}, "spot": PUB_INSIDE_SPOT, "zoom": 0.5, "zoom_to": 1.4, "time": 10.0,
 	},
 	{
 		"title": "Mood: overcast",
 		"text": "Low energy. Calm strokes and soft colours.",
-		"axes": {"energy": -0.8}, "spot": Vector3(0, 0, 28), "zoom": 1.1,
+		"axes": {"energy": -0.8}, "spot": PUB_SPOT, "zoom": 1.4,
 	},
 	{
 		"title": "Mood: bright",
@@ -78,6 +88,16 @@ var _stops: Array[Dictionary] = [
 		"title": "Outline of interactable objects",
 		"text": "Hold Alt (or the right mouse button): all usable objects glow green.\nPoint the mouse at one in range: it gets a thick yellow outline (screen pixels,\nso the painterly filter does not hide it). Try it now.",
 		"axes": {}, "spot": OUTLINE_SPOT, "zoom": 0.6, "highlight": true,
+	},
+	{
+		"title": "Painted backdrop: clear (the archive)",
+		"text": "A flat painted canvas is under everything. A: it shows in the void, with an organic edge.\nB: a wash of the same colours is under the strokes. Clear is calm.\nPress B to switch: A + B, only A, only B, off.",
+		"axes": {}, "spot": ARCHIVE_SPOT, "zoom": 1.2, "time": 9.0,
+	},
+	{
+		"title": "Painted backdrop: bright (the archive)",
+		"text": "Each mood has its own colours. The canvas is very dark, so it stays under the world.\nPress B to switch: A + B, only A, only B, off.",
+		"axes": {"energy": 0.8}, "spot": ARCHIVE_SPOT, "zoom": 1.2, "time": 9.0,
 	},
 	{
 		"title": "Mood: storm",
@@ -140,11 +160,13 @@ var _painterly_camera: Node
 var _start_quality: int = 2
 var _start_auto_quality: bool = true
 var _fxaa: CanvasLayer
+var _backdrop: Node
 
 
 func _ready() -> void:
 	_painterly_camera = _town.get_node_or_null("MoodFilter/PainterlyCamera")
 	_fxaa = _town.get_node_or_null("MoodFilter/FxaaFilter") as CanvasLayer
+	_backdrop = _town.get_node_or_null("MoodFilter/PaintedBackdrop")
 	if _painterly_camera != null:
 		_start_quality = _painterly_camera.get("quality")
 		_start_auto_quality = _painterly_camera.get("auto_quality")
@@ -176,6 +198,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_P:
 			_paused = not _paused
 			_update_status()
+		KEY_B:
+			if _backdrop != null:
+				# A + B -> A -> B -> off (the enum is OFF 0, BACKDROP 1, WASH 2, BOTH 3).
+				var order: Array[int] = [3, 1, 2, 0]
+				var next: int = order[(order.find(int(_backdrop.get("mode"))) + 1) % order.size()]
+				_backdrop.set("mode", next)
+			_update_status()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -198,8 +227,10 @@ func _go_to(index: int) -> void:
 
 
 func _update_status() -> void:
-	_status.text = "%d / %d   |   Left / Right: stop   P: %s" % [
-			_index + 1, _stops.size(), "resume" if _paused else "pause"]
+	var backdrop_names: Array[String] = ["off", "A (canvas)", "B (wash)", "A + B"]
+	var backdrop: String = "-" if _backdrop == null else backdrop_names[int(_backdrop.get("mode"))]
+	_status.text = "%d / %d   |   Left / Right: stop   P: %s   B: backdrop %s" % [
+			_index + 1, _stops.size(), "resume" if _paused else "pause", backdrop]
 
 
 func _set_emotions(axes: Dictionary) -> void:

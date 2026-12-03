@@ -8,6 +8,7 @@
 [ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="7_paint"]
 [ext_resource type="Script" uid="uid://bd7n1jtjaxx2e" path="res://art/shaders/painterly_camera.gd" id="8_paintcam"]
 [ext_resource type="PackedScene" path="res://art/shaders/fxaa_filter.tscn" id="9_fxaa"]
+[ext_resource type="Script" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mqki2"]
 shader = ExtResource("2_knxiq")
@@ -40,7 +41,7 @@ shader_parameter/brush_size = 0.013
 shader_parameter/stroke_length = 3.0
 shader_parameter/swirl = 0.3
 shader_parameter/fine_strokes = 0.45
-shader_parameter/impasto = 0.45
+shader_parameter/impasto = 0.17
 shader_parameter/saturation = 0.95
 shader_parameter/color_jitter = 0.05
 shader_parameter/complement = 0.25
@@ -64,7 +65,7 @@ shader = ExtResource("7_paint")
 shader = ExtResource("7_paint")
 shader_parameter/brush_size = 0.01
 shader_parameter/swirl = 0.65
-shader_parameter/impasto = 0.6
+shader_parameter/impasto = 0.22
 shader_parameter/saturation = 1.2
 shader_parameter/complement = 0.45
 shader_parameter/color_jitter = 0.09
@@ -88,7 +89,7 @@ shader_parameter/swirl = 0.85
 shader_parameter/swirl_size = 3.0
 shader_parameter/swirl_speed = 0.03
 shader_parameter/follow_edges = 0.75
-shader_parameter/impasto = 0.7
+shader_parameter/impasto = 0.25
 shader_parameter/bristles = 0.6
 shader_parameter/saturation = 1.9
 shader_parameter/color_jitter = 0.14
@@ -98,6 +99,19 @@ shader_parameter/complement = 0.7
 shader_parameter/outline = 0.45
 shader_parameter/outline_color = Color(0.04, 0.05, 0.12, 1)
 shader_parameter/boil_fps = 3.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fogpaint"]
+shader = ExtResource("7_paint")
+shader_parameter/brush_size = 0.014
+shader_parameter/stroke_length = 3.2
+shader_parameter/swirl = 0.2
+shader_parameter/fine_strokes = 0.35
+shader_parameter/impasto = 0.15
+shader_parameter/bristles = 0.4
+shader_parameter/saturation = 0.9
+shader_parameter/color_jitter = 0.04
+shader_parameter/complement = 0.15
+shader_parameter/outline = 0.15
 
 [node name="MoodFilter" type="CanvasLayer" unique_id=164119760]
 script = ExtResource("1_5w4m5")
@@ -110,6 +124,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Painterly" type="ColorRect" parent="fog"]
+material = SubResource("ShaderMaterial_fogpaint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="fog"]
+copy_mode = 2
 
 [node name="ColorRect" type="ColorRect" parent="fog" unique_id=839177762]
 material = SubResource("ShaderMaterial_mqki2")
@@ -229,6 +256,10 @@ mouse_filter = 2
 
 [node name="PainterlyCamera" type="Node" parent="." unique_id=1784512903]
 script = ExtResource("8_paintcam")
-materials = Array[ShaderMaterial]([SubResource("ShaderMaterial_rqjvi"), SubResource("ShaderMaterial_xm1cc"), SubResource("ShaderMaterial_3skvw"), SubResource("ShaderMaterial_tm38c")])
+materials = Array[ShaderMaterial]([SubResource("ShaderMaterial_fogpaint"), SubResource("ShaderMaterial_rqjvi"), SubResource("ShaderMaterial_xm1cc"), SubResource("ShaderMaterial_3skvw"), SubResource("ShaderMaterial_tm38c")])
 
 [node name="FxaaFilter" parent="." instance=ExtResource("9_fxaa")]
+
+[node name="PaintedBackdrop" type="Node" parent="."]
+script = ExtResource("10_backdrop")
+materials = Array[ShaderMaterial]([SubResource("ShaderMaterial_fogpaint"), SubResource("ShaderMaterial_rqjvi"), SubResource("ShaderMaterial_xm1cc"), SubResource("ShaderMaterial_3skvw"), SubResource("ShaderMaterial_tm38c")])

@@ -107,7 +107,10 @@ group_uniforms;
 
 group_uniforms impasto;
 // The height of the paint relief.
-uniform float impasto : hint_range(0.0, 1.0) = 0.55;
+// Keep it low (about 0.2): the relief light uses dFdx/dFdy, which the GPU
+// computes on blocks of 2 x 2 pixels, so a high value gives flickering
+// light and dark pixel pairs when the camera moves.
+uniform float impasto : hint_range(0.0, 1.0) = 0.2;
 // The lines of the bristles in the strokes, and the dry end of the strokes.
 uniform float bristles : hint_range(0.0, 1.0) = 0.5;
 // The direction of the light on the paint (degrees, 225 = from the top left).
@@ -136,6 +139,15 @@ uniform float outline : hint_range(0.0, 1.0) = 0.3;
 // The edge strength where outlines start.
 uniform float outline_threshold : hint_range(0.02, 1.0) = 0.25;
 uniform vec3 outline_color : source_color = vec3(0.06, 0.07, 0.16);
+group_uniforms;
+
+// The painted layer under everything (mode B, "wash"). Set by
+// painted_backdrop.gd from the mood. Do not set them by hand.
+group_uniforms backdrop;
+// 0 = no wash. It is strongest between the strokes.
+uniform float backdrop_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 backdrop_a : source_color = vec3(1.0, 0.8, 0.3);
+uniform vec3 backdrop_b : source_color = vec3(0.3, 0.5, 1.0);
 group_uniforms;
 
 group_uniforms motion;
@@ -610,6 +622,22 @@ void fragment() {
 	streak = clamp((streak / n_streak - 0.5) * 2.5 * sqrt(n_streak / 7.0) + 0.5, 0.0, 1.0);
 	float under_h = 0.25 + 0.35 * streak;
 
+	// --- The painted layer under everything (wash) ---
+	// Large swirls of two mood colours, on the world, with the streaks of
+	// the smear. It colours the underpainting (between the strokes), and a
+	// little of everything at the end.
+	vec3 wash = vec3(0.0);
+	if (backdrop_amount > 0.0) {
+		vec2 wp = a_pix / (swirl_size * 1.3);
+		float band = 0.65 * vnoise2(wp) + 0.35 * vnoise2(wp * 2.1 + 4.7);
+		wash = mix(backdrop_a, backdrop_b, smoothstep(0.35, 0.65, band + (streak - 0.5) * 0.35));
+		float l_under = luma(under);
+		// "Colour" blend: the hue of the wash with the light of the image,
+		// so it also shows in dark rooms (soft light alone does not).
+		vec3 tinted = wash * min(l_under / max(luma(wash), 0.05), 2.0);
+		under = mix(under, mix(soft_light(under, wash), tinted, 0.5), backdrop_amount);
+	}
+
 	// --- 2. Strokes ---
 	vec4 top_c = vec4(0.0);
 	vec2 top_ph = vec2(-1.0, 0.0);
@@ -629,6 +657,9 @@ void fragment() {
 	float height = mix(under_h, sec_ph.y, sec_c.a);
 	col = mix(col, top_c.rgb, top_c.a);
 	height = mix(height, top_ph.y, top_c.a);
+	if (backdrop_amount > 0.0) {
+		col = mix(col, soft_light(clamp(col, 0.0, 1.0), wash), backdrop_amount * 0.35);
+	}
 
 	// --- 3. Outlines, broken like a brush line ---
 	float line = smoothstep(outline_threshold, outline_threshold * 2.5, edge_mag) * outline;
@@ -665,10 +696,10 @@ void fragment() {
 	vec3 ldir = normalize(vec3(cos(la), sin(la), 1.2));
 	// Not normalized on purpose: the shade is linear in the slope, so on
 	// average the image does not get darker. 1.0 on a flat surface.
-	float diffuse = clamp(1.0 - dot(slope, ldir.xy) / ldir.z, 0.45, 1.6);
-	vec3 n = normalize(vec3(-slope, 1.0));
-	float spec = pow(max(dot(reflect(-ldir, n), vec3(0.0, 0.0, 1.0)), 0.0), 20.0);
-	col = col * diffuse + vec3(spec * 0.12 * impasto);
+	// A narrow range and no specular highlight: wide light changes between
+	// neighbour pixels flicker (see impasto).
+	float diffuse = clamp(1.0 - dot(slope, ldir.xy) / ldir.z, 0.8, 1.2);
+	col = col * diffuse;
 	// Canvas colour: a little lighter and darker in the weave.
 	if (quality > 0) {
 		float tint = vnoise2(a_pix / (s_a * 0.36));
