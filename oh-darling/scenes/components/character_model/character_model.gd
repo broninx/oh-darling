@@ -17,6 +17,9 @@
 #    - Set "animation_tree" in the Inspector.
 #    - A character that moves calls set_motion(velocity, delta) in each
 #      physics frame. A character that does not call it stays at speed 0.
+#    - It joins the group "dynamic_paint": the painterly filter paints it
+#      (and its sun shadow) with its own strokes, over the background.
+#      paint_radius and paint_height give the size of that area.
 #
 #  PUBLIC API
 #    - set_motion(velocity, delta)
@@ -45,10 +48,17 @@ extends Node3D
 ## Start the animation at a random time, so NPCs do not breathe all together.
 @export var random_start: bool = true
 
+@export_group("Paint")
+## The radius of the character for the painterly filter (metres).
+@export_range(0.1, 1.5, 0.01, "suffix:m") var paint_radius: float = 0.3
+## The height of the character for the painterly filter (metres).
+@export_range(0.5, 4.0, 0.01, "suffix:m") var paint_height: float = 1.8
+
 var _speed: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"dynamic_paint")
 	if animation_tree == null:
 		push_warning("CharacterModel '%s': set 'animation_tree' in the Inspector." % name)
 		return
