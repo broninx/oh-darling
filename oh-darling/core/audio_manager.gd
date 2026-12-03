@@ -17,7 +17,8 @@
 #    - dialogue_open  when the state goes from EXPLORATION to DIALOGUE
 #    - mood_up        the mood moves toward bright / storm
 #    - mood_down      the mood moves toward overcast / fog
-#    - clock_tick     the clock moves during a dialogue
+#    - clock_tick     the clock passes a full or half hour (game time)
+#                     during a dialogue. One tick, also for a long jump.
 #    Mood and clock sounds play only in EXPLORATION or DIALOGUE, so a new
 #    game or a load does not play them.
 #
@@ -63,6 +64,8 @@ const SFX_PATHS: Dictionary[StringName, String] = {
 }
 ## How many copies of one sound effect can play at the same time.
 const SFX_POLYPHONY: int = 4
+## Game minutes between two clock ticks.
+const TICK_EVERY_MINUTES: int = 30
 
 # Mood order, from fog to storm. A higher number plays mood_up.
 const MOOD_ORDER: Array[String] = ["fog", "overcast", "clear", "bright", "storm"]
@@ -79,6 +82,8 @@ const MOOD_VOLUMES_DB: Dictionary = {
 var _players: Dictionary = { } # stem name -> AudioStreamPlayer
 var _sfx_players: Dictionary[StringName, AudioStreamPlayer] = { }
 var _tween: Tween
+# The last clock value, in minutes from the start of day 0.
+var _last_clock_minutes: int = 0
 
 
 func _ready() -> void:
@@ -86,6 +91,7 @@ func _ready() -> void:
 	_create_sfx_players()
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	TimeManager.time_changed.connect(_on_time_changed)
+	_last_clock_minutes = _clock_minutes(TimeManager.day, TimeManager.minutes)
 	GameManager.state_changed.connect(_on_state_changed)
 	_apply_mood(EmotionManager.get_mood(), true)
 	start_music()
@@ -149,10 +155,18 @@ func _on_mood_changed(new_mood: String, old_mood: String) -> void:
 		play_sfx(&"mood_down")
 
 
-func _on_time_changed(_day: int, _minutes: int) -> void:
+func _on_time_changed(day: int, minutes: int) -> void:
+	var now: int = _clock_minutes(day, minutes)
+	var step: float = float(TICK_EVERY_MINUTES)
+	var crossed: bool = floori(now / step) > floori(_last_clock_minutes / step)
+	_last_clock_minutes = now
 	# The clock moves only in dialogues. A reset or a load is not a tick.
-	if GameManager.state == GameManager.State.DIALOGUE:
+	if crossed and GameManager.state == GameManager.State.DIALOGUE:
 		play_sfx(&"clock_tick")
+
+
+static func _clock_minutes(day: int, minutes: int) -> int:
+	return day * TimeManager.MINUTES_PER_DAY + minutes
 
 
 func _on_state_changed(new_state: int, old_state: int) -> void:
