@@ -557,6 +557,11 @@ void fragment() {
 	// The stroke width (metres) that gives brush_size on screen at the centre.
 	// Screen mode: a fixed size in metres, so the strokes zoom with the image.
 	float s_want = cam_valid ? brush_size * res.y / ppm_ref : brush_size * ref_view_height;
+	// The pixels per metre for the size of the stroke grid cells. It must not
+	// change with the zoom in screen mode, or the grid changes and all the
+	// strokes jump during a zoom. 2x the default view height gives a margin
+	// that is large enough for the zoom-out range.
+	float ppm_grid = cam_valid ? ppm_ref : res.y / (2.0 * ref_view_height);
 	float level = log2(s_want);
 	float s_a = exp2(floor(level));
 	float s_b = s_a * 2.0;
@@ -667,11 +672,11 @@ void fragment() {
 	vec4 sec_c = vec4(0.0);
 	vec2 sec_ph = vec2(-1.0, 0.0);
 	if (weight_a > 0.0) {
-		paint_octave(pix, a_pix, px, res, ppm_ref, s_a, weight_a, seed, coarse_alpha, fine_alpha,
+		paint_octave(pix, a_pix, px, res, ppm_grid, s_a, weight_a, seed, coarse_alpha, fine_alpha,
 				local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
 	}
 	if (weight_b > 0.0) {
-		paint_octave(pix, a_pix, px, res, ppm_ref, s_b, weight_b, seed + vec2(503.0, 307.0), coarse_alpha,
+		paint_octave(pix, a_pix, px, res, ppm_grid, s_b, weight_b, seed + vec2(503.0, 307.0), coarse_alpha,
 				fine_alpha, local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail,
 				top_c, top_ph, sec_c, sec_ph);
 	}
