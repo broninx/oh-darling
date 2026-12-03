@@ -123,9 +123,9 @@ group_uniforms;
 
 group_uniforms impasto;
 // The height of the paint relief.
-// Keep it low (about 0.2): the relief light uses dFdx/dFdy, which the GPU
-// computes on blocks of 2 x 2 pixels, so a high value gives flickering
-// light and dark pixel pairs when the camera moves.
+// Keep it low (about 0.2). The relief light uses dFdxFine/dFdyFine (one value
+// for each pixel). The coarse dFdx/dFdy (one value for each 2 x 2 block) gave
+// small stripes and flickering pixel pairs, mostly when zoomed in.
 uniform float impasto : hint_range(0.0, 1.0) = 0.2;
 // The lines of the bristles in the strokes, and the dry end of the strokes.
 uniform float bristles : hint_range(0.0, 1.0) = 0.5;
@@ -716,8 +716,12 @@ void fragment() {
 	}
 	height += canvas_grain * 0.04 * grain;
 	// Height change over half a stroke width, so the relief has the same
-	// look at all resolutions.
-	vec2 slope = vec2(dFdx(height), dFdy(height)) * w * 0.5;
+	// look at all resolutions. Screen mode: the stroke width at the default
+	// zoom, so the relief does not get stronger when the camera zooms in.
+	// Fine derivatives (one value for each pixel): the coarse ones are one
+	// value for each 2 x 2 pixel block, which made a pattern of small stripes.
+	float w_relief = cam_valid ? w : max(brush_size * res.y, 2.0);
+	vec2 slope = vec2(dFdxFine(height), dFdyFine(height)) * w_relief * 0.5;
 	slope *= min(1.0, 1.2 / max(length(slope), 1e-4)); // No spikes at stroke borders.
 	slope *= impasto;
 	float la = radians(light_angle);
