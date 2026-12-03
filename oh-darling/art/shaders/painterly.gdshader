@@ -116,6 +116,15 @@ group_uniforms;
 group_uniforms detail;
 // Strokes stop where the colour changes much. Higher keeps the shapes clean.
 uniform float edge_respect : hint_range(0.0, 1.0) = 0.65;
+// TEST KNOBS: at 0 the look does not change. Raise them to dissolve the
+// shapes into brush strokes (objects and characters are less sharp).
+// Strokes paint over any colour. 1 = edge_respect has no effect.
+uniform float paint_over : hint_range(0.0, 1.0) = 0.0;
+// The underpainting smear crosses edges. 0 = it stops at a colour change.
+uniform float smear_cross_edges : hint_range(0.0, 1.0) = 0.0;
+// Extra blur (mip levels) of the colour under the strokes. 0 = sharp.
+// Note: more blur can mix away thin bright lines (the hover outline).
+uniform float soften : hint_range(0.0, 3.0, 0.25) = 0.0;
 // Large strokes do not cover small things (people, lamp posts). Only small
 // strokes paint there.
 uniform float detail_keep : hint_range(0.0, 1.0) = 0.8;
@@ -390,7 +399,7 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 	// can have a stroke that touches it.
 	float cell = reach_m / (1.5 - CELL_JITTER);
 	vec2 base = floor((a_pix + shift) / cell);
-	float clip = mix(1.2, 0.15, edge_respect);
+	float clip = mix(1.2, 0.15, edge_respect) / max(1.0 - paint_over, 0.01);
 
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
@@ -582,7 +591,7 @@ void fragment() {
 	// The "nearly sharp" mip level: 0 at 1080p, 1 at 4K (the same part of the
 	// screen). Not more: Godot blurs the 2D screen mipmaps with a Gaussian, so
 	// level 1 at 1080p already mixes a bright outline into a thin dark body.
-	float lod_fine = log2(max(res.y / 1080.0, 1.0));
+	float lod_fine = log2(max(res.y / 1080.0, 1.0)) + soften;
 
 	// --- Direction and edges at this pixel ---
 	float lod_c = log2(max(w * 0.5, 1.0));
@@ -620,6 +629,7 @@ void fragment() {
 	// does not cross edges. The streak lines are in anchor space.
 	vec3 under = local;
 	float wsum = 1.0;
+	float edge_stop = 12.0 * (1.0 - smear_cross_edges);
 	float len_u = w * stroke_length * 0.5 * underpaint_smear;
 	vec2 sa = vec2(1.0 / (s_a * 0.3));
 	vec2 sb = vec2(1.0 / (s_b * 0.3));
@@ -634,8 +644,8 @@ void fragment() {
 		vec2 off = dir_p * o;
 		vec3 ca = screen_at(pix + off, px, lod_fine);
 		vec3 cb = screen_at(pix - off, px, lod_fine);
-		float wa = kw * exp(-dot(ca - local, ca - local) * 12.0);
-		float wb = kw * exp(-dot(cb - local, cb - local) * 12.0);
+		float wa = kw * exp(-dot(ca - local, ca - local) * edge_stop);
+		float wb = kw * exp(-dot(cb - local, cb - local) * edge_stop);
 		under += ca * wa + cb * wb;
 		wsum += wa + wb;
 		vec2 off_a = vec2(off.x, -off.y) / ppm_pix;
