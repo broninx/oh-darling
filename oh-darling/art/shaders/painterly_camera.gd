@@ -10,6 +10,10 @@
 #        materials every frame, so the strokes move with the world when the
 #        camera moves or zooms (see the banner of painterly.gdshader).
 #        Walls and other tall things drift a little in this mode.
+#    In screen mode it sends screen_shift: the camera pan of the ground point
+#    at the screen centre, added up frame by frame. The stroke pattern slides
+#    with it, so the strokes do not crawl when the player walks. A zoom keeps
+#    that point at the centre, so a zoom does not move the pattern.
 #    It also sets the quality of the filter (both modes).
 #
 #  HOW TO USE
@@ -49,6 +53,11 @@ enum Quality { LOW, MEDIUM, HIGH }
 
 const WARMUP_TIME: float = 3.0
 const MEASURE_TIME: float = 2.0
+# A jump larger than this part of the screen height is a cut (a door
+# teleport), not a pan: the pattern does not follow it.
+const MAX_PAN_STEP: float = 0.25
+# screen_shift wraps at this value, so the number stays small.
+const SHIFT_WRAP: float = 1000.0
 
 ## The ShaderMaterials that use painterly.gdshader.
 @export var materials: Array[ShaderMaterial] = []
@@ -75,6 +84,11 @@ var _current_quality: Quality = Quality.HIGH
 var _warmup: float = WARMUP_TIME
 var _time: float = 0.0
 var _frames: int = 0
+# Screen mode: the pattern shift in screen heights, and the ground point that
+# was at the screen centre in the last frame.
+var _shift: Vector2 = Vector2.ZERO
+var _last_ground: Vector3
+var _has_last_ground: bool = false
 
 
 func _ready() -> void:
@@ -116,8 +130,12 @@ func _exit_tree() -> void:
 
 
 func _send_camera() -> void:
-	if not is_inside_tree() or not anchor_to_world:
+	if not is_inside_tree():
 		return
+	if not anchor_to_world:
+		_send_screen_shift()
+		return
+	_has_last_ground = false
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		_set_valid(false)
@@ -142,6 +160,41 @@ func _send_camera() -> void:
 		material.set_shader_parameter("cam_back", back)
 		material.set_shader_parameter("cam_tan_half_fov", tan_half_fov)
 		material.set_shader_parameter("plane_height", _plane_height())
+
+
+# Screen mode: move the pattern by the pan of the ground at the screen centre.
+func _send_screen_shift() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	if camera == null or size.y <= 0.0:
+		_has_last_ground = false
+		return
+	var centre: Vector2 = size * 0.5
+	var ground: Variant = _ground_at(camera, centre)
+	if ground == null:
+		_has_last_ground = false
+		return
+	if _has_last_ground and not camera.is_position_behind(_last_ground):
+		# Where last frame's centre point is now = how far the image moved.
+		var step: Vector2 = (camera.unproject_position(_last_ground) - centre) / size.y
+		if step.length() < MAX_PAN_STEP:
+			_shift += step
+			_shift = Vector2(fposmod(_shift.x, SHIFT_WRAP), fposmod(_shift.y, SHIFT_WRAP))
+	_last_ground = ground
+	_has_last_ground = true
+	for material: ShaderMaterial in materials:
+		if material != null:
+			material.set_shader_parameter("screen_shift", _shift)
+
+
+# The point of the ground plane under a screen position, or null.
+func _ground_at(camera: Camera3D, screen_pos: Vector2) -> Variant:
+	var from: Vector3 = camera.project_ray_origin(screen_pos)
+	var dir: Vector3 = camera.project_ray_normal(screen_pos)
+	if dir.y > -0.01:
+		return null # The ray does not go down to the ground.
+	var height: float = _plane_height()
+	return from + dir * ((height - from.y) / dir.y)
 
 
 func _set_valid(valid: bool) -> void:

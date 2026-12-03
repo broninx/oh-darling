@@ -28,6 +28,12 @@
 //    Default: SCREEN space. The strokes are a 2D painting over the 3D image:
 //    the stroke grid and the swirls stay still on the screen, and the image
 //    moves under them. brush_size is the same on screen at every zoom.
+//    The pattern does not stay fully still: painterly_camera.gd sends
+//    screen_shift, the camera pan of the ground at the screen centre, and the
+//    pattern slides by it (a 2D move, no warp). So the strokes move with the
+//    ground when the camera pans, and stay the same size when it zooms.
+//    Tall things move a little faster than the ground (perspective), so
+//    their strokes drift a little.
 //    With anchor_to_world on, the strokes stay on the world, as below.
 //
 //  THE STROKES STAY ON THE WORLD (like the dithering of Obra Dinn)
@@ -176,6 +182,9 @@ uniform float cam_tan_half_fov = 0.2;
 uniform float plane_height = 0.0;
 // 0 = low, 1 = medium, 2 = high. See QUALITY in the banner.
 uniform int quality = 2;
+// Screen mode only: how far the image has moved on screen (the camera pan),
+// in screen heights. The pattern moves with it.
+uniform vec2 screen_shift = vec2(0.0);
 group_uniforms;
 
 // A stroke moves at most this part of its grid cell from the cell centre.
@@ -253,7 +262,8 @@ float ppm_at(float depth, vec2 res) {
 vec2 pix_to_anchor(vec2 pix, vec2 res, out float depth) {
 	if (!cam_valid) {
 		depth = 1.0;
-		return vec2(pix.x, -pix.y) * (FALLBACK_SCREEN_M / res.y);
+		vec2 p = pix / res.y - screen_shift; // Screen heights, pan removed.
+		return vec2(p.x, -p.y) * FALLBACK_SCREEN_M;
 	}
 	vec2 ndc = vec2(pix.x / res.x * 2.0 - 1.0, 1.0 - pix.y / res.y * 2.0);
 	// One unit of t along this ray is one metre of depth.
@@ -270,7 +280,7 @@ vec2 pix_to_anchor(vec2 pix, vec2 res, out float depth) {
 vec2 anchor_to_pix(vec2 a, vec2 res, out float depth) {
 	if (!cam_valid) {
 		depth = 1.0;
-		return vec2(a.x, -a.y) * (res.y / FALLBACK_SCREEN_M);
+		return (vec2(a.x, -a.y) / FALLBACK_SCREEN_M + screen_shift) * res.y;
 	}
 	// The ground point with these anchor coordinates.
 	float s = (plane_height - a.x * cam_right.y - a.y * cam_up.y) / max(cam_back.y, 0.05);
