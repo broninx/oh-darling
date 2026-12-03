@@ -9,109 +9,14 @@
 [ext_resource type="Script" uid="uid://bd7n1jtjaxx2e" path="res://art/shaders/painterly_camera.gd" id="8_paintcam"]
 [ext_resource type="PackedScene" path="res://art/shaders/fxaa_filter.tscn" id="9_fxaa"]
 [ext_resource type="Script" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mqki2"]
-shader = ExtResource("2_knxiq")
-shader_parameter/intensity = 1.0
-shader_parameter/thin = 0.0
-shader_parameter/stretch = 0.0
-shader_parameter/saturation = 0.12
-shader_parameter/contrast = 0.7
-shader_parameter/brightness = 1.0
-shader_parameter/deep_blue = Color(0.05, 0.08, 0.16, 1)
-shader_parameter/grey_blue = Color(0.3, 0.38, 0.47, 1)
-shader_parameter/dull_green = Color(0.42, 0.47, 0.42, 1)
-shader_parameter/dirty_ochre = Color(0.66, 0.6, 0.45, 1)
-shader_parameter/palette_amount = 0.5
-shader_parameter/line_strength = 0.567
-shader_parameter/line_threshold = 0.5
-shader_parameter/line_gaps = 0.209
-shader_parameter/line_jitter = 0.473
-shader_parameter/jitter_fps = 4.44
-shader_parameter/line_color = Color(0.04, 0.05, 0.09, 1)
-shader_parameter/canvas_color = Color(0.78, 0.76, 0.7, 1)
-shader_parameter/canvas_amount = 0.162000007695
-shader_parameter/canvas_scale = 1.8050000619875
-shader_parameter/fade = 0.06
-shader_parameter/edge_canvas = 0.062
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rqjvi"]
-shader = ExtResource("7_paint")
-shader_parameter/brush_size = 0.013
-shader_parameter/stroke_length = 3.0
-shader_parameter/swirl = 0.3
-shader_parameter/fine_strokes = 0.45
-shader_parameter/impasto = 0.17
-shader_parameter/saturation = 0.95
-shader_parameter/color_jitter = 0.05
-shader_parameter/complement = 0.25
-shader_parameter/outline = 0.25
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_423ci"]
-shader = ExtResource("4_0obqr")
-shader_parameter/Saturation = 0.9
-shader_parameter/Brightness = 0.8
-shader_parameter/highlight_tint = Color(0.839216, 0.901961, 0.992157, 1)
-shader_parameter/glow_threshold = 0.6
-shader_parameter/glow_strength = 0.2
-shader_parameter/shadow_tint = Color(0.478, 0.455, 0.424, 1)
-shader_parameter/shadow_amount = 0.1
-shader_parameter/flatten = 0.2
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xm1cc"]
-shader = ExtResource("7_paint")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3skvw"]
-shader = ExtResource("7_paint")
-shader_parameter/brush_size = 0.01
-shader_parameter/swirl = 0.65
-shader_parameter/impasto = 0.22
-shader_parameter/saturation = 1.2
-shader_parameter/complement = 0.45
-shader_parameter/color_jitter = 0.09
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cagyc"]
-shader = ExtResource("5_6fgq6")
-shader_parameter/Saturation = 3.0
-shader_parameter/Brightness = 1.5
-shader_parameter/highlight_tint = Color(1, 0.851, 0.627, 1)
-shader_parameter/glow_threshold = 0.5
-shader_parameter/glow_strength = 0.7
-shader_parameter/shadow_tint = Color(0.549, 0.502, 0.851, 1)
-shader_parameter/shadow_amount = 0.2
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tm38c"]
-shader = ExtResource("7_paint")
-shader_parameter/brush_size = 0.012
-shader_parameter/stroke_length = 4.5
-shader_parameter/angle_jitter = 0.3
-shader_parameter/swirl = 0.85
-shader_parameter/swirl_size = 3.0
-shader_parameter/swirl_speed = 0.03
-shader_parameter/follow_edges = 0.75
-shader_parameter/impasto = 0.25
-shader_parameter/bristles = 0.6
-shader_parameter/saturation = 1.9
-shader_parameter/color_jitter = 0.14
-shader_parameter/shadow_color = Color(0.18, 0.26, 0.72, 1)
-shader_parameter/light_color = Color(1, 0.79, 0.11, 1)
-shader_parameter/complement = 0.7
-shader_parameter/outline = 0.45
-shader_parameter/outline_color = Color(0.04, 0.05, 0.12, 1)
-shader_parameter/boil_fps = 3.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fogpaint"]
-shader = ExtResource("7_paint")
-shader_parameter/brush_size = 0.014
-shader_parameter/stroke_length = 3.2
-shader_parameter/swirl = 0.2
-shader_parameter/fine_strokes = 0.35
-shader_parameter/impasto = 0.15
-shader_parameter/bristles = 0.4
-shader_parameter/saturation = 0.9
-shader_parameter/color_jitter = 0.04
-shader_parameter/complement = 0.15
-shader_parameter/outline = 0.15
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/fog_painterly.tres" id="m_fog_painterly"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/fog_tint.tres" id="m_fog_tint"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/overcast_painterly.tres" id="m_overcast_painterly"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/overcast_tint.tres" id="m_overcast_tint"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/clear_painterly.tres" id="m_clear_painterly"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/bright_painterly.tres" id="m_bright_painterly"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/bright_tint.tres" id="m_bright_tint"]
+[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/storm_painterly.tres" id="m_storm_painterly"]
 
 [node name="MoodFilter" type="CanvasLayer" unique_id=164119760]
 script = ExtResource("1_5w4m5")
@@ -126,7 +31,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Painterly" type="ColorRect" parent="fog"]
-material = SubResource("ShaderMaterial_fogpaint")
+material = ExtResource("m_fog_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -139,7 +44,7 @@ mouse_filter = 2
 copy_mode = 2
 
 [node name="ColorRect" type="ColorRect" parent="fog" unique_id=839177762]
-material = SubResource("ShaderMaterial_mqki2")
+material = ExtResource("m_fog_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -158,7 +63,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="overcast" unique_id=1347152082]
-material = SubResource("ShaderMaterial_rqjvi")
+material = ExtResource("m_overcast_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -171,7 +76,7 @@ mouse_filter = 2
 copy_mode = 2
 
 [node name="ColorRect2" type="ColorRect" parent="overcast" unique_id=1623846566]
-material = SubResource("ShaderMaterial_423ci")
+material = ExtResource("m_overcast_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -194,7 +99,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="clear" unique_id=308770667]
-material = SubResource("ShaderMaterial_xm1cc")
+material = ExtResource("m_clear_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -213,7 +118,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="bright" unique_id=947229119]
-material = SubResource("ShaderMaterial_3skvw")
+material = ExtResource("m_bright_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -226,7 +131,7 @@ mouse_filter = 2
 copy_mode = 2
 
 [node name="ColorRect2" type="ColorRect" parent="bright" unique_id=902719875]
-material = SubResource("ShaderMaterial_cagyc")
+material = ExtResource("m_bright_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -245,7 +150,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="storm" unique_id=847534060]
-material = SubResource("ShaderMaterial_tm38c")
+material = ExtResource("m_storm_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -256,10 +161,10 @@ mouse_filter = 2
 
 [node name="PainterlyCamera" type="Node" parent="." unique_id=1784512903]
 script = ExtResource("8_paintcam")
-materials = Array[ShaderMaterial]([SubResource("ShaderMaterial_fogpaint"), SubResource("ShaderMaterial_rqjvi"), SubResource("ShaderMaterial_xm1cc"), SubResource("ShaderMaterial_3skvw"), SubResource("ShaderMaterial_tm38c")])
+materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
 
 [node name="FxaaFilter" parent="." instance=ExtResource("9_fxaa")]
 
 [node name="PaintedBackdrop" type="Node" parent="."]
 script = ExtResource("10_backdrop")
-materials = Array[ShaderMaterial]([SubResource("ShaderMaterial_fogpaint"), SubResource("ShaderMaterial_rqjvi"), SubResource("ShaderMaterial_xm1cc"), SubResource("ShaderMaterial_3skvw"), SubResource("ShaderMaterial_tm38c")])
+materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])

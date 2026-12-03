@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/brush_size = 0.014
+shader_parameter/stroke_length = 3.2
+shader_parameter/swirl = 0.2
+shader_parameter/fine_strokes = 0.35
+shader_parameter/impasto = 0.15
+shader_parameter/bristles = 0.4
+shader_parameter/saturation = 0.9
+shader_parameter/color_jitter = 0.04
+shader_parameter/complement = 0.15
+shader_parameter/outline = 0.15
