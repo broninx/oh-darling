@@ -4,11 +4,11 @@
 
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/Saturation = 0.9
+shader_parameter/Saturation = 0.75
 shader_parameter/Brightness = 0.8
-shader_parameter/highlight_tint = Color(0.839216, 0.901961, 0.992157, 1)
-shader_parameter/glow_threshold = 0.6
-shader_parameter/glow_strength = 0.2
-shader_parameter/shadow_tint = Color(0.478, 0.455, 0.424, 1)
-shader_parameter/shadow_amount = 0.1
-shader_parameter/flatten = 0.2
+shader_parameter/highlight_tint = Color(0.82, 0.86, 0.92, 1)
+shader_parameter/glow_threshold = 0.75
+shader_parameter/glow_strength = 0.08
+shader_parameter/shadow_tint = Color(0.36, 0.4, 0.48, 1)
+shader_parameter/shadow_amount = 0.25
+shader_parameter/flatten = 0.35
