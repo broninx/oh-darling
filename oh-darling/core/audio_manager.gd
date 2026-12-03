@@ -5,19 +5,33 @@
 #    Play the layered soundtrack (GDD: "Procedural Audio"). All stems play at
 #    the same time, in a loop. The mood decides the VOLUME of each stem.
 #    The player hears the mood change before they understand it.
+#    Play the short sound effects (SFX) on the "SFX" bus.
 #
 #  OWNS
 #    - One AudioStreamPlayer for each stem
 #    - The table MOOD_VOLUMES_DB (how loud each stem is in each mood)
+#    - One AudioStreamPlayer for each sound effect in SFX_PATHS
+#
+#  SOUND EFFECTS
+#    - ui_click       the balloon plays it (a choice, CONTINUE)
+#    - dialogue_open  when the state goes from EXPLORATION to DIALOGUE
+#    - mood_up        the mood moves toward bright / storm
+#    - mood_down      the mood moves toward overcast / fog
+#    - clock_tick     the clock moves during a dialogue
+#    Mood and clock sounds play only in EXPLORATION or DIALOGUE, so a new
+#    game or a load does not play them.
 #
 #  SIGNALS IT SENDS
 #    - none
 #
 #  SIGNALS IT LISTENS TO
 #    - EmotionManager.mood_changed
+#    - TimeManager.time_changed
+#    - GameManager.state_changed
 #
 #  PUBLIC API
 #    - start_music() / stop_music()
+#    - play_sfx(sfx_name)
 #
 #  RULES FOR THE AUDIO FILES
 #    - Put stems in res://audio/music/stems/xxx/ as <name>.ogg
@@ -31,8 +45,6 @@
 #
 #  TODO
 #    - Use real stem names. The four names below are placeholders.
-#    - Add play_sfx().
-#    - Add a "Music" audio bus in the Audio tab.
 # ==============================================================================
 extends Node
 ## Layered music. Volume of each stem follows the mood.
@@ -41,6 +53,19 @@ const STEM_DIR: String = "res://audio/music/stems/"
 const STEM_NAMES: Array[String] = ["base", "pad", "rhythm", "lead"]
 const SILENT_DB: float = -80.0
 const FADE_SECONDS: float = 2.0
+
+const SFX_PATHS: Dictionary[StringName, String] = {
+	&"ui_click": "res://audio/sfx/ui_click.wav",
+	&"dialogue_open": "res://audio/sfx/dialogue_open.ogg",
+	&"mood_up": "res://audio/sfx/mood_up.ogg",
+	&"mood_down": "res://audio/sfx/mood_down.ogg",
+	&"clock_tick": "res://audio/sfx/clock_tick.ogg",
+}
+## How many copies of one sound effect can play at the same time.
+const SFX_POLYPHONY: int = 4
+
+# Mood order, from fog to storm. A higher number plays mood_up.
+const MOOD_ORDER: Array[String] = ["fog", "overcast", "clear", "bright", "storm"]
 
 # Volume in dB for each stem, for each mood. Placeholder values.
 const MOOD_VOLUMES_DB: Dictionary = {
@@ -52,12 +77,16 @@ const MOOD_VOLUMES_DB: Dictionary = {
 }
 
 var _players: Dictionary = { } # stem name -> AudioStreamPlayer
-var _tween: Tween = create_tween()
+var _sfx_players: Dictionary[StringName, AudioStreamPlayer] = { }
+var _tween: Tween
 
 
 func _ready() -> void:
 	_create_players()
+	_create_sfx_players()
 	EmotionManager.mood_changed.connect(_on_mood_changed)
+	TimeManager.time_changed.connect(_on_time_changed)
+	GameManager.state_changed.connect(_on_state_changed)
 	_apply_mood(EmotionManager.get_mood(), true)
 	start_music()
 
@@ -74,6 +103,15 @@ func stop_music() -> void:
 		player.stop()
 
 
+## Play one sound effect by name (a key of SFX_PATHS).
+func play_sfx(sfx_name: StringName) -> void:
+	var player: AudioStreamPlayer = _sfx_players.get(sfx_name)
+	if player == null:
+		push_warning("AudioManager: no sound effect named '%s'." % sfx_name)
+		return
+	player.play()
+
+
 func _create_players() -> void:
 	for stem_name in STEM_NAMES:
 		var path: String = "%s%s.ogg" % [STEM_DIR, stem_name]
@@ -87,19 +125,56 @@ func _create_players() -> void:
 		_players[stem_name] = player
 
 
-func _on_mood_changed(new_mood: String, _old_mood: String) -> void:
+func _create_sfx_players() -> void:
+	for sfx_name: StringName in SFX_PATHS:
+		var path: String = SFX_PATHS[sfx_name]
+		if not ResourceLoader.exists(path):
+			push_warning("AudioManager: missing sound effect file %s." % path)
+			continue
+		var player := AudioStreamPlayer.new()
+		player.stream = load(path)
+		player.bus = &"SFX"
+		player.max_polyphony = SFX_POLYPHONY
+		add_child(player)
+		_sfx_players[sfx_name] = player
+
+
+func _on_mood_changed(new_mood: String, old_mood: String) -> void:
 	_apply_mood(new_mood, false)
+	if not _is_playing() or new_mood == old_mood:
+		return
+	if MOOD_ORDER.find(new_mood) > MOOD_ORDER.find(old_mood):
+		play_sfx(&"mood_up")
+	else:
+		play_sfx(&"mood_down")
+
+
+func _on_time_changed(_day: int, _minutes: int) -> void:
+	# The clock moves only in dialogues. A reset or a load is not a tick.
+	if GameManager.state == GameManager.State.DIALOGUE:
+		play_sfx(&"clock_tick")
+
+
+func _on_state_changed(new_state: int, old_state: int) -> void:
+	if new_state == GameManager.State.DIALOGUE and old_state == GameManager.State.EXPLORATION:
+		play_sfx(&"dialogue_open")
+
+
+# True while the player is in the game (not in a menu, not paused).
+func _is_playing() -> bool:
+	return GameManager.state == GameManager.State.EXPLORATION 			or GameManager.state == GameManager.State.DIALOGUE
 
 
 func _apply_mood(mood: String, instant: bool) -> void:
 	var volumes: Dictionary = MOOD_VOLUMES_DB.get(mood, { })
 	if _tween:
 		_tween.kill()
+	if _players.is_empty() or instant:
+		for stem_name: String in _players:
+			_players[stem_name].volume_db = volumes.get(stem_name, SILENT_DB)
+		return
+	# Make the tween only now, when it surely gets tweeners (D21).
 	_tween = create_tween().set_parallel(true)
 	for stem_name: String in _players:
 		var target_db: float = volumes.get(stem_name, SILENT_DB)
-		var player: AudioStreamPlayer = _players[stem_name]
-		if instant:
-			player.volume_db = target_db
-		else:
-			_tween.tween_property(player, "volume_db", target_db, FADE_SECONDS)
+		_tween.tween_property(_players[stem_name], "volume_db", target_db, FADE_SECONDS)

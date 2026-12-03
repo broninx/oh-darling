@@ -28,7 +28,11 @@
 #
 #  TODO (later)
 #    - A theme that follows the mood.
-#    - Portraits, sounds, a nicer font.
+#    - Portraits, a nicer font.
+#
+#  SOUNDS
+#    - A choice and CONTINUE play AudioManager.play_sfx(&"ui_click").
+#    - The open sound plays in AudioManager, when the state becomes DIALOGUE.
 # ==============================================================================
 extends CanvasLayer
 ## Disco Elysium style dialogue panel: a scrolling log with numbered choices.
@@ -100,6 +104,7 @@ func _show_line(line: DialogueLine) -> void:
 		return
 	_line = line
 	_waiting_for_continue = false
+	AudioManager.play_sfx(&"ui_click")
 	_continue_button.hide()
 	_clear_responses()
 	_dim_old_lines()
@@ -227,6 +232,7 @@ static func _strip_bbcode(text: String) -> String:
 func _choose(response: DialogueResponse) -> void:
 	if not response.is_allowed:
 		return
+	AudioManager.play_sfx(&"ui_click")
 	_clear_responses()
 	_dim_old_lines()
 	var chosen := RichTextLabel.new()
