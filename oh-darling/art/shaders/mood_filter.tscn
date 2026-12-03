@@ -167,4 +167,5 @@ materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("
 
 [node name="PaintedBackdrop" type="Node" parent="."]
 script = ExtResource("10_backdrop")
+mode = 0
 materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
