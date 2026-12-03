@@ -227,6 +227,13 @@ Only the debug panel shows them. The player reads the world.
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
 - `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
 
+### D34. Brush strokes in screen space
+**Status:** In code (2026-12-03).
+- The painterly strokes are a 2D painting over the 3D image. The stroke grid and the swirls stay still on the screen, and the image moves under them. The stroke size on screen is the same at every zoom.
+- Reason: the strokes on the ground were not well aligned, and walls and other tall things moved in an odd way when the camera moved. The screen look is also the art direction that we want: a good painting with clear edges.
+- The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off.
+- For clearer edges, all moods have `edge_respect` 0.8 and `detail_keep` 0.9 (storm 0.7 and 0.85).
+
 ---
 
 ## 5. Time, save and debug

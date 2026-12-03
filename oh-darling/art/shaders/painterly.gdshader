@@ -24,6 +24,12 @@
 //    3. Outlines, colour (saturation, value steps, warm lights and cool
 //       shadows), then light on the paint relief and the canvas grain.
 //
+//  SCREEN OR WORLD (anchor_to_world in painterly_camera.gd)
+//    Default: SCREEN space. The strokes are a 2D painting over the 3D image:
+//    the stroke grid and the swirls stay still on the screen, and the image
+//    moves under them. brush_size is the same on screen at every zoom.
+//    With anchor_to_world on, the strokes stay on the world, as below.
+//
 //  THE STROKES STAY ON THE WORLD (like the dithering of Obra Dinn)
 //    The grid of the strokes, the swirls, the bristle lines and the canvas
 //    are not in screen space. They are on the ground plane at the height of

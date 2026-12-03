@@ -2,9 +2,15 @@
 #  PAINTERLY CAMERA  (task T05)
 # ==============================================================================
 #  TASK
-#    Give the camera data to the painterly materials every frame, so the
-#    brush strokes stay on the world when the camera moves or zooms
-#    (see the banner of painterly.gdshader).
+#    Choose where the brush strokes live (anchor_to_world):
+#      false (default): on the SCREEN. The strokes are a 2D painting over the
+#        3D image, always the same size on screen. The camera data is not
+#        sent (cam_valid = false).
+#      true: on the GROUND. It gives the camera data to the painterly
+#        materials every frame, so the strokes move with the world when the
+#        camera moves or zooms (see the banner of painterly.gdshader).
+#        Walls and other tall things drift a little in this mode.
+#    It also sets the quality of the filter (both modes).
 #
 #  HOW TO USE
 #    It is the node "PainterlyCamera" in mood_filter.tscn. "Materials" has
@@ -56,6 +62,13 @@ const MEASURE_TIME: float = 2.0
 @export var auto_quality: bool = true
 ## Below this frame rate, auto quality goes down one step.
 @export_range(20, 144) var min_fps: int = 50
+## false: the strokes are fixed on the screen (a 2D painting over the 3D
+## image). true: the strokes are fixed on the ground and move with the world.
+@export var anchor_to_world: bool = false:
+	set(value):
+		anchor_to_world = value
+		if not value:
+			_set_valid(false)
 
 var _player: Node3D
 var _current_quality: Quality = Quality.HIGH
@@ -67,6 +80,7 @@ var _frames: int = 0
 func _ready() -> void:
 	_current_quality = quality
 	_send_quality()
+	_set_valid(false) # Screen space until the first camera data (or always).
 	RenderingServer.frame_pre_draw.connect(_send_camera)
 
 
@@ -102,7 +116,7 @@ func _exit_tree() -> void:
 
 
 func _send_camera() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or not anchor_to_world:
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:

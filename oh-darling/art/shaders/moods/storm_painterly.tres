@@ -21,3 +21,5 @@ shader_parameter/complement = 0.7
 shader_parameter/outline = 0.45
 shader_parameter/outline_color = Color(0.04, 0.05, 0.12, 1)
 shader_parameter/boil_fps = 3.0
+shader_parameter/edge_respect = 0.7
+shader_parameter/detail_keep = 0.85

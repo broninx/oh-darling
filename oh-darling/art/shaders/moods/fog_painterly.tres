@@ -14,3 +14,5 @@ shader_parameter/saturation = 0.9
 shader_parameter/color_jitter = 0.04
 shader_parameter/complement = 0.15
 shader_parameter/outline = 0.15
+shader_parameter/edge_respect = 0.8
+shader_parameter/detail_keep = 0.9
