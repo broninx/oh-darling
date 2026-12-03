@@ -21,6 +21,7 @@
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_textured_ext_door.res" id="d_hall_ext"]
+[ext_resource type="PackedScene" path="res://scenes/world/places/home/home_v3_items.tscn" id="6_home_items"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 
@@ -75,6 +76,8 @@ environment = SubResource("Environment_town")
 
 [node name="HomeInterior" parent="." instance=ExtResource("m_HomeInterior")]
 
+[node name="HomeV3Items" parent="." instance=ExtResource("6_home_items")]
+
 [node name="PubExterior" parent="." instance=ExtResource("m_PubExterior")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.1, 6)
 
@@ -97,7 +100,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -20)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0.3, -3)
 
 [node name="MoodFilter" parent="." instance=ExtResource("2_mood_filter")]
 
