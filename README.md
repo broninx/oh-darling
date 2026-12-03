@@ -353,7 +353,7 @@ Every talk with a character gives that character's own push on energy, whatever 
 | Character | Axis | Amount | Mode | Note |
 | --- | --- | --- | --- | --- |
 | Neha (barista) | energy | 0.3 | `REGULATE` | Brings the player back towards clear. |
-| Roger | energy | 0.4 | `ADD` | |
+| Roger | energy | 0.75 | `ADD` | |
 | PR Agent (LI 1) | energy | -0.4 | `ADD` | |
 | Contractor (LI 2) | energy | to decide | | His self-perception ±0.3 goes in his answers. No NPC in the town yet. |
 | Mayor | energy | to decide | | |
