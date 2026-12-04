@@ -477,3 +477,56 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Q8 | Answered on 2026-11-25: open map, no doors (D24). | T08 |
 | Q9 | Does the prototype need these tasks, and how much of them: T04, T05, T10, T11, T12, T13, T15, T17? They are "Ask" in the README. | Prototype |
 | Q10 | In day 1, the player asks Roger OR Neha about a name, and the afternoon dialogue changes. This needs one fact that more than one dialogue reads. Use a Dialogue Manager variable, or a small `StoryFlags` (T15)? | T15, T02, dialogues |
+
+### D45. No image textures on the models. The colour is in Blender materials and vertex colours.
+**Status:** In code (2026-12-04, evening). This changes D44.
+- The lead decided: the textures of the Town Hall were a test. They make the project heavy. For now, a model gets its colour from Blender materials and vertex colours, like the town (`MAT_Town4_Painted`). Do not add image textures.
+- Only the Town Hall used textures (9 `MAT_TH_*` materials, 13 images, 7 MB). In `oh_darling_townhall_v4.blend`, the mean colour of each texture was multiplied into the vertex colours (`Col`, now on the face corners), and each `MAT_TH_*` material reads only the vertex colour. The normal maps are gone. The textures were almost grey, so the look is close to the old one.
+- The 5 `townhall_v4_*.gltf` files were exported again without images and without UVs (4.6 MB of `.bin`, before 7.3 MB). Checked in Godot: the same meshes, collision bodies, triangles and vertex colour flags as before, and no texture.
+- The door of the Town Hall is now `art/models/town/doors/townhall_v4_ext_door.res` (the old one had a texture).
+- `art/textures/` no longer exists. The images are in `_unused/art/textures/townhall/`.
+- Also moved to `_unused/` on the same day: the greybox town (`scenes/world/`), `scenes/test/test_scene.tscn`, `scenes/test/room/`, `scenes/test/test_shaders/`, `scenes/characters/test_npc/`, `art/models/room.glb` and `clock.glb`. Nothing used them. So the line of D44 "the greybox town did not move" is no longer true, and the README still names `scenes/test/test_scene.tscn` and `scenes/world/town.tscn` (T08). **Check:** the lead updates the README.
+- To export the Town Hall again: `test_utili/export_townhall.py` (outside the repository).
+
+### D46. Every interior has full walls and a roof, and an `InteriorZone` hides them
+**Status:** In code (2026-12-04, evening). This applies D28 and D29 to the town v4 levels. Before, only Roger's shelter had it (D43).
+- Each interior floor has a new object in its model file: the upper part of the south and east walls (from the top of the low wall to the full wall height) and a roof slab. It is one closed quad mesh (24 faces) with the wall colour in the vertex colours, and no collision.
+
+| Floor | Object | Low wall top | Full height |
+| --- | --- | --- | --- |
+| Home, ground | `SM_Home4_G_Exterior` | 1.0 m | 3.0 m |
+| Home, first | `SM_Home4_F_Exterior` | 1.0 m | 3.0 m |
+| Pub | `SM_Pub2_Int_Exterior` | 0.6 m | 3.7 m |
+| Town Hall, ground | `SM_Hall_Gnd_Exterior` | 0.4 m | 3.5 m |
+| Town Hall, first | `SM_Hall_1st_Exterior` | 0.4 m | 3.3 m |
+| Town Hall, second | `SM_Hall_2nd_Exterior` | 0.4 m | 3.4 m |
+| Town Hall, archive | `SM_Hall_Arc_Exterior` | 1.0 m | 3.6 m |
+
+- Each level has one `InteriorZone` for each floor (`InteriorZoneGround`, `InteriorZoneFirst`, ...; the pub has `InteriorZone`). Its `exterior` is the object above. A Godot tool script wrote the node references, not a person.
+- While the player is on a floor, the object of that floor is not visible but it casts its shadow. The objects of the other floors stay visible, but the camera never sees them (D42).
+- The sun does not light the interiors now. The lamps and the ambient colour light them. So the interiors are darker than before, most of all the archive and the wood floor of the home. The owner of each place tunes the lamps.
+- Later on the same day the lead asked for more light. The lamps of the home have 1.8x the energy and 1.3x the range (now 0.7 to 1.8). The lamps of the archive have about 3x the energy and 1.6x the range (now 2.8 to 4.9). The pub and the other floors of the Town Hall did not change.
+- A few parts are taller than the full wall height (the stairs of the home, the clock wall of the second floor). They go through the roof. The player cannot see this, because the roof is not visible from inside.
+- To build the objects again: `oh_darling_interior_exteriors_build.py` (outside the repository). It saves the `.blend`. Then export with the usual scripts.
+
+### D47. MPFB characters: the MC and four NPC models (test)
+**Status:** In code (2026-12-04, night), as a test. Not checked in Godot yet. This changes the model part of D41.
+- The MC and four NPCs are made with MPFB 2 (MakeHuman for Blender, CC0 output) and the MakeHuman system assets (CC0). Each has the MPFB `game_engine` rig (53 bones) and animations from the Universal Animation Library (CC0), baked to that rig in Blender. No retarget in Godot.
+- Files: `art/models/characters/<name>/<name>.glb` for `mc`, `neha`, `roger`, `mayor`, `pr_agent`. The Blender files are `oh_darling_character_<name>_mpfb.blend` (outside the repository).
+- Each GLB has the clips `Man_Idle`, `Man_Walk`, `Man_Jog`, `Man_Talk`, `Man_Sit_Enter`, `Man_Sit_Idle`, `Man_Sit_Talk`, `Man_Sit_Exit` (the MC has `Man_Sprint` too). The names are the same as in `locomotion_mc.tres`, so all five use that tree. The clips are in place (no root motion).
+- Size: 14,000 to 16,000 triangles for each character. The NPC models are in metres (scale 1): Neha 1.57 m, Roger 1.75 m, the Mayor 1.89 m, the PR agent 1.74 m, the MC 1.74 m.
+- The look comes from the GDD and the Figma board (age, job, backstory). The system assets have few clothes, so the clothes are the nearest ones with new colours.
+- Test scenes: `scenes/characters/npcs/models/<name>_model.tscn` (model, `CharacterModel`, `AnimationTree`, name label). They have no `InteractionComponent`. The four are in `town_exterior.tscn` under the node `NpcModelTest`, in the square next to the fountain. The NPC scenes with dialogue (`scenes/characters/npcs/*.tscn`) did not change and still use the UAL mannequin.
+- The old MC is in `_unused/art/models/characters/mc/`.
+- **Check:** these models have image textures (1024 px, about 8 MB for each NPC GLB, 23 MB for the MC). D45 says no image textures on the models. The lead decides: keep textures for characters, or change them to vertex colours.
+- **Check:** `animation_tree` in the four test scenes was written by hand (the same line as in `npc.tscn`). Open each scene in Godot and look for warnings.
+
+### D48. The Mayor's car in front of the Town Hall
+**Status:** In code (2026-12-04, night).
+- The lead asked for a car for the Mayor, with small scratches on the side.
+- Model: `art/models/town/mayor_car.glb` (1,472 triangles). A dark navy executive saloon with chrome trims: clean and formal, for a perfectionist Mayor (GDD). It has a small pennant in the red of the Town Hall flags. The number plates have no text.
+- Objects: `SM_Mayor_Car` (body, glass, trims, scratches), `SM_Mayor_Car_Wheels` (the 4 wheels, one group) and one collision box (`SM_Mayor_Car_COL-colonly`). Closed quad meshes. The colour is in the vertex colours, and the glass is a Blender material (D45).
+- Scratches: 7 thin marks on the right side (rear door and rear fender), 9 to 24 cm long. With the painterly filter the player cannot see them. The lead knows this.
+- Place: the node `MayorCar` in `town_exterior.tscn`, at (8, 0.04, -11.2), east of the stairs, in front of the flower bed. The nose points east and the right side faces the camera.
+- The car has no interaction. The owner of the day-1 clues can add an `InteractionComponent`.
+- To build it again: `oh_darling_mayor_car_build.py` (outside the repository). It writes `oh_darling_mayor_car.blend` and the GLB.
