@@ -274,14 +274,14 @@ Only the debug panel shows them. The player reads the world.
 
 ### D39. A faster painterly shader, and low quality is the default
 **Status:** In code (2026-12-04).
-- Problem: the painterly filter took about 80% of the GPU time of a frame (12 to 14 ms of 15 ms at 1080p, high quality, RTX 5060 Ti).
+- Problem: the painterly filter took about 80% of the GPU time of a frame (12 to 14 ms of 15 ms at 1080p, high quality, GTX 1070 Ti).
 - The camera is orthographic and never turns, and the strokes live on the view plane (D34). So the shader now has only this case:
   - The mode "strokes on the ground" (`anchor_to_world`, the two stroke octaves and their fade during a zoom) is removed from `painterly.gdshader` and `painterly_camera.gd`. It is in the Git history (commit `ca888cd`).
   - The `cam_*` uniforms are removed. The mood `.tres` files lost the line `cam_valid = false`.
 - Fewer texture reads: 3 blurred reads in a triangle give the edges, the direction and the blurred colour (before: 5). The original image is read only during a mood fade.
 - The stroke loop does the cheap tests first. A stroke is skipped when the pixel is out of its box, before the other hashes. The direction of a pixel has no `atan`, `cos` or `sin`.
 - Low quality now has the small strokes near detail. Low is the default (`quality` in `painterly_camera.gd`).
-- GPU time of the filter (graphics demo, 1080p, RTX 5060 Ti, the 5 moods, ms):
+- GPU time of the filter (graphics demo, 1080p, GTX 1070 Ti, the 5 moods, ms):
 
 | Quality | Before | After |
 | --- | --- | --- |
