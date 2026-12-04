@@ -1,22 +1,17 @@
 [gd_scene format=3 uid="uid://c7oxem4w2prf"]
 
 [ext_resource type="Script" uid="uid://btbg4nvrg0h6j" path="res://art/shaders/mood_filter.gd" id="1_5w4m5"]
-[ext_resource type="Shader" uid="uid://c12wvuh5x4w2v" path="res://art/shaders/test_shaders_fog.gdshader" id="2_knxiq"]
-[ext_resource type="Shader" uid="uid://b7lyefgfqtk2" path="res://art/shaders/kuwahara_clear.gdshader" id="3_8wlhm"]
-[ext_resource type="Shader" uid="uid://bxthmjkncwl2q" path="res://art/shaders/test_shaders_Overcast.tres" id="4_0obqr"]
-[ext_resource type="Shader" uid="uid://dnyoexc03vvvc" path="res://art/shaders/test_shaders_bright.tres" id="5_6fgq6"]
-[ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="7_paint"]
 [ext_resource type="Script" uid="uid://bd7n1jtjaxx2e" path="res://art/shaders/painterly_camera.gd" id="8_paintcam"]
 [ext_resource type="PackedScene" path="res://art/shaders/fxaa_filter.tscn" id="9_fxaa"]
-[ext_resource type="Script" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/fog_painterly.tres" id="m_fog_painterly"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/fog_tint.tres" id="m_fog_tint"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/overcast_painterly.tres" id="m_overcast_painterly"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/overcast_tint.tres" id="m_overcast_tint"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/clear_painterly.tres" id="m_clear_painterly"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/bright_painterly.tres" id="m_bright_painterly"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/bright_tint.tres" id="m_bright_tint"]
-[ext_resource type="ShaderMaterial" path="res://art/shaders/moods/storm_painterly.tres" id="m_storm_painterly"]
+[ext_resource type="Script" uid="uid://kmju8vp8x7gj" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
+[ext_resource type="Material" uid="uid://dw333og010b3r" path="res://art/shaders/moods/bright_painterly.tres" id="m_bright_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/bright_tint.tres" id="m_bright_tint"]
+[ext_resource type="Material" uid="uid://p1sb0rdf1njw" path="res://art/shaders/moods/clear_painterly.tres" id="m_clear_painterly"]
+[ext_resource type="Material" uid="uid://blcbfuhghgqmw" path="res://art/shaders/moods/fog_painterly.tres" id="m_fog_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/fog_tint.tres" id="m_fog_tint"]
+[ext_resource type="Material" uid="uid://lb3j1ojqmvbo" path="res://art/shaders/moods/overcast_painterly.tres" id="m_overcast_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/overcast_tint.tres" id="m_overcast_tint"]
+[ext_resource type="Material" uid="uid://bkyejraww2wc0" path="res://art/shaders/moods/storm_painterly.tres" id="m_storm_painterly"]
 
 [node name="MoodFilter" type="CanvasLayer" unique_id=164119760]
 script = ExtResource("1_5w4m5")
@@ -30,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Painterly" type="ColorRect" parent="fog"]
+[node name="Painterly" type="ColorRect" parent="fog" unique_id=603703804]
 material = ExtResource("m_fog_painterly")
 layout_mode = 1
 anchors_preset = 15
@@ -40,7 +35,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BackBufferCopy" type="BackBufferCopy" parent="fog"]
+[node name="BackBufferCopy" type="BackBufferCopy" parent="fog" unique_id=891331600]
 copy_mode = 2
 
 [node name="ColorRect" type="ColorRect" parent="fog" unique_id=839177762]
@@ -162,10 +157,12 @@ mouse_filter = 2
 [node name="PainterlyCamera" type="Node" parent="." unique_id=1784512903]
 script = ExtResource("8_paintcam")
 materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
+quality = 0
+auto_quality = false
 
-[node name="FxaaFilter" parent="." instance=ExtResource("9_fxaa")]
+[node name="FxaaFilter" parent="." unique_id=1773559269 instance=ExtResource("9_fxaa")]
 
-[node name="PaintedBackdrop" type="Node" parent="."]
+[node name="PaintedBackdrop" type="Node" parent="." unique_id=1765279076]
 script = ExtResource("10_backdrop")
 mode = 0
 materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
