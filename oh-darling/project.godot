@@ -34,6 +34,7 @@ runtime/balloon_path="res://scenes/ui/dialogue_ui/dialogue_balloon.tscn"
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
+window/dpi/allow_hidpi.web=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
