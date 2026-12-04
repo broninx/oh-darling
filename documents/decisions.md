@@ -253,7 +253,7 @@ Only the debug panel shows them. The player reads the world.
 - Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
 
 ### D37. Characters are drawn after the background paint (option A)
-**Status:** In code (2026-12-04), as a test. This replaces D36.
+**Status:** Replaced by D38 (2026-12-04).
 - Problem with D36: the background strokes still guessed the colour behind a character (left/right reads), so they changed near it. A cache of the background was also tried and rolled back.
 - The main image has no characters: `CharacterModel` puts its meshes and the blob shadow on render layer 20 ONLY, and `PainterlyCamera` removes layer 20 from the cull mask of the active camera.
 - `PainterlyCamera` renders layer 20 alone into a transparent `SubViewport` (`CharacterView`, lit like the main image, full size) and sends it to the shader (`dyn_char_tex`).
@@ -264,6 +264,13 @@ Only the debug panel shows them. The player reads the world.
 - Known limit: the characters are drawn over everything, also over a wall in front of them. Fix later with a depth test (option C: copy the depth of both renders with a `CompositorEffect`) or a ray test for each character.
 - A real shadow of a character (`blob_shadow` off) is still cast on the main image, because the light does not use the camera cull mask.
 - Layer 20 is reserved for this.
+
+### D38. No separate character layer for now
+**Status:** In code (2026-12-04). This replaces D35, D36 and D37.
+- The code is back to the state of commit `bcef9be` (screen-space strokes on the view plane, orthographic camera, retuned moods). The characters are part of the screen again, so the strokes near a moving character can change.
+- Reason: every character layer had a cost or a visible limit (D35 to D37). The look of `bcef9be` is a good compromise for the prototype.
+- The blob shadows, the `dynamic_paint` group and the render layer 20 rule are gone. Layer 20 is free again.
+- Later (final version): pre-rendered backgrounds with passes (albedo, normal, depth), as in Pillars of Eternity and Disco Elysium. The depth pass gives per-pixel occlusion of 3D characters. Not planned yet.
 
 ---
 
