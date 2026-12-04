@@ -13,69 +13,60 @@
 //    Each mood has its own ShaderMaterial with its own values, in
 //    art/shaders/moods/<mood>_painterly.tres.
 //    painterly_camera.gd (in mood_filter.tscn) sets the "camera" uniforms
-//    every frame. Do not set them by hand.
+//    (the view plane and the quality). Do not set them by hand.
 //
 //  HOW IT WORKS (one pass, no extra viewport)
 //    1. Underpainting: the image is smeared along the stroke direction.
 //    2. Strokes: layers of single brush strokes on a jittered grid
-//       (2 large layers, 1 small layer only where there is detail).
+//       (large strokes everywhere, small strokes only where there is detail).
 //       Each stroke takes ONE colour from its centre, and turns with the
 //       edges of the image and with a swirl field.
 //    3. Outlines, colour (saturation, value steps, warm lights and cool
 //       shadows), then light on the paint relief and the canvas grain.
 //
-//  SCREEN OR WORLD (anchor_to_world in painterly_camera.gd)
-//    Default: SCREEN (view plane) space. The strokes are a flat 2D painting
-//    over the 3D image, with no warp. The pattern lives on the view plane of
-//    the camera, in metres: painterly_camera.gd sends view_origin (where the
-//    camera looks, in metres along its right and up axes) and view_height
-//    (the height of the view, in metres).
-//      - Pan: the pattern moves with the image. With an orthographic camera
-//        this is exact at every depth (walls and people too).
+//  THE STROKES LIVE ON THE VIEW PLANE (screen space)
+//    The strokes are a flat 2D painting over the 3D image. The pattern lives
+//    on the view plane of the camera, in metres: painterly_camera.gd sends
+//    view_origin (where the camera looks, in metres along its right and up
+//    axes) and view_height (the height of the view, in metres).
+//      - Pan: the pattern moves with the image. The camera is orthographic
+//        and never turns, so this is exact at every depth.
 //      - Zoom: the strokes have a fixed size in metres, so they grow and
 //        shrink with the image. brush_size is their size on screen when
 //        view_height = ref_view_height (the default zoom).
-//    With a perspective camera, tall things move a little faster than the
-//    ground, so their strokes drift a little.
-//    With anchor_to_world on, the strokes stay on the ground plane, as below.
-//
-//  THE STROKES STAY ON THE WORLD (like the dithering of Obra Dinn)
-//    The grid of the strokes, the swirls, the bristle lines and the canvas
-//    are not in screen space. They are on the ground plane at the height of
-//    the player, in metres ("anchor space"). When the camera moves, the
-//    strokes move with the ground.
-//    - The ground is exact. Things above the ground (walls, people) drift a
-//      little (about 10% of the camera movement for a 3 m wall), because
-//      the shader has no depth buffer.
-//    - Zoom: strokes come in two sizes (octaves), 2x apart. When the camera
-//      zooms, one octave fades out and the other fades in, stroke by
-//      stroke. So the strokes stay on the world, and their size on screen
-//      stays near brush_size (0.78x to 1.27x).
-//    - Without camera data (cam_valid = false, for example a 2D test scene)
-//      the pattern is in screen space.
+//    The old mode "strokes on the ground" (anchor_to_world, two stroke
+//    octaves that fade during a zoom) was removed on 2026-12-04 to make the
+//    shader faster. It is in the Git history (commit ca888cd).
 //
 //  SIZES DO NOT DEPEND ON THE RESOLUTION
 //    brush_size is a part of the SCREEN HEIGHT (0.01 = 1%). The direction
 //    of a stroke comes from a mipmap level that matches the stroke size, so
-//    the strokes do not flicker. Tested in town_hills at zoom 0.45, 1.0 and
-//    1.4, at 720p and 1080p.
+//    the strokes do not flicker.
 //
-//  QUALITY (uniform "quality", set by painterly_camera.gd, auto by FPS)
-//    GPU time of the filter at 1080p on an RTX 5060 Ti (zoom 1.0 / during
-//    the octave fade). A GTX 750 Ti is about 20x slower.
-//      2 high:   2.6 / 3.3 ms. Each stroke finds its own direction.
-//      1 medium: 2.1 / 2.7 ms. All strokes take the flow of the pixel
-//                ("fast" mode: they bend along the flow), short fade.
-//      0 low:    1.2 / 1.2 ms. Fast mode, 1 layer of large strokes, no small
-//                strokes, no ragged edges, no fade (instant octave switch).
-//    The base (screen copy + mipmaps, underpainting, relief) is ~0.5 ms.
+//  QUALITY (uniform "quality", set by painterly_camera.gd)
+//    The GPU times are in D39 of documents/decisions.md.
+//      0 low (default): 1 layer of large strokes, and small strokes near
+//               detail. All strokes take the direction of the pixel ("fast"
+//               mode: they bend along the flow).
+//      1 medium: + a second layer of large strokes, ragged stroke edges,
+//               canvas colour, a longer smear.
+//      2 high:  + each stroke finds its own direction (3 texture reads for
+//               each stroke near the pixel). This is the most expensive part.
+//
+//  WHAT MAKES IT FAST (keep these when you change it)
+//    - Few texture reads for each pixel before the strokes: 1 sharp colour,
+//      3 blurred reads in a triangle (edges, direction and the blurred colour
+//      together), 2 for the smear (low). The original image is read only
+//      while the mood fades (intensity < 1).
+//    - A stroke is tested in this order, so the cheap tests come first:
+//      it exists (density) -> it is near (circle) -> the pixel is in its box
+//      -> the shape. Only strokes that touch the pixel read the screen.
+//    - The direction of a pixel is computed once, without atan/cos/sin.
 //
 //  RULES
 //    - It ends with COLOR = vec4(..., COLOR.a), so the mood fade works.
 //    - The loops have a fixed size. Strokes that cannot touch the pixel are
 //      skipped before any texture read.
-//    - Compute the second octave only when weight_b > 0 (it is 0 most of
-//      the time): mix(a, b, 0.0) still pays for b.
 // ==============================================================================
 shader_type canvas_item;
 render_mode unshaded;
@@ -105,7 +96,7 @@ group_uniforms flow;
 uniform float follow_edges : hint_range(0.0, 1.0) = 0.85;
 // The strokes swirl in flat areas (Van Gogh). 0 = straight hatching.
 uniform float swirl : hint_range(0.0, 1.0) = 0.5;
-// The size of one swirl on the ground, in metres.
+// The size of one swirl on the view plane, in metres.
 uniform float swirl_size : hint_range(1.0, 30.0, 0.1) = 4.5;
 // The swirls move slowly. 0 = still.
 uniform float swirl_speed : hint_range(0.0, 0.2) = 0.0;
@@ -182,21 +173,11 @@ group_uniforms;
 
 // Set every frame by painterly_camera.gd. Do not set them by hand.
 group_uniforms camera;
-uniform bool cam_valid = false;
-uniform vec3 cam_origin = vec3(0.0);
-uniform vec3 cam_right = vec3(1.0, 0.0, 0.0);
-uniform vec3 cam_up = vec3(0.0, 1.0, 0.0);
-// Camera +Z (the camera looks along -Z). Its y must be > 0 (looks down).
-uniform vec3 cam_back = vec3(0.0, 0.0, 1.0);
-// tan(vertical field of view / 2).
-uniform float cam_tan_half_fov = 0.2;
-// The height (world y) of the ground plane where the pattern lives.
-uniform float plane_height = 0.0;
 // 0 = low, 1 = medium, 2 = high. See QUALITY in the banner.
-uniform int quality = 2;
-// Screen mode only (set by painterly_camera.gd). The view plane of the
-// camera: the point at the screen centre (metres, along the camera right
-// and up axes), the view height now, and the view height at the default zoom.
+uniform int quality = 0;
+// The view plane of the camera: the point at the screen centre (metres,
+// along the camera right and up axes), the view height now, and the view
+// height at the default zoom.
 uniform vec2 view_origin = vec2(0.0);
 uniform float view_height = 10.0;
 uniform float ref_view_height = 10.0;
@@ -252,60 +233,12 @@ vec3 vnoise2_d(vec2 x) {
 			du * vec2(k1 + k4 * u.y, k2 + k4 * u.x));
 }
 
-// --- Anchor space ------------------------------------------------------------
-// A point of anchor space (metres) is a point of the ground plane, given by
-// its position along cam_right and cam_up. The camera never turns, so a
-// ground point keeps the same anchor coordinates when the camera moves.
-// On screen, anchor x goes right and anchor y goes UP (screen y goes down).
-
-// The depth of the ground point at the screen centre.
-float ref_depth() {
-	return max((cam_origin.y - plane_height) / max(cam_back.y, 0.05), 0.5);
-}
-
-// Pixels per metre at this depth.
-float ppm_at(float depth, vec2 res) {
-	if (!cam_valid) {
-		return res.y / view_height;
-	}
-	return res.y * 0.5 / (cam_tan_half_fov * depth);
-}
-
-// Screen pixel -> anchor space. depth = the depth of the ground point.
-vec2 pix_to_anchor(vec2 pix, vec2 res, out float depth) {
-	if (!cam_valid) {
-		depth = 1.0;
-		return vec2(pix.x - 0.5 * res.x, 0.5 * res.y - pix.y) * (view_height / res.y)
-				+ view_origin;
-	}
-	vec2 ndc = vec2(pix.x / res.x * 2.0 - 1.0, 1.0 - pix.y / res.y * 2.0);
-	// One unit of t along this ray is one metre of depth.
-	vec3 d = cam_right * (ndc.x * cam_tan_half_fov * res.x / res.y)
-			+ cam_up * (ndc.y * cam_tan_half_fov) - cam_back;
-	float t = (plane_height - cam_origin.y) / min(d.y, -1e-4);
-	t = clamp(t, 0.1, ref_depth() * 4.0); // Rays near the horizon.
-	depth = t;
-	vec3 p = cam_origin + d * t;
-	return vec2(dot(p, cam_right), dot(p, cam_up));
-}
-
-// Anchor space -> screen pixel. depth = the depth of the ground point.
-vec2 anchor_to_pix(vec2 a, vec2 res, out float depth) {
-	if (!cam_valid) {
-		depth = 1.0;
-		vec2 d = (a - view_origin) * (res.y / view_height);
-		return vec2(d.x + 0.5 * res.x, 0.5 * res.y - d.y);
-	}
-	// The ground point with these anchor coordinates.
-	float s = (plane_height - a.x * cam_right.y - a.y * cam_up.y) / max(cam_back.y, 0.05);
-	vec3 rel = a.x * cam_right + a.y * cam_up + s * cam_back - cam_origin;
-	depth = max(-dot(rel, cam_back), 0.1);
-	vec2 ndc = vec2(dot(rel, cam_right) / (res.x / res.y), dot(rel, cam_up))
-			/ (depth * cam_tan_half_fov);
-	return vec2((ndc.x + 1.0) * 0.5 * res.x, (1.0 - ndc.y) * 0.5 * res.y);
-}
-
 // --- Helpers ----------------------------------------------------------------
+// "Anchor space" is the view plane in metres. Anchor x goes right and
+// anchor y goes UP (screen y goes down). With ppm = pixels per metre =
+// res.y / view_height, the screen pixel p is the anchor point
+// (p.x - res.x / 2, res.y / 2 - p.y) / ppm + view_origin.
+// So an anchor offset d is the screen offset (d.x, -d.y) * ppm.
 
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -344,7 +277,7 @@ vec2 swirl_dir(vec2 a, float t) {
 // The direction of the swirl and the hatching at the anchor point a, as a
 // "doubled angle" (a stroke that goes left is the same as a stroke that goes
 // right). It changes over metres, so the shader computes it once for each
-// pixel, not once for each stroke (a large saving).
+// pixel, not once for each stroke.
 vec2 flow2_at(vec2 a, float t) {
 	vec2 s = swirl_dir(a, t);
 	vec2 swirl2 = vec2(s.x * s.x - s.y * s.y, 2.0 * s.x * s.y);
@@ -364,8 +297,12 @@ vec2 stroke_dir(vec2 flow2, vec3 gx, vec3 gy) {
 	float edge_len = length(edge2);
 	float edge_w = follow_edges * smoothstep(0.0004, 0.006, edge_len);
 	vec2 d2 = mix(flow2, edge2 / max(edge_len, 1e-6), edge_w);
-	float ang = 0.5 * atan(d2.y, d2.x + 1e-6);
-	return vec2(cos(ang), sin(ang));
+	// Half of the doubled angle, without atan/cos/sin: the half angle of the
+	// unit vector n has the direction of n + (1, 0).
+	vec2 n = d2 / max(length(d2), 1e-6);
+	vec2 h = vec2(n.x + 1.0, n.y);
+	float h_len = length(h);
+	return h_len > 1e-4 ? h / h_len : vec2(0.0, 1.0);
 }
 
 // The canvas weave and bumps at the anchor point a, for a weave cell of
@@ -376,64 +313,70 @@ float canvas_at(vec2 a, float cell) {
 }
 
 // Paints one layer of strokes of width sm (metres). The grid is in anchor
-// space, so the strokes stay on the world. The shape is tested on screen.
-// weight: 1 = all strokes of the layer, 0 = none (octave fade).
+// space, so the strokes move with the image.
 // It keeps the two strokes with the highest priority that touch this
 // pixel: top_* and sec_* (colour + alpha, and priority + paint height).
-// fast = false (high quality): each stroke reads the image at its centre to
-//   find its own direction (3 texture reads for each nearby stroke).
-// fast = true (medium, low): each stroke uses the direction of the flow at
-//   this pixel (dir_pix), and the projection is linear near the pixel (jac,
-//   pix0). Only strokes that touch the pixel read the image (1 read). The
-//   strokes bend along the flow.
-void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float sm,
-		float weight, vec2 seed, vec2 shift, float prio_add, float density_flat,
+// fast = true (low, medium): each stroke uses the direction of the flow at
+//   this pixel (dir_pix). The strokes bend along the flow.
+// fast = false (high): each stroke reads the image at its centre to find its
+//   own direction (3 texture reads for each stroke near the pixel).
+// In both modes, only strokes that touch the pixel read their colour (1 read).
+void paint_layer(vec2 pix, vec2 a_pix, vec2 px, float ppm, float ppm_grid, float sm,
+		vec2 seed, vec2 shift, float prio_add, float density_flat,
 		float density_detail, float layer_alpha, vec3 local, vec2 flow2,
-		bool fast, vec2 dir_pix, mat2 jac, vec2 pix0, float ppm_pix, float pix_detail,
+		bool fast, vec2 dir_pix, float pix_detail,
 		inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
 	// The farthest that any stroke can reach from its centre (half length +
-	// ragged edge + antialiasing), with a margin for the perspective.
+	// ragged edge + antialiasing), with a small margin. ppm_grid does not
+	// change with the zoom, so the grid does not jump during a zoom.
 	float reach_m = (0.5 * sm * stroke_length * (1.0 + 0.2 * stroke_jitter) + 0.125 * sm) * 1.05
-			+ 1.5 / ppm_ref;
+			+ 1.5 / ppm_grid;
 	// The cell is large enough that only the 3 x 3 cells around the pixel
 	// can have a stroke that touches it.
 	float cell = reach_m / (1.5 - CELL_JITTER);
 	vec2 base = floor((a_pix + shift) / cell);
 	float clip = mix(1.2, 0.15, edge_respect) / max(1.0 - paint_over, 0.01);
 
+	// The same for all the strokes of the layer (in pixels).
+	float w = sm * ppm; // Stroke width.
+	float len = w * stroke_length;
+	float rag_max = quality > 0 ? 0.125 * w : 0.0;
+	float half_len_max = 0.5 * len * (1.0 + 0.2 * stroke_jitter);
+	float half_w_max = 0.5 * w * (1.0 + 0.2 * stroke_jitter);
+	float reach_px = half_len_max + 0.125 * w + 1.0;
+	float reach_px2 = reach_px * reach_px;
+	vec2 to_pix = vec2(ppm, -ppm); // Anchor offset -> screen offset.
+	float lod_stroke = log2(max(w * 0.2, 1.0));
+	// Fast mode: the density at this pixel is known, so strokes that cannot
+	// exist here are skipped before any other work.
+	float density_fast = mix(density_flat, density_detail, pix_detail);
+	float r_max = fast ? min(density_fast + 0.08, density_detail) : density_detail;
+
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
 			vec2 id = base + vec2(float(i), float(j));
 			vec4 r1 = hash42(id + seed);
-			float r_fade = hash12(id + seed + vec2(77.7, 13.1));
-			// Skip strokes that do not exist before any other work.
-			if (r1.z >= density_detail || r_fade >= weight) {
+			// Skip strokes that do not exist, before any other work.
+			if (r1.z >= r_max) {
 				continue;
 			}
 			vec2 center_a = (id + 0.5 + (r1.xy - 0.5) * 2.0 * CELL_JITTER * stroke_jitter) * cell - shift;
-			vec2 center;
-			float w; // Stroke width on screen (pixels).
-			if (fast) {
-				center = pix0 + jac * (center_a - a_pix);
-				w = sm * ppm_pix;
-			} else {
-				float depth_c;
-				center = anchor_to_pix(center_a, res, depth_c);
-				w = sm * ppm_at(depth_c, res);
-			}
-			float len = w * stroke_length;
+			vec2 d = (a_pix - center_a) * to_pix; // From the stroke centre to this pixel.
 			// Skip strokes that cannot touch this pixel, before any texture read.
-			if (distance(pix, center) > 0.5 * len * (1.0 + 0.2 * stroke_jitter) + 0.125 * w + 1.0) {
+			if (dot(d, d) > reach_px2) {
 				continue;
 			}
-			vec4 r2 = hash42(id + seed + vec2(19.19, 7.31));
-			vec4 r3 = hash42(id + seed + vec2(3.71, 41.3));
+			vec2 center = pix - d;
 
 			vec2 dir;
-			float detail;
+			float density_alpha = 1.0;
 			if (fast) {
 				dir = dir_pix;
-				detail = pix_detail;
+				// Small strokes: the stroke fades softly with the density at
+				// this pixel (a hard test would cut the stroke).
+				if (density_fast < 1.0) {
+					density_alpha = smoothstep(-0.08, 0.08, density_fast - r1.z);
+				}
 			} else {
 				// The direction comes from a blurred image (stable).
 				float lod = log2(max(w * 0.5, 1.0));
@@ -441,35 +384,33 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 				vec3 c0 = screen_at(center, px, lod);
 				vec3 gx = screen_at(center + vec2(step_px, 0.0), px, lod) - c0;
 				vec3 gy = screen_at(center + vec2(0.0, step_px), px, lod) - c0;
-				detail = smoothstep(0.05, 0.22, length(gx) + length(gy));
+				float detail = smoothstep(0.05, 0.22, length(gx) + length(gy));
+				// Small strokes: few in flat areas, many where there is detail.
+				if (r1.z >= mix(density_flat, density_detail, detail)) {
+					continue;
+				}
 				dir = stroke_dir(flow2, gx, gy);
 			}
 
-			// Small strokes: few in flat areas, many where there is detail.
-			// In fast mode "detail" is the detail at this pixel, so the
-			// stroke fades softly (a hard test would cut the stroke).
-			float density = mix(density_flat, density_detail, detail);
-			float density_alpha = 1.0;
-			if (density < 1.0) {
-				if (fast) {
-					density_alpha = smoothstep(-0.08, 0.08, density - r1.z);
-					if (density_alpha <= 0.0) {
-						continue;
-					}
-				} else if (r1.z >= density) {
-					continue;
-				}
-			}
-
 			float ang = (r1.w - 0.5) * 2.0 * angle_jitter;
-			dir = vec2(dir.x * cos(ang) - dir.y * sin(ang), dir.x * sin(ang) + dir.y * cos(ang));
-			if (r2.x < 0.5) {
-				dir = -dir; // The thick start of the stroke is on a random side.
-			}
+			float ca = cos(ang);
+			float sa = sin(ang);
+			dir = vec2(dir.x * ca - dir.y * sa, dir.x * sa + dir.y * ca);
 			vec2 perp = vec2(-dir.y, dir.x);
-			vec2 d = pix - center;
 			float u = dot(d, dir);
 			float v = dot(d, perp);
+			// Skip strokes when the pixel is out of their box, before the
+			// other hashes. The random flip below does not change |u| and |v|.
+			if (abs(u) > half_len_max + rag_max + 0.75 || abs(v) > half_w_max + rag_max + 0.75) {
+				continue;
+			}
+			vec4 r2 = hash42(id + seed + vec2(19.19, 7.31));
+			vec4 r3 = hash42(id + seed + vec2(3.71, 41.3));
+			if (r2.x < 0.5) {
+				// The thick start of the stroke is on a random side.
+				u = -u;
+				v = -v;
+			}
 
 			float half_len = 0.5 * len * (1.0 + (r2.y - 0.5) * 0.4 * stroke_jitter);
 			float half_w = 0.5 * w * (1.0 + (r2.z - 0.5) * 0.4 * stroke_jitter);
@@ -487,16 +428,15 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 			// Bristles: lines along the stroke. At the dry end some leave gaps.
 			float bristle = vnoise1(v / w * 4.5 + r3.w * 57.0);
 			float dry = bristles * smoothstep(0.35, 1.0, t01);
-			a *= 1.0 - dry * (1.0 - smoothstep(0.3, 0.55, bristle));
-			// Octave fade: each stroke fades in over a short part of the zoom.
-			if (weight < 0.999) {
-				a *= smoothstep(0.0, 0.08, weight - r_fade);
+			a *= (1.0 - dry * (1.0 - smoothstep(0.3, 0.55, bristle))) * layer_alpha * density_alpha;
+			if (a <= 0.002) {
+				continue;
 			}
 			// The colour of the stroke (from a nearly sharp image: clean colours,
 			// thin things keep theirs). Read only for strokes that touch the pixel.
-			vec3 c_stroke = screen_at(center, px, log2(max(w * 0.2, 1.0)));
+			vec3 c_stroke = screen_at(center, px, lod_stroke);
 			// The stroke does not paint over a very different colour.
-			a *= layer_alpha * density_alpha * (1.0 - smoothstep(clip * 0.5, clip, color_diff(c_stroke, local)));
+			a *= 1.0 - smoothstep(clip * 0.5, clip, color_diff(c_stroke, local));
 			if (a <= 0.002) {
 				continue;
 			}
@@ -527,102 +467,58 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 	}
 }
 
-// Paints one octave: 1 or 2 layers of large strokes (quality), and a layer
-// of small ones with the alpha fine_alpha (skipped when it is 0).
-void paint_octave(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float sm,
-		float weight, vec2 seed, float coarse_alpha, float fine_alpha, vec3 local, vec2 flow2,
-		bool fast, vec2 dir_pix, mat2 jac, vec2 pix0, float ppm_pix, float pix_detail,
-		inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
-	paint_layer(pix, a_pix, px, res, ppm_ref, sm, weight, seed, vec2(0.0),
-			0.0, 1.0, 1.0, coarse_alpha, local, flow2,
-			fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
-	if (quality > 0) {
-		paint_layer(pix, a_pix, px, res, ppm_ref, sm, weight, seed + vec2(113.0, 71.0),
-				vec2(0.5, 0.37) * sm * stroke_length, 0.0, 1.0, 1.0, coarse_alpha, local, flow2,
-				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
-	}
-	if (fine_alpha > 0.0) {
-		paint_layer(pix, a_pix, px, res, ppm_ref, sm * 0.55, weight, seed + vec2(37.0, 191.0), vec2(0.0),
-				1.0, fine_strokes * 0.25, fine_strokes, fine_alpha, local, flow2,
-				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
-	}
-}
-
 void fragment() {
 	vec2 px = SCREEN_PIXEL_SIZE;
 	vec2 res = 1.0 / px;
 	vec2 pix = SCREEN_UV * res; // This pixel, in pixels.
-	vec3 original = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
 
 	float t = TIME * swirl_speed;
 	float boil = boil_fps > 0.0 ? mod(floor(TIME * boil_fps), 61.0) : 0.0;
 	vec2 seed = vec2(boil * 7.31, boil * 3.17);
 
-	// --- Anchor space and the two octaves ---
-	float depth_p;
-	vec2 a_pix = pix_to_anchor(pix, res, depth_p);
-	float ppm_pix = ppm_at(depth_p, res);
-	float ppm_ref = cam_valid ? ppm_at(ref_depth(), res) : res.y / view_height;
-	// The stroke width (metres) that gives brush_size on screen at the centre.
-	// Screen mode: a fixed size in metres, so the strokes zoom with the image.
-	float s_want = cam_valid ? brush_size * res.y / ppm_ref : brush_size * ref_view_height;
+	// --- Anchor space (see Helpers) ---
+	float ppm = res.y / view_height; // Pixels per metre now.
+	vec2 a_pix = vec2(pix.x - 0.5 * res.x, 0.5 * res.y - pix.y) / ppm + view_origin;
+	// The large stroke width in metres: brush_size on screen at the default zoom.
+	float s_a = brush_size * ref_view_height;
 	// The pixels per metre for the size of the stroke grid cells. It must not
-	// change with the zoom in screen mode, or the grid changes and all the
-	// strokes jump during a zoom. 2x the default view height gives a margin
-	// that is large enough for the zoom-out range.
-	float ppm_grid = cam_valid ? ppm_ref : res.y / (2.0 * ref_view_height);
-	float level = log2(s_want);
-	float s_a = exp2(floor(level));
-	float s_b = s_a * 2.0;
-	// The octave fade: during the fade, both octaves are painted (2x work).
-	// Lower quality: a shorter fade (low: an instant switch).
-	float fade_half = quality == 2 ? 0.15 : (quality == 1 ? 0.05 : 0.0);
-	float weight_b = fade_half > 0.0
-			? smoothstep(0.5 - fade_half, 0.5 + fade_half, fract(level))
-			: step(0.5, fract(level));
-	if (!cam_valid) {
-		// No zoom in screen space: one octave with the exact size.
-		s_a = s_want;
-		weight_b = 0.0;
-	}
-	float weight_a = 1.0 - weight_b;
+	// change with the zoom, or the grid changes and all the strokes jump
+	// during a zoom. 2x the default view height gives a margin that is large
+	// enough for the zoom-out range.
+	float ppm_grid = res.y / (2.0 * ref_view_height);
 
-	float w = max(s_want * ppm_pix, 2.0); // Large stroke width here, in pixels.
+	float w = max(s_a * ppm, 2.0); // Large stroke width here, in pixels.
 	// The "nearly sharp" mip level: 0 at 1080p, 1 at 4K (the same part of the
 	// screen). Not more: Godot blurs the 2D screen mipmaps with a Gaussian, so
 	// level 1 at 1080p already mixes a bright outline into a thin dark body.
 	float lod_fine = log2(max(res.y / 1080.0, 1.0)) + soften;
 
 	// --- Direction and edges at this pixel ---
-	float lod_c = log2(max(w * 0.5, 1.0));
-	float sp = w * 0.6;
 	// The nearly sharp colour of this pixel. Strokes of a very different
 	// colour do not paint here, so thin things (lamp posts, people) stay.
 	vec3 local = screen_at(pix, px, lod_fine);
-	vec3 gx = screen_at(pix + vec2(sp, 0.0), px, lod_c) - screen_at(pix - vec2(sp, 0.0), px, lod_c);
-	vec3 gy = screen_at(pix + vec2(0.0, sp), px, lod_c) - screen_at(pix - vec2(0.0, sp), px, lod_c);
+	// Three blurred reads in a triangle around the pixel (radius sp). They
+	// give the colour change along x and y (least squares; gx and gy are the
+	// change over 2 * sp, like a central difference) and the blurred colour.
+	float lod_c = log2(max(w * 0.5, 1.0));
+	float sp = w * 0.6;
+	vec3 t1 = screen_at(pix + vec2(0.0, sp), px, lod_c);
+	vec3 t2 = screen_at(pix + vec2(-0.866, -0.5) * sp, px, lod_c);
+	vec3 t3 = screen_at(pix + vec2(0.866, -0.5) * sp, px, lod_c);
+	vec3 gx = 1.1547 * (t3 - t2);
+	vec3 gy = 1.3333 * (t1 - 0.5 * (t2 + t3));
+	vec3 blurred = (t1 + t2 + t3) * (1.0 / 3.0);
 	float edge_mag = length(gx) + length(gy);
 	vec2 flow2 = flow2_at(a_pix, t);
 	vec2 dir_p = stroke_dir(flow2, gx * 0.5, gy * 0.5);
 	// Small detail: the sharp colour is far from the blurred colour.
-	float small_detail = smoothstep(0.08, 0.25, color_diff(local, screen_at(pix, px, lod_c)));
+	float small_detail = smoothstep(0.08, 0.25, color_diff(local, blurred));
 	float coarse_alpha = 1.0 - detail_keep * small_detail;
-	// Small strokes only near detail or edges (not on flat ground), and not
-	// in low quality. They fade out softly toward flat ground.
-	float fine_alpha = (fine_strokes > 0.0 && quality > 0)
-			? max(smoothstep(0.02, 0.06, edge_mag), small_detail) : 0.0;
-	// Fast mode (medium, low): the direction of all strokes comes from this
-	// pixel, and the projection is linear near this pixel.
+	// Small strokes only near detail or edges (not on flat ground). They fade
+	// out softly toward flat ground.
+	float fine_alpha = fine_strokes > 0.0 ? max(smoothstep(0.02, 0.06, edge_mag), small_detail) : 0.0;
 	bool fast = quality < 2;
 	float pix_detail = max(smoothstep(0.1, 0.44, edge_mag), small_detail);
-	mat2 jac = mat2(1.0);
-	vec2 pix0 = pix;
-	if (fast) {
-		float dd;
-		pix0 = anchor_to_pix(a_pix, res, dd);
-		jac = mat2((anchor_to_pix(a_pix + vec2(0.05, 0.0), res, dd) - pix0) / 0.05,
-				(anchor_to_pix(a_pix + vec2(0.0, 0.05), res, dd) - pix0) / 0.05);
-	}
 
 	// --- 1. Underpainting: smear along the stroke direction ---
 	// Colour weights fall off with the colour difference, so the smear
@@ -632,10 +528,7 @@ void fragment() {
 	float edge_stop = 12.0 * (1.0 - smear_cross_edges);
 	float len_u = w * stroke_length * 0.5 * underpaint_smear;
 	vec2 sa = vec2(1.0 / (s_a * 0.3));
-	vec2 sb = vec2(1.0 / (s_b * 0.3));
-	// The second octave only when it is visible (it is 0 most of the time).
-	bool two = weight_b > 0.0;
-	float streak = two ? mix(vnoise2(a_pix * sa), vnoise2(a_pix * sb), weight_b) : vnoise2(a_pix * sa);
+	float streak = vnoise2(a_pix * sa);
 	// Samples on each side: high 3, medium 2, low 1.
 	int steps = quality + 1;
 	for (int k = 1; k <= steps; k++) {
@@ -648,10 +541,8 @@ void fragment() {
 		float wb = kw * exp(-dot(cb - local, cb - local) * edge_stop);
 		under += ca * wa + cb * wb;
 		wsum += wa + wb;
-		vec2 off_a = vec2(off.x, -off.y) / ppm_pix;
-		float s_oct_a = vnoise2((a_pix + off_a) * sa) + vnoise2((a_pix - off_a) * sa);
-		streak += !two ? s_oct_a : mix(s_oct_a,
-				vnoise2((a_pix + off_a) * sb) + vnoise2((a_pix - off_a) * sb), weight_b);
+		vec2 off_a = vec2(off.x, -off.y) / ppm;
+		streak += vnoise2((a_pix + off_a) * sa) + vnoise2((a_pix - off_a) * sa);
 	}
 	under /= wsum;
 	// Lines along the smear. The average of fewer samples has more contrast,
@@ -661,9 +552,9 @@ void fragment() {
 	float under_h = 0.25 + 0.35 * streak;
 
 	// --- The painted layer under everything (wash) ---
-	// Large swirls of two mood colours, on the world, with the streaks of
-	// the smear. It colours the underpainting (between the strokes), and a
-	// little of everything at the end.
+	// Large swirls of two mood colours, with the streaks of the smear. It
+	// colours the underpainting (between the strokes), and a little of
+	// everything at the end.
 	vec3 wash = vec3(0.0);
 	if (backdrop_amount > 0.0) {
 		vec2 wp = a_pix / (swirl_size * 1.3);
@@ -681,14 +572,21 @@ void fragment() {
 	vec2 top_ph = vec2(-1.0, 0.0);
 	vec4 sec_c = vec4(0.0);
 	vec2 sec_ph = vec2(-1.0, 0.0);
-	if (weight_a > 0.0) {
-		paint_octave(pix, a_pix, px, res, ppm_grid, s_a, weight_a, seed, coarse_alpha, fine_alpha,
-				local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
+	// Large strokes (all qualities).
+	paint_layer(pix, a_pix, px, ppm, ppm_grid, s_a, seed, vec2(0.0),
+			0.0, 1.0, 1.0, coarse_alpha, local, flow2,
+			fast, dir_p, pix_detail, top_c, top_ph, sec_c, sec_ph);
+	// A second layer of large strokes, shifted (medium and high).
+	if (quality > 0) {
+		paint_layer(pix, a_pix, px, ppm, ppm_grid, s_a, seed + vec2(113.0, 71.0),
+				vec2(0.5, 0.37) * s_a * stroke_length, 0.0, 1.0, 1.0, coarse_alpha, local, flow2,
+				fast, dir_p, pix_detail, top_c, top_ph, sec_c, sec_ph);
 	}
-	if (weight_b > 0.0) {
-		paint_octave(pix, a_pix, px, res, ppm_grid, s_b, weight_b, seed + vec2(503.0, 307.0), coarse_alpha,
-				fine_alpha, local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail,
-				top_c, top_ph, sec_c, sec_ph);
+	// Small strokes, only near detail and edges (all qualities).
+	if (fine_alpha > 0.0) {
+		paint_layer(pix, a_pix, px, ppm, ppm_grid, s_a * 0.55, seed + vec2(37.0, 191.0), vec2(0.0),
+				1.0, fine_strokes * 0.25, fine_strokes, fine_alpha, local, flow2,
+				fast, dir_p, pix_detail, top_c, top_ph, sec_c, sec_ph);
 	}
 
 	vec3 col = mix(under, sec_c.rgb, sec_c.a);
@@ -719,18 +617,14 @@ void fragment() {
 	vec3 tone = mix(shadow_color, light_color, smoothstep(0.15, 0.75, l));
 	col = mix(col, soft_light(col, tone), complement);
 
-	// --- Light on the paint relief, and the canvas (on the world too) ---
-	float grain = canvas_at(a_pix, s_a * 0.25);
-	if (two) {
-		grain = mix(grain, canvas_at(a_pix, s_b * 0.25), weight_b);
-	}
-	height += canvas_grain * 0.04 * grain;
-	// Height change over half a stroke width, so the relief has the same
-	// look at all resolutions. Screen mode: the stroke width at the default
-	// zoom, so the relief does not get stronger when the camera zooms in.
+	// --- Light on the paint relief, and the canvas ---
+	height += canvas_grain * 0.04 * canvas_at(a_pix, s_a * 0.25);
+	// Height change over half a stroke width at the default zoom, so the
+	// relief has the same look at all resolutions, and it does not get
+	// stronger when the camera zooms in.
 	// Fine derivatives (one value for each pixel): the coarse ones are one
 	// value for each 2 x 2 pixel block, which made a pattern of small stripes.
-	float w_relief = cam_valid ? w : max(brush_size * res.y, 2.0);
+	float w_relief = max(brush_size * res.y, 2.0);
 	vec2 slope = vec2(dFdxFine(height), dFdyFine(height)) * w_relief * 0.5;
 	slope *= min(1.0, 1.2 / max(length(slope), 1e-4)); // No spikes at stroke borders.
 	slope *= impasto;
@@ -741,15 +635,15 @@ void fragment() {
 	// A narrow range and no specular highlight: wide light changes between
 	// neighbour pixels flicker (see impasto).
 	float diffuse = clamp(1.0 - dot(slope, ldir.xy) / ldir.z, 0.8, 1.2);
-	col = col * diffuse;
-	// Canvas colour: a little lighter and darker in the weave.
+	col = clamp(col * diffuse, 0.0, 1.0);
+	// Canvas colour: a little lighter and darker in the weave (not in low).
 	if (quality > 0) {
-		float tint = vnoise2(a_pix / (s_a * 0.36));
-		if (two) {
-			tint = mix(tint, vnoise2(a_pix / (s_b * 0.36)), weight_b);
-		}
-		col *= 1.0 + canvas_grain * 0.08 * (tint - 0.5);
+		col = clamp(col * (1.0 + canvas_grain * 0.08 * (vnoise2(a_pix / (s_a * 0.36)) - 0.5)), 0.0, 1.0);
 	}
 
-	COLOR = vec4(mix(original, clamp(col, 0.0, 1.0), intensity), COLOR.a);
+	// The original image is read only during a mood fade.
+	if (intensity < 1.0) {
+		col = mix(textureLod(screen_tex, SCREEN_UV, 0.0).rgb, col, intensity);
+	}
+	COLOR = vec4(col, COLOR.a);
 }

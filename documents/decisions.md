@@ -231,7 +231,7 @@ Only the debug panel shows them. The player reads the world.
 **Status:** In code (2026-12-03).
 - The painterly strokes are a 2D painting over the 3D image. The stroke grid and the swirls stay still on the screen, and the image moves under them. The stroke size on screen is the same at every zoom.
 - Reason: the strokes on the ground were not well aligned, and walls and other tall things moved in an odd way when the camera moved. The screen look is also the art direction that we want: a good painting with clear edges.
-- The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off.
+- The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off. (Removed on 2026-12-04, see D39.)
 - For clearer edges, all moods have `edge_respect` 0.8 and `detail_keep` 0.9 (storm 0.7 and 0.85).
 - 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
 - The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
@@ -271,6 +271,26 @@ Only the debug panel shows them. The player reads the world.
 - Reason: every character layer had a cost or a visible limit (D35 to D37). The look of `bcef9be` is a good compromise for the prototype.
 - The blob shadows, the `dynamic_paint` group and the render layer 20 rule are gone. Layer 20 is free again.
 - Later (final version): pre-rendered backgrounds with passes (albedo, normal, depth), as in Pillars of Eternity and Disco Elysium. The depth pass gives per-pixel occlusion of 3D characters. Not planned yet.
+
+### D39. A faster painterly shader, and low quality is the default
+**Status:** In code (2026-12-04).
+- Problem: the painterly filter took about 80% of the GPU time of a frame (12 to 14 ms of 15 ms at 1080p, high quality, RTX 5060 Ti).
+- The camera is orthographic and never turns, and the strokes live on the view plane (D34). So the shader now has only this case:
+  - The mode "strokes on the ground" (`anchor_to_world`, the two stroke octaves and their fade during a zoom) is removed from `painterly.gdshader` and `painterly_camera.gd`. It is in the Git history (commit `ca888cd`).
+  - The `cam_*` uniforms are removed. The mood `.tres` files lost the line `cam_valid = false`.
+- Fewer texture reads: 3 blurred reads in a triangle give the edges, the direction and the blurred colour (before: 5). The original image is read only during a mood fade.
+- The stroke loop does the cheap tests first. A stroke is skipped when the pixel is out of its box, before the other hashes. The direction of a pixel has no `atan`, `cos` or `sin`.
+- Low quality now has the small strokes near detail. Low is the default (`quality` in `painterly_camera.gd`).
+- GPU time of the filter (graphics demo, 1080p, RTX 5060 Ti, the 5 moods, ms):
+
+| Quality | Before | After |
+| --- | --- | --- |
+| Low | 2.7 to 3.7 (no small strokes) | 3.2 to 3.8 (with small strokes) |
+| Medium | 9.5 to 11.5 | 6.0 to 7.0 |
+| High | 11.4 to 14.1 | 7.4 to 8.7 |
+
+- Tested and rejected (no gain or slower): reading the stroke colours after the loop, a test of each cell before its hash, a cheaper 1D hash, painting the strokes before the smear. The GPU seems limited by registers more than by arithmetic or texture reads.
+- In fast mode (low and medium), the small strokes bend along the flow of the pixel, so some look curled. High gives straight small strokes.
 
 ---
 
