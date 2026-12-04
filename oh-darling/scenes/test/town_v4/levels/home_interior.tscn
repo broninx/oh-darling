@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
+[ext_resource type="PackedScene" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
+
+[node name="HomeLevel" type="Node3D" unique_id=2135525362]
+
+[node name="HomeGround" parent="." unique_id=771176704 instance=ExtResource("m_HomeGround")]
+
+[node name="HomeFirst" parent="." unique_id=771176705 instance=ExtResource("m_HomeFirst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
+
+[node name="Lights" type="Node3D" parent="." unique_id=1812222905]
+
+[node name="HomeInterior" type="Node3D" parent="Lights" unique_id=1603303291]
+
+[node name="Hall" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1889976234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.8, 2.3, 3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+
+[node name="Living" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1482900282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.6, 2.4, -1.2)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 6.0
+
+[node name="FloorLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=533797838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.2, 1.5, -2.9)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+omni_range = 4.0
+
+[node name="Kitchen" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1114846985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.3, 2.4, -0.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 6.0
+
+[node name="WC" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1322565430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 2, 3.9)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.5
+omni_range = 3.5
+
+[node name="Landing" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1745457733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253.5, 2.3, 18.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 4.5
+
+[node name="Bedroom" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=2080237787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257.5, 2.6, 20.5)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 8.0
+
+[node name="BedsideNorth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1832805163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.3, 0.95, 19.75)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 3.0
+
+[node name="BedsideSouth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=211001772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.25, 0.95, 22)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.4
+omni_range = 3.0
+
+[node name="DeskLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=429502533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.85, 1.1, 16.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.4
+omni_range = 3.0
+
+[node name="ReadingLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=142582141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.75, 1.5, 23.25)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 3.5
+
+[node name="Bath" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1759995525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253, 2.2, 23.2)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.6
+omni_range = 4.0
+
+[node name="Doors" type="Node3D" parent="." unique_id=1914809502]
+
+[node name="HomeExit" parent="Doors" unique_id=1407997743 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.65, 0, 4.9)
+destination = Vector3(-4.45, 0.4, 23.08)
+destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+
+[node name="HomeStairsUp" parent="Doors" unique_id=1719839214 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 0.8)
+destination = Vector3(253.5, 0.1, 17.2)
+
+[node name="HomeStairsDown" parent="Doors" unique_id=337098266 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252.1, 0, 17.25)
+destination = Vector3(153.1, 0.1, 1.7)

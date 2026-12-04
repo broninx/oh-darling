@@ -215,6 +215,14 @@ Only the debug panel shows them. The player reads the world.
 
 ---
 
+### D41. The player uses the MC model and its own animations
+**Status:** In code (2026-12-04). This changes the player part of D30. The NPCs still use the UAL mannequin.
+- `player.tscn` instances `art/models/characters/mc/mc.glb` (a Quaternius Ultimate Animated Character, edited) at scale 0.387, so the body is 1.80 m.
+- The player tree is `locomotion_mc.tres`: `Man_Idle` at 0, `Man_Walk` at 1.35 m/s (timeline 1.25 s), `Man_Jog` at 4.0 m/s (timeline 1.35 s). The timelines were measured from the planted foot, so the feet do not slide. `locomotion.tres` stays for the NPCs.
+- The GLB has 13 animations: the 12 `Man_*` of the Quaternius pack and `Man_Jog`. `Man_Run` was too fast for a jog, so `Man_Jog` is the UAL `Jog_Fwd_Loop` retargeted in Blender to the MC rig (script `jog_bake2.py`, kept next to `oh_darling_character_mc_game.blend`). Its legs are FK: the leg IK has influence 0 in `Man_Jog` and 1 in the other actions (a key in each).
+- The hair is parented to the `Head` bone, so Godot puts it under a `BoneAttachment3D`.
+- Export from Blender with Animation mode "Actions". The first export of this model had all animations empty (only the rest pose). Check that an export has moving bone channels before you use it.
+
 ## 5. Time, save and debug
 
 ### D18. The clock moves only in dialogues
@@ -276,7 +284,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The README has a "Prototype" column in the task list.
 
 ### D24. One town scene, no level loading
-**Status:** Check
+**Status:** Replaced by D42 (2026-12-04)
 - All places are in `scenes/world/town.tscn`. Each place is a sub-scene with its own file, so each person edits only their place. Only the T08 owner edits `town.tscn`.
 - Open map: the player walks between the places. There are no doors (Q8, chosen on 2026-11-25).
 - Reason: level loading needs a `Main` scene, spawn points, a new game state, and the level in the save. The prototype does not need this.
@@ -293,6 +301,17 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 **Status:** Check
 - Put each NPC where it is on day 1. If an NPC moves during the day, put one instance in each place. A `ConditionGate` with hours shows the correct one.
 - T07 (`NpcData`, `ScheduleEntry`, `ScheduleComponent`, `go_to_spot()`) waits until after the prototype. D14 stays for later.
+
+### D42. The town and each interior are separate levels. A door loads the level.
+**Status:** In code (2026-12-04). This replaces D24.
+- Problem: town v4 had all interiors in one scene (far from the town), so all 115 lamps and all meshes were in the tree at the same time.
+- The main scene `scenes/test/town_v4/town_v4.tscn` (the `run/main_scene`) keeps only what stays: the sun, `WorldEnvironment`, the player (MC, D41), the mood and distortion filters, the `EnvironmentController`, and a `LevelLoader`.
+- The levels are in `scenes/test/town_v4/levels/`: `town_exterior.tscn`, `home_interior.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn` (4 floors and the archive). Each level has its models, its `Lights` and its `Doors`. The interiors keep their old world positions, so the door destinations did not change.
+- `LevelLoader` (`scenes/components/level_loader/`) holds one level as its child. A door with `destination_scene` calls `change_level(path, spawn)` through the group `level_loader`. A door without it (stairs, floors in the same building) only moves the player. After a change, the loader loads in the background the levels that the doors lead to, so the next door does not stop the game.
+- The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
+- Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
+- The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
+- An instant change, no fade (a fade can come later). The game state does not change, and the save does not store the level (the prototype does not save, D25).
 
 ---
 
