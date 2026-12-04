@@ -5,9 +5,10 @@
 #    Under the world there is a flat canvas with brush strokes in two mood
 #    colours. Two ways to show it (mode):
 #      A, BACKDROP : where there is no geometry (the void around the rooms),
-#                    the flat, dark 2D canvas shows. Its edge is the clean
-#                    edge of the geometry (backdrop.gdshader on a full-screen
-#                    quad at the far plane).
+#                    the flat, dark 2D canvas shows. Its edge is ragged:
+#                    small brush strokes of the canvas go over the edge of
+#                    the world, and they are fixed in the world
+#                    (backdrop.gdshader on a full-screen quad).
 #      B, WASH     : a wash of the same colours is under the brush strokes
 #                    (the backdrop_* uniforms of the painterly materials). It
 #                    shows most between the strokes.

@@ -258,7 +258,7 @@ Only the debug panel shows them. The player reads the world.
 | --- | --- | --- |
 | `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
 | `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
-| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a clean edge, see D41), and a wash under the strokes (off). | `palettes` and `strengths` in the node |
+| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a ragged edge of brush strokes that is fixed in the world, see D41), and a wash under the strokes (off). | `palettes` and `strengths` in the node |
 | `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
 
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
@@ -370,6 +370,13 @@ Only the debug panel shows them. The player reads the world.
 
   - Town square (no void): 3.0 ms, no change.
   - Cost: in bright and storm the bake is off, so the canvas is live. An interior is 1.0 to 1.5 ms slower there than without the backdrop.
+  - **The ragged edge is back, and it is fixed in the world (2026-12-04, later the same day).** Franco asked for it: the clean edge was too hard.
+    - On the world, the canvas shader draws two layers of small strokes (`edge_stroke_width` 0.24 m, about the size of the painterly strokes). A stroke shows only if its centre is in the void (one depth read at the centre). So each stroke is there as a whole or not at all, and the edge looks like the end of the paint.
+    - The strokes live on the view plane in metres, like the canvas. They do not move when the camera moves, and the bake keeps them in the tiles. Baked and live images differ by about 1.1 of 255, as before.
+    - The quad has the depth test off again and reads the depth texture: 1 read for the pixel, 6 reads on a circle as a cheap test, then 1 read for each stroke near the pixel. No screen texture.
+    - `edge_amount` (0.7) in the group `look` is the part of the strokes that go over the edge. 0 gives the clean edge.
+    - Cost (1080p, GTX 1070 Ti, ms): home, bake: clear 3.3 to 3.6 (was 3.2), overcast 3.8, fog 4.2. Home, bright and storm: 6.2 to 6.4, no change. Town square: bake 3.2 (was 2.8 in the same test), bright and storm about 0.4 more.
+    - Limits: the strokes also go over a character that stands in front of the edge (up to about 0.4 m). In the live filter, a stroke with its centre out of the screen does not show, so a stroke can appear in a thin band at the screen border when the camera moves. The tiles do not have this limit.
 - Known limits:
   - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
   - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.

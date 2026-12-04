@@ -4,13 +4,22 @@
 //  TASK
 //    Where there is no geometry (the void around the rooms, the sky), show a
 //    flat, dark 2D canvas with brush strokes in two mood colours. The edge
-//    between the world and the canvas is the clean edge of the geometry. The
-//    painterly filter then paints over all of it.
+//    between the world and the canvas is ragged: whole brush strokes of the
+//    canvas go a little over the edge of the world. The strokes are fixed in
+//    the world, so the edge does not move. The painterly filter then paints
+//    over all of it.
 //
 //  HOW IT WORKS
-//    - A full-screen quad at the far plane (painted_backdrop.gd makes it).
-//      The depth test hides it behind all geometry, so it shows only where
-//      nothing is. It does not read the depth texture or the screen texture.
+//    - A full-screen quad (painted_backdrop.gd makes it). It reads the depth
+//      texture: depth 0 (reversed Z) = nothing there, the void.
+//    - In the void: the full canvas.
+//    - On the world: two layers of smaller strokes (edge_stroke_width, about
+//      the size of the strokes of the painterly filter). A stroke shows only
+//      if its centre is in the void (one depth read at the centre of each
+//      stroke near the pixel). So a stroke is there as a whole, or not at
+//      all. "edge_amount" is the part of the strokes that can do this.
+//      A cheap test comes first (6 depth reads on a circle), because most
+//      pixels of the world are far from the void.
 //    - The canvas is FLAT (no perspective): it is a 2D plane that moves with
 //      the image, so the painterly strokes do not slide on it.
 //      Orthographic camera: the canvas is the view plane of the camera, in
@@ -29,12 +38,21 @@
 //  RULES
 //    - Only painted_backdrop.gd sets the colours and the strength.
 //    - It does not change the sky, so the light of the world does not change.
-//    - No soft or ragged edge. The first version had one (24 depth reads for
-//      each pixel, and strokes that came and went at the room corners). It
-//      was removed on 2026-12-04: it moved in a strange way and it was slow.
+//    - The edge must stay fixed in the world. The first version had a soft
+//      edge from 24 depth reads around each pixel, in screen space: strokes
+//      came and went at the room corners when the camera moved, and it was
+//      slow. Do not bring that back.
+//    - A stroke with its centre out of the screen does not go over the world.
+//      So in a band at the screen border (about 0.4 m) a stroke can appear
+//      when the camera moves. The paint bake does not have this limit: its
+//      tiles have a margin.
+//    - The strokes also go over a character that is in front of the edge.
 // ==============================================================================
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+render_mode unshaded, blend_mix, depth_test_disabled, depth_draw_never, cull_disabled,
+		fog_disabled, shadows_disabled;
+
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 
 // Set by painted_backdrop.gd.
 uniform vec3 color_a : source_color = vec3(1.0, 0.8, 0.3);
@@ -60,6 +78,11 @@ uniform float swirl_size : hint_range(1.0, 40.0) = 6.0;
 uniform float band_size : hint_range(1.0, 60.0) = 9.0;
 // Each stroke gets a slightly different value.
 uniform float color_jitter : hint_range(0.0, 0.5) = 0.18;
+// The ragged edge: the part of the edge strokes that go over the edge of
+// the world. 0 = the clean edge of the geometry.
+uniform float edge_amount : hint_range(0.0, 1.0) = 0.7;
+// The width of a stroke of the ragged edge (metres).
+uniform float edge_stroke_width : hint_range(0.05, 1.0) = 0.24;
 group_uniforms;
 
 // The canvas was made with Forward Plus. The Compatibility renderer (D40)
@@ -167,9 +190,23 @@ float band(vec2 b) {
 	return smoothstep(0.3, 0.7, n);
 }
 
+// True if there is no geometry at the canvas point c (the void). "uv" is the
+// screen position of the canvas point b. A point out of the screen: false.
+bool void_at(vec2 c, vec2 b, vec2 uv, vec2 m_to_uv) {
+	vec2 suv = uv + (c - b) * m_to_uv;
+	if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) {
+		return false;
+	}
+	return textureLod(depth_tex, suv, 0.0).r <= 0.0;
+}
+
 // One layer of strokes. Keeps the stroke with the highest priority:
 // top = (centre of the stroke, its random value, its alpha).
-void stroke_layer(vec2 b, float w, float aa, vec2 seed, inout vec4 top, inout float top_p) {
+// on_world: the pixel is on the world. Then only the strokes of the ragged
+// edge count: a part of the strokes (edge_amount) with their centre in the
+// void.
+void stroke_layer(vec2 b, float w, float aa, vec2 seed, bool on_world, vec2 uv, vec2 m_to_uv,
+		inout vec4 top, inout float top_p) {
 	float len = w * stroke_length;
 	float cell = len * 0.55;
 	float reach = 0.5 * len + aa;
@@ -183,6 +220,9 @@ void stroke_layer(vec2 b, float w, float aa, vec2 seed, inout vec4 top, inout fl
 			// The cheap tests come first: a stroke under the one we have, or a
 			// stroke that is too far away (a stroke is never longer than "reach").
 			if (r.w <= top_p || dot(d, d) > reach * reach) {
+				continue;
+			}
+			if (on_world && (fract(r.w * 13.7 + r.z * 5.3) >= edge_amount || !void_at(c, b, uv, m_to_uv))) {
 				continue;
 			}
 			vec2 dir = swirl_dir(c);
@@ -211,8 +251,7 @@ int bake_layer(vec2 tile) {
 }
 
 void vertex() {
-	// The far plane (reversed Z: 0 is far). All geometry is in front of it.
-	POSITION = vec4(VERTEX.xy, 0.0, 1.0);
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
 }
 
 void fragment() {
@@ -239,6 +278,23 @@ void fragment() {
 	}
 	vec2 b = centre + vec2((uv.x - 0.5) * aspect, 0.5 - uv.y) * screen_m;
 	float aa = screen_m / VIEWPORT_SIZE.y;
+	// From metres of the canvas to screen UV.
+	vec2 m_to_uv = vec2(1.0 / (aspect * screen_m), -1.0 / screen_m);
+	bool on_world = textureLod(depth_tex, uv, 0.0).r > 0.0;
+	if (on_world) {
+		// Most pixels of the world are far from the void. A cheap test first:
+		// 6 depth reads on a circle as large as the longest edge stroke. If
+		// none is in the void, no stroke comes here.
+		float reach = 0.5 * edge_stroke_width * stroke_length;
+		bool near_void = false;
+		for (int k = 0; k < 6 && !near_void; k++) {
+			float ang = float(k) * 1.0472;
+			near_void = void_at(b + vec2(cos(ang), sin(ang)) * reach, b, uv, m_to_uv);
+		}
+		if (!near_void || edge_amount <= 0.0) {
+			discard;
+		}
+	}
 
 	// --- With the paint bake: is the pixel under a baked tile? ---
 	bool baked = false;
@@ -266,20 +322,34 @@ void fragment() {
 
 	vec3 col_a = to_linear(color_a);
 	vec3 col_b = to_linear(color_b);
-	vec3 paint;
+	vec3 paint = vec3(0.0);
+	float alpha = 1.0;
+	if (baked && on_world) {
+		discard;
+	}
 	if (baked) {
 		// The painterly filter shows the tile here and does not read this
 		// pixel. So: the mean colour of the canvas, without the stroke maths.
 		paint = 0.46 * (col_a + col_b);
 	} else {
 		// --- The canvas ---
-		vec3 under = mix(col_a, col_b, band(b));
 		vec4 top = vec4(0.0);
 		float top_p = -1.0;
-		stroke_layer(b, stroke_width, aa, vec2(0.0), top, top_p);
-		stroke_layer(b + vec2(0.37, 0.61) * stroke_width * stroke_length, stroke_width * 0.8, aa,
-				vec2(31.7, 17.3), top, top_p);
-		paint = under * 0.85;
+		// The strokes of the ragged edge are smaller than the strokes of the canvas.
+		float w = on_world ? edge_stroke_width : stroke_width;
+		stroke_layer(b, w, aa, vec2(0.0), on_world, uv, m_to_uv, top, top_p);
+		stroke_layer(b + vec2(0.37, 0.61) * w * stroke_length, w * 0.8, aa,
+				vec2(31.7, 17.3), on_world, uv, m_to_uv, top, top_p);
+		if (on_world) {
+			// The ragged edge: only the stroke shows, the world is around it.
+			if (top.w <= 0.0) {
+				discard;
+			}
+			alpha = top.w;
+			top.w = 1.0;
+		} else {
+			paint = mix(col_a, col_b, band(b)) * 0.85;
+		}
 		if (top.w > 0.0) {
 			// The colour of the stroke on top: the colour area at its centre.
 			vec3 col = mix(col_a, col_b, band(top.xy)) * (1.0 + (top.z - 0.5) * 2.0 * color_jitter);
@@ -292,6 +362,7 @@ void fragment() {
 	canvas = compat_black + compat_gain * canvas / (1.0 + canvas / compat_knee);
 #endif
 	ALBEDO = canvas;
-	// Alpha is written so the quad is drawn after the sky (transparent pass).
-	ALPHA = 1.0;
+	// Alpha is always written, so the quad is drawn after the sky and the
+	// world (transparent pass).
+	ALPHA = alpha;
 }
