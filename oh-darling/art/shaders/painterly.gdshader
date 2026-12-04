@@ -157,15 +157,6 @@ uniform float outline_threshold : hint_range(0.02, 1.0) = 0.25;
 uniform vec3 outline_color : source_color = vec3(0.06, 0.07, 0.16);
 group_uniforms;
 
-// The painted layer under everything (mode B, "wash"). Set by
-// painted_backdrop.gd from the mood. Do not set them by hand.
-group_uniforms backdrop;
-// 0 = no wash. It is strongest between the strokes.
-uniform float backdrop_amount : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 backdrop_a : source_color = vec3(1.0, 0.8, 0.3);
-uniform vec3 backdrop_b : source_color = vec3(0.3, 0.5, 1.0);
-group_uniforms;
-
 group_uniforms motion;
 // The strokes change this many times per second (hand-drawn "boil"). 0 = still.
 uniform float boil_fps : hint_range(0.0, 12.0) = 0.0;
@@ -623,22 +614,6 @@ void fragment() {
 	streak = clamp((streak / n_streak - 0.5) * 2.5 * sqrt(n_streak / 7.0) + 0.5, 0.0, 1.0);
 	float under_h = 0.25 + 0.35 * streak;
 
-	// --- The painted layer under everything (wash) ---
-	// Large swirls of two mood colours, with the streaks of the smear. It
-	// colours the underpainting (between the strokes), and a little of
-	// everything at the end.
-	vec3 wash = vec3(0.0);
-	if (backdrop_amount > 0.0) {
-		vec2 wp = a_pix / (swirl_size * 1.3);
-		float band = 0.65 * vnoise2(wp) + 0.35 * vnoise2(wp * 2.1 + 4.7);
-		wash = mix(backdrop_a, backdrop_b, smoothstep(0.35, 0.65, band + (streak - 0.5) * 0.35));
-		float l_under = luma(under);
-		// "Colour" blend: the hue of the wash with the light of the image,
-		// so it also shows in dark rooms (soft light alone does not).
-		vec3 tinted = wash * min(l_under / max(luma(wash), 0.05), 2.0);
-		under = mix(under, mix(soft_light(under, wash), tinted, 0.5), backdrop_amount);
-	}
-
 	// --- 2. Strokes ---
 	vec4 top_c = vec4(0.0);
 	vec2 top_ph = vec2(-1.0, 0.0);
@@ -665,9 +640,6 @@ void fragment() {
 	float height = mix(under_h, sec_ph.y, sec_c.a);
 	col = mix(col, top_c.rgb, top_c.a);
 	height = mix(height, top_ph.y, top_c.a);
-	if (backdrop_amount > 0.0) {
-		col = mix(col, soft_light(clamp(col, 0.0, 1.0), wash), backdrop_amount * 0.35);
-	}
 
 	// --- 3. Outlines, broken like a brush line ---
 	float line = smoothstep(outline_threshold, outline_threshold * 2.5, edge_mag) * outline;

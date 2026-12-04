@@ -14,7 +14,7 @@
 #    Open graphics_demo.tscn and press F6 (Run Current Scene).
 #      Right arrow : next stop        Left arrow : previous stop
 #      P           : pause / resume the automatic tour
-#      B           : painted backdrop: A + B, only A (canvas), only B (wash), off
+#      B           : painted backdrop: on, off
 #    The mouse still moves the camera, like in the game. F1 shows the debug
 #    panel. Add a stop: add a Dictionary to _stops (keys below).
 #
@@ -200,10 +200,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_status()
 		KEY_B:
 			if _backdrop != null:
-				# A + B -> A -> B -> off (the enum is OFF 0, BACKDROP 1, WASH 2, BOTH 3).
-				var order: Array[int] = [3, 1, 2, 0]
-				var next: int = order[(order.find(int(_backdrop.get("mode"))) + 1) % order.size()]
-				_backdrop.set("mode", next)
+				# On -> off (the enum is OFF 0, BACKDROP 1).
+				_backdrop.set("mode", 1 - int(_backdrop.get("mode")))
 			_update_status()
 		_:
 			return
@@ -227,7 +225,7 @@ func _go_to(index: int) -> void:
 
 
 func _update_status() -> void:
-	var backdrop_names: Array[String] = ["off", "A (canvas)", "B (wash)", "A + B"]
+	var backdrop_names: Array[String] = ["off", "on"]
 	var backdrop: String = "-" if _backdrop == null else backdrop_names[int(_backdrop.get("mode"))]
 	_status.text = "%d / %d   |   Left / Right: stop   P: %s   B: backdrop %s" % [
 			_index + 1, _stops.size(), "resume" if _paused else "pause", backdrop]

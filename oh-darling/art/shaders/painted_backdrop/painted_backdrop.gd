@@ -1,25 +1,22 @@
 # ==============================================================================
-#  PAINTED BACKDROP  (a painted layer under everything)
+#  PAINTED BACKDROP  (a painted canvas in the void)
 # ==============================================================================
 #  TASK
-#    Under the world there is a flat canvas with brush strokes in two mood
-#    colours. Two ways to show it (mode):
-#      A, BACKDROP : where there is no geometry (the void around the rooms),
-#                    the flat, dark 2D canvas shows. Its edge is ragged:
-#                    small brush strokes of the canvas go over the edge of
-#                    the world, and they are fixed in the world
-#                    (backdrop.gdshader on a full-screen quad).
-#      B, WASH     : a wash of the same colours is under the brush strokes
-#                    (the backdrop_* uniforms of the painterly materials). It
-#                    shows most between the strokes.
+#    Where there is no geometry (the void around the rooms), a flat, dark
+#    2D canvas with brush strokes in two mood colours shows. Its edge is
+#    ragged: small brush strokes of the canvas go over the edge of the world,
+#    and they are fixed in the world (backdrop.gdshader on a full-screen
+#    quad). It does not change the look of the world.
 #    The clear mood is calm (low strength). The other moods are stronger.
+#    The first version also had a wash of the same colours under the brush
+#    strokes of the whole screen ("B"). It was removed on 2026-12-04.
 #
 #  SIGNALS IT LISTENS TO
 #    - EmotionManager.mood_changed
 #
 #  HOW TO USE
 #    It is a child of mood_filter.tscn, so every level with the mood filter
-#    has it. "materials" lists the painterly materials of the mood filter.
+#    has it.
 #    Change the colours of a mood in "palettes" (colour A, colour B) and the
 #    strength in "strengths". The look of the canvas (stroke size, how dark
 #    it is) is in the uniforms of backdrop.gdshader.
@@ -37,17 +34,14 @@
 # ==============================================================================
 class_name PaintedBackdrop
 extends Node
-## A painted layer under everything: the flat canvas in the void (A) and a
-## wash under the strokes (B).
+## A flat painted canvas in the void around the world.
 
-enum Mode { OFF, BACKDROP, WASH, BOTH }
+enum Mode { OFF, BACKDROP }
 
-## A = the flat canvas in the void, B = the wash under the strokes.
-@export var mode: Mode = Mode.BOTH:
+## BACKDROP = the flat canvas shows in the void.
+@export var mode: Mode = Mode.BACKDROP:
 	set = set_mode
-## The painterly materials that get the wash (B).
-@export var materials: Array[ShaderMaterial] = []
-## The shader of the flat canvas (A).
+## The shader of the flat canvas.
 @export var backdrop_shader: Shader = preload("res://art/shaders/painted_backdrop/backdrop.gdshader")
 ## Colour A and colour B of each mood.
 @export var palettes: Dictionary[String, PackedColorArray] = {
@@ -59,10 +53,8 @@ enum Mode { OFF, BACKDROP, WASH, BOTH }
 }
 ## How strong the colours are in each mood (0 to 1).
 @export var strengths: Dictionary[String, float] = {
-	"clear": 0.3, "overcast": 0.55, "bright": 0.45, "fog": 0.5, "storm": 0.9,
+	"clear": 0.3, "overcast": 0.55, "bright": 0.55, "fog": 0.5, "storm": 0.9,
 }
-## The wash (B) at strength 1.
-@export_range(0.0, 1.0) var wash_max: float = 0.5
 ## The time of a change of mood.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var change_time: float = 1.5
 
@@ -104,9 +96,9 @@ func set_mode(value: Mode) -> void:
 		_apply_mode()
 
 
-## True if the flat canvas shows in the void (mode A).
+## True if the flat canvas shows in the void.
 func covers_void() -> bool:
-	return mode == Mode.BACKDROP or mode == Mode.BOTH
+	return mode == Mode.BACKDROP
 
 
 ## The material of the flat canvas. Only for paint_bake.gd: it sets the
@@ -147,19 +139,7 @@ func _set_blend_values(values: Array) -> void:
 	_backdrop_material.set_shader_parameter("color_a", values[0])
 	_backdrop_material.set_shader_parameter("color_b", values[1])
 	_backdrop_material.set_shader_parameter("strength", values[2])
-	_apply_wash()
-
-
-func _apply_wash() -> void:
-	var on: bool = mode == Mode.WASH or mode == Mode.BOTH
-	for material: ShaderMaterial in materials:
-		if material == null:
-			continue
-		material.set_shader_parameter("backdrop_a", _now[0])
-		material.set_shader_parameter("backdrop_b", _now[1])
-		material.set_shader_parameter("backdrop_amount", wash_max * float(_now[2]) if on else 0.0)
 
 
 func _apply_mode() -> void:
 	_quad.visible = covers_void()
-	_apply_wash()

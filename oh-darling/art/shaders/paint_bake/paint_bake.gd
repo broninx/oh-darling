@@ -23,7 +23,7 @@
 #      of the player.
 #    - The void (no geometry). Two cases:
 #        The painted backdrop draws its canvas there (PaintedBackdrop, mode
-#        BACKDROP or BOTH): the canvas is a flat picture on the view plane, so
+#        BACKDROP): the canvas is a flat picture on the view plane, so
 #        the void is baked like all other pixels. This is the cheap case.
 #        The canvas shader gets the same window and rectangles as the
 #        painterly shader, so it does no stroke maths under a baked tile.
@@ -207,7 +207,7 @@ func _process(delta: float) -> void:
 		_deactivate()
 		return
 	if _backdrop_changed():
-		# The picture of the void and the wash are different now.
+		# The picture of the void is different now.
 		_deactivate()
 		_cooldown = 0.2
 		return
