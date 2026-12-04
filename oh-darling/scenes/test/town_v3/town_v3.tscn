@@ -327,40 +327,28 @@ omni_range = 4.5
 [node name="PubExterior" type="Node3D" parent="Lights"]
 
 [node name="Sign" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.400, 4.500, -2.900)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.000, 3.800, -3.000)
 light_color = Color(1, 0.247, 0.643, 1)
 light_energy = 1.8
 omni_range = 7
 
-[node name="Door" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.600, 2.700, 1.800)
+[node name="LanternSouth" type="OmniLight3D" parent="Lights/PubExterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.350, 2.600, 2.950)
 light_color = Color(1, 0.651, 0.3, 1)
 light_energy = 1.8
 omni_range = 6
 
-[node name="Windows" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.600, 2.500, -6.000)
+[node name="LanternNorth" type="OmniLight3D" parent="Lights/PubExterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.350, 2.600, 0.650)
 light_color = Color(1, 0.651, 0.3, 1)
 light_energy = 1.8
 omni_range = 6
 
-[node name="Mural" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.000, 4.100, 8.000)
-light_color = Color(1, 0.247, 0.643, 1)
-light_energy = 2
+[node name="SouthWindows" type="OmniLight3D" parent="Lights/PubExterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.000, 2.300, 7.300)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.8
 omni_range = 7
-
-[node name="RoofLotus" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.200, 13.600, 1.700)
-light_color = Color(1, 0.45, 0.5, 1)
-light_energy = 3
-omni_range = 10
-
-[node name="Banyan" type="OmniLight3D" parent="Lights/PubExterior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.800, 12.700, -2.600)
-light_color = Color(1, 0.651, 0.3, 1)
-light_energy = 3
-omni_range = 10
 
 [node name="PubInterior" type="Node3D" parent="Lights"]
 

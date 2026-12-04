@@ -1,0 +1,897 @@
+[gd_scene format=3 uid="uid://cc070ewkwkdw"]
+
+[ext_resource type="PackedScene" uid="uid://cyu7opcwl2vow" path="res://scenes/characters/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood_filter"]
+[ext_resource type="PackedScene" uid="uid://cffcjmc2iqk0w" path="res://art/shaders/distortion_filter.tscn" id="3_distortion_filter"]
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://art/shaders/environment_controller.tscn" id="5_env_controller"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_textured_ext_door.res" id="d_hall_ext"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
+[ext_resource type="PackedScene" uid="uid://jidcr7m2nokh" path="res://art/models/town/town_v4_buildings.glb" id="m_Buildings"]
+[ext_resource type="PackedScene" uid="uid://byjsfdb6100yd" path="res://art/models/town/town_v4_ground.glb" id="m_Ground"]
+[ext_resource type="PackedScene" uid="uid://7vocgfdvg6rq" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
+[ext_resource type="PackedScene" uid="uid://bqre2wnpvd53v" path="res://art/models/town/townhall_v4_exterior.gltf" id="m_HallExterior"]
+[ext_resource type="PackedScene" uid="uid://dvu2trhs4rntu" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
+[ext_resource type="PackedScene" uid="uid://dg450tueofjkt" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
+[ext_resource type="PackedScene" uid="uid://ccl1hr7e54a36" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
+[ext_resource type="PackedScene" uid="uid://2pkre4mk2jw3" path="res://art/models/town/home_v4_interior.glb" id="m_HomeInterior"]
+[ext_resource type="PackedScene" uid="uid://46y10vgorl78" path="res://art/models/town/town_v4_park.glb" id="m_Park"]
+[ext_resource type="PackedScene" uid="uid://wbvgmsk0yook" path="res://art/models/town/pub_banyan_exterior.glb" id="m_PubExterior"]
+[ext_resource type="PackedScene" uid="uid://ma741muvbkeu" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
+[ext_resource type="PackedScene" uid="uid://cn5uaa0ld3u2s" path="res://art/models/town/town_v4_square.glb" id="m_Square"]
+[ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+
+[sub_resource type="Sky" id="Sky_town"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_town"]
+background_mode = 2
+sky = SubResource("Sky_town")
+tonemap_mode = 3
+tonemap_exposure = 0.6
+tonemap_white = 3.19
+
+[sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0)
+
+[sub_resource type="BoxMesh" id="Mesh_Door"]
+material = SubResource("Mat_door_hidden")
+size = Vector3(1.4, 2.5, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Spiral"]
+material = SubResource("Mat_door_hidden")
+size = Vector3(1.9, 2.3, 1.9)
+
+[node name="TownV4Test" type="Node3D" unique_id=763362917]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=58139797]
+transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
+shadow_enabled = true
+shadow_normal_bias = 1.0
+shadow_blur = 0.3
+directional_shadow_max_distance = 1000.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1484563755]
+environment = SubResource("Environment_town")
+
+[node name="Ground" parent="." unique_id=920999809 instance=ExtResource("m_Ground")]
+
+[node name="Buildings" parent="." unique_id=467892886 instance=ExtResource("m_Buildings")]
+
+[node name="Square" parent="." unique_id=1783579445 instance=ExtResource("m_Square")]
+
+[node name="Park" parent="." unique_id=1485049136 instance=ExtResource("m_Park")]
+
+[node name="Vegetation" parent="." unique_id=2035270857 instance=ExtResource("m_Vegetation")]
+
+[node name="HomeInterior" parent="." unique_id=771176704 instance=ExtResource("m_HomeInterior")]
+
+[node name="PubExterior" parent="." unique_id=2011129922 instance=ExtResource("m_PubExterior")]
+transform = Transform3D(0.98995, 0, 0.14142, 0, 1, 0, -0.14142, 0, 0.98995, -19.234, 0.128, 12.414)
+
+[node name="PubInterior" parent="." unique_id=2032654485 instance=ExtResource("m_PubInterior")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, 0, -10)
+
+[node name="HallExterior" parent="." unique_id=9151007 instance=ExtResource("m_HallExterior")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, -17.56)
+
+[node name="HallArchive" parent="." unique_id=1979674240 instance=ExtResource("m_HallArchive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, 40)
+
+[node name="HallGround" parent="." unique_id=1842626952 instance=ExtResource("m_HallGround")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 20)
+
+[node name="HallFirst" parent="." unique_id=1430010205 instance=ExtResource("m_HallFirst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 0)
+
+[node name="HallSecond" parent="." unique_id=785571482 instance=ExtResource("m_HallSecond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -20)
+
+[node name="Player" parent="." unique_id=1001053165 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.2605, 0.3, 20.831099)
+
+[node name="MoodFilter" parent="." unique_id=482775534 instance=ExtResource("2_mood_filter")]
+
+[node name="DistortionFilter" parent="." unique_id=377551523 instance=ExtResource("3_distortion_filter")]
+
+[node name="EnvironmentController" parent="." unique_id=1963532697 instance=ExtResource("5_env_controller")]
+rain_bounds = AABB(-130, -20, -126, 265, 60, 246)
+
+[node name="Lights" type="Node3D" parent="." unique_id=1812222905]
+
+[node name="Street" type="Node3D" parent="Lights" unique_id=1799392509]
+
+[node name="StreetLamp01" type="OmniLight3D" parent="Lights/Street" unique_id=1257815589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.96, 3.8, 37.82)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp02" type="OmniLight3D" parent="Lights/Street" unique_id=1491118287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.2, 3.8, 31.29)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp03" type="OmniLight3D" parent="Lights/Street" unique_id=2098697696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.43, 3.8, 16.82)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp04" type="OmniLight3D" parent="Lights/Street" unique_id=1211772164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.56, 3.8, 6.38)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp05" type="OmniLight3D" parent="Lights/Street" unique_id=437321908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 3.8, -19.55)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp06" type="OmniLight3D" parent="Lights/Street" unique_id=945773391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.9, 3.8, -33.28)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp07" type="OmniLight3D" parent="Lights/Street" unique_id=1120913628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.97, 3.8, -45.6)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp08" type="OmniLight3D" parent="Lights/Street" unique_id=1681713552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 3.8, 13.39)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp09" type="OmniLight3D" parent="Lights/Street" unique_id=581649842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.23, 3.8, 27.61)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp10" type="OmniLight3D" parent="Lights/Street" unique_id=236410635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.49, 3.8, 38.17)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp11" type="OmniLight3D" parent="Lights/Street" unique_id=1609456910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.42, 3.8, 24.4)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp12" type="OmniLight3D" parent="Lights/Street" unique_id=1262668367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.47, 3.8, 31.88)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp13" type="OmniLight3D" parent="Lights/Street" unique_id=649684186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.85, 3.8, 29.83)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp14" type="OmniLight3D" parent="Lights/Street" unique_id=510997975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.27, 3.8, 22.87)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp15" type="OmniLight3D" parent="Lights/Street" unique_id=1415077031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.19, 3.8, -7.21)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp16" type="OmniLight3D" parent="Lights/Street" unique_id=1724625888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.79, 3.8, -6.64)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp17" type="OmniLight3D" parent="Lights/Street" unique_id=515850885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8, 3.8, -27.24)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp18" type="OmniLight3D" parent="Lights/Street" unique_id=1240618601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 3.8, 9)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp19" type="OmniLight3D" parent="Lights/Street" unique_id=352511545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 3.8, 9)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp20" type="OmniLight3D" parent="Lights/Street" unique_id=421659050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 3.8, -13)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="StreetLamp21" type="OmniLight3D" parent="Lights/Street" unique_id=1283691470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 3.8, -12)
+light_color = Color(1, 0.714, 0.361, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Square" type="Node3D" parent="Lights" unique_id=1993095380]
+
+[node name="Fountain" type="OmniLight3D" parent="Lights/Square" unique_id=1340659486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.6, -3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.5
+omni_range = 9.0
+
+[node name="StallsNorth" type="OmniLight3D" parent="Lights/Square" unique_id=1948740689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, -4)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 8.0
+
+[node name="StallsSouth" type="OmniLight3D" parent="Lights/Square" unique_id=1026554033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.2, 3)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 8.0
+
+[node name="Shops" type="Node3D" parent="Lights" unique_id=1249151047]
+
+[node name="Bakery" type="OmniLight3D" parent="Lights/Shops" unique_id=1360853183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.09, 1.6, -14.95)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.5
+
+[node name="Coffee" type="OmniLight3D" parent="Lights/Shops" unique_id=902406691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.12, 1.6, -24.11)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.5
+
+[node name="StoreA" type="OmniLight3D" parent="Lights/Shops" unique_id=2044099158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.29, 1.6, -32.81)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.5
+
+[node name="StoreB" type="OmniLight3D" parent="Lights/Shops" unique_id=1465934784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.86, 1.6, -15.44)
+light_color = Color(1, 0.714, 0.361, 1)
+omni_range = 4.5
+
+[node name="PubExterior" type="Node3D" parent="Lights" unique_id=934451208]
+
+[node name="Sign" type="OmniLight3D" parent="Lights/PubExterior" unique_id=1889439223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.841, 3.828, 1.807)
+light_color = Color(1, 0.247, 0.643, 1)
+light_energy = 1.8
+omni_range = 7.0
+
+[node name="LanternSouth" type="OmniLight3D" parent="Lights/PubExterior" unique_id=851283636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.029, 2.628, 7.648)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.8
+omni_range = 6.0
+
+[node name="LanternNorth" type="OmniLight3D" parent="Lights/PubExterior" unique_id=2130532990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.703, 2.628, 5.371)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.8
+omni_range = 6.0
+
+[node name="SouthWindows" type="OmniLight3D" parent="Lights/PubExterior" unique_id=82278777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.217, 2.328, 10.873)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.8
+omni_range = 7.0
+
+[node name="PubInterior" type="Node3D" parent="Lights" unique_id=904561098]
+
+[node name="Lamp01" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1930863505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -18)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp02" type="OmniLight3D" parent="Lights/PubInterior" unique_id=2078199891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -20.4)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp03" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1517094320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -22.8)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp04" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1169365491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -25.2)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp05" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1237065450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 1.5, -26.6)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp06" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1376543733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 1.5, -26.6)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp07" type="OmniLight3D" parent="Lights/PubInterior" unique_id=431489352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 1.5, -26.6)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp08" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1945340471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.85, 1.6, -19.25)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp09" type="OmniLight3D" parent="Lights/PubInterior" unique_id=252793040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 1.6, -18.7)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp10" type="OmniLight3D" parent="Lights/PubInterior" unique_id=175235054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.8, 1.6, -16.85)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp11" type="OmniLight3D" parent="Lights/PubInterior" unique_id=909844605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1, 1.8, -11.4)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp12" type="OmniLight3D" parent="Lights/PubInterior" unique_id=111680698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.4, 2.2, -11.7)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp13" type="OmniLight3D" parent="Lights/PubInterior" unique_id=352840480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.6, 2, -14.2)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp14" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1229093318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.6, 2.3, -11.6)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp15" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1344422308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 2.8, -18.2)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp16" type="OmniLight3D" parent="Lights/PubInterior" unique_id=244175329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 2.8, -23.4)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Shrine" type="OmniLight3D" parent="Lights/PubInterior" unique_id=2067698995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 1.7, -20.8)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.2
+omni_range = 3.5
+
+[node name="Lotus" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1195987484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.4, 2.2, -22.45)
+light_color = Color(1, 0.45, 0.5, 1)
+light_energy = 1.4
+
+[node name="Mandala1" type="OmniLight3D" parent="Lights/PubInterior" unique_id=413433527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 2.4, -27.4)
+light_color = Color(1, 0.247, 0.643, 1)
+omni_range = 3.5
+
+[node name="Mandala2" type="OmniLight3D" parent="Lights/PubInterior" unique_id=727520096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 2.4, -27.4)
+light_color = Color(1, 0.651, 0.3, 1)
+omni_range = 3.5
+
+[node name="Mandala3" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1775120904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 2.4, -27.4)
+light_color = Color(0.1, 0.85, 0.8, 1)
+omni_range = 3.5
+
+[node name="Mandala5" type="OmniLight3D" parent="Lights/PubInterior" unique_id=973936812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.7, 2.4, -27.4)
+light_color = Color(0.1, 0.85, 0.8, 1)
+omni_range = 3.5
+
+[node name="HallExterior" type="Node3D" parent="Lights" unique_id=161298381]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1042069370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -16.06)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.8
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallExterior" unique_id=348843919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, -11.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+omni_range = 6.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1983536545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -11.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+omni_range = 6.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallExterior" unique_id=425919404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.2, -18.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1434897250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 15.2, -24.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1401781539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 20, -20.06)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1048072454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.9, -15.96)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallExterior" unique_id=2013864744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.9, -15.96)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Light09" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1085314320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0.9, -21.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Light10" type="OmniLight3D" parent="Lights/HallExterior" unique_id=1610403455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0.9, -27.56)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="HallArchive" type="Node3D" parent="Lights" unique_id=1821815555]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallArchive" unique_id=169530888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184.8, 1.7, 38.8)
+light_color = Color(0.25, 1, 0.5, 1)
+light_energy = 0.9
+omni_range = 4.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallArchive" unique_id=398913938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 185.6, 2.4, 36)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 5.5
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallArchive" unique_id=314558184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.4, 2.6, 29.7)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 5.5
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallArchive" unique_id=523276551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 193.6, 2.5, 29.6)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 5.5
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallArchive" unique_id=919914650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 195.1, 2.3, 34.4)
+light_color = Color(1, 0.75, 0.45, 1)
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallArchive" unique_id=686527910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 192.2, 2.1, 38.6)
+light_color = Color(1, 0.75, 0.45, 1)
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallArchive" unique_id=469250746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.4, 2.4, 28.1)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.1
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallArchive" unique_id=1230808093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.4, 2.3, 33)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+
+[node name="Light09" type="OmniLight3D" parent="Lights/HallArchive" unique_id=521355262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.5, 3.1, 33)
+light_color = Color(1, 0.75, 0.45, 1)
+
+[node name="Light10" type="OmniLight3D" parent="Lights/HallArchive" unique_id=731835812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.5, 3.1, 29.8)
+light_color = Color(1, 0.75, 0.45, 1)
+
+[node name="Light11" type="OmniLight3D" parent="Lights/HallArchive" unique_id=151293568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.6, 28.6)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 6.0
+
+[node name="Light12" type="OmniLight3D" parent="Lights/HallArchive" unique_id=160317132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 3.6, 33.4)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.6
+omni_range = 7.0
+
+[node name="Light13" type="OmniLight3D" parent="Lights/HallArchive" unique_id=994547714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.6, 2.4, 38.2)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+
+[node name="HallGround" type="Node3D" parent="Lights" unique_id=337417194]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallGround" unique_id=1919345099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.6, 17.5)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallGround" unique_id=1933912663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.6, 13.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallGround" unique_id=916148064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182.5, 2.4, 9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallGround" unique_id=1391170588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.8, 17.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallGround" unique_id=1660602326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 3, 10.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallGround" unique_id=182814872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.4, 17.5)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallGround" unique_id=1010488827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.3, 2.4, 9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallGround" unique_id=1182554685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.4, 13.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="HallFirst" type="Node3D" parent="Lights" unique_id=857184646]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1200671389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.5, -2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallFirst" unique_id=493987885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.5, -6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1021955491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182.8, 2.5, -11.8)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallFirst" unique_id=127376963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.7, -2.4)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallFirst" unique_id=60181987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.7, -11)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallFirst" unique_id=192065104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.5, -2.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1400571298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.5, -10)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallFirst" unique_id=742301253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.8, 2.6, -9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="HallSecond" type="Node3D" parent="Lights" unique_id=963921342]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1689073455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.5, 2.6, -24)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1797496459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.5, 2.6, -29.4)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallSecond" unique_id=316537599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.6, -22)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallSecond" unique_id=503338127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 3.4, -31.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1954121845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196.5, 2.4, -29.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallSecond" unique_id=170450590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196.8, 2.4, -22.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1773971907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 194.5, 2.4, -32)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallSecond" unique_id=963171730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187.2, 2.6, -29.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="HomeInterior" type="Node3D" parent="Lights" unique_id=1603303291]
+
+[node name="Hall" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1889976234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.8, 2.3, 3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+
+[node name="Living" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1482900282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.6, 2.4, -1.2)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 6.0
+
+[node name="FloorLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=533797838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.2, 1.5, -2.9)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+omni_range = 4.0
+
+[node name="Kitchen" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1114846985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.3, 2.4, -0.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 6.0
+
+[node name="WC" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1322565430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 2, 3.9)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.5
+omni_range = 3.5
+
+[node name="Landing" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1745457733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.5, 2.3, 18.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 4.5
+
+[node name="Bedroom" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=2080237787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 2.6, 20.5)
+light_color = Color(1, 0.75, 0.45, 1)
+omni_range = 8.0
+
+[node name="BedsideNorth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1832805163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.3, 0.95, 19.75)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 3.0
+
+[node name="BedsideSouth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=211001772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.25, 0.95, 22)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.4
+omni_range = 3.0
+
+[node name="DeskLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=429502533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.85, 1.1, 16.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.4
+omni_range = 3.0
+
+[node name="ReadingLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=142582141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.75, 1.5, 23.25)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 3.5
+
+[node name="Bath" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1759995525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153, 2.2, 23.2)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.6
+omni_range = 4.0
+
+[node name="RogerCamp" type="Node3D" parent="Lights" unique_id=1723536061]
+
+[node name="WeakLantern" type="OmniLight3D" parent="Lights/RogerCamp" unique_id=334795746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 1.4, -27.5)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 4.0
+
+[node name="RoadEnds" type="Node3D" parent="Lights" unique_id=1335943188]
+
+[node name="West" type="OmniLight3D" parent="Lights/RoadEnds" unique_id=81855605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 3.2, 48)
+light_color = Color(1, 0.3, 0.2, 1)
+light_energy = 0.6
+omni_range = 4.0
+
+[node name="Doors" type="Node3D" parent="." unique_id=1914809502]
+
+[node name="PubDoor" parent="Doors" unique_id=1962219255 instance=ExtResource("4_door")]
+transform = Transform3D(0.98995, 0, 0.14142, 0, 1, 0, -0.14142, 0, 0.98995, -31.229, 0.122, 6.461)
+destination = Vector3(162.4, 0.1, -14.3)
+
+[node name="MeshInstance3D" parent="Doors/PubDoor" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_pub_ext")
+
+[node name="PubExit" parent="Doors" unique_id=748888800 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.481, -0.083, -14.74)
+destination = Vector3(-29.645, 0.3, 6.687)
+
+[node name="MeshInstance3D" parent="Doors/PubExit" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_pub_int")
+
+[node name="HomeDoor" parent="Doors" unique_id=1903234120 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.606, 0.2, 21.787)
+destination = Vector3(153.65, 0.1, 3.6)
+
+[node name="MeshInstance3D" parent="Doors/HomeDoor" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_home_mc")
+
+[node name="HomeExit" parent="Doors" unique_id=1407997743 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.65, 0, 4.9)
+destination = Vector3(-4.45, 0.4, 23.08)
+
+[node name="HomeStairsUp" parent="Doors" unique_id=1719839214 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 0.8)
+destination = Vector3(153.5, 0.1, 17.2)
+
+[node name="HomeStairsDown" parent="Doors" unique_id=337098266 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 17.25)
+destination = Vector3(153.1, 0.1, 1.7)
+
+[node name="HallEntrance" parent="Doors" unique_id=708632426 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -17.3025)
+destination = Vector3(190, 0.1, 18.6)
+
+[node name="MeshInstance3D" parent="Doors/HallEntrance" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_hall_ext")
+
+[node name="HallExit" parent="Doors" unique_id=937104178 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 0, 19.88)
+destination = Vector3(0, 1.1, -16.462)
+
+[node name="GroundToFirst" parent="Doors" unique_id=2019324814 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1.5, 6.25)
+destination = Vector3(188.5, 0.1, -12.8)
+
+[node name="MeshInstance3D" parent="Doors/GroundToFirst" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Door")
+
+[node name="FirstToGround" parent="Doors" unique_id=2032936562 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188.5, 0, -13.75)
+destination = Vector3(190, 0.1, 10.4)
+
+[node name="MeshInstance3D" parent="Doors/FirstToGround" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Door")
+
+[node name="FirstToSecond" parent="Doors" unique_id=2124850809 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 191.5, 0, -13.75)
+destination = Vector3(190, 0.1, -32.8)
+
+[node name="MeshInstance3D" parent="Doors/FirstToSecond" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Door")
+
+[node name="SecondToFirst" parent="Doors" unique_id=95879093 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 0, -33.75)
+destination = Vector3(191.5, 0.1, -12.8)
+
+[node name="MeshInstance3D" parent="Doors/SecondToFirst" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Door")
+
+[node name="MayorSpiralUp" parent="Doors" unique_id=1317354915 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.5, 0, -12.5)
+destination = Vector3(196.75, 0.1, -32.5)
+
+[node name="MeshInstance3D" parent="Doors/MayorSpiralUp" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Spiral")
+
+[node name="MayorSpiralDown" parent="Doors" unique_id=250368931 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.5, 0, -32.5)
+destination = Vector3(198.4, 0.1, -10.75)
+
+[node name="MeshInstance3D" parent="Doors/MayorSpiralDown" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Spiral")
+
+[node name="GroundToArchive" parent="Doors" unique_id=1490902728 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.8, 0, 7.9)
+destination = Vector3(181.8, 1.7, 29.4)
+
+[node name="MeshInstance3D" parent="Doors/GroundToArchive" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Spiral")
+
+[node name="ArchiveToGround" parent="Doors" unique_id=119865269 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.35, 1.6, 27.5)
+destination = Vector3(182.85, 0.1, 10.2)
+
+[node name="MeshInstance3D" parent="Doors/ArchiveToGround" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Spiral")
+
+[editable path="Doors/PubDoor"]
+[editable path="Doors/PubExit"]
+[editable path="Doors/HomeDoor"]
+[editable path="Doors/HallEntrance"]
+[editable path="Doors/GroundToFirst"]
+[editable path="Doors/FirstToGround"]
+[editable path="Doors/FirstToSecond"]
+[editable path="Doors/SecondToFirst"]
+[editable path="Doors/MayorSpiralUp"]
+[editable path="Doors/MayorSpiralDown"]
+[editable path="Doors/GroundToArchive"]
+[editable path="Doors/ArchiveToGround"]
