@@ -236,15 +236,6 @@ Only the debug panel shows them. The player reads the world.
 - 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
 - The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
 
-### D35. Characters and their shadows have their own strokes
-**Status:** In code (2026-12-03).
-- Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
-- Fix, with no second 3D render: `painterly_camera.gd` sends one screen capsule for each node in the group `dynamic_paint` (from the feet to the head), and one for its sun shadow (the head projected along the sun to the ground). `CharacterModel` joins the group. `paint_radius` and `paint_height` on it give the size.
-- Near a capsule, the background strokes read the screen just outside it, so they stay still. A second layer of smaller strokes paints the character and its shadow over them. Its grid moves with the character.
-- A pixel is "character or shadow" only if it is different from the ground around the capsule (`dynamic_threshold`). A shadow pixel must be darker. So the shadow part turns itself off indoors and at night.
-- The shadow capsule is exact only on flat ground. Only the sun is used: the lamps have no shadows (D28).
-- Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_pad`, `dynamic_threshold`, `dynamic_debug` (shows the capsules in blue and the mask in red).
-
 ---
 
 ## 5. Time, save and debug

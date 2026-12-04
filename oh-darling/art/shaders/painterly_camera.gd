@@ -19,11 +19,6 @@
 #      - Perspective camera: the pan of the ground point at the screen centre,
 #        added up frame by frame (tall things drift a little).
 #    It also sets the quality of the filter (both modes).
-#    It sends the dynamic capsules (see the banner of painterly.gdshader):
-#    for each node in the group "dynamic_paint" (CharacterModel adds
-#    itself), one capsule from the feet to the head, and one for its sun
-#    shadow on the ground. The sun is the first visible DirectionalLight3D
-#    with shadows. Each node can have paint_radius and paint_height (metres).
 #
 #  HOW TO USE
 #    It is the node "PainterlyCamera" in mood_filter.tscn. "Materials" has
@@ -34,8 +29,7 @@
 #  DATA IT SENDS (shader uniforms)
 #    cam_valid, cam_origin, cam_right, cam_up, cam_back, cam_tan_half_fov,
 #    plane_height (the height of the player, or 0 without a player),
-#    quality (0 = low, 1 = medium, 2 = high),
-#    dyn_count, dyn_seg, dyn_radius (the dynamic capsules).
+#    quality (0 = low, 1 = medium, 2 = high).
 #
 #  QUALITY
 #    "Quality" is the highest quality. With "Auto Quality" on, the quality
@@ -66,16 +60,6 @@ const MEASURE_TIME: float = 2.0
 # Perspective camera only: a jump larger than this part of the screen height
 # is a cut (a door teleport), not a pan. The pattern does not follow it.
 const MAX_PAN_STEP: float = 0.25
-# The dynamic capsules: the group, the shader array size (2 per character),
-# and the default size of a character.
-const DYNAMIC_GROUP: StringName = &"dynamic_paint"
-const MAX_CAPSULES: int = 16
-const DEFAULT_RADIUS: float = 0.3
-const DEFAULT_HEIGHT: float = 1.8
-# A sun lower than this (the y of its direction) makes no shadow capsule.
-const MIN_SUN_HEIGHT: float = 0.15
-# Look for the sun again at most once per this many seconds.
-const SUN_SEARCH_TIME: float = 1.0
 
 ## The ShaderMaterials that use painterly.gdshader.
 @export var materials: Array[ShaderMaterial] = []
@@ -111,18 +95,12 @@ var _frames: int = 0
 var _origin: Vector2 = Vector2.ZERO
 var _last_ground: Vector3
 var _has_last_ground: bool = false
-var _sun: DirectionalLight3D
-var _sun_search_at: float = 0.0
-var _dyn_seg: PackedVector4Array = PackedVector4Array()
-var _dyn_radius: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
 	_current_quality = quality
 	_send_quality()
 	_set_valid(false) # Screen space until the first camera data (or always).
-	_dyn_seg.resize(MAX_CAPSULES)
-	_dyn_radius.resize(MAX_CAPSULES)
 	RenderingServer.frame_pre_draw.connect(_send_camera)
 
 
@@ -160,7 +138,6 @@ func _exit_tree() -> void:
 func _send_camera() -> void:
 	if not is_inside_tree():
 		return
-	_send_dynamic()
 	if not anchor_to_world:
 		_send_view()
 		return
@@ -232,78 +209,6 @@ func _send_view() -> void:
 			material.set_shader_parameter("view_origin", origin)
 			material.set_shader_parameter("view_height", height)
 			material.set_shader_parameter("ref_view_height", stroke_view_height)
-
-
-# The dynamic capsules: each character and its sun shadow, in screen UV.
-func _send_dynamic() -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var size: Vector2 = get_viewport().get_visible_rect().size
-	var count: int = 0
-	if camera != null and size.y > 0.0:
-		var right: Vector3 = camera.get_global_transform_interpolated().basis.x.normalized()
-		var sun_dir: Vector3 = _sun_direction()
-		for node: Node in get_tree().get_nodes_in_group(DYNAMIC_GROUP):
-			var body: Node3D = node as Node3D
-			if body == null or not body.is_visible_in_tree():
-				continue
-			if count + 2 > MAX_CAPSULES:
-				break
-			var radius: float = _float_or(body.get("paint_radius"), DEFAULT_RADIUS)
-			var height: float = _float_or(body.get("paint_height"), DEFAULT_HEIGHT)
-			var feet: Vector3 = body.get_global_transform_interpolated().origin
-			var head: Vector3 = feet + Vector3.UP * maxf(height - radius, 0.0)
-			if camera.is_position_behind(feet) or camera.is_position_behind(head):
-				continue
-			var a: Vector2 = camera.unproject_position(feet) / size
-			var r: float = (camera.unproject_position(feet + right * radius)
-					- camera.unproject_position(feet)).length() / size.y
-			var b: Vector2 = camera.unproject_position(head) / size
-			_dyn_seg[count] = Vector4(a.x, a.y, b.x, b.y)
-			_dyn_radius[count] = r
-			count += 1
-			if sun_dir != Vector3.ZERO:
-				# Where the sun ray through the head meets the ground of the feet.
-				var top: Vector3 = feet + Vector3.UP * height
-				var shadow: Vector3 = top + sun_dir * ((feet.y - top.y) / sun_dir.y)
-				if not camera.is_position_behind(shadow):
-					var s: Vector2 = camera.unproject_position(shadow) / size
-					_dyn_seg[count] = Vector4(a.x, a.y, s.x, s.y)
-					_dyn_radius[count] = -r # Negative: a shadow capsule.
-					count += 1
-	for material: ShaderMaterial in materials:
-		if material != null:
-			material.set_shader_parameter("dyn_count", count)
-			material.set_shader_parameter("dyn_seg", _dyn_seg)
-			material.set_shader_parameter("dyn_radius", _dyn_radius)
-
-
-# The direction of the sun light (it goes down), or ZERO without a sun.
-func _sun_direction() -> Vector3:
-	if not is_instance_valid(_sun) or not _sun.is_inside_tree():
-		_sun = null
-		var now: float = Time.get_ticks_msec() / 1000.0
-		if now < _sun_search_at:
-			return Vector3.ZERO
-		_sun_search_at = now + SUN_SEARCH_TIME
-		for found: Node in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
-			var light: DirectionalLight3D = found as DirectionalLight3D
-			if light.shadow_enabled:
-				_sun = light
-				break
-		if _sun == null:
-			return Vector3.ZERO
-	if not _sun.is_visible_in_tree() or _sun.light_energy <= 0.0:
-		return Vector3.ZERO
-	var dir: Vector3 = -_sun.global_basis.z.normalized()
-	if dir.y > -MIN_SUN_HEIGHT:
-		return Vector3.ZERO
-	return dir
-
-
-func _float_or(value: Variant, fallback: float) -> float:
-	if value is float or value is int:
-		return float(value)
-	return fallback
 
 
 # The point of the ground plane under a screen position, or null.
