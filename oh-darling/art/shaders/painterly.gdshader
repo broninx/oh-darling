@@ -183,6 +183,32 @@ uniform float view_height = 10.0;
 uniform float ref_view_height = 10.0;
 group_uniforms;
 
+// Baked tiles (D41). Set by paint_bake.gd. Do not set them by hand.
+// A tile is a square of the view plane that was painted before, with this
+// shader, and saved. A pixel with a tile shows the tile and skips all the
+// work below. Pixels in a "live" rectangle (characters, usable objects) and
+// pixels without a tile are painted as before.
+group_uniforms bake;
+uniform bool bake_on = false;
+// One layer for each tile in the cache. Alpha 0 = not baked (the void).
+uniform sampler2DArray bake_tiles : repeat_disable, filter_linear;
+// The side of a tile on the view plane, in metres.
+uniform float bake_tile_size = 10.0;
+// A window of 8 x 6 tiles around the camera: the tile index of its corner,
+// and the cache layer of each tile (-1 = no tile).
+uniform ivec2 bake_window_origin = ivec2(0);
+uniform int bake_layers[48];
+// Screen rectangles (uv: min x, min y, max x, max y) that are always live.
+uniform int bake_rect_count = 0;
+uniform vec4 bake_rects[24];
+// 1 = show the baked pixels in green (test).
+uniform float bake_debug = 0.0;
+// The screen height (pixels) for the stroke grid. 0 = this screen. The bake
+// uses the height of the game screen, so the baked strokes are in the same
+// places as the live strokes.
+uniform float grid_res_y = 0.0;
+group_uniforms;
+
 // A stroke moves at most this part of its grid cell from the cell centre.
 const float CELL_JITTER = 0.3;
 
@@ -485,7 +511,34 @@ void fragment() {
 	// change with the zoom, or the grid changes and all the strokes jump
 	// during a zoom. 2x the default view height gives a margin that is large
 	// enough for the zoom-out range.
-	float ppm_grid = res.y / (2.0 * ref_view_height);
+	float ppm_grid = (grid_res_y > 0.0 ? grid_res_y : res.y) / (2.0 * ref_view_height);
+
+	// --- Baked tile (D41): show it, and skip the rest ---
+	// (A shader cannot use "return" in fragment(), so the rest of the work is
+	// in the block "if (!show_bake)" below.)
+	bool show_bake = false;
+	if (bake_on) {
+		vec2 tile_f = a_pix / bake_tile_size;
+		ivec2 ti = ivec2(floor(tile_f)) - bake_window_origin;
+		if (ti.x >= 0 && ti.x < 8 && ti.y >= 0 && ti.y < 6) {
+			int layer = bake_layers[ti.y * 8 + ti.x];
+			bool live = layer < 0;
+			for (int i = 0; i < bake_rect_count && !live; i++) {
+				vec4 r = bake_rects[i];
+				live = SCREEN_UV.x > r.x && SCREEN_UV.y > r.y && SCREEN_UV.x < r.z && SCREEN_UV.y < r.w;
+			}
+			if (!live) {
+				vec2 f = fract(tile_f);
+				vec4 baked = texture(bake_tiles, vec3(f.x, 1.0 - f.y, float(layer)));
+				if (baked.a > 0.999) {
+					baked.rgb = mix(baked.rgb, vec3(0.0, 1.0, 0.0), bake_debug * 0.35);
+					COLOR = vec4(baked.rgb, COLOR.a);
+					show_bake = true;
+				}
+			}
+		}
+	}
+	if (!show_bake) {
 
 	float w = max(s_a * ppm, 2.0); // Large stroke width here, in pixels.
 	// The "nearly sharp" mip level: 0 at 1080p, 1 at 4K (the same part of the
@@ -652,4 +705,5 @@ void fragment() {
 		col = mix(textureLod(screen_tex, SCREEN_UV, 0.0).rgb, col, intensity);
 	}
 	COLOR = vec4(col, COLOR.a);
+	} // if (!show_bake)
 }

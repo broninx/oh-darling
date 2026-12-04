@@ -329,6 +329,31 @@ Only the debug panel shows them. The player reads the world.
 - Tested and rejected (no gain or slower): reading the stroke colours after the loop, a test of each cell before its hash, a cheaper 1D hash, painting the strokes before the smear. The GPU seems limited by registers more than by arithmetic or texture reads.
 - In fast mode (low and medium), the small strokes bend along the flow of the pixel, so some look curled. High gives straight small strokes.
 
+### D41. Baked paint tiles (test)
+**Status:** In code (2026-12-04), only on the branch `paint-bake`. A test. The team has not agreed on it. Gaia owns T05: ask her before a merge.
+- Idea: the camera is orthographic and never turns, and the strokes live on the view plane (D34). So the painted image of the static world is always the same picture. Paint it once, keep it, and show it.
+- The whole town is too large for one image (about 320 x 220 m on the view plane, 450 megapixels). So `art/shaders/paint_bake/paint_bake.gd` (the node `PaintBake` in `mood_filter.tscn`) keeps a cache of square tiles near the camera:
+  - A tile is 888 pixels (about 11 m) at the default zoom. The cache has 24 tiles (about 76 MB of video memory).
+  - Every 4 frames it bakes one tile: a hidden `SubViewport` renders the world there, and the painterly material of the mood paints it. The image goes into one layer of a `Texture2DArray`.
+  - `painterly.gdshader` shows the tile of a pixel and skips all the stroke work. A pixel without a tile is painted live, as before.
+- Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void (only sky) is also live, because the sky moves with the screen.
+- The cache is emptied when the mood changes, when a dialogue ends (the world changes only then, D13 and D18), and when the window height changes.
+- Only moods with still strokes are baked (`boil_fps` = 0 and `swirl_speed` = 0): clear, overcast, fog. Bright and storm use the live filter.
+- Test keys in a debug build: F9 = bake on / off, F10 = baked pixels in green.
+- First numbers (`town_v3`, mood clear, 1080p, GTX 1070 Ti, Compatibility, whole frame):
+
+| Place | Live filter | Bake |
+| --- | --- | --- |
+| Town square | 5.1 ms | 2.5 ms |
+| Home (much void on screen) | 4.5 ms | 3.6 ms |
+
+- The baked image and the live image have the same strokes in the same places. The mean difference is 2 to 4 of 255.
+- Known limits:
+  - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
+  - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.
+  - Not tested yet: the web build (the shader uses a texture array), the moods overcast and fog, NPCs, a zoom, a slow GPU.
+  - Things that move outside a live rectangle stay frozen in the tile (water, doors that open).
+
 ---
 
 ## 5. Time, save and debug
