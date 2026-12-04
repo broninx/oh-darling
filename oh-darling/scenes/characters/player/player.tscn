@@ -2,36 +2,38 @@
 
 [ext_resource type="Script" uid="uid://bypumrxaeccdx" path="res://scenes/characters/player/player.gd" id="1_7uws0"]
 [ext_resource type="Script" uid="uid://dh1m2q5v8jkrr" path="res://scenes/components/character_model/character_model.gd" id="2_model"]
-[ext_resource type="PackedScene" uid="uid://csnfqxl8x64q3" path="res://art/models/characters/ual/UAL1_Standard.glb" id="3_character"]
-[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion.tres" id="4_locomotion"]
-[ext_resource type="Script" path="res://scenes/camera/player_camera.gd" id="5_camera"]
+[ext_resource type="PackedScene" uid="uid://b7rnfg3m737x4" path="res://art/models/characters/mc/mc.glb" id="3_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="4_locomotion"]
+[ext_resource type="Script" uid="uid://b05bk6xc6pweb" path="res://scenes/camera/player_camera.gd" id="5_camera"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rq2rp"]
+margin = 0.1
+radius = 0.35
+height = 1.75
 
 [node name="Player" type="CharacterBody3D" unique_id=1543590871 groups=["player"]]
 script = ExtResource("1_7uws0")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2001110767]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00070500374, 0.8859863, 0)
 shape = SubResource("CapsuleShape3D_rq2rp")
 
-[node name="Model" type="Node3D" parent="." node_paths=PackedStringArray("animation_tree")]
+[node name="Model" type="Node3D" parent="." unique_id=1953018566 node_paths=PackedStringArray("animation_tree")]
 script = ExtResource("2_model")
 animation_tree = NodePath("AnimationTree")
 
-[node name="Character" parent="Model" instance=ExtResource("3_character")]
-transform = Transform3D(0.984, 0, 0, 0, 0.984, 0, 0, 0, 0.984, 0, 0, 0)
+[node name="Character" parent="Model" unique_id=1479654078 instance=ExtResource("3_character")]
+transform = Transform3D(0.387, 0, 0, 0, 0.387, 0, 0, 0, 0.387, 0, 0, 0)
 
-[node name="AnimationTree" type="AnimationTree" parent="Model"]
+[node name="AnimationTree" type="AnimationTree" parent="Model" unique_id=664362594]
 root_node = NodePath("../Character")
 tree_root = ExtResource("4_locomotion")
 anim_player = NodePath("../Character/AnimationPlayer")
+parameters/blend_position = 0.0
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=109166117]
-script = ExtResource("5_camera")
 transform = Transform3D(0.7071068, -0.45451948, 0.54167527, 0, 0.7660445, 0.64278764, -0.7071068, -0.45451948, 0.54167527, 20, 23.372677, 20.113)
 fov = 20.9
 size = 15.894
 near = 0.059
-
-[editable path="Model/Character"]
+script = ExtResource("5_camera")

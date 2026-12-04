@@ -1,13 +1,13 @@
 extends CharacterBody3D
 
 # Constants
-# The speeds are the real speeds of the animations in locomotion.tres, for a
-# 1.80 m model. So the feet do not slide. If you change one, change the
-# matching point in locomotion.tres too.
-# Walk: 1.28 m per cycle, one cycle in 0.95 s (1.4x faster than the file).
+# The speeds are the real speeds of the MC animations in locomotion_mc.tres,
+# for the 1.80 m MC model (mc.glb, scale 0.387). So the feet do not slide.
+# If you change one, change the matching point in locomotion_mc.tres too.
+# Walk (Man_Walk): one cycle in 1.25 s (the file has 1.04 s).
 const SPEED = 1.35
-# Jog (hold the "jog" action, Shift): 4.92 m per cycle, one cycle in 1.23 s
-# (0.76x slower than the file).
+# Jog (Man_Jog, hold the "jog" action, Shift): one cycle in 1.35 s (the file
+# has 0.917 s). Man_Jog is the UAL Jog_Fwd, retargeted to the MC rig.
 const JOG_SPEED = 4.0
 
 @onready var camera_3d: Camera3D = $Camera3D
