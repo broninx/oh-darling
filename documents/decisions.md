@@ -242,7 +242,7 @@ Only the debug panel shows them. The player reads the world.
 - Removed: the capsules are much larger than the character, so the effect was easy to see and it changed the paint around the character.
 
 ### D36. Characters have their own strokes, with a mask and blob shadows
-**Status:** In code (2026-12-04).
+**Status:** Replaced by D37 (2026-12-04).
 - Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
 - `CharacterModel` puts its meshes on render layer 20 and joins the group `dynamic_paint`. With `blob_shadow` on (default), the meshes cast no real shadow, and a soft disc under the feet (`blob_shadow.gdshader`) replaces it.
 - `painterly_camera.gd` renders a small mask of layer 20 (a `SubViewport` with a second camera that copies the active one: unshaded, transparent background, `mask_scale` 0.5 of the screen) and sends one screen rectangle per character.
@@ -251,6 +251,19 @@ Only the debug panel shows them. The player reads the world.
 - Layer 20 is now reserved for this. Do not use it for other things.
 - Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
 - Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
+
+### D37. Characters are drawn after the background paint (option A)
+**Status:** In code (2026-12-04), as a test. This replaces D36.
+- Problem with D36: the background strokes still guessed the colour behind a character (left/right reads), so they changed near it. A cache of the background was also tried and rolled back.
+- The main image has no characters: `CharacterModel` puts its meshes and the blob shadow on render layer 20 ONLY, and `PainterlyCamera` removes layer 20 from the cull mask of the active camera.
+- `PainterlyCamera` renders layer 20 alone into a transparent `SubViewport` (`CharacterView`, lit like the main image, full size) and sends it to the shader (`dyn_char_tex`).
+- The painterly shader paints the background from the screen only, then draws the characters over it, with the second stroke layer of D36. The outlines, colour grading, mood tints and FXAA come after, so the characters get them too.
+- A camera only uses the lights on the layers that it sees. So `PainterlyCamera` adds layer 20 to every `Light3D`, `ReflectionProbe`, `VoxelGI`, `LightmapGI`, `Decal` and `FogVolume`, also the ones added later. Without this, the characters were lit by the ambient light only.
+- Without the mood filter, the camera sees layer 20 and the characters show as normal.
+- Cost (`town_v3`, 1080p): `CharacterView` 0.41 ms GPU, the filter about 0.3 to 0.6 ms more. About 1 ms per frame in total.
+- Known limit: the characters are drawn over everything, also over a wall in front of them. Fix later with a depth test (option C: copy the depth of both renders with a `CompositorEffect`) or a ray test for each character.
+- A real shadow of a character (`blob_shadow` off) is still cast on the main image, because the light does not use the camera cull mask.
+- Layer 20 is reserved for this.
 
 ---
 

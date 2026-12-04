@@ -17,9 +17,10 @@
 #    - Set "animation_tree" in the Inspector.
 #    - A character that moves calls set_motion(velocity, delta) in each
 #      physics frame. A character that does not call it stays at speed 0.
-#    - Paint (D36): it joins the group "dynamic_paint" and puts its meshes
-#      on render layer 20, so the painterly filter paints the character
-#      over the background. With blob_shadow on, the meshes cast no real
+#    - Paint (D37): it joins the group "dynamic_paint" and puts its meshes
+#      on render layer 20 ONLY. With the painterly filter, the main camera
+#      does not see layer 20: the filter draws the character over the
+#      painted background. Without the filter, the camera sees layer 20. With blob_shadow on, the meshes cast no real
 #      shadow, and a soft disc under the feet replaces it.
 #
 #  PUBLIC API
@@ -99,7 +100,7 @@ func _setup_paint() -> void:
 	add_to_group(PAINT_GROUP)
 	for found: Node in find_children("*", "GeometryInstance3D", true, false):
 		var mesh: GeometryInstance3D = found as GeometryInstance3D
-		mesh.set_layer_mask_value(PAINT_LAYER, true)
+		mesh.layers = 1 << (PAINT_LAYER - 1) # Only layer 20 (see the banner).
 		if blob_shadow:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not blob_shadow:
@@ -115,7 +116,7 @@ func _setup_paint() -> void:
 	blob.material_override = material
 	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	blob.position.y = 0.03 # Just above the ground, so it does not flicker.
-	blob.set_layer_mask_value(PAINT_LAYER, true)
+	blob.layers = 1 << (PAINT_LAYER - 1)
 	add_child(blob)
 
 
