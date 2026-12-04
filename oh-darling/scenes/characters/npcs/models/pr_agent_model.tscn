@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dh1m2q5v8jkrr" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/models/characters/pr_agent/pr_agent.glb" id="2_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
+
+[node name="PrAgentModel" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="." node_paths=PackedStringArray("animation_tree")]
+script = ExtResource("1_model")
+animation_tree = NodePath("AnimationTree")
+
+[node name="Character" parent="Model" instance=ExtResource("2_character")]
+
+[node name="AnimationTree" type="AnimationTree" parent="Model"]
+root_node = NodePath("../Character")
+tree_root = ExtResource("3_locomotion")
+anim_player = NodePath("../Character/AnimationPlayer")
+parameters/blend_position = 0.0
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "PR Agent"
+font_size = 48
+outline_size = 12
