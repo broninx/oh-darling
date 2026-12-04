@@ -337,6 +337,10 @@ Only the debug panel shows them. The player reads the world.
   - Every 4 frames it bakes one tile: a hidden `SubViewport` renders the world there, and the painterly material of the mood paints it. The image goes into one layer of a `Texture2DArray`.
   - `painterly.gdshader` shows the tile of a pixel and skips all the stroke work. A pixel without a tile is painted live, as before.
 - Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void (only sky) is also live, because the sky moves with the screen.
+- The border of a live rectangle is soft (`bake_blend` in the shader, 3% of the screen height): there the live paint and the tile are mixed. The 4 pixels of each 2 x 2 block make the same choice, because the relief light (`dFdx`) needs the neighbour pixels.
+- Two errors of the first version made a visible square around the player (fixed on 2026-12-04):
+  - The bake painted with `intensity` 1. The mood material has its own value (clear: 0.835), so the tiles had a little more paint and less blue. The bake now keeps the value of the material.
+  - A hole in a tile (where the player stood during the bake) is black with alpha 0. The texture filter mixed some black into the pixels next to it: thin dark lines. The shader now divides the colour by alpha.
 - The cache is emptied when the mood changes, when a dialogue ends (the world changes only then, D13 and D18), and when the window height changes.
 - Only moods with still strokes are baked (`boil_fps` = 0 and `swirl_speed` = 0): clear, overcast, fog. Bright and storm use the live filter.
 - Test keys in a debug build: F9 = bake on / off, F10 = baked pixels in green.
@@ -344,10 +348,10 @@ Only the debug panel shows them. The player reads the world.
 
 | Place | Live filter | Bake |
 | --- | --- | --- |
-| Town square | 5.1 ms | 2.5 ms |
-| Home (much void on screen) | 4.5 ms | 3.6 ms |
+| Town square | 5.5 ms | 2.8 ms |
+| Home (much void on screen) | 4.8 ms | 4.0 ms |
 
-- The baked image and the live image have the same strokes in the same places. The mean difference is 2 to 4 of 255.
+- The baked image and the live image have the same strokes in the same places. The mean difference is about 1.3 of 255. What is left: sharp edges are a little softer in a tile (it is scaled to the screen), small strokes on fine textures (the wood floor) can differ, and the soft edge of a sun shadow can be in a slightly different place.
 - Known limits:
   - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
   - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.

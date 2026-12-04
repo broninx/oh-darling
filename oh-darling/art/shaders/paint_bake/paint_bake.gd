@@ -98,8 +98,9 @@ const SHADOW_PARTS: int = 3
 @export_group("Changes")
 ## The wait after a mood change before the bake starts again.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var settle_time: float = 2.0
-## The live rectangle is this much larger than the object.
-@export_range(0.0, 2.0, 0.05, "suffix:m") var live_margin: float = 0.35
+## The live rectangle is this much larger than the object. A part of it is
+## the soft border (bake_blend in the shader, about 0.4 m at the default zoom).
+@export_range(0.0, 2.0, 0.05, "suffix:m") var live_margin: float = 0.75
 ## Show the baked pixels in green.
 @export var debug_colour: bool = false:
 	set(value):
@@ -237,7 +238,6 @@ func _activate() -> void:
 	_active = material
 	_bake_material = material.duplicate() as ShaderMaterial
 	_bake_material.set_shader_parameter("bake_on", false)
-	_bake_material.set_shader_parameter("intensity", 1.0)
 	_bake_material.set_shader_parameter("grid_res_y", float(_grid_res_y))
 	_rect.material = _bake_material
 	_find_usable()

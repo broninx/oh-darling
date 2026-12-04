@@ -201,6 +201,9 @@ uniform int bake_layers[48];
 // Screen rectangles (uv: min x, min y, max x, max y) that are always live.
 uniform int bake_rect_count = 0;
 uniform vec4 bake_rects[24];
+// The width of the soft border of a live rectangle, as a part of the
+// screen height. Inside it, the live paint and the tile are mixed.
+uniform float bake_blend : hint_range(0.001, 0.1) = 0.03;
 // 1 = show the baked pixels in green (test).
 uniform float bake_debug = 0.0;
 // The screen height (pixels) for the stroke grid. 0 = this screen. The bake
@@ -514,31 +517,47 @@ void fragment() {
 	float ppm_grid = (grid_res_y > 0.0 ? grid_res_y : res.y) / (2.0 * ref_view_height);
 
 	// --- Baked tile (D41): show it, and skip the rest ---
-	// (A shader cannot use "return" in fragment(), so the rest of the work is
-	// in the block "if (!show_bake)" below.)
-	bool show_bake = false;
+	// live_w: 1 = paint this pixel live, 0 = show the baked tile. Between
+	// the two (the border of a live rectangle), both are mixed, so the
+	// border does not show.
+	// The 4 pixels of each 2 x 2 block get the same live_w: the relief light
+	// (dFdx) needs the paint height of the neighbour pixels in the block.
+	// (A shader cannot use "return" in fragment(), so the live work is in the
+	// block "if (live_w > 0.0)" below.)
+	float live_w = 1.0;
+	vec3 baked_rgb = vec3(0.0);
 	if (bake_on) {
-		vec2 tile_f = a_pix / bake_tile_size;
-		ivec2 ti = ivec2(floor(tile_f)) - bake_window_origin;
+		vec2 to_block = floor(FRAGCOORD.xy * 0.5) * 2.0 + 1.0 - FRAGCOORD.xy;
+		to_block.y *= sign(dFdy(SCREEN_UV.y)); // The frame buffer y can be flipped.
+		vec2 pix_b = pix + to_block; // The centre of the block.
+		vec2 a_b = vec2(pix_b.x - 0.5 * res.x, 0.5 * res.y - pix_b.y) / ppm + view_origin;
+		vec2 tile_b = floor(a_b / bake_tile_size);
+		ivec2 ti = ivec2(tile_b) - bake_window_origin;
 		if (ti.x >= 0 && ti.x < 8 && ti.y >= 0 && ti.y < 6) {
 			int layer = bake_layers[ti.y * 8 + ti.x];
-			bool live = layer < 0;
-			for (int i = 0; i < bake_rect_count && !live; i++) {
-				vec4 r = bake_rects[i];
-				live = SCREEN_UV.x > r.x && SCREEN_UV.y > r.y && SCREEN_UV.x < r.z && SCREEN_UV.y < r.w;
-			}
-			if (!live) {
-				vec2 f = fract(tile_f);
-				vec4 baked = texture(bake_tiles, vec3(f.x, 1.0 - f.y, float(layer)));
-				if (baked.a > 0.999) {
-					baked.rgb = mix(baked.rgb, vec3(0.0, 1.0, 0.0), bake_debug * 0.35);
-					COLOR = vec4(baked.rgb, COLOR.a);
-					show_bake = true;
+			if (layer >= 0) {
+				vec2 f_b = a_b / bake_tile_size - tile_b;
+				if (texture(bake_tiles, vec3(f_b.x, 1.0 - f_b.y, float(layer))).a > 0.999) {
+					vec2 f = clamp(a_pix / bake_tile_size - tile_b, vec2(0.0), vec2(1.0));
+					// Next to a hole (alpha 0, black), the texture filter mixes
+					// some black into the colour. Dividing by alpha removes it.
+					vec4 baked = texture(bake_tiles, vec3(f.x, 1.0 - f.y, float(layer)));
+					baked_rgb = baked.rgb / max(baked.a, 0.25);
+					baked_rgb = mix(baked_rgb, vec3(0.0, 1.0, 0.0), bake_debug * 0.35);
+					// Inside a live rectangle: 0 at its border, 1 after bake_blend.
+					live_w = 0.0;
+					vec2 uv_b = pix_b * px;
+					for (int i = 0; i < bake_rect_count; i++) {
+						vec4 r = bake_rects[i];
+						vec2 d = min(uv_b - r.xy, r.zw - uv_b) * res;
+						live_w = max(live_w, clamp(min(d.x, d.y) / (bake_blend * res.y), 0.0, 1.0));
+					}
+					live_w = smoothstep(0.0, 1.0, live_w);
 				}
 			}
 		}
 	}
-	if (!show_bake) {
+	if (live_w > 0.0) {
 
 	float w = max(s_a * ppm, 2.0); // Large stroke width here, in pixels.
 	// The "nearly sharp" mip level: 0 at 1080p, 1 at 4K (the same part of the
@@ -704,6 +723,8 @@ void fragment() {
 	if (intensity < 1.0) {
 		col = mix(textureLod(screen_tex, SCREEN_UV, 0.0).rgb, col, intensity);
 	}
-	COLOR = vec4(col, COLOR.a);
-	} // if (!show_bake)
+	COLOR = vec4(mix(baked_rgb, col, live_w), COLOR.a);
+	} else {
+		COLOR = vec4(baked_rgb, COLOR.a);
+	}
 }
