@@ -530,3 +530,19 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Place: the node `MayorCar` in `town_exterior.tscn`, at (8, 0.04, -11.2), east of the stairs, in front of the flower bed. The nose points east and the right side faces the camera.
 - The car has no interaction. The owner of the day-1 clues can add an `InteractionComponent`.
 - To build it again: `oh_darling_mayor_car_build.py` (outside the repository). It writes `oh_darling_mayor_car.blend` and the GLB.
+
+### D49. Home: the high walls come from the walls of the `.blend`, at export time
+**Status:** In code (2026-12-04, night). This changes the home part of D46.
+- The lead did not want the generated `Exterior` objects of the home (upper walls and roof slab). The lead made the south and east walls of the ground floor 3 m high by hand in Blender. The `.blend` has no `SM_Home4_G_Exterior` and no `SM_Home4_F_Exterior`.
+- The export script `oh_darling_home_mc_v4_split_export.py` (outside the repository) now makes these two objects during the export. It does not save the `.blend`:
+
+| Wall in the `.blend` | What the script does |
+| --- | --- |
+| Higher than 1 m (ground floor, south and east) | It cuts the wall at 1 m. The upper part goes into `SM_Home4_G_Exterior`. |
+| 1 m high (first floor, south and east) | It makes an upper part from 1 m to 3 m (a stretched copy of the wall). It goes into `SM_Home4_F_Exterior`. |
+
+- The object names are the same as before, so `InteriorZoneGround` and `InteriorZoneFirst` in `home_interior.tscn` did not change.
+- The home has no roof slab now, so some sun comes into the two floors.
+- Always export the home with the script. A hand-made export has no `Exterior` objects, and Godot 4.7.2 shows it white (the script also puts the glass material first in the ground shell).
+- For a hand-made GLB of the ground floor there is `test_utili/split_home_ground_exterior.py`. It does the same cut on the GLB.
+- **Check:** `SM_Home4_Bedroom_Window` uses the copies `MAT_Home4_Painted.001` and `MAT_Home4_Glass.001`. In Godot, `MAT_Home4_Painted.001` does not use the vertex colours. If the copy was not wanted, give the window the two normal materials.
