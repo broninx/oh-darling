@@ -22,9 +22,9 @@
 #
 #  HOW A SCREEN JOINS (example, in the script of the UI root scene)
 #    func _ready() -> void:
-#        UIManager.register_screen(&"hud", $HUD)
-#        UIManager.register_screen(&"main_menu", $MainMenu)
-#        UIManager.register_screen(&"pause_menu", $PauseMenu)
+#        UiManager.register_screen(&"hud", $HUD)
+#        UiManager.register_screen(&"main_menu", $MainMenu)
+#        UiManager.register_screen(&"pause_menu", $PauseMenu)
 #
 #  NOT HANDLED HERE (WIP)
 #    - The dialogue box. The Dialogue Manager plugin opens our custom balloon
@@ -79,6 +79,7 @@ func _apply_state(state: int) -> void:
 	_set_visible(&"main_menu", state == GameManager.State.MAIN_MENU)
 	_set_visible(&"hud", playing)
 	_set_visible(&"pause_menu", state == GameManager.State.PAUSED)
+	_set_visible(&"settings", false)
 
 
 func _set_visible(id: StringName, value: bool) -> void:

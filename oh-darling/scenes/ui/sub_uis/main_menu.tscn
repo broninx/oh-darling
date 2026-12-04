@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://coqxpiqfhxvni"]
+
+[ext_resource type="Script" uid="uid://donxq8hbf55k2" path="res://scenes/ui/sub_uis/main_menu.gd" id="1_t18ix"]
+[ext_resource type="PackedScene" uid="uid://dxfsq8ti5ietb" path="res://scenes/ui/building_elements/game_title.tscn" id="2_qurpl"]
+[ext_resource type="PackedScene" uid="uid://n83yh0p6kf43" path="res://scenes/ui/building_elements/menu_option.tscn" id="3_4rj7l"]
+
+[node name="main_menu" type="Control" unique_id=1548358237]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_t18ix")
+
+[node name="game_title" parent="." unique_id=1717306585 instance=ExtResource("2_qurpl")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -420.0
+offset_right = 420.0
+offset_bottom = 410.0
+grow_vertical = 1
+
+[node name="menu_options" type="VBoxContainer" parent="." unique_id=687349205]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -48.5
+offset_top = 7.0
+offset_right = 48.5
+offset_bottom = 91.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="continue" parent="menu_options" unique_id=1388244072 instance=ExtResource("3_4rj7l")]
+visible = false
+layout_mode = 2
+text = "Continue"
+
+[node name="play" parent="menu_options" unique_id=1566390361 instance=ExtResource("3_4rj7l")]
+layout_mode = 2
+text = "Play"
+
+[node name="settings" parent="menu_options" unique_id=693074835 instance=ExtResource("3_4rj7l")]
+layout_mode = 2
+text = "Settings"

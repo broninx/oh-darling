@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://dxfsq8ti5ietb"]
+
+[ext_resource type="Script" uid="uid://ccwwn88537wl8" path="res://scenes/ui/building_elements/game_title.gd" id="1_j4t6n"]
+[ext_resource type="Texture2D" uid="uid://4njuj7dypl6j" path="res://art/ui_components/title_fog.png" id="2_ii26i"]
+[ext_resource type="Texture2D" uid="uid://b7drj2rstmfc4" path="res://art/ui_components/title_clear.png" id="3_bddlw"]
+[ext_resource type="Texture2D" uid="uid://bld176qoqe7g3" path="res://art/ui_components/title_overcast.png" id="3_jsc5c"]
+[ext_resource type="Texture2D" uid="uid://cjngpc4nfhqeg" path="res://art/ui_components/title_storm.png" id="4_jsc5c"]
+[ext_resource type="Texture2D" uid="uid://4cjsn0twgsvk" path="res://art/ui_components/title_bright.png" id="5_cu3qa"]
+
+[node name="game_title" type="Control" unique_id=1717306585]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_j4t6n")
+fog_texture = ExtResource("2_ii26i")
+overcast_texture = ExtResource("3_jsc5c")
+clear_texture = ExtResource("3_bddlw")
+bright_texture = ExtResource("5_cu3qa")
+storm_texture = ExtResource("4_jsc5c")
+
+[node name="next_texture" type="TextureRect" parent="." unique_id=848619873]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="current_texture" type="TextureRect" parent="." unique_id=418008209]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
