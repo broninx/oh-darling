@@ -326,8 +326,100 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 - Keep functions short. If a function has more than about 30 lines, split it.
 
 ---
+## 8. Dialogues and emotions
 
-## 8. Git
+### Overview
+
+A dialogue changes the hidden emotions with one command: `do EmotionManager.shift(axis, amount)`. It reads them back only by mood name.
+
+- **Dialogue files:** `dialogue/`, one folder for each character. The files in `dialogue/test_characters/` are tests.
+- **Emotions:** `core/emotion_manager.gd` (autoload `EmotionManager`). It is the only script that changes emotion values.
+- **Character push:** the `EmotionImpact` component in `scenes/components/emotion_impact/`. It is a child node of each NPC.
+
+### The hidden emotions
+
+Four hidden axes make one number, the **mental state** (-1 to 1). The mental state gives the mood. Dereism gives the Distortion level. The player never sees these numbers.
+
+| Axis | Range | Meaning |
+| --- | --- | --- |
+| `energy` | -1 to 1 | Low (towards fog) or high (towards storm). Weight 0.5. |
+| `self_perception` | -1 to 1 | Self-esteem. With energy, it gives the side (fog or storm). |
+| `dereism` | 0 to 1 | Loss of contact with reality. Weight 0.35. Gives the Distortion level. |
+| `paranoia` | 0 to 1 | Fear of being watched. Weight 0.15. |
+
+The side is the sign of `self_perception + energy`. Then:
+
+    intensity    = 0.5 * side * energy * |energy| + 0.35 * dereism + 0.15 * paranoia^2   (0 to 1)
+    mental state = side * intensity
+
+| Mental state | Mood |
+| --- | --- |
+| -1 to -0.5 | `fog` (below -0.75: Echo zone, still fog for now) |
+| -0.5 to -0.25 | `overcast` |
+| -0.25 to 0.25 | `clear` |
+| 0.25 to 0.5 | `bright` |
+| 0.5 to 1 | `storm` (above 0.75: Echo zone, still storm for now) |
+
+- **Distortion** exists only in fog and storm: dereism 0.25 gives 1, 0.5 gives 2, 0.75 gives 3. In the other moods it is 0.
+- The weights and thresholds live only in `emotion_manager.gd`. A dialogue never repeats them.
+
+### Change emotions from a dialogue
+
+Put `do EmotionManager.shift("axis", amount)` under an answer, one tab in, before the reply. It adds `amount` to that axis. The value stays inside the axis range.
+
+    - Are you threatening me?
+    	do EmotionManager.shift("paranoia", 0.3)
+    	do EmotionManager.shift("energy", 0.2)
+    	Mayor: I would never...
+
+- **Use small numbers.** The axes go from -1 to 1, so 0.1 to 0.3 per answer is a normal push. `shift("energy", 15)` (the example in "Write a dialogue") uses the old scale.
+- **Use the exact axis names:** `energy`, `self_perception`, `dereism`, `paranoia`. A wrong name does nothing.
+- **Dereism and paranoia stop at 0.** A negative push only brings them back towards 0.
+- **Push in the dialogue only for the answer.** The character's own push (barista, love interest) goes in `EmotionImpact`, not in the file (see "Character pushes" below).
+- **`Go back` adds the push again.** Use it for tests, not in the story.
+- The mood changes at once after a `shift`. The screen filter can change while the dialogue is open.
+
+### Character pushes: `EmotionImpact`
+
+Every talk with a character gives that character's own push on energy, whatever the player answers. The push lives in an `EmotionImpact` node in the NPC scene. Dialogue writers do not repeat it in the files.
+
+**Rule: energy is a fixed value for each character. All other axes come only from the dialogues.**
+
+- **Energy** has one fixed value for each character, set in its `EmotionImpact`. We tune it to fit the real dialogues.
+- **Self-perception, dereism and paranoia** have no fixed value. They change only through the answers, with `do EmotionManager.shift(...)` in the `.dialogue` file.
+
+| Character | Axis | Amount | Mode | Note |
+| --- | --- | --- | --- | --- |
+| Neha (barista) | energy | 0.3 | `REGULATE` | Brings the player back towards clear. |
+| Roger | energy | 0.75 | `ADD` | |
+| PR Agent (LI 1) | energy | -0.4 | `ADD` | |
+| Contractor (LI 2) | energy | to decide | | His self-perception ±0.3 goes in his answers. No NPC in the town yet. |
+| Mayor | energy | to decide | | |
+
+These are test values. The first team table was: barista +0.8, LI 1 -0.3, LI 2 ±0.3, Roger +0.2.
+
+| Mode | What it does |
+| --- | --- |
+| `ADD` | Adds `amount` with its sign. |
+| `FOLLOW` | Pushes further where the value already is: 0 or more goes up, less than 0 goes down. |
+| `REGULATE` | In bright or storm the value goes down. In overcast or fog it goes up. In clear nothing happens. |
+
+| Timing | When the push comes |
+| --- | --- |
+| `AFTER` (default) | All of it when the dialogue ends. |
+| `DURING` | After the first answer of the player, then `amount / steps` at each line (`steps` = 4). The rest comes at the end, so the total is always `amount`. |
+
+The team has not chosen the timing yet, so both exist.
+
+To add one:
+
+1. Open the NPC scene.
+2. Add a child node `EmotionImpact`.
+3. Set **Interaction** to the `InteractionComponent` of the NPC.
+4. Set **Axis**, **Amount**, **Mode** and **Timing** in the Inspector.
+
+---
+## 9. Git
 
 - **Each person owns a folder.** Ask the owner before you change a file in their folder.
 - **Do not edit the same `.tscn` file at the same time.** Say in the group chat when you take a scene.
@@ -377,8 +469,8 @@ The column "Prototype" shows what the prototype needs:
 | T06 | Interaction system | `scenes/components/interactables/` | Done |
 | T07 | NPC schedules | `scenes/characters/npcs/`, `data/` | After |
 | T08 | World greybox and locations | `scenes/world/` | Smaller |
-| T09 | HUD and menus | `scenes/ui/` | Smaller |
-| T10 | Distortion effects | `art/shaders/` | Ask |
+| T09 | HUD and menus | `scenes/ui/` | Done |
+| T10 | Distortion effects | `art/shaders/` | Done |
 | T11 | Echoes | `scenes/components/echoes/` | Ask |
 | T12 | Sensitive objects | `scenes/components/sensitive/` | Ask |
 | T13 | Audio: stems, tuning, effects | `audio/`, `core/audio_manager.gd` | Ask |
@@ -386,6 +478,13 @@ The column "Prototype" shows what the prototype needs:
 | T15 | Story flags | `core/` | Ask |
 | T16 | Vertical slice: one full in-game day | everyone | Needed (this is the prototype) |
 | T17 | Build, export and playtest | `export_presets.cfg` | Ask |
+| T18 | Dialogues: Locations' observation | `dialogue/` | Ask |
+| T19 | Dialogues: Neha Sharma | `dialogue/` | Ask |
+| T20 | Dialogues: Chris MacLean | `dialogue/` | Done |
+| T21 | Dialogues: Jolly Roger | `dialogue/` | Ask |
+| T22 | Journal UI | `scenes/ui` | Smaller |
+| T23 | Interactive evidences | `scenes/world/props` | Smaller |
+| T24 | Title art and evidences art | `art/` | Ask |
 
 **T02 Dialogue balloon.** A custom balloon for the Dialogue Manager plugin, in the style of Disco Elysium: a scrolling log, inner voices, numbered choices, locked choices, a theme that follows the mood. It opens only through `GameManager.start_dialogue()`. If the plugin does not send `dialogue_ended`, the balloon calls `GameManager.end_dialogue()` when it closes. It may call `GameManager.on_choice_made()` after each choice (autosave). It must stop its own input, so a click on it does not reach the world.
 
@@ -424,3 +523,13 @@ The column "Prototype" shows what the prototype needs:
 *Prototype: this is the prototype. Day 1, ready on December 6.*
 
 **T17 Build and playtest.** Export presets for Windows and Linux, a test on a clean computer, and a playtest with someone outside the team.
+
+**T18 - T21 Dialogues.** A first partial draft of the dialogues with 3 characters and observations about the surroundings.
+
+**T22 Journal UI.**  For the prototype a draft of a journal where MC's thoughts and evidences are collected. (Hard coded for the prototype).
+*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+
+**T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
+*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+
+**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects. 

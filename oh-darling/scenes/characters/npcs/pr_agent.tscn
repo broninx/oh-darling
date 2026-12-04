@@ -1,7 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://423wcdk83qam"]
 
 [ext_resource type="PackedScene" uid="uid://c27wr74cxdr2i" path="res://scenes/components/interactables/npc.tscn" id="1_npc"]
 [ext_resource type="Resource" uid="uid://ca6xgiix2frun" path="res://dialogue/test_characters/test_characters/FLI_convos.dialogue" id="2_dialogue"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="3_rpsm4"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.95, 0.55, 0.2, 1)
@@ -15,9 +16,16 @@ surface_material_override/0 = SubResource("Mat_body")
 dialogue_resource = ExtResource("2_dialogue")
 dialogue_title = "one"
 
-[node name="NameLabel" type="Label3D" parent="."]
+[node name="NameLabel" type="Label3D" parent="." index="2" unique_id=931176829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
 billboard = 1
 text = "PR Agent"
 font_size = 48
-outline_size = 12
+
+[node name="EmotionImpact" type="Node" parent="." index="3" unique_id=1497985163 node_paths=PackedStringArray("interaction")]
+script = ExtResource("3_rpsm4")
+interaction = NodePath("../InteractionComponent")
+amount = -0.8
+timing = 0
+steps = 1
+metadata/_custom_type_script = "uid://c0l50y50y4iox"

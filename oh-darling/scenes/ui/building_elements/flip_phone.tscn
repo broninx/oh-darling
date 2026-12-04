@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://b14r8pan6o8ye"]
+
+[ext_resource type="Script" uid="uid://bbypeh0hs3v2a" path="res://scenes/ui/building_elements/flip_phone.gd" id="1_bk6xf"]
+[ext_resource type="Texture2D" uid="uid://demce4stsgwbr" path="res://art/ui_components/closed_phone.png" id="1_rip7y"]
+[ext_resource type="Texture2D" uid="uid://c886xqov28cot" path="res://art/ui_components/open_phone.png" id="2_bk6xf"]
+
+[node name="FlipPhone" type="Control" unique_id=536602046]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("1_bk6xf")
+
+[node name="Control" type="Control" parent="." unique_id=967865267]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="open_phone" type="TextureButton" parent="." unique_id=1302074036]
+layout_mode = 0
+offset_left = 19.0
+offset_top = -455.0
+offset_right = 322.0
+offset_bottom = 294.0
+scale = Vector2(1.2, 1.2)
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("2_bk6xf")
+
+[node name="open_time" type="Label" parent="open_phone" unique_id=2082882096]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 129.0
+offset_right = 270.0
+offset_bottom = 202.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85882354)
+theme_override_font_sizes/font_size = 40
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="closed_phone" type="TextureButton" parent="." unique_id=918458079]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -115.0
+offset_right = 446.0
+offset_bottom = 474.0
+grow_vertical = 0
+scale = Vector2(0.85, 0.85)
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("1_rip7y")
+
+[node name="closed_time" type="Label" parent="closed_phone" unique_id=1399918221]
+layout_mode = 0
+offset_left = 149.0
+offset_top = 147.0
+offset_right = 276.0
+offset_bottom = 220.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85882354)
+theme_override_font_sizes/font_size = 40
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="open_phone" to="." method="_on_open_phone_pressed"]
+[connection signal="pressed" from="closed_phone" to="." method="_on_closed_phone_pressed"]

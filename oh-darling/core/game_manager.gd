@@ -14,9 +14,15 @@
 #
 #  SIGNALS IT SENDS
 #    - state_changed(new_state, old_state)
+#    - dialogue_line_shown(line)        : one line of the open dialogue was
+#                                         shown. Others listen to this, not to
+#                                         the plugin (README: only GameManager
+#                                         talks to DialogueManager).
 #
 #  SIGNALS IT LISTENS TO
 #    - DialogueManager.dialogue_ended   (plugin signal, wip)
+#    - DialogueManager.got_dialogue     (plugin signal, sent again as
+#                                         dialogue_line_shown)
 #
 #  PUBLIC API
 #    - start_dialogue(resource, title)  : THE only way to open a dialogue.
@@ -48,6 +54,8 @@ extends Node
 ## Game state and main loop.
 
 signal state_changed(new_state: State, old_state: State)
+## One line of the open dialogue was shown. [param line] is the plugin's DialogueLine.
+signal dialogue_line_shown(line: Variant)
 
 enum State {
 	MAIN_MENU,
@@ -68,6 +76,8 @@ func _ready() -> void:
 	var dialogue_manager: Node = get_node_or_null("/root/DialogueManager")
 	if dialogue_manager and dialogue_manager.has_signal("dialogue_ended"):
 		dialogue_manager.dialogue_ended.connect(_on_dialogue_ended)
+	if dialogue_manager and dialogue_manager.has_signal("got_dialogue"):
+		dialogue_manager.got_dialogue.connect(_on_got_dialogue)
 	if OS.is_debug_build():
 		_debug_ready()
 
@@ -143,3 +153,7 @@ func toggle_pause() -> void:
 
 func _on_dialogue_ended(_resource: Resource = null) -> void:
 	end_dialogue()
+
+
+func _on_got_dialogue(line: Variant) -> void:
+	dialogue_line_shown.emit(line)

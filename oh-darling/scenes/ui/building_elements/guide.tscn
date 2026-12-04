@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://ed8isgp7svm7"]
+
+[ext_resource type="Script" uid="uid://cgko50d3xny0f" path="res://scenes/ui/building_elements/guide_control.gd" id="1_sijl3"]
+[ext_resource type="Texture2D" uid="uid://cybl7beyoxfj7" path="res://art/ui_components/guide.png" id="2_uj74d"]
+
+[node name="Guide" type="Control" unique_id=1291815148]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="guide_control" type="Control" parent="." unique_id=853658608]
+anchors_preset = 0
+offset_left = 39.0
+offset_top = -7.0
+offset_right = 169.0
+offset_bottom = 163.0
+mouse_default_cursor_shape = 2
+script = ExtResource("1_sijl3")
+
+[node name="TextureRect" type="TextureRect" parent="guide_control" unique_id=44577813]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1870.0
+offset_bottom = 1830.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.15, 0.15)
+mouse_filter = 2
+texture = ExtResource("2_uj74d")

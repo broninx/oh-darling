@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c8xxdtlsfkyrh"]
+
+[ext_resource type="Script" uid="uid://bmftdkg1cxqg7" path="res://scenes/ui/sub_uis/hud.gd" id="1_136eg"]
+[ext_resource type="PackedScene" uid="uid://ed8isgp7svm7" path="res://scenes/ui/building_elements/guide.tscn" id="2_oj5la"]
+[ext_resource type="PackedScene" uid="uid://b14r8pan6o8ye" path="res://scenes/ui/building_elements/flip_phone.tscn" id="3_gss2c"]
+[ext_resource type="Texture2D" uid="uid://5eva21sa2btu" path="res://art/ui_components/pause_button.png" id="4_h022r"]
+[ext_resource type="Script" uid="uid://77332t5rfdhr" path="res://scenes/ui/building_elements/pause_button.gd" id="5_4jqwt"]
+
+[node name="HUD" type="Control" unique_id=2026177980]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_136eg")
+
+[node name="guide" parent="." unique_id=1291815148 instance=ExtResource("2_oj5la")]
+layout_mode = 1
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="flip_phone" parent="." unique_id=536602046 instance=ExtResource("3_gss2c")]
+layout_mode = 1
+offset_left = -201.0
+offset_top = -37.0
+offset_right = -201.0
+offset_bottom = -37.0
+scale = Vector2(0.5, 0.5)
+
+[node name="pause_button" type="TextureButton" parent="." unique_id=117292019]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_bottom = 160.0
+grow_horizontal = 0
+scale = Vector2(0.5, 0.5)
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_h022r")
+script = ExtResource("5_4jqwt")
+metadata/_edit_use_anchors_ = true
