@@ -546,3 +546,21 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Always export the home with the script. A hand-made export has no `Exterior` objects, and Godot 4.7.2 shows it white (the script also puts the glass material first in the ground shell).
 - For a hand-made GLB of the ground floor there is `test_utili/split_home_ground_exterior.py`. It does the same cut on the GLB.
 - A copy of a material (for example `MAT_Home4_Painted.001` on `SM_Home4_Bedroom_Window`) goes back to the normal material during the export. Godot 4.7.2 does not use the vertex colours of the copy, so the brown window was white. To change the colour of one object, change its vertex colours, not the material.
+
+### D50. The four MPFB NPCs in the town have their dialogues
+**Status:** In code (2026-12-04, night). This changes the "no `InteractionComponent`" line of D47.
+- The lead asked: give the NPCs their dialogues and keep them where they are in `town_exterior.tscn` (`NpcModelTest`, next to the fountain).
+- Each `scenes/characters/npcs/models/<name>_model.tscn` now has the same parts as the old NPC scene of that character (`scenes/characters/npcs/<name>.tscn`): an `InteractionComponent` with the dialogue and the title `one`, a capsule click shape (0.35 x 1.7 m), the group `npcs`, and the same `EmotionImpact`:
+
+| NPC | Dialogue | EmotionImpact |
+| --- | --- | --- |
+| Neha | `NS_convos.dialogue` | energy 0.4, mode 2 |
+| Roger | `JR_convos.dialogue` | energy 0.8, 3 steps |
+| Mayor | `CM_convos.dialogue` | none |
+| PR agent | `FLI_convos.dialogue` | energy -0.8, 1 step |
+
+- The hover outline is on the clothes mesh (`SM_Char_<Name>_Cloth_Outfit`), because `target_mesh` takes one mesh.
+- A Godot tool script wrote the node references, not a person.
+- Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
+- The old NPC scenes did not change. The graphics demo still uses them.
+- The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.
