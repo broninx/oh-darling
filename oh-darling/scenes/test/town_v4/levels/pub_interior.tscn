@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_335rt"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
-[ext_resource type="PackedScene" uid="uid://ma741muvbkeu" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
+[ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
+size = Vector3(15, 6, 19)
 
 [node name="PubLevel" type="Node3D" unique_id=423946139]
 
@@ -118,5 +122,12 @@ destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
 [node name="MeshInstance3D" parent="Doors/PubExit" index="0" unique_id=338424483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("d_pub_int")
+
+[node name="InteriorZone" parent="." unique_id=357869499 node_paths=PackedStringArray("exterior") instance=ExtResource("4_335rt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159, 1, -19)
+exterior = NodePath("../PubInterior/SM_Pub2_Int_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=334218586]
+shape = SubResource("BoxShape3D_h0omc")
 
 [editable path="Doors/PubExit"]
