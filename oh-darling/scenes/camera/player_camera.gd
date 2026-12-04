@@ -3,8 +3,10 @@
 # ==============================================================================
 #  TASK
 #    Move the isometric camera, in the style of Disco Elysium.
-#      1. Zoom: the mouse wheel moves the camera nearer or farther, along its
-#         view direction.
+#      1. Zoom: the mouse wheel zooms. With an orthographic camera it changes
+#         "size" (the view height), and the camera does not move. With a
+#         perspective camera it moves the camera nearer or farther, along
+#         its view direction.
 #      2. Look: when the mouse goes away from the screen centre, the camera
 #         moves a little toward that side. It moves on the ground plane.
 #    Both are smooth.
@@ -48,6 +50,7 @@ extends Camera3D
 @export_range(0.5, 20.0, 0.5) var look_smooth: float = 3.0
 
 var _base_offset: Vector3
+var _base_size: float
 var _zoom: float = 1.0
 var _target_zoom: float = 1.0
 var _look: Vector3 = Vector3.ZERO
@@ -56,6 +59,7 @@ var _active: bool = false
 
 func _ready() -> void:
 	_base_offset = position
+	_base_size = size
 	GameManager.state_changed.connect(_on_state_changed)
 	_active = GameManager.state == GameManager.State.EXPLORATION
 
@@ -83,7 +87,13 @@ func _process(delta: float) -> void:
 	_zoom = lerpf(_zoom, _target_zoom, 1.0 - exp(-zoom_smooth * delta))
 	if _active and get_window().has_focus():
 		_look = _look.lerp(_target_look(), 1.0 - exp(-look_smooth * delta))
-	position = _base_offset * _zoom + _look
+	if projection == PROJECTION_ORTHOGONAL:
+		# Orthographic: only the view size zooms. The camera stays far away,
+		# so it does not go into tall buildings.
+		size = _base_size * _zoom
+		position = _base_offset + _look
+	else:
+		position = _base_offset * _zoom + _look
 
 
 # The look offset for the mouse position, on the ground plane.

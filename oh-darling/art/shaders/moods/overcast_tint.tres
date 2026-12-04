@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://bxthmjkncwl2q" path="res://art/shaders/test_shaders_Overcast.tres" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/Saturation = 0.75
+shader_parameter/Brightness = 0.8
+shader_parameter/highlight_tint = Color(0.82, 0.86, 0.92, 1)
+shader_parameter/glow_threshold = 0.75
+shader_parameter/glow_strength = 0.08
+shader_parameter/shadow_tint = Color(0.36, 0.4, 0.48, 1)
+shader_parameter/shadow_amount = 0.25
+shader_parameter/flatten = 0.35

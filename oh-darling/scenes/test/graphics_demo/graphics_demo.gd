@@ -3,7 +3,7 @@
 # ==============================================================================
 #  TASK
 #    An automatic tour of the graphics features in the town: the painterly
-#    mood filters, the world-anchored strokes, the outline of interactable
+#    mood filters, the strokes on the view plane, the outline of interactable
 #    objects, the storm Distortion (the vortex) and the painterly quality
 #    levels. Each stop sets the emotions, moves the player and the camera,
 #    and shows a caption.
@@ -65,8 +65,8 @@ var _stops: Array[Dictionary] = [
 		"axes": {}, "spot": Vector3(-14, 0, -1.3), "zoom": 0.8,
 	},
 	{
-		"title": "Strokes anchored to the world",
-		"text": "The strokes stay on the world, like in Return of the Obra Dinn.\nZoom and walk: the paint does not swim on the screen.",
+		"title": "Strokes on the view plane",
+		"text": "The strokes move with the image when the camera pans, and grow with it when it zooms.\nZoom and walk: the paint does not swim on the screen.",
 		"axes": {}, "spot": PUB_INSIDE_SPOT, "zoom": 0.5, "zoom_to": 1.4, "time": 10.0,
 	},
 	{
@@ -86,7 +86,7 @@ var _stops: Array[Dictionary] = [
 	},
 	{
 		"title": "Outline of interactable objects",
-		"text": "Hold Alt (or the right mouse button): all usable objects glow green.\nPoint the mouse at one in range: it gets a thick yellow outline (screen pixels,\nso the painterly filter does not hide it). Try it now.",
+		"text": "Hold Ctrl (or the right mouse button): all usable objects glow green.\nPoint the mouse at one in range: it gets a thick yellow outline (screen pixels,\nso the painterly filter does not hide it). Try it now.",
 		"axes": {}, "spot": OUTLINE_SPOT, "zoom": 0.6, "highlight": true,
 	},
 	{
@@ -120,18 +120,18 @@ var _stops: Array[Dictionary] = [
 		"axes": {"energy": 1.0, "dereism": 0.8}, "spot": Vector3(30, 0, 12), "zoom": 1.3, "time": 12.0,
 	},
 	{
-		"title": "Painterly quality: low",
-		"text": "For weak GPUs (GTX 750 Ti). One stroke layer, fast directions.\nThe quality goes down by itself when the game runs under 50 FPS.",
+		"title": "Painterly quality: low (default)",
+		"text": "One layer of large strokes, small strokes near detail, fast directions.\nThe fastest quality. The game uses it now.",
 		"axes": {}, "spot": Vector3(0, 0, 12), "zoom": 0.6, "quality": 0, "time": 6.0,
 	},
 	{
 		"title": "Painterly quality: medium",
-		"text": "Two stroke layers, fast directions.",
+		"text": "Two layers of large strokes, small strokes, ragged edges, fast directions.",
 		"axes": {}, "spot": Vector3(0, 0, 12), "zoom": 0.6, "quality": 1, "time": 6.0,
 	},
 	{
 		"title": "Painterly quality: high",
-		"text": "Two stroke layers, full directions and swirls.",
+		"text": "Like medium, and each stroke finds its own direction.",
 		"axes": {}, "spot": Vector3(0, 0, 12), "zoom": 0.6, "quality": 2, "time": 6.0,
 	},
 	{

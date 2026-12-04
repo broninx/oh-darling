@@ -24,7 +24,7 @@ Sources: the design chats of 2026-11-06 to 2026-11-09, the README, the code snap
 
 ### D01. Engine and tools
 **Status:** In code
-- Godot **4.7**, Forward Plus renderer, Jolt Physics, typed GDScript.
+- Godot **4.7**, Compatibility renderer (since 2026-12-04, see D40; before: Forward Plus), Jolt Physics, typed GDScript.
 - Dialogue: the **Dialogue Manager** plugin (`.dialogue` files).
 - The game has a 3D world, an isometric camera, and a painterly look.
 
@@ -45,6 +45,43 @@ README and code banners use short sentences and simple words (mostly ASD-STE100)
 ### D32. Resolution 1920 x 1080
 **Status:** In code (2026-11-26)
 `project.godot` sets the viewport to 1920 x 1080. The stretch mode stays `canvas_items` with aspect `expand`. On a 1080p screen with a taskbar, the window can be larger than the free space. Then use full screen or maximize the window.
+
+### D40. The game runs in the browser: Compatibility renderer and a web export
+**Status:** In code (2026-12-04), on the branch `web-compat-test`.
+- The game must be playable on itch.io in the browser, without a download. A Godot 4 web build uses WebGL 2, and only the Compatibility renderer supports it. Forward Plus and Mobile do not run in a browser. So the whole project uses Compatibility. The team tests in the editor with the same renderer as the players.
+- `project.godot`:
+  - `rendering_method` and `rendering_method.mobile` are `gl_compatibility`.
+  - `window/dpi/allow_hidpi.web` is off. On a HiDPI screen the game renders at the CSS size, not at 2x. Reason: the painterly filter costs more for each pixel.
+- `export_presets.cfg` has the preset `Web`:
+
+| Option | Value | Reason |
+| --- | --- | --- |
+| Thread support | off | itch.io then needs no special headers (`SharedArrayBuffer`). |
+| Extensions support | off | We use no GDExtension. |
+| VRAM compression for desktop | on | Needed for the imported textures. |
+| Canvas resize policy | adaptive | The game fills the itch.io frame. |
+| Progressive web app | off | Not needed. |
+| Exclude filter | the editor plugins (`godot_vim`, `gittydot`, the formatter), and the C# files of Dialogue Manager | The C# files gave 10 export errors. The game uses the GDScript balloon. |
+
+- Make a build: `godot --headless --export-release "Web" ../build/web/index.html` (from `oh-darling/`). Use `--export-debug` for tests. `build/` is in `.gitignore`.
+- Test it on your computer: `python -m http.server 8060` in `build/web`, then open `http://127.0.0.1:8060`. The game takes the keys, so F12 does not open the browser tools. Use the browser menu.
+- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build.
+- Painterly shader: Compatibility has no `dFdxFine`. The shader uses `dFdx` there, with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY`. The times in D39 were measured with Forward Plus.
+- The light is different. Compatibility gives a darker image with more colour and more contrast: the sky ambient light is weak, and the tone curve is different. `town_v3.tscn` got start values. A script compared 6 views with the Forward Plus images and chose these:
+
+| Setting | Before | Now |
+| --- | --- | --- |
+| Ambient light source | Sky | Colour `(0.5, 0.55, 0.62)` |
+| Ambient energy | 1.0 | 2.5 |
+| Adjustments | off | on: contrast 0.85, saturation 0.7 |
+| Sun energy | 1.0 | 0.75 |
+| Exposure | 0.6 | 0.6 |
+
+- Known limits of the light:
+  - The interiors have lighter shadows and less colour. The pub floor is less warm, because Compatibility lights the omni lamps differently. The owner of each place tunes the lamps by eye.
+  - `scenes/world/town.tscn` and `town_hills.tscn` did not get the new values.
+  - Higher light limits (`rendering/limits/opengl/*`) gave only a small gain. They are not changed.
+- First test (debug build, desktop browser, GTX 1070 Ti, 1080p): 78 to 82 FPS outside, 99 to 112 FPS inside. The audio works. A test on a laptop is still to do. If it is slow, add a lower render scale for the web.
 
 ---
 
@@ -108,7 +145,7 @@ Only the debug panel shows them. The player reads the world.
 ### D11. `InteractionComponent` rules
 **Status:** In code
 - Hover outline and click work only if the player is in range. Default 6 m. `0` means no limit.
-- A key (Alt, or right mouse button) shows a highlight on all usable objects.
+- A key (Ctrl, or right mouse button) shows a highlight on all usable objects. The key was Alt until 2026-12-04. Firefox uses Alt for its menu bar, so the web build needs another key (D40).
 - Other components stop it with `block(source)` and free it with `unblock(source)`. They do not use `enabled`. Each source has its own block, so two sources cannot remove each other's block.
 - It sends the signal `interacted`. It works only in `EXPLORATION`.
 - `target_mesh` is a node export. Open the instance with **Editable Children**, so the default mesh stays set.
@@ -197,7 +234,7 @@ Only the debug panel shows them. The player reads the world.
 - Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`.
 
 ### D16. Mood and Distortion visuals are screen filters
-**Status:** In code. **Check:** the README says something different.
+**Status:** Replaced by D33 (2026-12-03).
 - Code: `art/shaders/mood_filter.tscn` has one child for each mood. The child name is the mood name. It fades between them when `mood_changed` comes. `distortion_filter.tscn` shows level 2 (sway) and level 3 (shatter). Add both to a level scene.
 - README (T05): `MoodPreset` Resources and an `EnvironmentController` that tweens light, fog and camera values. This is not in the code.
 - Ask the team: do the filters replace the presets, or do both stay? Change the README or the code to match.
@@ -212,6 +249,85 @@ Only the debug panel shows them. The player reads the world.
 - `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
 - It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
 - It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+
+### D33. Mood visuals: screen filters AND MoodPresets
+**Status:** In code (2026-12-03). This replaces D16 and answers Q3.
+- Both systems stay. Each one has a different job:
+
+| System | Job | Values |
+| --- | --- | --- |
+| `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
+| `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
+| `art/shaders/painted_backdrop/` | The painted canvas in the void, and a wash under the strokes. | `palettes` and `strengths` in the node |
+| `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
+
+- The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
+- `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
+
+### D34. Brush strokes in screen space
+**Status:** In code (2026-12-03).
+- The painterly strokes are a 2D painting over the 3D image. The stroke grid and the swirls stay still on the screen, and the image moves under them. The stroke size on screen is the same at every zoom.
+- Reason: the strokes on the ground were not well aligned, and walls and other tall things moved in an odd way when the camera moved. The screen look is also the art direction that we want: a good painting with clear edges.
+- The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off. (Removed on 2026-12-04, see D39.)
+- For clearer edges, all moods have `edge_respect` 0.8 and `detail_keep` 0.9 (storm 0.7 and 0.85).
+- 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
+- The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
+
+### D35. Character and shadow capsules for the strokes
+**Status:** Replaced by D36 (2026-12-04).
+- Screen capsules around each character and its sun shadow. The background strokes read the screen outside the capsules, and a second stroke layer painted inside them.
+- Removed: the capsules are much larger than the character, so the effect was easy to see and it changed the paint around the character.
+
+### D36. Characters have their own strokes, with a mask and blob shadows
+**Status:** Replaced by D37 (2026-12-04).
+- Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
+- `CharacterModel` puts its meshes on render layer 20 and joins the group `dynamic_paint`. With `blob_shadow` on (default), the meshes cast no real shadow, and a soft disc under the feet (`blob_shadow.gdshader`) replaces it.
+- `painterly_camera.gd` renders a small mask of layer 20 (a `SubViewport` with a second camera that copies the active one: unshaded, transparent background, `mask_scale` 0.5 of the screen) and sends one screen rectangle per character.
+- In the shader, the background strokes read the nearest unmasked pixel to the left or right instead of a character pixel, so they stay still. A second layer of smaller strokes paints the masked pixels. Its grid moves with the character.
+- Cost: the mask render (only the characters, unshaded) and some extra reads near the characters. Not measured yet. To compare, turn off `paint_characters` on `PainterlyCamera`.
+- Layer 20 is now reserved for this. Do not use it for other things.
+- Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
+- Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
+
+### D37. Characters are drawn after the background paint (option A)
+**Status:** Replaced by D38 (2026-12-04).
+- Problem with D36: the background strokes still guessed the colour behind a character (left/right reads), so they changed near it. A cache of the background was also tried and rolled back.
+- The main image has no characters: `CharacterModel` puts its meshes and the blob shadow on render layer 20 ONLY, and `PainterlyCamera` removes layer 20 from the cull mask of the active camera.
+- `PainterlyCamera` renders layer 20 alone into a transparent `SubViewport` (`CharacterView`, lit like the main image, full size) and sends it to the shader (`dyn_char_tex`).
+- The painterly shader paints the background from the screen only, then draws the characters over it, with the second stroke layer of D36. The outlines, colour grading, mood tints and FXAA come after, so the characters get them too.
+- A camera only uses the lights on the layers that it sees. So `PainterlyCamera` adds layer 20 to every `Light3D`, `ReflectionProbe`, `VoxelGI`, `LightmapGI`, `Decal` and `FogVolume`, also the ones added later. Without this, the characters were lit by the ambient light only.
+- Without the mood filter, the camera sees layer 20 and the characters show as normal.
+- Cost (`town_v3`, 1080p): `CharacterView` 0.41 ms GPU, the filter about 0.3 to 0.6 ms more. About 1 ms per frame in total.
+- Known limit: the characters are drawn over everything, also over a wall in front of them. Fix later with a depth test (option C: copy the depth of both renders with a `CompositorEffect`) or a ray test for each character.
+- A real shadow of a character (`blob_shadow` off) is still cast on the main image, because the light does not use the camera cull mask.
+- Layer 20 is reserved for this.
+
+### D38. No separate character layer for now
+**Status:** In code (2026-12-04). This replaces D35, D36 and D37.
+- The code is back to the state of commit `bcef9be` (screen-space strokes on the view plane, orthographic camera, retuned moods). The characters are part of the screen again, so the strokes near a moving character can change.
+- Reason: every character layer had a cost or a visible limit (D35 to D37). The look of `bcef9be` is a good compromise for the prototype.
+- The blob shadows, the `dynamic_paint` group and the render layer 20 rule are gone. Layer 20 is free again.
+- Later (final version): pre-rendered backgrounds with passes (albedo, normal, depth), as in Pillars of Eternity and Disco Elysium. The depth pass gives per-pixel occlusion of 3D characters. Not planned yet.
+
+### D39. A faster painterly shader, and low quality is the default
+**Status:** In code (2026-12-04).
+- Problem: the painterly filter took about 80% of the GPU time of a frame (12 to 14 ms of 15 ms at 1080p, high quality, GTX 1070 Ti).
+- The camera is orthographic and never turns, and the strokes live on the view plane (D34). So the shader now has only this case:
+  - The mode "strokes on the ground" (`anchor_to_world`, the two stroke octaves and their fade during a zoom) is removed from `painterly.gdshader` and `painterly_camera.gd`. It is in the Git history (commit `ca888cd`).
+  - The `cam_*` uniforms are removed. The mood `.tres` files lost the line `cam_valid = false`.
+- Fewer texture reads: 3 blurred reads in a triangle give the edges, the direction and the blurred colour (before: 5). The original image is read only during a mood fade.
+- The stroke loop does the cheap tests first. A stroke is skipped when the pixel is out of its box, before the other hashes. The direction of a pixel has no `atan`, `cos` or `sin`.
+- Low quality now has the small strokes near detail. Low is the default (`quality` in `painterly_camera.gd`).
+- GPU time of the filter (graphics demo, 1080p, GTX 1070 Ti, the 5 moods, ms):
+
+| Quality | Before | After |
+| --- | --- | --- |
+| Low | 2.7 to 3.7 (no small strokes) | 3.2 to 3.8 (with small strokes) |
+| Medium | 9.5 to 11.5 | 6.0 to 7.0 |
+| High | 11.4 to 14.1 | 7.4 to 8.7 |
+
+- Tested and rejected (no gain or slower): reading the stroke colours after the loop, a test of each cell before its hash, a cheaper 1D hash, painting the strokes before the smear. The GPU seems limited by registers more than by arithmetic or texture reads.
+- In fast mode (low and medium), the small strokes bend along the flow of the pixel, so some look curled. High gives straight small strokes.
 
 ---
 
@@ -321,7 +437,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | --- | --- | --- |
 | Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
-| Q3 | Mood visuals: screen filters or `MoodPreset` Resources? (D16) | T05, T10 |
+| Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
 | Q4 | The GDD says exploration uses "point-and-click mouse and keyboard". The player uses WASD only. Change the GDD or the player. | GDD, T03 |
 | Q5 | Above mental state 0.75, nothing new happens (the "Echo zone"). What should happen? | T11 |
 | Q6 | Answered on 2026-11-26: no sprint. The player walks, and jogs while Shift is held (D30). `SPRINT_SPEED` was replaced by `JOG_SPEED`. | T03 |

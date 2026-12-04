@@ -13,8 +13,9 @@
 #    - EmotionManager.distortion_changed
 #
 #  HOW TO USE
-#    It is the only child of distortion_filter.tscn (the Distortion of the
-#    game), so every level that has the distortion filter has it too. The
+#    NOT IN THE GAME since 2026-12-03 (the team did not like the look). To
+#    use it again, add glass_rain.tscn as a child of distortion_filter.tscn.
+#    Then every level that has the distortion filter has it too. The
 #    filter is a CanvasLayer (layer 0), UNDER the mood filter (layer 1):
 #    the painterly filter repaints the drops with brush strokes too.
 #    To test: set Preview Level in the Inspector (-1 = follow the game;

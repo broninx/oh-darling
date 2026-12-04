@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dw333og010b3r"]
+
+[ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/intensity = 0.8350000396625
+shader_parameter/brush_size = 0.01
+shader_parameter/stroke_length = 4.0
+shader_parameter/stroke_jitter = 0.8
+shader_parameter/angle_jitter = 0.1
+shader_parameter/fine_strokes = 0.95
+shader_parameter/underpaint_smear = 0.0
+shader_parameter/follow_edges = 0.95
+shader_parameter/swirl = 0.82
+shader_parameter/swirl_size = 9.5
+shader_parameter/swirl_speed = 0.012
+shader_parameter/hatch_angle = -36.2829974484425
+shader_parameter/edge_respect = 0.90000004275
+shader_parameter/paint_over = 0.1
+shader_parameter/smear_cross_edges = 0.0
+shader_parameter/soften = 0.25
+shader_parameter/detail_keep = 0.50000002375
+shader_parameter/impasto = 0.03
+shader_parameter/bristles = 0.3
+shader_parameter/light_angle = 225.0
+shader_parameter/canvas_grain = 0.0
+shader_parameter/saturation = 1.7
+shader_parameter/value_steps = 0.0
+shader_parameter/step_softness = 0.45
+shader_parameter/color_jitter = 0.2
+shader_parameter/shadow_color = Color(0.13, 0.17, 0.45, 1)
+shader_parameter/light_color = Color(1, 0.85, 0.42, 1)
+shader_parameter/complement = 0.55
+shader_parameter/outline = 0.22
+shader_parameter/outline_threshold = 0.13500000501547
+shader_parameter/outline_color = Color(0.06, 0.07, 0.16, 1)
+shader_parameter/backdrop_amount = 0.0
+shader_parameter/backdrop_a = Color(1, 0.8, 0.3, 1)
+shader_parameter/backdrop_b = Color(0.3, 0.5, 1, 1)
+shader_parameter/boil_fps = 2.0
+shader_parameter/quality = 2
+shader_parameter/view_origin = Vector2(0, 0)
+shader_parameter/view_height = 10.0
+shader_parameter/ref_view_height = 10.0

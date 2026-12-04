@@ -21,6 +21,7 @@
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_textured_ext_door.res" id="d_hall_ext"]
+[ext_resource type="PackedScene" path="res://scenes/world/places/home/home_v3_items.tscn" id="6_home_items"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 
@@ -33,6 +34,12 @@ sky = SubResource("Sky_town")
 tonemap_mode = 3
 tonemap_exposure = 0.6
 tonemap_white = 3.19
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.62, 1)
+ambient_light_energy = 2.5
+adjustment_enabled = true
+adjustment_contrast = 0.85
+adjustment_saturation = 0.7
 
 [sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
 transparency = 1
@@ -55,6 +62,7 @@ size = Vector3(1.9, 2.3, 1.9)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
+light_energy = 0.75
 shadow_enabled = true
 shadow_normal_bias = 1.0
 shadow_blur = 0.3
@@ -74,6 +82,8 @@ environment = SubResource("Environment_town")
 [node name="Vegetation" parent="." instance=ExtResource("m_Vegetation")]
 
 [node name="HomeInterior" parent="." instance=ExtResource("m_HomeInterior")]
+
+[node name="HomeV3Items" parent="." instance=ExtResource("6_home_items")]
 
 [node name="PubExterior" parent="." instance=ExtResource("m_PubExterior")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.1, 6)
@@ -97,7 +107,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -20)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0.3, -3)
 
 [node name="MoodFilter" parent="." instance=ExtResource("2_mood_filter")]
 
