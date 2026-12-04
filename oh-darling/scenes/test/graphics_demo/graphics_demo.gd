@@ -77,6 +77,11 @@ var _stops: Array[Dictionary] = [
 		"axes": {}, "spot": SQUARE_SPOT, "zoom": 0.8,
 	},
 	{
+		"title": "Level transition: brush dabs",
+		"text": "A door changes the level. Black brush dabs paint the screen in a wave from the centre,\nthe level changes under the paint, then a second wave of dabs removes the black.\nThe next stops that change the level show it too.",
+		"axes": {}, "spot": PUB_INSIDE_SPOT, "level": PUB_LEVEL, "zoom": 1.0, "time": 5.0,
+	},
+	{
 		"title": "Strokes on the view plane",
 		"text": "The strokes move with the image when the camera pans, and grow with it when it zooms.\nZoom and walk: the paint does not swim on the screen.",
 		"axes": {}, "spot": PUB_INSIDE_SPOT, "level": PUB_LEVEL, "zoom": 0.5, "zoom_to": 1.4, "time": 10.0,

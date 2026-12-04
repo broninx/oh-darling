@@ -4,7 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood_filter"]
 [ext_resource type="PackedScene" uid="uid://cffcjmc2iqk0w" path="res://art/shaders/distortion_filter.tscn" id="3_distortion_filter"]
 [ext_resource type="PackedScene" path="res://art/shaders/environment_controller.tscn" id="5_env_controller"]
-[ext_resource type="Script" path="res://scenes/components/level_loader/level_loader.gd" id="6_level_loader"]
+[ext_resource type="Script" uid="uid://c08c6vcuch4ht" path="res://scenes/components/level_loader/level_loader.gd" id="6_level_loader"]
+[ext_resource type="PackedScene" path="res://scenes/components/level_transition/level_transition.tscn" id="7_level_transition"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
@@ -15,12 +16,12 @@ sky_material = SubResource("Sky_material")
 [sub_resource type="Environment" id="Environment_town"]
 background_mode = 2
 sky = SubResource("Sky_town")
-tonemap_mode = 3
-tonemap_exposure = 0.6
-tonemap_white = 3.19
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.55, 0.62, 1)
 ambient_light_energy = 2.5
+tonemap_mode = 3
+tonemap_exposure = 0.6
+tonemap_white = 3.19
 adjustment_enabled = true
 adjustment_contrast = 0.85
 adjustment_saturation = 0.7
@@ -48,6 +49,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.41, 0.1, 3.17)
 [node name="MoodFilter" parent="." unique_id=482775534 instance=ExtResource("2_mood_filter")]
 
 [node name="DistortionFilter" parent="." unique_id=377551523 instance=ExtResource("3_distortion_filter")]
+
+[node name="LevelTransition" parent="." instance=ExtResource("7_level_transition")]
 
 [node name="EnvironmentController" parent="." unique_id=1963532697 instance=ExtResource("5_env_controller")]
 rain_bounds = AABB(-130, -20, -126, 265, 60, 246)

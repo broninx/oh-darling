@@ -17,6 +17,11 @@
 #  SIGNALS
 #    level_changed(scene_path)   after the new level is in the tree.
 #
+#  TRANSITION
+#    If the main scene has a LevelTransition node (group "level_transition"),
+#    a change to another level first waits for the paint to cover the screen.
+#    Without that node, the change is instant.
+#
 #  CLICK THROUGH
 #    Only the InteractionComponent areas take mouse clicks. Every other
 #    physics body (walls, columns, furniture, the player) gets
@@ -40,6 +45,7 @@ var _current: Node = null
 var _current_path: String = ""
 var _scenes: Dictionary[String, PackedScene] = {}
 var _requested: Dictionary[String, bool] = {}
+var _in_transition: bool = false
 
 
 func _ready() -> void:
@@ -69,8 +75,20 @@ func get_current_level() -> Node:
 
 ## Loads the level at scene_path (if it is not loaded) and moves the player
 ## to spawn. The change happens at the end of the frame, not during the click.
+## With a LevelTransition in the scene, a change to another level waits for
+## the paint to cover the screen. A second call during that time is ignored.
 func change_level(scene_path: String, spawn: Vector3) -> void:
-	_change.call_deferred(scene_path, spawn)
+	if _in_transition:
+		return
+	var transition := get_tree().get_first_node_in_group("level_transition") as LevelTransition
+	if transition == null or scene_path == _current_path:
+		_change.call_deferred(scene_path, spawn)
+		return
+	_in_transition = true
+	await transition.cover()
+	_change(scene_path, spawn)
+	_in_transition = false
+	transition.reveal()
 
 
 func _change(scene_path: String, spawn: Vector3) -> void:
