@@ -2,7 +2,7 @@
 #  RENDER SCALE TEST  (test tool: the world at a lower resolution)
 # ==============================================================================
 #  TASK
-#    Show town v3 in a WorldView (world_view.gd): the world is drawn at a
+#    Show town v4 in a WorldView (world_view.gd): the world is drawn at a
 #    height of 1080, 900 or 720 pixels and scaled up to the window. The UI
 #    (this label, the debug panel, the dialogue balloon) stays at the full
 #    resolution. Auto quality chooses the height by the frame rate.
@@ -21,12 +21,12 @@
 #
 #  RULES
 #    - It is a test tool. No game scene uses it.
-#    - It makes its nodes in code. It changes nothing in town_v3.
+#    - It makes its nodes in code. It changes nothing in town_v4.
 # ==============================================================================
 extends Node
-## Shows town v3 in a WorldView with auto quality (test tool).
+## Shows town v4 in a WorldView with auto quality (test tool).
 
-const TOWN: PackedScene = preload("res://scenes/test/town_v3/town_v3.tscn")
+const TOWN: PackedScene = preload("res://scenes/test/town_v4/town_v4.tscn")
 const MEASURE_TIME: float = 4.0
 
 var _view: WorldView
