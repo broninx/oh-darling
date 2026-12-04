@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" uid="uid://cn5uaa0ld3u2s" path="res://art/models/town/town_v4_square.glb" id="m_Square"]
 [ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
 
+[sub_resource type="BoxShape3D" id="Box_hall_entrance"]
+size = Vector3(3, 3.6, 1)
+
 [node name="TownLevel" type="Node3D" unique_id=795425564]
 
 [node name="Ground" parent="." unique_id=920999809 instance=ExtResource("m_Ground")]
@@ -312,7 +315,7 @@ destination = Vector3(162.4, 0.1, -14.3)
 destination_scene = "res://scenes/test/town_v4/levels/pub_interior.tscn"
 
 [node name="MeshInstance3D" parent="Doors/PubDoor" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6026478, 0, 3.377111)
 mesh = ExtResource("d_pub_ext")
 
 [node name="HomeDoor" parent="Doors" unique_id=1903234120 instance=ExtResource("4_door")]
@@ -333,6 +336,15 @@ destination_scene = "res://scenes/test/town_v4/levels/town_hall_interior.tscn"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("d_hall_ext")
 
+[node name="InteractionComponent" parent="Doors/HallEntrance" index="1" unique_id=2042955081]
+fit_collision_to_mesh = false
+interaction_range = 8.0
+
+[node name="CollisionShape3D" parent="Doors/HallEntrance/InteractionComponent" index="0" unique_id=1263871887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
+shape = SubResource("Box_hall_entrance")
+
 [editable path="Doors/PubDoor"]
 [editable path="Doors/HomeDoor"]
 [editable path="Doors/HallEntrance"]
+[editable path="Doors/HallEntrance/InteractionComponent"]

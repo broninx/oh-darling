@@ -17,6 +17,12 @@
 #  SIGNALS
 #    level_changed(scene_path)   after the new level is in the tree.
 #
+#  CLICK THROUGH
+#    Only the InteractionComponent areas take mouse clicks. Every other
+#    physics body (walls, columns, furniture, the player) gets
+#    input_ray_pickable = false when it enters the tree, so the click ray
+#    passes through it. A door behind a column can still be clicked.
+#
 #  RULES
 #    - It does not use get_parent(). It finds the player in the group "player".
 #    - It only moves the player. It does not change the game state.
@@ -38,8 +44,17 @@ var _requested: Dictionary[String, bool] = {}
 
 func _ready() -> void:
 	add_to_group("level_loader")
+	get_tree().node_added.connect(_make_click_through)
+	for node: Node in get_tree().root.find_children("*", "CollisionObject3D", true, false):
+		_make_click_through(node)
 	if not start_level.is_empty():
 		_set_level(start_level)
+
+
+# Only interactables take the click ray. See CLICK THROUGH in the banner.
+func _make_click_through(node: Node) -> void:
+	if node is CollisionObject3D and not node is InteractionComponent:
+		(node as CollisionObject3D).input_ray_pickable = false
 
 
 ## The path of the level that is loaded now.
