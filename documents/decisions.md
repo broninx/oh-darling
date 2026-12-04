@@ -545,4 +545,4 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The home has no roof slab now, so some sun comes into the two floors.
 - Always export the home with the script. A hand-made export has no `Exterior` objects, and Godot 4.7.2 shows it white (the script also puts the glass material first in the ground shell).
 - For a hand-made GLB of the ground floor there is `test_utili/split_home_ground_exterior.py`. It does the same cut on the GLB.
-- **Check:** `SM_Home4_Bedroom_Window` uses the copies `MAT_Home4_Painted.001` and `MAT_Home4_Glass.001`. In Godot, `MAT_Home4_Painted.001` does not use the vertex colours. If the copy was not wanted, give the window the two normal materials.
+- A copy of a material (for example `MAT_Home4_Painted.001` on `SM_Home4_Bedroom_Window`) goes back to the normal material during the export. Godot 4.7.2 does not use the vertex colours of the copy, so the brown window was white. To change the colour of one object, change its vertex colours, not the material.
