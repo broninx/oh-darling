@@ -17,6 +17,10 @@
 #    - Set "animation_tree" in the Inspector.
 #    - A character that moves calls set_motion(velocity, delta) in each
 #      physics frame. A character that does not call it stays at speed 0.
+#    - Paint (D36): it joins the group "dynamic_paint" and puts its meshes
+#      on render layer 20, so the painterly filter paints the character
+#      over the background. With blob_shadow on, the meshes cast no real
+#      shadow, and a soft disc under the feet replaces it.
 #
 #  PUBLIC API
 #    - set_motion(velocity, delta)
@@ -45,10 +49,27 @@ extends Node3D
 ## Start the animation at a random time, so NPCs do not breathe all together.
 @export var random_start: bool = true
 
+@export_group("Paint")
+## A soft disc under the feet replaces the real shadow of the character.
+@export var blob_shadow: bool = true
+## The radius of the disc (metres).
+@export_range(0.1, 1.5, 0.01, "suffix:m") var blob_radius: float = 0.45
+## How dark the centre of the disc is.
+@export_range(0.0, 1.0, 0.01) var blob_opacity: float = 0.5
+## The height of the character for the painterly filter (metres).
+@export_range(0.5, 4.0, 0.01, "suffix:m") var paint_height: float = 1.8
+## The half width of the character for the painterly filter (metres).
+@export_range(0.1, 1.5, 0.01, "suffix:m") var paint_radius: float = 0.5
+
+const PAINT_GROUP: StringName = &"dynamic_paint"
+const PAINT_LAYER: int = 20
+const BLOB_SHADER: Shader = preload("res://scenes/components/character_model/blob_shadow.gdshader")
+
 var _speed: float = 0.0
 
 
 func _ready() -> void:
+	_setup_paint()
 	if animation_tree == null:
 		push_warning("CharacterModel '%s': set 'animation_tree' in the Inspector." % name)
 		return
@@ -71,6 +92,31 @@ func set_motion(velocity: Vector3, delta: float) -> void:
 func play_idle() -> void:
 	_speed = 0.0
 	_apply()
+
+
+# Group, render layer 20, and the blob shadow (see the banner).
+func _setup_paint() -> void:
+	add_to_group(PAINT_GROUP)
+	for found: Node in find_children("*", "GeometryInstance3D", true, false):
+		var mesh: GeometryInstance3D = found as GeometryInstance3D
+		mesh.set_layer_mask_value(PAINT_LAYER, true)
+		if blob_shadow:
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not blob_shadow:
+		return
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2.ONE * blob_radius * 2.0
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = BLOB_SHADER
+	material.set_shader_parameter("opacity", blob_opacity)
+	var blob: MeshInstance3D = MeshInstance3D.new()
+	blob.name = "BlobShadow"
+	blob.mesh = plane
+	blob.material_override = material
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	blob.position.y = 0.03 # Just above the ground, so it does not flicker.
+	blob.set_layer_mask_value(PAINT_LAYER, true)
+	add_child(blob)
 
 
 func _apply() -> void:

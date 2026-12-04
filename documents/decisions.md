@@ -236,6 +236,22 @@ Only the debug panel shows them. The player reads the world.
 - 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
 - The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
 
+### D35. Character and shadow capsules for the strokes
+**Status:** Replaced by D36 (2026-12-04).
+- Screen capsules around each character and its sun shadow. The background strokes read the screen outside the capsules, and a second stroke layer painted inside them.
+- Removed: the capsules are much larger than the character, so the effect was easy to see and it changed the paint around the character.
+
+### D36. Characters have their own strokes, with a mask and blob shadows
+**Status:** In code (2026-12-04).
+- Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
+- `CharacterModel` puts its meshes on render layer 20 and joins the group `dynamic_paint`. With `blob_shadow` on (default), the meshes cast no real shadow, and a soft disc under the feet (`blob_shadow.gdshader`) replaces it.
+- `painterly_camera.gd` renders a small mask of layer 20 (a `SubViewport` with a second camera that copies the active one: unshaded, transparent background, `mask_scale` 0.5 of the screen) and sends one screen rectangle per character.
+- In the shader, the background strokes read the nearest unmasked pixel to the left or right instead of a character pixel, so they stay still. A second layer of smaller strokes paints the masked pixels. Its grid moves with the character.
+- Cost: the mask render (only the characters, unshaded) and some extra reads near the characters. Not measured yet. To compare, turn off `paint_characters` on `PainterlyCamera`.
+- Layer 20 is now reserved for this. Do not use it for other things.
+- Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
+- Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
+
 ---
 
 ## 5. Time, save and debug

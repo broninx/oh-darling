@@ -24,6 +24,17 @@
 //    3. Outlines, colour (saturation, value steps, warm lights and cool
 //       shadows), then light on the paint relief and the canvas grain.
 //
+//  CHARACTERS (the "dynamic" layer)
+//    painterly_camera.gd renders a small mask of the characters and their
+//    blob shadows (render layer 20) into dyn_mask_tex (alpha = coverage),
+//    and sends a screen rectangle for each character (dyn_rect, dyn_feet).
+//      - The background strokes do not read the masked pixels. They read
+//        the nearest unmasked pixel to the left or right instead. So a
+//        character that walks by does not change the background paint.
+//      - A second layer of smaller strokes paints the masked pixels over
+//        the background. Its grid moves with the character.
+//    Far from all rectangles (most of the screen) this costs nothing.
+//
 //  SCREEN OR WORLD (anchor_to_world in painterly_camera.gd)
 //    Default: SCREEN (view plane) space. The strokes are a flat 2D painting
 //    over the 3D image, with no warp. The pattern lives on the view plane of
@@ -175,6 +186,16 @@ uniform vec3 backdrop_a : source_color = vec3(1.0, 0.8, 0.3);
 uniform vec3 backdrop_b : source_color = vec3(0.3, 0.5, 1.0);
 group_uniforms;
 
+group_uniforms dynamic;
+// Characters get their own strokes, painted over the background, and the
+// background strokes ignore them. 0 = off (the old look).
+uniform float dynamic_paint : hint_range(0.0, 1.0) = 1.0;
+// The size of the character strokes, as a part of brush_size.
+uniform float dynamic_brush : hint_range(0.2, 1.5) = 0.6;
+// Test view: the character rectangles in blue, the mask in red.
+uniform bool dynamic_debug = false;
+group_uniforms;
+
 group_uniforms motion;
 // The strokes change this many times per second (hand-drawn "boil"). 0 = still.
 uniform float boil_fps : hint_range(0.0, 12.0) = 0.0;
@@ -200,6 +221,13 @@ uniform int quality = 2;
 uniform vec2 view_origin = vec2(0.0);
 uniform float view_height = 10.0;
 uniform float ref_view_height = 10.0;
+// The character mask (see the banner). dyn_on is false until the mask exists.
+uniform bool dyn_on = false;
+uniform sampler2D dyn_mask_tex : filter_linear, repeat_disable;
+uniform int dyn_count = 0;
+// Screen rectangles of the characters (UV: xy = min, zw = max) and their feet (UV).
+uniform vec4 dyn_rect[8];
+uniform vec2 dyn_feet[8];
 group_uniforms;
 
 // A stroke moves at most this part of its grid cell from the cell centre.
@@ -323,6 +351,59 @@ float color_diff(vec3 a, vec3 b) {
 	return distance(a, b) / (0.25 + max(luma(a), luma(b)));
 }
 
+// --- Character mask --------------------------------------------------------------
+
+// The character mask at a position in pixels (0 = background).
+float mask_at(vec2 p, vec2 px) {
+	return textureLod(dyn_mask_tex, clamp(p * px, vec2(0.0), vec2(1.0)), 0.0).a;
+}
+
+// The distance (pixels) from p to the nearest character rectangle.
+// index = that rectangle.
+float dyn_rect_dist(vec2 p, vec2 res, out int index) {
+	float best = 1e9;
+	index = 0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= dyn_count) {
+			break;
+		}
+		vec2 d = max(max(dyn_rect[i].xy * res - p, p - dyn_rect[i].zw * res), vec2(0.0));
+		float l = length(d);
+		if (l < best) {
+			best = l;
+			index = i;
+		}
+	}
+	return best;
+}
+
+// mode 1 = background: a masked pixel (or a blurred read that touches the
+// mask) reads the nearest unmasked pixel to the left or right instead.
+// mode 0 and 2 = the real screen.
+vec3 read_at(vec2 p, vec2 px, vec2 res, float lod, int mode) {
+	vec3 c = screen_at(p, px, lod);
+	if (mode != 1) {
+		return c;
+	}
+	float br = exp2(lod);
+	float m = max(mask_at(p, px), max(max(mask_at(p + vec2(br, 0.0), px), mask_at(p - vec2(br, 0.0), px)),
+			max(mask_at(p + vec2(0.0, br), px), mask_at(p - vec2(0.0, br), px))));
+	if (m <= 0.01) {
+		return c;
+	}
+	float step_px = max(br, res.y * 0.005);
+	for (int k = 1; k <= 20; k++) {
+		float x = float(k) * step_px;
+		if (mask_at(p + vec2(x, 0.0), px) <= 0.01) {
+			return mix(c, screen_at(p + vec2(x + br, 0.0), px, lod), m);
+		}
+		if (mask_at(p - vec2(x, 0.0), px) <= 0.01) {
+			return mix(c, screen_at(p - vec2(x + br, 0.0), px, lod), m);
+		}
+	}
+	return c;
+}
+
 vec3 soft_light(vec3 a, vec3 b) {
 	return mix(2.0 * a * b + a * a * (1.0 - 2.0 * b),
 			sqrt(a) * (2.0 * b - 1.0) + 2.0 * a * (1.0 - b),
@@ -390,7 +471,7 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 		float weight, vec2 seed, vec2 shift, float prio_add, float density_flat,
 		float density_detail, float layer_alpha, vec3 local, vec2 flow2,
 		bool fast, vec2 dir_pix, mat2 jac, vec2 pix0, float ppm_pix, float pix_detail,
-		inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
+		int mode, inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
 	// The farthest that any stroke can reach from its centre (half length +
 	// ragged edge + antialiasing), with a margin for the perspective.
 	float reach_m = (0.5 * sm * stroke_length * (1.0 + 0.2 * stroke_jitter) + 0.125 * sm) * 1.05
@@ -438,9 +519,9 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 				// The direction comes from a blurred image (stable).
 				float lod = log2(max(w * 0.5, 1.0));
 				float step_px = w * 0.6;
-				vec3 c0 = screen_at(center, px, lod);
-				vec3 gx = screen_at(center + vec2(step_px, 0.0), px, lod) - c0;
-				vec3 gy = screen_at(center + vec2(0.0, step_px), px, lod) - c0;
+				vec3 c0 = read_at(center, px, res, lod, mode);
+				vec3 gx = read_at(center + vec2(step_px, 0.0), px, res, lod, mode) - c0;
+				vec3 gy = read_at(center + vec2(0.0, step_px), px, res, lod, mode) - c0;
 				detail = smoothstep(0.05, 0.22, length(gx) + length(gy));
 				dir = stroke_dir(flow2, gx, gy);
 			}
@@ -492,9 +573,16 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 			if (weight < 0.999) {
 				a *= smoothstep(0.0, 0.08, weight - r_fade);
 			}
+			// Dynamic layer: only strokes that start on a character.
+			if (mode == 2) {
+				a *= mask_at(center, px);
+				if (a <= 0.002) {
+					continue;
+				}
+			}
 			// The colour of the stroke (from a nearly sharp image: clean colours,
 			// thin things keep theirs). Read only for strokes that touch the pixel.
-			vec3 c_stroke = screen_at(center, px, log2(max(w * 0.2, 1.0)));
+			vec3 c_stroke = read_at(center, px, res, log2(max(w * 0.2, 1.0)), mode);
 			// The stroke does not paint over a very different colour.
 			a *= layer_alpha * density_alpha * (1.0 - smoothstep(clip * 0.5, clip, color_diff(c_stroke, local)));
 			if (a <= 0.002) {
@@ -532,19 +620,19 @@ void paint_layer(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float s
 void paint_octave(vec2 pix, vec2 a_pix, vec2 px, vec2 res, float ppm_ref, float sm,
 		float weight, vec2 seed, float coarse_alpha, float fine_alpha, vec3 local, vec2 flow2,
 		bool fast, vec2 dir_pix, mat2 jac, vec2 pix0, float ppm_pix, float pix_detail,
-		inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
+		int mode, inout vec4 top_c, inout vec2 top_ph, inout vec4 sec_c, inout vec2 sec_ph) {
 	paint_layer(pix, a_pix, px, res, ppm_ref, sm, weight, seed, vec2(0.0),
 			0.0, 1.0, 1.0, coarse_alpha, local, flow2,
-			fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
+			fast, dir_pix, jac, pix0, ppm_pix, pix_detail, mode, top_c, top_ph, sec_c, sec_ph);
 	if (quality > 0) {
 		paint_layer(pix, a_pix, px, res, ppm_ref, sm, weight, seed + vec2(113.0, 71.0),
 				vec2(0.5, 0.37) * sm * stroke_length, 0.0, 1.0, 1.0, coarse_alpha, local, flow2,
-				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
+				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, mode, top_c, top_ph, sec_c, sec_ph);
 	}
 	if (fine_alpha > 0.0) {
 		paint_layer(pix, a_pix, px, res, ppm_ref, sm * 0.55, weight, seed + vec2(37.0, 191.0), vec2(0.0),
 				1.0, fine_strokes * 0.25, fine_strokes, fine_alpha, local, flow2,
-				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
+				fast, dir_pix, jac, pix0, ppm_pix, pix_detail, mode, top_c, top_ph, sec_c, sec_ph);
 	}
 }
 
@@ -598,14 +686,20 @@ void fragment() {
 	float sp = w * 0.6;
 	// The nearly sharp colour of this pixel. Strokes of a very different
 	// colour do not paint here, so thin things (lamp posts, people) stay.
-	vec3 local = screen_at(pix, px, lod_fine);
-	vec3 gx = screen_at(pix + vec2(sp, 0.0), px, lod_c) - screen_at(pix - vec2(sp, 0.0), px, lod_c);
-	vec3 gy = screen_at(pix + vec2(0.0, sp), px, lod_c) - screen_at(pix - vec2(0.0, sp), px, lod_c);
+	// Dynamic layer: is a character near enough to touch the strokes of
+	// this pixel? If not, all reads are the plain screen.
+	int dyn_i = 0;
+	float dyn_d = (dyn_on && dynamic_paint > 0.0 && dyn_count > 0) ? dyn_rect_dist(pix, res, dyn_i) : 1e9;
+	bool near = dyn_d < w * stroke_length * 1.5 + 8.0;
+	int bg_mode = near ? 1 : 0;
+	vec3 local = read_at(pix, px, res, lod_fine, bg_mode);
+	vec3 gx = read_at(pix + vec2(sp, 0.0), px, res, lod_c, bg_mode) - read_at(pix - vec2(sp, 0.0), px, res, lod_c, bg_mode);
+	vec3 gy = read_at(pix + vec2(0.0, sp), px, res, lod_c, bg_mode) - read_at(pix - vec2(0.0, sp), px, res, lod_c, bg_mode);
 	float edge_mag = length(gx) + length(gy);
 	vec2 flow2 = flow2_at(a_pix, t);
 	vec2 dir_p = stroke_dir(flow2, gx * 0.5, gy * 0.5);
 	// Small detail: the sharp colour is far from the blurred colour.
-	float small_detail = smoothstep(0.08, 0.25, color_diff(local, screen_at(pix, px, lod_c)));
+	float small_detail = smoothstep(0.08, 0.25, color_diff(local, read_at(pix, px, res, lod_c, bg_mode)));
 	float coarse_alpha = 1.0 - detail_keep * small_detail;
 	// Small strokes only near detail or edges (not on flat ground), and not
 	// in low quality. They fade out softly toward flat ground.
@@ -642,8 +736,8 @@ void fragment() {
 		float o = float(k) / float(steps) * len_u;
 		float kw = 1.0 - float(k) / float(steps) * 0.6;
 		vec2 off = dir_p * o;
-		vec3 ca = screen_at(pix + off, px, lod_fine);
-		vec3 cb = screen_at(pix - off, px, lod_fine);
+		vec3 ca = read_at(pix + off, px, res, lod_fine, bg_mode);
+		vec3 cb = read_at(pix - off, px, res, lod_fine, bg_mode);
 		float wa = kw * exp(-dot(ca - local, ca - local) * edge_stop);
 		float wb = kw * exp(-dot(cb - local, cb - local) * edge_stop);
 		under += ca * wa + cb * wb;
@@ -683,12 +777,12 @@ void fragment() {
 	vec2 sec_ph = vec2(-1.0, 0.0);
 	if (weight_a > 0.0) {
 		paint_octave(pix, a_pix, px, res, ppm_grid, s_a, weight_a, seed, coarse_alpha, fine_alpha,
-				local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail, top_c, top_ph, sec_c, sec_ph);
+				local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail, bg_mode, top_c, top_ph, sec_c, sec_ph);
 	}
 	if (weight_b > 0.0) {
 		paint_octave(pix, a_pix, px, res, ppm_grid, s_b, weight_b, seed + vec2(503.0, 307.0), coarse_alpha,
 				fine_alpha, local, flow2, fast, dir_p, jac, pix0, ppm_pix, pix_detail,
-				top_c, top_ph, sec_c, sec_ph);
+				bg_mode, top_c, top_ph, sec_c, sec_ph);
 	}
 
 	vec3 col = mix(under, sec_c.rgb, sec_c.a);
@@ -699,8 +793,42 @@ void fragment() {
 		col = mix(col, soft_light(clamp(col, 0.0, 1.0), wash), backdrop_amount * 0.35);
 	}
 
+	// --- Dynamic layer: the characters, over the background ---
+	float line_edge = edge_mag;
+	if (near && dyn_d < w * stroke_length) {
+		vec3 raw = screen_at(pix, px, lod_fine);
+		float m = mask_at(pix, px) * dynamic_paint;
+		// The stroke grid and the swirls move with the character (the feet).
+		float dd;
+		vec2 shift = -pix_to_anchor(dyn_feet[dyn_i] * res, res, dd);
+		vec2 flow_d = flow2_at(a_pix + shift, t);
+		vec3 rgx = screen_at(pix + vec2(sp, 0.0), px, lod_c) - screen_at(pix - vec2(sp, 0.0), px, lod_c);
+		vec3 rgy = screen_at(pix + vec2(0.0, sp), px, lod_c) - screen_at(pix - vec2(0.0, sp), px, lod_c);
+		vec2 dir_d = stroke_dir(flow_d, rgx * 0.5, rgy * 0.5);
+		float s_d = s_a * dynamic_brush;
+		vec4 dt_c = vec4(0.0);
+		vec2 dt_ph = vec2(-1.0, 0.0);
+		vec4 ds_c = vec4(0.0);
+		vec2 ds_ph = vec2(-1.0, 0.0);
+		paint_layer(pix, a_pix, px, res, ppm_grid, s_d, 1.0, seed + vec2(911.0, 433.0), shift,
+				0.0, 1.0, 1.0, 1.0, raw, flow_d, fast, dir_d, jac, pix0, ppm_pix, 1.0,
+				2, dt_c, dt_ph, ds_c, ds_ph);
+		paint_layer(pix, a_pix, px, res, ppm_grid, s_d, 1.0, seed + vec2(257.0, 619.0),
+				shift + vec2(0.5, 0.37) * s_d * stroke_length, 0.0, 1.0, 1.0, 1.0, raw, flow_d,
+				fast, dir_d, jac, pix0, ppm_pix, 1.0, 2, dt_c, dt_ph, ds_c, ds_ph);
+		// Under the strokes: the real colour of the character.
+		col = mix(col, raw, m);
+		height = mix(height, 0.4, m);
+		col = mix(col, ds_c.rgb, ds_c.a * dynamic_paint);
+		height = mix(height, ds_ph.y, ds_c.a * dynamic_paint);
+		col = mix(col, dt_c.rgb, dt_c.a * dynamic_paint);
+		height = mix(height, dt_ph.y, dt_c.a * dynamic_paint);
+		// The outlines of the character come from the real screen.
+		line_edge = mix(edge_mag, length(rgx) + length(rgy), m);
+	}
+
 	// --- 3. Outlines, broken like a brush line ---
-	float line = smoothstep(outline_threshold, outline_threshold * 2.5, edge_mag) * outline;
+	float line = smoothstep(outline_threshold, outline_threshold * 2.5, line_edge) * outline;
 	line *= 0.55 + 0.45 * streak;
 	col = mix(col, outline_color, line);
 
@@ -751,5 +879,11 @@ void fragment() {
 		col *= 1.0 + canvas_grain * 0.08 * (tint - 0.5);
 	}
 
-	COLOR = vec4(mix(original, clamp(col, 0.0, 1.0), intensity), COLOR.a);
+	vec3 result = mix(original, clamp(col, 0.0, 1.0), intensity);
+	if (dynamic_debug && dyn_on && dyn_count > 0) {
+		int k;
+		result = mix(result, vec3(0.0, 0.4, 1.0), 0.3 * step(dyn_rect_dist(pix, res, k), 0.5));
+		result = mix(result, vec3(1.0, 0.0, 0.0), 0.6 * mask_at(pix, px));
+	}
+	COLOR = vec4(result, COLOR.a);
 }
