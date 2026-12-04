@@ -431,8 +431,8 @@ The column "Prototype" shows what the prototype needs:
 | T06 | Interaction system | `scenes/components/interactables/` | Done |
 | T07 | NPC schedules | `scenes/characters/npcs/`, `data/` | After |
 | T08 | World greybox and locations | `scenes/world/` | Smaller |
-| T09 | HUD and menus | `scenes/ui/` | Smaller |
-| T10 | Distortion effects | `art/shaders/` | Ask |
+| T09 | HUD and menus | `scenes/ui/` | Done |
+| T10 | Distortion effects | `art/shaders/` | Done |
 | T11 | Echoes | `scenes/components/echoes/` | Ask |
 | T12 | Sensitive objects | `scenes/components/sensitive/` | Ask |
 | T13 | Audio: stems, tuning, effects | `audio/`, `core/audio_manager.gd` | Ask |
@@ -440,6 +440,13 @@ The column "Prototype" shows what the prototype needs:
 | T15 | Story flags | `core/` | Ask |
 | T16 | Vertical slice: one full in-game day | everyone | Needed (this is the prototype) |
 | T17 | Build, export and playtest | `export_presets.cfg` | Ask |
+| T18 | Dialogues: Locations' observation | `dialogue/` | Ask |
+| T19 | Dialogues: Neha Sharma | `dialogue/` | Ask |
+| T20 | Dialogues: Chris MacLean | `dialogue/` | Done |
+| T21 | Dialogues: Jolly Roger | `dialogue/` | Ask |
+| T22 | Journal UI | `scenes/ui` | Smaller |
+| T23 | Interactive evidences | `scenes/world/props` | Smaller |
+| T24 | Title art and evidences art | `art/` | Ask |
 
 **T02 Dialogue balloon.** A custom balloon for the Dialogue Manager plugin, in the style of Disco Elysium: a scrolling log, inner voices, numbered choices, locked choices, a theme that follows the mood. It opens only through `GameManager.start_dialogue()`. If the plugin does not send `dialogue_ended`, the balloon calls `GameManager.end_dialogue()` when it closes. It may call `GameManager.on_choice_made()` after each choice (autosave). It must stop its own input, so a click on it does not reach the world.
 
@@ -478,3 +485,13 @@ The column "Prototype" shows what the prototype needs:
 *Prototype: this is the prototype. Day 1, ready on December 6.*
 
 **T17 Build and playtest.** Export presets for Windows and Linux, a test on a clean computer, and a playtest with someone outside the team.
+
+**T18 - T21 Dialogues.** A first partial draft of the dialogues with 3 characters and observations about the surroundings.
+
+**T22 Journal UI.**  For the prototype a draft of a journal where MC's thoughts and evidences are collected. (Hard coded for the prototype).
+*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+
+**T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
+*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+
+**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects. 
