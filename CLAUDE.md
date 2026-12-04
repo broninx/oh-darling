@@ -46,6 +46,15 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
 
 ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
 
+### How to split a model into objects (all models, from 2026-12-04)
+
+- Walls, floors, floor tiles, rugs, roofs, windows and other structure: ONE editable mesh for each level (`SM_<building>_<level>_Shell`).
+- Separate objects only for props that need detail or can become interactive: chairs, tables, desks, cabinets, lamps, notes, story props. A prop that stands on a piece of furniture is a child of that furniture.
+- Repeated props that the player does not use (books on a shelf, hanging lamps, leaves): one object for each group (`SM_<group>_Decor` or `SM_<group>_Books`).
+- Clean topology: quads, closed boxes, no floating planes, no twisted quads, no T-junctions. Do not leave one-triangle slivers or single tiles as objects.
+- Origin at the bottom centre. Collision boxes are `<object>_COL-colonly` children of the furniture they cover.
+- Reference: the script `oh_darling_shell_merge.py` and the section "One structure mesh per level" in `oh_darling_town_v4_notes.md` (both outside the repository).
+
 ## Code rules (short version, see README section 3 and 7)
 
 - Use static types and tabs. Use `snake_case` for names.
