@@ -19,11 +19,11 @@
 #      - Perspective camera: the pan of the ground point at the screen centre,
 #        added up frame by frame (tall things drift a little).
 #    It also sets the quality of the filter (both modes).
-#    Characters (D36): with paint_characters on, it makes a CharacterLayer
-#    (art/shaders/character_layer/character_layer.gd) and updates it every
-#    frame. The CharacterLayer gives the filter a screen without the
-#    characters, a mask of them and their real image, so the background
-#    strokes stay still and the characters get their own strokes.
+#    Characters (D36): it renders a small mask of render layer 20 (the
+#    characters and their blob shadows, see CharacterModel) with a second
+#    camera that copies the active one, and sends it to the shader
+#    (dyn_mask_tex), with a screen rectangle for each node in the group
+#    "dynamic_paint" (dyn_rect, dyn_feet).
 #
 #  HOW TO USE
 #    It is the node "PainterlyCamera" in mood_filter.tscn. "Materials" has
@@ -35,8 +35,7 @@
 #    cam_valid, cam_origin, cam_right, cam_up, cam_back, cam_tan_half_fov,
 #    plane_height (the height of the player, or 0 without a player),
 #    quality (0 = low, 1 = medium, 2 = high),
-#    The characters: CharacterLayer sends dyn_on, dyn_mask_tex, dyn_raw_tex,
-#    dyn_count, dyn_rect, dyn_feet, dyn_blob, dyn_blob_b.
+#    dyn_on, dyn_mask_tex, dyn_count, dyn_rect, dyn_feet (the characters).
 #
 #  QUALITY
 #    "Quality" is the highest quality. With "Auto Quality" on, the quality
@@ -67,7 +66,11 @@ const MEASURE_TIME: float = 2.0
 # Perspective camera only: a jump larger than this part of the screen height
 # is a cut (a door teleport), not a pan. The pattern does not follow it.
 const MAX_PAN_STEP: float = 0.25
-const CHARACTER_LAYER: Script = preload("res://art/shaders/character_layer/character_layer.gd")
+# Characters (D36): the group, the render layer of the mask, and the
+# shader array size.
+const PAINT_GROUP: StringName = &"dynamic_paint"
+const PAINT_LAYER: int = 20
+const MAX_CHARACTERS: int = 8
 
 ## The ShaderMaterials that use painterly.gdshader.
 @export var materials: Array[ShaderMaterial] = []
@@ -107,19 +110,20 @@ var _frames: int = 0
 var _origin: Vector2 = Vector2.ZERO
 var _last_ground: Vector3
 var _has_last_ground: bool = false
-var _character_layer: Node
+var _mask_view: SubViewport
+var _mask_camera: Camera3D
+var _dyn_rect: PackedVector4Array = PackedVector4Array()
+var _dyn_feet: PackedVector2Array = PackedVector2Array()
 
 
 func _ready() -> void:
 	_current_quality = quality
 	_send_quality()
 	_set_valid(false) # Screen space until the first camera data (or always).
+	_dyn_rect.resize(MAX_CHARACTERS)
+	_dyn_feet.resize(MAX_CHARACTERS)
 	if paint_characters:
-		_character_layer = CHARACTER_LAYER.new()
-		_character_layer.name = "CharacterLayer"
-		_character_layer.set("materials", materials)
-		_character_layer.set("mask_scale", mask_scale)
-		add_child(_character_layer)
+		_make_mask_view()
 	RenderingServer.frame_pre_draw.connect(_send_camera)
 
 
@@ -157,8 +161,7 @@ func _exit_tree() -> void:
 func _send_camera() -> void:
 	if not is_inside_tree():
 		return
-	if _character_layer != null:
-		_character_layer.call("update", get_viewport().get_camera_3d())
+	_send_characters()
 	if not anchor_to_world:
 		_send_view()
 		return
@@ -230,6 +233,98 @@ func _send_view() -> void:
 			material.set_shader_parameter("view_origin", origin)
 			material.set_shader_parameter("view_height", height)
 			material.set_shader_parameter("ref_view_height", stroke_view_height)
+
+
+# The mask of the characters: a SubViewport in the same World3D, with a
+# camera that sees only render layer 20. Unshaded, transparent background:
+# the alpha is the mask.
+func _make_mask_view() -> void:
+	_mask_view = SubViewport.new()
+	_mask_view.name = "CharacterMask"
+	_mask_view.world_3d = get_viewport().find_world_3d()
+	_mask_view.transparent_bg = true
+	_mask_view.debug_draw = Viewport.DEBUG_DRAW_UNSHADED
+	_mask_view.positional_shadow_atlas_size = 0
+	_mask_view.msaa_3d = Viewport.MSAA_DISABLED
+	_mask_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_mask_camera = Camera3D.new()
+	_mask_camera.cull_mask = 1 << (PAINT_LAYER - 1)
+	var environment: Environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
+	_mask_camera.environment = environment
+	_mask_view.add_child(_mask_camera)
+	add_child(_mask_view)
+	_mask_camera.current = true
+	var texture: ViewportTexture = _mask_view.get_texture()
+	for material: ShaderMaterial in materials:
+		if material != null:
+			material.set_shader_parameter("dyn_mask_tex", texture)
+			material.set_shader_parameter("dyn_on", true)
+
+
+# Copies the active camera to the mask camera, and sends the rectangles.
+func _send_characters() -> void:
+	if _mask_view == null:
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var count: int = 0
+	if camera != null and size.y > 0.0:
+		var mask_size: Vector2i = Vector2i((size * mask_scale).round()).max(Vector2i.ONE)
+		if _mask_view.size != mask_size:
+			_mask_view.size = mask_size
+		var xform: Transform3D = camera.get_global_transform_interpolated()
+		_mask_camera.global_transform = xform
+		_mask_camera.projection = camera.projection
+		_mask_camera.size = camera.size
+		_mask_camera.fov = camera.fov
+		_mask_camera.keep_aspect = camera.keep_aspect
+		_mask_camera.near = camera.near
+		_mask_camera.far = camera.far
+		var right: Vector3 = xform.basis.x.normalized()
+		for node: Node in get_tree().get_nodes_in_group(PAINT_GROUP):
+			var body: Node3D = node as Node3D
+			if body == null or not body.is_visible_in_tree():
+				continue
+			if count >= MAX_CHARACTERS:
+				break
+			var radius: float = _float_or(body.get("paint_radius"), 0.5)
+			var blob: float = _float_or(body.get("blob_radius"), 0.0)
+			var height: float = _float_or(body.get("paint_height"), 1.8)
+			var feet: Vector3 = body.get_global_transform_interpolated().origin
+			var points: Array[Vector3] = [
+				feet + right * radius, feet - right * radius,
+				feet + Vector3.UP * height + right * radius, feet + Vector3.UP * height - right * radius,
+				feet + Vector3(blob, 0.0, blob), feet + Vector3(-blob, 0.0, blob),
+				feet + Vector3(blob, 0.0, -blob), feet + Vector3(-blob, 0.0, -blob),
+			]
+			var lo: Vector2 = Vector2(INF, INF)
+			var hi: Vector2 = Vector2(-INF, -INF)
+			var behind: bool = false
+			for point: Vector3 in points:
+				if camera.is_position_behind(point):
+					behind = true
+					break
+				var uv: Vector2 = camera.unproject_position(point) / size
+				lo = lo.min(uv)
+				hi = hi.max(uv)
+			if behind:
+				continue
+			_dyn_rect[count] = Vector4(lo.x, lo.y, hi.x, hi.y)
+			_dyn_feet[count] = camera.unproject_position(feet) / size
+			count += 1
+	for material: ShaderMaterial in materials:
+		if material != null:
+			material.set_shader_parameter("dyn_count", count)
+			material.set_shader_parameter("dyn_rect", _dyn_rect)
+			material.set_shader_parameter("dyn_feet", _dyn_feet)
+
+
+func _float_or(value: Variant, fallback: float) -> float:
+	if value is float or value is int:
+		return float(value)
+	return fallback
 
 
 # The point of the ground plane under a screen position, or null.

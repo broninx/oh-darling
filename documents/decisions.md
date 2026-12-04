@@ -242,7 +242,7 @@ Only the debug panel shows them. The player reads the world.
 - Removed: the capsules are much larger than the character, so the effect was easy to see and it changed the paint around the character.
 
 ### D36. Characters have their own strokes, with a mask and blob shadows
-**Status:** Replaced by D37 (2026-12-04).
+**Status:** In code (2026-12-04).
 - Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
 - `CharacterModel` puts its meshes on render layer 20 and joins the group `dynamic_paint`. With `blob_shadow` on (default), the meshes cast no real shadow, and a soft disc under the feet (`blob_shadow.gdshader`) replaces it.
 - `painterly_camera.gd` renders a small mask of layer 20 (a `SubViewport` with a second camera that copies the active one: unshaded, transparent background, `mask_scale` 0.5 of the screen) and sends one screen rectangle per character.
@@ -251,23 +251,6 @@ Only the debug panel shows them. The player reads the world.
 - Layer 20 is now reserved for this. Do not use it for other things.
 - Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
 - Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
-
-### D37. The filter reads a background without the characters
-**Status:** In code (2026-12-04). This replaces D36.
-- Problem with D36: the left/right reads still changed the background strokes near a character, and the blob shadow was in the mask.
-- `art/shaders/character_layer/character_layer.gd` (made by `PainterlyCamera` when `paint_characters` is on):
-  - The 3D world renders into a `GameView` `SubViewport`. The root viewport has `disable_3d` on while the layer exists.
-  - A mask `SubViewport` renders layer 20 only (as in D36).
-  - Two cache `SubViewport`s take turns (ping-pong). Where there is no character, the cache is the 3D image. Where there is a character, it keeps the background from earlier frames, moved with the camera. Where it never saw the background (an NPC that does not move), it blends the nearest pixels around the character.
-  - CanvasLayer -100 shows the cache. So the screen under the mood filter has no characters, and the background strokes never change near a character.
-- The painterly shader paints the characters from `dyn_raw_tex` (the 3D image) inside the mask, with their own strokes.
-- Blob shadows: the mesh is on render layer 19 only. The `GameView` does not render layer 19. The shader draws each blob as a soft ellipse (`dyn_blob`) that darkens the painted ground. Colour: `dynamic_shadow_color`. Without the filter, the player camera shows the mesh.
-- Layers 19 and 20 are reserved for this.
-- Why ping-pong: one `SubViewport` cannot read its own last frame. `hint_screen_texture` in it gave black (tested in Godot 4.7.2).
-- Cost, measured in `town_v3` at 1080p: mask 0.09 ms GPU, cache 0.08 ms GPU, `GameView` the same as the old root 3D render. In total about 1 ms more for each frame (about 66 to 60 FPS without vsync). The painterly filter itself costs about 12 ms GPU.
-- Without a mood filter, the characters are not visible (the screen shows only the cache). The mood filter always has one mood.
-- Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
-- Not tested yet: mouse picking (`InteractionComponent` hover and click) with `disable_3d` on the root.
 
 ---
 
