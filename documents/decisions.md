@@ -258,11 +258,12 @@ Only the debug panel shows them. The player reads the world.
 | --- | --- | --- |
 | `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
 | `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
-| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a ragged edge of brush strokes that is fixed in the world, see D41), and a wash under the strokes (off). | `palettes` and `strengths` in the node |
+| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a ragged edge of brush strokes that is fixed in the world, see D41). The wash under the strokes of the whole screen was removed on 2026-12-04. | `palettes` and `strengths` in the node |
 | `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
 
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
 - `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
+- 2026-12-04, mood tuning (Franco asked for it): `overcast` and `fog` were too hard to read. Now `overcast` is about 60% as clear as `clear`, and `fog` about 40%: less 3D fog (`data/moods/`), less `flatten` and more contrast in the tints, less `soften` and `paint_over` in the strokes. `bright` was too harsh (tint saturation 3.0, brightness 1.5, glow 0.7). It now has the stroke values of `storm`, a little weaker, with its own warm colours and a soft tint (1.3, 1.12, 0.3). Its backdrop strength is 0.55. `storm` and `clear` did not change. A second pass the same day made `bright` calmer again (tint 1.15, 1.06, 0.2) and gave `overcast` and `fog` more visibility. The values are in the mood files. Then Franco set new values for `clear` (`underpaint_smear` 0, `edge_respect` 1.0, `paint_over` 0.137, `smear_cross_edges` 0.776, `impasto` 0.067, `boil_fps` 1.0). They are the reference. The other moods follow: the values that are off or at the maximum in `clear` are the same in all moods (`underpaint_smear` 0, `follow_edges` 0, `edge_respect` 1.0, `fine_strokes` 1.0, `smear_cross_edges` 0.776), and `impasto` and `paint_over` went up by the same step. Kept on purpose: the moving swirl and `angle_jitter` of `bright` and `storm` (their style), and `boil_fps` 0 in `overcast` and `fog` (still air, and the paint bake needs it, D41). With `boil_fps` 1.0, `clear` is not baked any more.
 
 ### D34. Brush strokes in screen space
 **Status:** In code (2026-12-03).
@@ -376,6 +377,7 @@ Only the debug panel shows them. The player reads the world.
     - The quad has the depth test off again and reads the depth texture: 1 read for the pixel, 6 reads on a circle as a cheap test, then 1 read for each stroke near the pixel. No screen texture.
     - `edge_amount` (0.7) in the group `look` is the part of the strokes that go over the edge. 0 gives the clean edge.
     - Cost (1080p, GTX 1070 Ti, ms): home, bake: clear 3.3 to 3.6 (was 3.2), overcast 3.8, fog 4.2. Home, bright and storm: 6.2 to 6.4, no change. Town square: bake 3.2 (was 2.8 in the same test), bright and storm about 0.4 more.
+    - The wash ("B": the two mood colours under the strokes of the whole screen) is removed from `painterly.gdshader`, the mood materials and `painted_backdrop.gd`. It was off already. The backdrop is now only in the void. `mode` is `OFF` or `BACKDROP`.
     - Limits: the strokes also go over a character that stands in front of the edge (up to about 0.4 m). In the live filter, a stroke with its centre out of the screen does not show, so a stroke can appear in a thin band at the screen border when the camera moves. The tiles do not have this limit.
 - Known limits:
   - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.

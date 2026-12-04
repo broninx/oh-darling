@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 mood = "fog"
-fog_density = 0.004
+fog_density = 0.001
 fog_light_color = Color(0.62, 0.66, 0.7, 1)
 fog_height = 2.0
-fog_height_density = 0.6
+fog_height_density = 0.18
