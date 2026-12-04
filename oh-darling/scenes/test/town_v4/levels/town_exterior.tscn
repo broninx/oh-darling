@@ -4,11 +4,13 @@
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_textured_ext_door.res" id="d_hall_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_ext_door.res" id="d_roger_ext"]
 [ext_resource type="PackedScene" uid="uid://jidcr7m2nokh" path="res://art/models/town/town_v4_buildings.glb" id="m_Buildings"]
 [ext_resource type="PackedScene" uid="uid://byjsfdb6100yd" path="res://art/models/town/town_v4_ground.glb" id="m_Ground"]
 [ext_resource type="PackedScene" uid="uid://bqre2wnpvd53v" path="res://art/models/town/townhall_v4_exterior.gltf" id="m_HallExterior"]
 [ext_resource type="PackedScene" uid="uid://46y10vgorl78" path="res://art/models/town/town_v4_park.glb" id="m_Park"]
 [ext_resource type="PackedScene" uid="uid://wbvgmsk0yook" path="res://art/models/town/pub_banyan_exterior.glb" id="m_PubExterior"]
+[ext_resource type="PackedScene" uid="uid://defgytf40wlux" path="res://art/models/town/roger_margins_v4_exterior.glb" id="m_RogerMargins"]
 [ext_resource type="PackedScene" uid="uid://cn5uaa0ld3u2s" path="res://art/models/town/town_v4_square.glb" id="m_Square"]
 [ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
 
@@ -24,6 +26,8 @@ size = Vector3(3, 3.6, 1)
 [node name="Square" parent="." unique_id=1783579445 instance=ExtResource("m_Square")]
 
 [node name="Park" parent="." unique_id=1485049136 instance=ExtResource("m_Park")]
+
+[node name="RogerMargins" parent="." unique_id=1650214477 instance=ExtResource("m_RogerMargins")]
 
 [node name="Vegetation" parent="." unique_id=2035270857 instance=ExtResource("m_Vegetation")]
 
@@ -294,10 +298,40 @@ omni_range = 4.0
 [node name="RogerCamp" type="Node3D" parent="Lights" unique_id=1723536061]
 
 [node name="WeakLantern" type="OmniLight3D" parent="Lights/RogerCamp" unique_id=334795746]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 1.4, -27.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.35, 1.9, -25.05)
 light_color = Color(1, 0.75, 0.45, 1)
-light_energy = 0.5
-omni_range = 4.0
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="DoorCandles" type="OmniLight3D" parent="Lights/RogerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.35, 0.5, -24.95)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.2
+omni_range = 5.5
+
+[node name="CrateCandles" type="OmniLight3D" parent="Lights/RogerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.25, 1.15, -26.45)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 1.4
+omni_range = 3.5
+
+[node name="Camp01Lantern" type="OmniLight3D" parent="Lights/RogerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.65, 0.5, -39.2)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 2.5
+omni_range = 6.0
+
+[node name="Camp02Lantern" type="OmniLight3D" parent="Lights/RogerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.95, 0.5, -44.35)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 2.5
+omni_range = 6.0
+
+[node name="Camp03Candles" type="OmniLight3D" parent="Lights/RogerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.75, 0.4, -46.5)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.2
+omni_range = 5.5
 
 [node name="RoadEnds" type="Node3D" parent="Lights" unique_id=1335943188]
 
@@ -344,7 +378,17 @@ interaction_range = 8.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
 shape = SubResource("Box_hall_entrance")
 
+[node name="RogerDoor" parent="Doors" unique_id=1284401937 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.678, 0.02, -25.405)
+destination = Vector3(593.6, 0.1, -26.4)
+destination_scene = "res://scenes/test/town_v4/levels/roger_shelter_interior.tscn"
+
+[node name="MeshInstance3D" parent="Doors/RogerDoor" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_roger_ext")
+
 [editable path="Doors/PubDoor"]
 [editable path="Doors/HomeDoor"]
 [editable path="Doors/HallEntrance"]
 [editable path="Doors/HallEntrance/InteractionComponent"]
+[editable path="Doors/RogerDoor"]

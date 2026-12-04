@@ -431,6 +431,36 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Click through (2026-12-04): only `InteractionComponent` areas take the mouse click ray. The `LevelLoader` sets `input_ray_pickable = false` on every other physics body when it enters the tree (walls, columns, furniture, the player). Reason: the Town Hall door was behind the columns, and the exit doors were inside the wall collision, so the click never reached them. A big door can have a hand-made click box: `fit_collision_to_mesh = false` and a `CollisionShape3D` in the component (the Town Hall entrance: 3 x 3.6 x 1 m, range 8 m). Do not scale the component: the shape follows the mesh, and a non-uniform scale on an Area3D is not supported.
 - An instant change, no fade (a fade can come later). The game state does not change, and the save does not store the level (the prototype does not save, D25).
 
+### D43. Roger's shelter has an inside, and the Margins have camps
+**Status:** In code (2026-12-04).
+- The shelter and the Margins have their own Blender file and model files. The old shelter, sculptures, pig and Margins (and their 6 collision boxes) are no longer in `town_v4_park.glb`. The new model has its own collisions. **Check:** the objects are still in `oh_darling_town_v4.blend` (the file was open in Blender, so it was not saved). Delete them there before the next export of the park. Done on 2026-12-04 (17:52): the 6 objects and their 6 collision boxes are deleted in the blend, and the park was exported again from it.
+- Content comes only from the GDD and the Figma board:
+
+| Thing | Source |
+| --- | --- |
+| A tin and plank shack, "extremely messy and chaotic" | GDD, The Park and the Shelter |
+| Junk sculptures (tyres, drums, plank arch) and the pig made of junk, the "town's savior" | GDD |
+| The Annual Harvest Day flyer on the ground near the shelter (`SM_Roger_Flyer`) | Figma, clue items |
+| Bottles inside and outside | GDD: Roger abuses recreational substances |
+| Makeshift camps in the Margins (tarps, cardboard, crates) | GDD: the homeless live in the Margins |
+
+- No fire (not in the GDD). The light of the camp is a lantern next to the door. The inside has a lantern on a crate.
+- 2026-12-04, later: the lead asked for light that people without a home use. Still no fire. The models have candles in bottles, in tins and in jars, and storm lanterns: `SM_Roger_Ext_Candles_Decor` (left of the door, on the crates), `SM_Margins_Camp_Lights_Decor` (one light for each camp), `SM_Roger_Int_Candles_Decor` (on the drum, next to the armchair, at the foot of the bed). Each group has a warm `OmniLight3D` without shadows: 6 in `Lights/RogerCamp` of `town_exterior.tscn` (energy 1.4 to 2.5) and 4 in `roger_shelter_interior.tscn` (energy 1.2 to 2.2). The town level now has 49 lamps (limit 64, D42).
+- The sky of `town_v4.tscn` has the ground colour equal to the horizon colour. Reason: in an interior, the void around the room showed a hard line between the sky and the dark ground. The ambient light is a colour (D40), so the light did not change.
+- The hedges of the park (`SM_T4_ParkBeds`) were almost black. Their green is 1.9x lighter in `town_v4_park.glb` only. **Check:** `oh_darling_town_v4.blend` still has the dark green (it was open in Blender). Change it there too, or the next export brings the dark hedges back. Done on 2026-12-04 (17:52): the blend has the lighter green too.
+- The inside is a new level, `scenes/test/town_v4/levels/roger_shelter_interior.tscn`, at x ≈ 590 to 596 (D42). Doors: `RogerDoor` in the town, `RogerExit` inside.
+- The inside has full walls and a roof. The top of the south and east walls and the roof are one object, `SM_Roger_Int_Exterior`. An `InteriorZone` in the level has it as `exterior` (D29): while the player is inside, it is not visible but it still casts its shadow. The always visible part (`SM_Roger_Int_Shell`) has the north and west walls at full height and the south and east walls up to 1 m. A Godot tool script wrote the node reference, not a person.
+- Model files: `art/models/town/roger_margins_v4_exterior.glb` (6,510 triangles), `roger_shelter_v4_interior.glb` (3,960 triangles), and the two door meshes in `art/models/town/doors/`.
+- The flyer has no interaction yet. It is a separate object, so the owner of the day-1 clues can add an `InteractionComponent`.
+- The camps have no people. NPCs for the Margins are not in the prototype list.
+
+### D44. Old town files are in `_unused/`, and the graphics demo shows town v4
+**Status:** In code (2026-12-04).
+- `oh-darling/_unused/` holds the files that the game does not use: town v3 (`town_v3.tscn`, its models, `home_v3_items.tscn`, the `townhall_textured_*` models), the town of 2026-11-25 (`oh_darling_town.glb`, `town_hills.tscn`), `home_v4_interior.glb` and `home_v4_curtains_closed.glb`. The folder has a `.gdignore`, so Godot does not import or export it. Nothing was deleted. `_unused/README.md` has the list.
+- Older entries (D40, D42) name `town_v3.tscn` and `town_hills.tscn` with their old paths. The files are now under `_unused/`.
+- `scenes/test/graphics_demo/` now instances `scenes/test/town_v4/town_v4.tscn`. A stop can give a `level`: the demo asks the `LevelLoader` to load it and to move the player (the pub and the archive stops). The spots are town v4 positions.
+- The greybox town (`scenes/world/town.tscn` and `places/`) did not move. It is the T08 scene of the README.
+
 ---
 
 ## 8. Open questions

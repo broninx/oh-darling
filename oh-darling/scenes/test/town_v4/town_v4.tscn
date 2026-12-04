@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/components/level_loader/level_loader.gd" id="6_level_loader"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
 
 [sub_resource type="Sky" id="Sky_town"]
 sky_material = SubResource("Sky_material")
