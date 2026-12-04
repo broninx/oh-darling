@@ -24,7 +24,7 @@ Sources: the design chats of 2026-11-06 to 2026-11-09, the README, the code snap
 
 ### D01. Engine and tools
 **Status:** In code
-- Godot **4.7**, Forward Plus renderer, Jolt Physics, typed GDScript.
+- Godot **4.7**, Compatibility renderer (since 2026-12-04, see D40; before: Forward Plus), Jolt Physics, typed GDScript.
 - Dialogue: the **Dialogue Manager** plugin (`.dialogue` files).
 - The game has a 3D world, an isometric camera, and a painterly look.
 
@@ -45,6 +45,43 @@ README and code banners use short sentences and simple words (mostly ASD-STE100)
 ### D32. Resolution 1920 x 1080
 **Status:** In code (2026-11-26)
 `project.godot` sets the viewport to 1920 x 1080. The stretch mode stays `canvas_items` with aspect `expand`. On a 1080p screen with a taskbar, the window can be larger than the free space. Then use full screen or maximize the window.
+
+### D40. The game runs in the browser: Compatibility renderer and a web export
+**Status:** In code (2026-12-04), on the branch `web-compat-test`.
+- The game must be playable on itch.io in the browser, without a download. A Godot 4 web build uses WebGL 2, and only the Compatibility renderer supports it. Forward Plus and Mobile do not run in a browser. So the whole project uses Compatibility. The team tests in the editor with the same renderer as the players.
+- `project.godot`:
+  - `rendering_method` and `rendering_method.mobile` are `gl_compatibility`.
+  - `window/dpi/allow_hidpi.web` is off. On a HiDPI screen the game renders at the CSS size, not at 2x. Reason: the painterly filter costs more for each pixel.
+- `export_presets.cfg` has the preset `Web`:
+
+| Option | Value | Reason |
+| --- | --- | --- |
+| Thread support | off | itch.io then needs no special headers (`SharedArrayBuffer`). |
+| Extensions support | off | We use no GDExtension. |
+| VRAM compression for desktop | on | Needed for the imported textures. |
+| Canvas resize policy | adaptive | The game fills the itch.io frame. |
+| Progressive web app | off | Not needed. |
+| Exclude filter | the editor plugins (`godot_vim`, `gittydot`, the formatter), and the C# files of Dialogue Manager | The C# files gave 10 export errors. The game uses the GDScript balloon. |
+
+- Make a build: `godot --headless --export-release "Web" ../build/web/index.html` (from `oh-darling/`). Use `--export-debug` for tests. `build/` is in `.gitignore`.
+- Test it on your computer: `python -m http.server 8060` in `build/web`, then open `http://127.0.0.1:8060`. The game takes the keys, so F12 does not open the browser tools. Use the browser menu.
+- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build.
+- Painterly shader: Compatibility has no `dFdxFine`. The shader uses `dFdx` there, with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY`. The times in D39 were measured with Forward Plus.
+- The light is different. Compatibility gives a darker image with more colour and more contrast: the sky ambient light is weak, and the tone curve is different. `town_v3.tscn` got start values. A script compared 6 views with the Forward Plus images and chose these:
+
+| Setting | Before | Now |
+| --- | --- | --- |
+| Ambient light source | Sky | Colour `(0.5, 0.55, 0.62)` |
+| Ambient energy | 1.0 | 2.5 |
+| Adjustments | off | on: contrast 0.85, saturation 0.7 |
+| Sun energy | 1.0 | 0.75 |
+| Exposure | 0.6 | 0.6 |
+
+- Known limits of the light:
+  - The interiors have lighter shadows and less colour. The pub floor is less warm, because Compatibility lights the omni lamps differently. The owner of each place tunes the lamps by eye.
+  - `scenes/world/town.tscn` and `town_hills.tscn` did not get the new values.
+  - Higher light limits (`rendering/limits/opengl/*`) gave only a small gain. They are not changed.
+- First test (debug build, desktop browser, GTX 1070 Ti, 1080p): 78 to 82 FPS outside, 99 to 112 FPS inside. The audio works. A test on a laptop is still to do. If it is slow, add a lower render scale for the web.
 
 ---
 
@@ -108,7 +145,7 @@ Only the debug panel shows them. The player reads the world.
 ### D11. `InteractionComponent` rules
 **Status:** In code
 - Hover outline and click work only if the player is in range. Default 6 m. `0` means no limit.
-- A key (Alt, or right mouse button) shows a highlight on all usable objects.
+- A key (Ctrl, or right mouse button) shows a highlight on all usable objects. The key was Alt until 2026-12-04. Firefox uses Alt for its menu bar, so the web build needs another key (D40).
 - Other components stop it with `block(source)` and free it with `unblock(source)`. They do not use `enabled`. Each source has its own block, so two sources cannot remove each other's block.
 - It sends the signal `interacted`. It works only in `EXPLORATION`.
 - `target_mesh` is a node export. Open the instance with **Editable Children**, so the default mesh stays set.
