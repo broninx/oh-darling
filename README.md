@@ -140,7 +140,7 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 | `move_left`, `move_right`, `move_up`, `move_down` | A, D, W, S |
 | `pause` | Escape |
 | `debug_toggle` | F1 |
-| `highlight_interactables` | Alt, or right mouse button |
+| `highlight_interactables` | Ctrl, or right mouse button |
 | `jog` | Shift (hold) |
 
 ---

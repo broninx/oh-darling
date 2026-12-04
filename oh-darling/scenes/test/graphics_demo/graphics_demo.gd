@@ -86,7 +86,7 @@ var _stops: Array[Dictionary] = [
 	},
 	{
 		"title": "Outline of interactable objects",
-		"text": "Hold Alt (or the right mouse button): all usable objects glow green.\nPoint the mouse at one in range: it gets a thick yellow outline (screen pixels,\nso the painterly filter does not hide it). Try it now.",
+		"text": "Hold Ctrl (or the right mouse button): all usable objects glow green.\nPoint the mouse at one in range: it gets a thick yellow outline (screen pixels,\nso the painterly filter does not hide it). Try it now.",
 		"axes": {}, "spot": OUTLINE_SPOT, "zoom": 0.6, "highlight": true,
 	},
 	{
