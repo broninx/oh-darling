@@ -624,8 +624,14 @@ void fragment() {
 	// stronger when the camera zooms in.
 	// Fine derivatives (one value for each pixel): the coarse ones are one
 	// value for each 2 x 2 pixel block, which made a pattern of small stripes.
+	// The Compatibility renderer (web) has no fine derivatives: it uses the
+	// normal ones (the GPU chooses, often coarse).
 	float w_relief = max(brush_size * res.y, 2.0);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec2 slope = vec2(dFdx(height), dFdy(height)) * w_relief * 0.5;
+#else
 	vec2 slope = vec2(dFdxFine(height), dFdyFine(height)) * w_relief * 0.5;
+#endif
 	slope *= min(1.0, 1.2 / max(length(slope), 1e-4)); // No spikes at stroke borders.
 	slope *= impasto;
 	float la = radians(light_angle);
