@@ -157,15 +157,6 @@ uniform float outline_threshold : hint_range(0.02, 1.0) = 0.25;
 uniform vec3 outline_color : source_color = vec3(0.06, 0.07, 0.16);
 group_uniforms;
 
-// The painted layer under everything (mode B, "wash"). Set by
-// painted_backdrop.gd from the mood. Do not set them by hand.
-group_uniforms backdrop;
-// 0 = no wash. It is strongest between the strokes.
-uniform float backdrop_amount : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 backdrop_a : source_color = vec3(1.0, 0.8, 0.3);
-uniform vec3 backdrop_b : source_color = vec3(0.3, 0.5, 1.0);
-group_uniforms;
-
 group_uniforms motion;
 // The strokes change this many times per second (hand-drawn "boil"). 0 = still.
 uniform float boil_fps : hint_range(0.0, 12.0) = 0.0;
@@ -181,6 +172,35 @@ uniform int quality = 0;
 uniform vec2 view_origin = vec2(0.0);
 uniform float view_height = 10.0;
 uniform float ref_view_height = 10.0;
+group_uniforms;
+
+// Baked tiles (D41). Set by paint_bake.gd. Do not set them by hand.
+// A tile is a square of the view plane that was painted before, with this
+// shader, and saved. A pixel with a tile shows the tile and skips all the
+// work below. Pixels in a "live" rectangle (characters, usable objects) and
+// pixels without a tile are painted as before.
+group_uniforms bake;
+uniform bool bake_on = false;
+// One layer for each tile in the cache. Alpha 0 = not baked (the void).
+uniform sampler2DArray bake_tiles : repeat_disable, filter_linear;
+// The side of a tile on the view plane, in metres.
+uniform float bake_tile_size = 10.0;
+// A window of 8 x 6 tiles around the camera: the tile index of its corner,
+// and the cache layer of each tile (-1 = no tile).
+uniform ivec2 bake_window_origin = ivec2(0);
+uniform int bake_layers[48];
+// Screen rectangles (uv: min x, min y, max x, max y) that are always live.
+uniform int bake_rect_count = 0;
+uniform vec4 bake_rects[24];
+// The width of the soft border of a live rectangle, as a part of the
+// screen height. Inside it, the live paint and the tile are mixed.
+uniform float bake_blend : hint_range(0.001, 0.1) = 0.03;
+// 1 = show the baked pixels in green (test).
+uniform float bake_debug = 0.0;
+// The screen height (pixels) for the stroke grid. 0 = this screen. The bake
+// uses the height of the game screen, so the baked strokes are in the same
+// places as the live strokes.
+uniform float grid_res_y = 0.0;
 group_uniforms;
 
 // A stroke moves at most this part of its grid cell from the cell centre.
@@ -485,7 +505,50 @@ void fragment() {
 	// change with the zoom, or the grid changes and all the strokes jump
 	// during a zoom. 2x the default view height gives a margin that is large
 	// enough for the zoom-out range.
-	float ppm_grid = res.y / (2.0 * ref_view_height);
+	float ppm_grid = (grid_res_y > 0.0 ? grid_res_y : res.y) / (2.0 * ref_view_height);
+
+	// --- Baked tile (D41): show it, and skip the rest ---
+	// live_w: 1 = paint this pixel live, 0 = show the baked tile. Between
+	// the two (the border of a live rectangle), both are mixed, so the
+	// border does not show.
+	// The 4 pixels of each 2 x 2 block get the same live_w: the relief light
+	// (dFdx) needs the paint height of the neighbour pixels in the block.
+	// (A shader cannot use "return" in fragment(), so the live work is in the
+	// block "if (live_w > 0.0)" below.)
+	float live_w = 1.0;
+	vec3 baked_rgb = vec3(0.0);
+	if (bake_on) {
+		vec2 to_block = floor(FRAGCOORD.xy * 0.5) * 2.0 + 1.0 - FRAGCOORD.xy;
+		to_block.y *= sign(dFdy(SCREEN_UV.y)); // The frame buffer y can be flipped.
+		vec2 pix_b = pix + to_block; // The centre of the block.
+		vec2 a_b = vec2(pix_b.x - 0.5 * res.x, 0.5 * res.y - pix_b.y) / ppm + view_origin;
+		vec2 tile_b = floor(a_b / bake_tile_size);
+		ivec2 ti = ivec2(tile_b) - bake_window_origin;
+		if (ti.x >= 0 && ti.x < 8 && ti.y >= 0 && ti.y < 6) {
+			int layer = bake_layers[ti.y * 8 + ti.x];
+			if (layer >= 0) {
+				vec2 f_b = a_b / bake_tile_size - tile_b;
+				if (texture(bake_tiles, vec3(f_b.x, 1.0 - f_b.y, float(layer))).a > 0.999) {
+					vec2 f = clamp(a_pix / bake_tile_size - tile_b, vec2(0.0), vec2(1.0));
+					// Next to a hole (alpha 0, black), the texture filter mixes
+					// some black into the colour. Dividing by alpha removes it.
+					vec4 baked = texture(bake_tiles, vec3(f.x, 1.0 - f.y, float(layer)));
+					baked_rgb = baked.rgb / max(baked.a, 0.25);
+					baked_rgb = mix(baked_rgb, vec3(0.0, 1.0, 0.0), bake_debug * 0.35);
+					// Inside a live rectangle: 0 at its border, 1 after bake_blend.
+					live_w = 0.0;
+					vec2 uv_b = pix_b * px;
+					for (int i = 0; i < bake_rect_count; i++) {
+						vec4 r = bake_rects[i];
+						vec2 d = min(uv_b - r.xy, r.zw - uv_b) * res;
+						live_w = max(live_w, clamp(min(d.x, d.y) / (bake_blend * res.y), 0.0, 1.0));
+					}
+					live_w = smoothstep(0.0, 1.0, live_w);
+				}
+			}
+		}
+	}
+	if (live_w > 0.0) {
 
 	float w = max(s_a * ppm, 2.0); // Large stroke width here, in pixels.
 	// The "nearly sharp" mip level: 0 at 1080p, 1 at 4K (the same part of the
@@ -551,22 +614,6 @@ void fragment() {
 	streak = clamp((streak / n_streak - 0.5) * 2.5 * sqrt(n_streak / 7.0) + 0.5, 0.0, 1.0);
 	float under_h = 0.25 + 0.35 * streak;
 
-	// --- The painted layer under everything (wash) ---
-	// Large swirls of two mood colours, with the streaks of the smear. It
-	// colours the underpainting (between the strokes), and a little of
-	// everything at the end.
-	vec3 wash = vec3(0.0);
-	if (backdrop_amount > 0.0) {
-		vec2 wp = a_pix / (swirl_size * 1.3);
-		float band = 0.65 * vnoise2(wp) + 0.35 * vnoise2(wp * 2.1 + 4.7);
-		wash = mix(backdrop_a, backdrop_b, smoothstep(0.35, 0.65, band + (streak - 0.5) * 0.35));
-		float l_under = luma(under);
-		// "Colour" blend: the hue of the wash with the light of the image,
-		// so it also shows in dark rooms (soft light alone does not).
-		vec3 tinted = wash * min(l_under / max(luma(wash), 0.05), 2.0);
-		under = mix(under, mix(soft_light(under, wash), tinted, 0.5), backdrop_amount);
-	}
-
 	// --- 2. Strokes ---
 	vec4 top_c = vec4(0.0);
 	vec2 top_ph = vec2(-1.0, 0.0);
@@ -593,9 +640,6 @@ void fragment() {
 	float height = mix(under_h, sec_ph.y, sec_c.a);
 	col = mix(col, top_c.rgb, top_c.a);
 	height = mix(height, top_ph.y, top_c.a);
-	if (backdrop_amount > 0.0) {
-		col = mix(col, soft_light(clamp(col, 0.0, 1.0), wash), backdrop_amount * 0.35);
-	}
 
 	// --- 3. Outlines, broken like a brush line ---
 	float line = smoothstep(outline_threshold, outline_threshold * 2.5, edge_mag) * outline;
@@ -651,5 +695,8 @@ void fragment() {
 	if (intensity < 1.0) {
 		col = mix(textureLod(screen_tex, SCREEN_UV, 0.0).rgb, col, intensity);
 	}
-	COLOR = vec4(col, COLOR.a);
+	COLOR = vec4(mix(baked_rgb, col, live_w), COLOR.a);
+	} else {
+		COLOR = vec4(baked_rgb, COLOR.a);
+	}
 }

@@ -258,11 +258,12 @@ Only the debug panel shows them. The player reads the world.
 | --- | --- | --- |
 | `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
 | `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
-| `art/shaders/painted_backdrop/` | The painted canvas in the void, and a wash under the strokes. | `palettes` and `strengths` in the node |
+| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a ragged edge of brush strokes that is fixed in the world, see D41). The wash under the strokes of the whole screen was removed on 2026-12-04. | `palettes` and `strengths` in the node |
 | `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
 
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
 - `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
+- 2026-12-04, mood tuning (Franco asked for it): `overcast` and `fog` were too hard to read. Now `overcast` is about 60% as clear as `clear`, and `fog` about 40%: less 3D fog (`data/moods/`), less `flatten` and more contrast in the tints, less `soften` and `paint_over` in the strokes. `bright` was too harsh (tint saturation 3.0, brightness 1.5, glow 0.7). It now has the stroke values of `storm`, a little weaker, with its own warm colours and a soft tint (1.3, 1.12, 0.3). Its backdrop strength is 0.55. `storm` and `clear` did not change. A second pass the same day made `bright` calmer again (tint 1.15, 1.06, 0.2) and gave `overcast` and `fog` more visibility. The values are in the mood files. Then Franco set new values for `clear` (`underpaint_smear` 0, `edge_respect` 1.0, `paint_over` 0.137, `smear_cross_edges` 0.776, `impasto` 0.067, `boil_fps` 1.0). They are the reference. The other moods follow: the values that are off or at the maximum in `clear` are the same in all moods (`underpaint_smear` 0, `follow_edges` 0, `edge_respect` 1.0, `fine_strokes` 1.0, `smear_cross_edges` 0.776), and `impasto` and `paint_over` went up by the same step. Kept on purpose: the moving swirl and `angle_jitter` of `bright` and `storm` (their style), and `boil_fps` 0 in `overcast` and `fog` (still air, and the paint bake needs it, D41). With `boil_fps` 1.0, `clear` is not baked any more.
 
 ### D34. Brush strokes in screen space
 **Status:** In code (2026-12-03).
@@ -328,6 +329,61 @@ Only the debug panel shows them. The player reads the world.
 
 - Tested and rejected (no gain or slower): reading the stroke colours after the loop, a test of each cell before its hash, a cheaper 1D hash, painting the strokes before the smear. The GPU seems limited by registers more than by arithmetic or texture reads.
 - In fast mode (low and medium), the small strokes bend along the flow of the pixel, so some look curled. High gives straight small strokes.
+
+### D41. Baked paint tiles (test)
+**Status:** In code (2026-12-04), only on the branch `paint-bake`. A test. The team has not agreed on it. Gaia owns T05: ask her before a merge.
+- Idea: the camera is orthographic and never turns, and the strokes live on the view plane (D34). So the painted image of the static world is always the same picture. Paint it once, keep it, and show it.
+- The whole town is too large for one image (about 320 x 220 m on the view plane, 450 megapixels). So `art/shaders/paint_bake/paint_bake.gd` (the node `PaintBake` in `mood_filter.tscn`) keeps a cache of square tiles near the camera:
+  - A tile is 888 pixels (about 11 m) at the default zoom. The cache has 24 tiles (about 76 MB of video memory).
+  - Every 4 frames it bakes one tile: a hidden `SubViewport` renders the world there, and the painterly material of the mood paints it. The image goes into one layer of a `Texture2DArray`.
+  - `painterly.gdshader` shows the tile of a pixel and skips all the stroke work. A pixel without a tile is painted live, as before.
+- Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void is also live if it shows only sky, because the sky moves with the screen. With the painted backdrop the void is baked (see "The void is cheap" below).
+- The border of a live rectangle is soft (`bake_blend` in the shader, 3% of the screen height): there the live paint and the tile are mixed. The 4 pixels of each 2 x 2 block make the same choice, because the relief light (`dFdx`) needs the neighbour pixels.
+- Two errors of the first version made a visible square around the player (fixed on 2026-12-04):
+  - The bake painted with `intensity` 1. The mood material has its own value (clear: 0.835), so the tiles had a little more paint and less blue. The bake now keeps the value of the material.
+  - A hole in a tile (where the player stood during the bake) is black with alpha 0. The texture filter mixed some black into the pixels next to it: thin dark lines. The shader now divides the colour by alpha.
+- The cache is emptied when the mood changes, when a dialogue ends (the world changes only then, D13 and D18), and when the window height changes.
+- Only moods with still strokes are baked (`boil_fps` = 0 and `swirl_speed` = 0): clear, overcast, fog. Bright and storm use the live filter.
+- Test keys in a debug build: F9 = bake on / off, F10 = baked pixels in green.
+- First numbers (`town_v3`, mood clear, 1080p, GTX 1070 Ti, Compatibility, whole frame):
+
+| Place | Live filter | Bake |
+| --- | --- | --- |
+| Town square | 5.5 ms | 2.8 ms |
+| Home (much void on screen) | 4.8 ms | 4.0 ms |
+
+- The baked image and the live image have the same strokes in the same places. The mean difference is about 1.3 of 255. What is left: sharp edges are a little softer in a tile (it is scaled to the screen), small strokes on fine textures (the wood floor) can differ, and the soft edge of a sun shadow can be in a slightly different place.
+- **The void is cheap (2026-12-04).** In an interior, about half of the screen is void. It was painted live.
+  - The painted backdrop is on again: `mode = 1` (only the canvas, no wash) on `PaintedBackdrop` in `mood_filter.tscn`. Its canvas is flat on the view plane, so it is the same picture at each camera position. The bake keeps it in the tiles like the world. The void mask is not used then (one GPU read less for each bake).
+  - The soft, ragged edge of the canvas is removed (24 depth reads for each pixel, and strokes that came and went at the room corners). The quad is now at the far plane with the depth test on: the edge is the clean edge of the geometry, and the shader reads no depth or screen texture. The old backdrop cost 6 ms in the home. The new one costs about 1 ms when it is live.
+  - The stroke maths of the canvas is cheaper (the gradient of the swirl noise in one call, cheap tests first). The look is the same.
+  - Under a baked tile the canvas draws one flat colour and does no stroke maths: `paint_bake.gd` sends the tile window and the live rectangles also to the canvas material. The bake cameras have bit 21 in their cull mask, and the canvas shader reads it (`CAMERA_VISIBLE_LAYERS`), so the bake gets the full canvas.
+  - The canvas was made with Forward Plus. With Compatibility it was pure black. Measured: Compatibility does not change `source_color` uniforms to linear light here, and it shows values below about 0.11 as black. `backdrop.gdshader` corrects both (group `compatibility`). The raw canvas now has the Forward Plus values in all 5 moods (difference 1 to 2 of 255, storm up to 8). The numbers are for the Environment of `town_v3`.
+  - Whole frame, home, 1080p, GTX 1070 Ti (ms):
+
+| Mood | Live, no backdrop | Bake, no backdrop (before) | Bake with backdrop (now) | Live with backdrop |
+| --- | --- | --- | --- | --- |
+| clear | 5.0 | 4.2 | 3.2 | 6.0 |
+| overcast | - | 4.4 | 3.7 | 6.6 |
+| fog | - | 4.9 | 4.3 | 7.0 |
+| bright (not baked) | 5.3 | - | - | 6.4 |
+| storm (not baked) | 5.0 | - | - | 6.5 |
+
+  - Town square (no void): 3.0 ms, no change.
+  - Cost: in bright and storm the bake is off, so the canvas is live. An interior is 1.0 to 1.5 ms slower there than without the backdrop.
+  - **The ragged edge is back, and it is fixed in the world (2026-12-04, later the same day).** Franco asked for it: the clean edge was too hard.
+    - On the world, the canvas shader draws two layers of small strokes (`edge_stroke_width` 0.24 m, about the size of the painterly strokes). A stroke shows only if its centre is in the void (one depth read at the centre). So each stroke is there as a whole or not at all, and the edge looks like the end of the paint.
+    - The strokes live on the view plane in metres, like the canvas. They do not move when the camera moves, and the bake keeps them in the tiles. Baked and live images differ by about 1.1 of 255, as before.
+    - The quad has the depth test off again and reads the depth texture: 1 read for the pixel, 6 reads on a circle as a cheap test, then 1 read for each stroke near the pixel. No screen texture.
+    - `edge_amount` (0.7) in the group `look` is the part of the strokes that go over the edge. 0 gives the clean edge.
+    - Cost (1080p, GTX 1070 Ti, ms): home, bake: clear 3.3 to 3.6 (was 3.2), overcast 3.8, fog 4.2. Home, bright and storm: 6.2 to 6.4, no change. Town square: bake 3.2 (was 2.8 in the same test), bright and storm about 0.4 more.
+    - The wash ("B": the two mood colours under the strokes of the whole screen) is removed from `painterly.gdshader`, the mood materials and `painted_backdrop.gd`. It was off already. The backdrop is now only in the void. `mode` is `OFF` or `BACKDROP`.
+    - Limits: the strokes also go over a character that stands in front of the edge (up to about 0.4 m). In the live filter, a stroke with its centre out of the screen does not show, so a stroke can appear in a thin band at the screen border when the camera moves. The tiles do not have this limit.
+- Known limits:
+  - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
+  - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.
+  - Not tested yet: the web build (the shader uses a texture array), the moods overcast and fog, NPCs, a zoom, a slow GPU.
+  - Things that move outside a live rectangle stay frozen in the tile (water, doors that open).
 
 ---
 

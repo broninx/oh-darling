@@ -1,27 +1,27 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://p1sb0rdf1njw"]
+[gd_resource type="ShaderMaterial" format=4 uid="uid://p1sb0rdf1njw"]
 
 [ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
 
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/intensity = 0.8350000396625
-shader_parameter/brush_size = 0.011
+shader_parameter/brush_size = 0.01100000040608
 shader_parameter/stroke_length = 3.8
 shader_parameter/stroke_jitter = 0.8
 shader_parameter/angle_jitter = 0.0
 shader_parameter/fine_strokes = 1.0
-shader_parameter/underpaint_smear = 0.8
+shader_parameter/underpaint_smear = 0.0
 shader_parameter/follow_edges = 0.0
 shader_parameter/swirl = 0.73200003477
 shader_parameter/swirl_size = 11.10000015050212
 shader_parameter/swirl_speed = 0.0
 shader_parameter/hatch_angle = -36.2829974484425
-shader_parameter/edge_respect = 0.90000004275
-shader_parameter/paint_over = 0.0430000020425
-shader_parameter/smear_cross_edges = 0.0
+shader_parameter/edge_respect = 1.0
+shader_parameter/paint_over = 0.1370000065075
+shader_parameter/smear_cross_edges = 0.77600003686
 shader_parameter/soften = 0.25
 shader_parameter/detail_keep = 0.50000002375
-shader_parameter/impasto = 0.0230000010925
+shader_parameter/impasto = 0.0670000031825
 shader_parameter/bristles = 0.3
 shader_parameter/light_angle = 225.0
 shader_parameter/canvas_grain = 0.0
@@ -35,11 +35,17 @@ shader_parameter/complement = 0.45
 shader_parameter/outline = 0.2070000098325
 shader_parameter/outline_threshold = 0.13500000501547
 shader_parameter/outline_color = Color(0.06, 0.07, 0.16, 1)
-shader_parameter/backdrop_amount = 0.0
-shader_parameter/backdrop_a = Color(1, 0.8, 0.3, 1)
-shader_parameter/backdrop_b = Color(0.3, 0.5, 1, 1)
-shader_parameter/boil_fps = 0.0
+shader_parameter/boil_fps = 1.0000000475
 shader_parameter/quality = 2
 shader_parameter/view_origin = Vector2(0, 0)
 shader_parameter/view_height = 10.0
 shader_parameter/ref_view_height = 10.0
+shader_parameter/bake_on = false
+shader_parameter/bake_tile_size = 10.0
+shader_parameter/bake_window_origin = Vector2i(0, 0)
+shader_parameter/bake_layers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/bake_rect_count = 0
+shader_parameter/bake_rects = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/bake_blend = 0.03
+shader_parameter/bake_debug = 0.0
+shader_parameter/grid_res_y = 0.0

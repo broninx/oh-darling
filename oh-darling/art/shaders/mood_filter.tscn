@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://btbg4nvrg0h6j" path="res://art/shaders/mood_filter.gd" id="1_5w4m5"]
 [ext_resource type="Script" uid="uid://bd7n1jtjaxx2e" path="res://art/shaders/painterly_camera.gd" id="8_paintcam"]
 [ext_resource type="PackedScene" path="res://art/shaders/fxaa_filter.tscn" id="9_fxaa"]
+[ext_resource type="Script" path="res://art/shaders/paint_bake/paint_bake.gd" id="11_bake"]
 [ext_resource type="Script" uid="uid://kmju8vp8x7gj" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
 [ext_resource type="Material" uid="uid://dw333og010b3r" path="res://art/shaders/moods/bright_painterly.tres" id="m_bright_painterly"]
 [ext_resource type="Material" path="res://art/shaders/moods/bright_tint.tres" id="m_bright_tint"]
@@ -160,9 +161,13 @@ materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("
 quality = 0
 auto_quality = false
 
+[node name="PaintBake" type="Node" parent="."]
+script = ExtResource("11_bake")
+materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
+mood_names = PackedStringArray("fog", "overcast", "clear", "bright", "storm")
+
 [node name="FxaaFilter" parent="." unique_id=1773559269 instance=ExtResource("9_fxaa")]
 
 [node name="PaintedBackdrop" type="Node" parent="." unique_id=1765279076]
 script = ExtResource("10_backdrop")
-mode = 0
-materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
+mode = 1
