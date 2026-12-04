@@ -21,14 +21,21 @@
 #    - Things that move or change are painted live: this node sends a screen
 #      rectangle for each player, NPC and usable object, and for the shadow
 #      of the player.
-#    - The void (no geometry, only sky) is never baked: the sky moves with
-#      the screen. A small second SubViewport finds the void.
+#    - The void (no geometry). Two cases:
+#        The painted backdrop draws its canvas there (PaintedBackdrop, mode
+#        BACKDROP or BOTH): the canvas is a flat picture on the view plane, so
+#        the void is baked like all other pixels. This is the cheap case.
+#        The canvas shader gets the same window and rectangles as the
+#        painterly shader, so it does no stroke maths under a baked tile.
+#        No canvas (only sky): the sky moves with the screen, so the void is
+#        not baked. A small second SubViewport finds the void.
 #
 #  WHEN THE CACHE IS EMPTIED
 #    - The mood changes (after settle_time, so the weather fade is over).
 #    - A dialogue ends (the clock and the ConditionGates change the world
 #      only then, D13 and D18).
 #    - The game window changes its height.
+#    - The mode of the painted backdrop changes.
 #
 #  WHICH MOODS ARE BAKED
 #    Only moods whose strokes do not move (boil_fps = 0 and swirl_speed = 0
@@ -43,13 +50,17 @@
 #    pixels in green.
 #
 #  DATA IT SENDS (shader uniforms, group "bake")
-#    bake_on, bake_tiles, bake_tile_size, bake_window_origin, bake_layers,
-#    bake_rect_count, bake_rects, bake_debug.
+#    To the painterly material of the mood: bake_on, bake_tiles,
+#    bake_tile_size, bake_window_origin, bake_layers, bake_rect_count,
+#    bake_rects, bake_debug.
+#    To the canvas material of the painted backdrop: the same, without
+#    bake_debug.
 #
 #  RULES
 #    - It only reads the world. It changes nothing in it.
-#    - It does not use get_parent(). It finds the camera in the viewport, and
-#      the characters in the groups "player" and "npcs".
+#    - It does not use get_parent(). It finds the camera in the viewport, the
+#      characters in the groups "player" and "npcs", and the painted backdrop
+#      in the group "painted_backdrop".
 #    - It sends the data in RenderingServer.frame_pre_draw, like
 #      painterly_camera.gd.
 # ==============================================================================
@@ -69,6 +80,11 @@ const CHARACTER_HEIGHT: float = 1.9
 const CHARACTER_RADIUS: float = 0.5
 const SHADOW_MAX_LENGTH: float = 8.0
 const SHADOW_PARTS: int = 3
+# The cameras of the bake have this bit in their cull mask. No object is on
+# this layer (the editor has layers 1 to 20, this is bit 21). The canvas
+# shader of the backdrop reads it (CAMERA_VISIBLE_LAYERS), so it knows that
+# the bake wants the full canvas.
+const BAKE_CAMERA_BIT: int = 1 << 20
 
 ## Bake on. Off = the live filter everywhere.
 @export var enabled: bool = true:
@@ -135,6 +151,9 @@ var _usable: Array[InteractionComponent] = []
 var _usable_age: float = 0.0
 var _sun: DirectionalLight3D
 var _baked_count: int = 0
+var _backdrop_mode: int = -1  # The mode of the painted backdrop. -1 = there is none.
+var _void_painted: bool = false  # The backdrop draws its canvas in the void.
+var _canvas: ShaderMaterial  # The canvas material of the backdrop, if it draws the void.
 var _warned_rects: bool = false
 
 
@@ -187,6 +206,11 @@ func _process(delta: float) -> void:
 	if camera == null or camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
 		_deactivate()
 		return
+	if _backdrop_changed():
+		# The picture of the void and the wash are different now.
+		_deactivate()
+		_cooldown = 0.2
+		return
 	if _active == null:
 		_activate()
 		if _active == null:
@@ -221,6 +245,24 @@ func _on_state_changed(new_state: int, old_state: int) -> void:
 		_cooldown = maxf(_cooldown, 0.3)
 
 
+# Reads the mode of the painted backdrop. True = it is not the same as in the
+# last frame.
+func _backdrop_changed() -> bool:
+	var backdrop := get_tree().get_first_node_in_group(&"painted_backdrop") as PaintedBackdrop
+	var mode: int = -1
+	_void_painted = false
+	_canvas = null
+	if backdrop != null:
+		mode = backdrop.mode
+		_void_painted = backdrop.covers_void()
+		if _void_painted:
+			_canvas = backdrop.get_canvas_material()
+	if mode == _backdrop_mode:
+		return false
+	_backdrop_mode = mode
+	return true
+
+
 # Turns the bake on for the material of the current mood, if its strokes do
 # not move.
 func _activate() -> void:
@@ -244,6 +286,9 @@ func _activate() -> void:
 	_active.set_shader_parameter("bake_tiles", _tiles)
 	_active.set_shader_parameter("bake_tile_size", _tile_size)
 	_active.set_shader_parameter("bake_debug", 1.0 if debug_colour else 0.0)
+	if _canvas != null:
+		_canvas.set_shader_parameter("bake_tiles", _tiles)
+		_canvas.set_shader_parameter("bake_tile_size", _tile_size)
 	# bake_on is set in _send(), together with the first window.
 
 
@@ -251,6 +296,10 @@ func _deactivate() -> void:
 	for material: ShaderMaterial in materials:
 		if material != null:
 			material.set_shader_parameter("bake_on", false)
+	if is_inside_tree():
+		var backdrop := get_tree().get_first_node_in_group(&"painted_backdrop") as PaintedBackdrop
+		if backdrop != null:
+			backdrop.get_canvas_material().set_shader_parameter("bake_on", false)
 	_active = null
 	_pending = { }
 	_clear_cache()
@@ -470,11 +519,14 @@ func _send() -> void:
 		rects.append(Vector4(lo.x, 1.0 - hi.y, hi.x, 1.0 - lo.y))
 	var count: int = rects.size()
 	rects.resize(MAX_RECTS)
-	_active.set_shader_parameter("bake_window_origin", origin)
-	_active.set_shader_parameter("bake_layers", layers)
-	_active.set_shader_parameter("bake_rects", rects)
-	_active.set_shader_parameter("bake_rect_count", count)
-	_active.set_shader_parameter("bake_on", true)
+	for material: ShaderMaterial in [_active, _canvas]:
+		if material == null:
+			continue
+		material.set_shader_parameter("bake_window_origin", origin)
+		material.set_shader_parameter("bake_layers", layers)
+		material.set_shader_parameter("bake_rects", rects)
+		material.set_shader_parameter("bake_rect_count", count)
+		material.set_shader_parameter("bake_on", true)
 
 
 # --- Bake one tile ----------------------------------------------------------------
@@ -532,7 +584,7 @@ func _start_bake(camera: Camera3D) -> void:
 		bake_camera.size = view_height
 		bake_camera.near = camera.near
 		bake_camera.far = camera.far
-		bake_camera.cull_mask = camera.cull_mask
+		bake_camera.cull_mask = camera.cull_mask | BAKE_CAMERA_BIT
 		bake_camera.environment = camera.environment
 		bake_camera.attributes = camera.attributes
 		bake_camera.global_transform = Transform3D(basis, position)
@@ -541,8 +593,10 @@ func _start_bake(camera: Camera3D) -> void:
 	_bake_material.set_shader_parameter("ref_view_height", _ref_view_height)
 	_bake_material.set_shader_parameter("quality", _active.get_shader_parameter("quality"))
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_mask_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_pending = { "tile": best, "layer": layer, "movers": movers }
+	# With the canvas of the backdrop there is no void to find.
+	if not _void_painted:
+		_mask_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_pending = { "tile": best, "layer": layer, "movers": movers, "find_void": not _void_painted }
 
 
 func _touches(rect: Rect2, others: Array[Rect2]) -> bool:
@@ -572,15 +626,18 @@ func _finish_bake() -> void:
 	var tile: Vector2i = _pending["tile"]
 	var layer: int = _pending["layer"]
 	var movers: Array[Rect2] = _pending["movers"]
+	var find_void: bool = _pending["find_void"]
 	_pending = { }
 	_wait = frames_between_bakes
 	var inner := Rect2i(margin_pixels, margin_pixels, tile_pixels, tile_pixels)
-	var mask: Image = _mask_viewport.get_texture().get_image()
-	if mask == null or mask.is_invisible():
-		# Only void: nothing to bake here.
-		_release(layer, tile)
-		_empty[tile] = true
-		return
+	var mask: Image = null
+	if find_void:
+		mask = _mask_viewport.get_texture().get_image()
+		if mask == null or mask.is_invisible():
+			# Only void: nothing to bake here.
+			_release(layer, tile)
+			_empty[tile] = true
+			return
 	var painted: Image = _viewport.get_texture().get_image()
 	if painted == null:
 		_release(layer, tile)
@@ -591,7 +648,7 @@ func _finish_bake() -> void:
 	if painted.get_format() != Image.FORMAT_RGBA8:
 		painted.convert(Image.FORMAT_RGBA8)
 	var image: Image = painted
-	if mask.detect_alpha() != Image.ALPHA_NONE:
+	if mask != null and mask.detect_alpha() != Image.ALPHA_NONE:
 		# A part of the tile is void. Keep only the pixels with geometry.
 		var keep: Image = _covered(mask)
 		if keep == null:

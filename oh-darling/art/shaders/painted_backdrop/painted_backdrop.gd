@@ -5,8 +5,9 @@
 #    Under the world there is a flat canvas with brush strokes in two mood
 #    colours. Two ways to show it (mode):
 #      A, BACKDROP : where there is no geometry (the void around the rooms),
-#                    the flat 2D canvas shows, with an organic edge
-#                    (backdrop.gdshader on a full-screen quad).
+#                    the flat, dark 2D canvas shows. Its edge is the clean
+#                    edge of the geometry (backdrop.gdshader on a full-screen
+#                    quad at the far plane).
 #      B, WASH     : a wash of the same colours is under the brush strokes
 #                    (the backdrop_* uniforms of the painterly materials). It
 #                    shows most between the strokes.
@@ -19,8 +20,11 @@
 #    It is a child of mood_filter.tscn, so every level with the mood filter
 #    has it. "materials" lists the painterly materials of the mood filter.
 #    Change the colours of a mood in "palettes" (colour A, colour B) and the
-#    strength in "strengths". The look of the canvas (stroke size, edge) is
-#    in the uniforms of backdrop.gdshader.
+#    strength in "strengths". The look of the canvas (stroke size, how dark
+#    it is) is in the uniforms of backdrop.gdshader.
+#    The paint bake (paint_bake.gd) finds this node in the group
+#    "painted_backdrop". It asks covers_void(), and it tells the canvas
+#    material where its tiles are (get_canvas_material()).
 #
 #  RULES
 #    - It only reads the mood. It never changes emotion values.
@@ -30,6 +34,7 @@
 #  MUST NOT
 #    - Call create_tween() before it knows that it adds a tweener.
 # ==============================================================================
+class_name PaintedBackdrop
 extends Node
 ## A painted layer under everything: the flat canvas in the void (A) and a
 ## wash under the strokes (B).
@@ -84,6 +89,7 @@ func _ready() -> void:
 	_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_quad.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(_quad)
+	add_to_group(&"painted_backdrop")
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	# First state: we missed the old signals.
 	_to = _target(EmotionManager.get_mood())
@@ -95,6 +101,17 @@ func set_mode(value: Mode) -> void:
 	mode = value
 	if is_node_ready():
 		_apply_mode()
+
+
+## True if the flat canvas shows in the void (mode A).
+func covers_void() -> bool:
+	return mode == Mode.BACKDROP or mode == Mode.BOTH
+
+
+## The material of the flat canvas. Only for paint_bake.gd: it sets the
+## uniforms of the group "bake".
+func get_canvas_material() -> ShaderMaterial:
+	return _backdrop_material
 
 
 func _on_mood_changed(new_mood: String, _old_mood: String) -> void:
@@ -143,5 +160,5 @@ func _apply_wash() -> void:
 
 
 func _apply_mode() -> void:
-	_quad.visible = mode == Mode.BACKDROP or mode == Mode.BOTH
+	_quad.visible = covers_void()
 	_apply_wash()

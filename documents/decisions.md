@@ -258,7 +258,7 @@ Only the debug panel shows them. The player reads the world.
 | --- | --- | --- |
 | `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
 | `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
-| `art/shaders/painted_backdrop/` | The painted canvas in the void, and a wash under the strokes. | `palettes` and `strengths` in the node |
+| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a clean edge, see D41), and a wash under the strokes (off). | `palettes` and `strengths` in the node |
 | `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
 
 - The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
@@ -336,7 +336,7 @@ Only the debug panel shows them. The player reads the world.
   - A tile is 888 pixels (about 11 m) at the default zoom. The cache has 24 tiles (about 76 MB of video memory).
   - Every 4 frames it bakes one tile: a hidden `SubViewport` renders the world there, and the painterly material of the mood paints it. The image goes into one layer of a `Texture2DArray`.
   - `painterly.gdshader` shows the tile of a pixel and skips all the stroke work. A pixel without a tile is painted live, as before.
-- Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void (only sky) is also live, because the sky moves with the screen.
+- Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void is also live if it shows only sky, because the sky moves with the screen. With the painted backdrop the void is baked (see "The void is cheap" below).
 - The border of a live rectangle is soft (`bake_blend` in the shader, 3% of the screen height): there the live paint and the tile are mixed. The 4 pixels of each 2 x 2 block make the same choice, because the relief light (`dFdx`) needs the neighbour pixels.
 - Two errors of the first version made a visible square around the player (fixed on 2026-12-04):
   - The bake painted with `intensity` 1. The mood material has its own value (clear: 0.835), so the tiles had a little more paint and less blue. The bake now keeps the value of the material.
@@ -352,6 +352,24 @@ Only the debug panel shows them. The player reads the world.
 | Home (much void on screen) | 4.8 ms | 4.0 ms |
 
 - The baked image and the live image have the same strokes in the same places. The mean difference is about 1.3 of 255. What is left: sharp edges are a little softer in a tile (it is scaled to the screen), small strokes on fine textures (the wood floor) can differ, and the soft edge of a sun shadow can be in a slightly different place.
+- **The void is cheap (2026-12-04).** In an interior, about half of the screen is void. It was painted live.
+  - The painted backdrop is on again: `mode = 1` (only the canvas, no wash) on `PaintedBackdrop` in `mood_filter.tscn`. Its canvas is flat on the view plane, so it is the same picture at each camera position. The bake keeps it in the tiles like the world. The void mask is not used then (one GPU read less for each bake).
+  - The soft, ragged edge of the canvas is removed (24 depth reads for each pixel, and strokes that came and went at the room corners). The quad is now at the far plane with the depth test on: the edge is the clean edge of the geometry, and the shader reads no depth or screen texture. The old backdrop cost 6 ms in the home. The new one costs about 1 ms when it is live.
+  - The stroke maths of the canvas is cheaper (the gradient of the swirl noise in one call, cheap tests first). The look is the same.
+  - Under a baked tile the canvas draws one flat colour and does no stroke maths: `paint_bake.gd` sends the tile window and the live rectangles also to the canvas material. The bake cameras have bit 21 in their cull mask, and the canvas shader reads it (`CAMERA_VISIBLE_LAYERS`), so the bake gets the full canvas.
+  - The canvas was made with Forward Plus. With Compatibility it was pure black. Measured: Compatibility does not change `source_color` uniforms to linear light here, and it shows values below about 0.11 as black. `backdrop.gdshader` corrects both (group `compatibility`). The raw canvas now has the Forward Plus values in all 5 moods (difference 1 to 2 of 255, storm up to 8). The numbers are for the Environment of `town_v3`.
+  - Whole frame, home, 1080p, GTX 1070 Ti (ms):
+
+| Mood | Live, no backdrop | Bake, no backdrop (before) | Bake with backdrop (now) | Live with backdrop |
+| --- | --- | --- | --- | --- |
+| clear | 5.0 | 4.2 | 3.2 | 6.0 |
+| overcast | - | 4.4 | 3.7 | 6.6 |
+| fog | - | 4.9 | 4.3 | 7.0 |
+| bright (not baked) | 5.3 | - | - | 6.4 |
+| storm (not baked) | 5.0 | - | - | 6.5 |
+
+  - Town square (no void): 3.0 ms, no change.
+  - Cost: in bright and storm the bake is off, so the canvas is live. An interior is 1.0 to 1.5 ms slower there than without the backdrop.
 - Known limits:
   - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
   - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.
