@@ -34,6 +34,12 @@ sky = SubResource("Sky_town")
 tonemap_mode = 3
 tonemap_exposure = 0.6
 tonemap_white = 3.19
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.62, 1)
+ambient_light_energy = 2.5
+adjustment_enabled = true
+adjustment_contrast = 0.85
+adjustment_saturation = 0.7
 
 [sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
 transparency = 1
@@ -56,6 +62,7 @@ size = Vector3(1.9, 2.3, 1.9)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
+light_energy = 0.75
 shadow_enabled = true
 shadow_normal_bias = 1.0
 shadow_blur = 0.3
