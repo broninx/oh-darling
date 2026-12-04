@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Oh Darling"
 run/main_scene="res://scenes/test/town_v3/town_v3.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -100,4 +100,6 @@ locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
