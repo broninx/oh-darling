@@ -777,3 +777,27 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - Speed in the menu with this look: 78 to 83 FPS (before: 66 to 73). The extra blur uses smaller mip levels, and there are fewer small strokes.
 - Limits:
   - A debug build still starts the game at once (D20). "Back to Menu" shows the main menu.
+
+### D59. Each mood filter has its own materials, and the dialogue portrait does not bake
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes Gaia's portrait setup (T05) and the shared autoload `GameManager`.
+- The dialogue balloon paints the portrait with its own instance of `mood_filter.tscn` in a `SubViewport` (`PortraitViewport`, with its own `World3D`). Three faults came from this, all measured in a test (town square, 1080p, GTX 1070 Ti):
+
+| Fault | Cause | Before | After |
+| --- | --- | --- | --- |
+| The portrait showed bake tiles of the town over the face. | Both mood filters used the same 5 `<mood>_painterly.tres`. The game bake set `bake_on`, the tile window and the view values on them. | 43 of 255 difference between bake on and off | 0 |
+| Each dialogue made a second tile cache and two bake viewports. | The portrait's `MoodFilter` has its own `PaintBake`. | +154 MB of video memory | +1 MB |
+| Each dialogue froze the game. | The plugin loaded the balloon scene again for each dialogue (4 portraits of 1536 x 2048 px, and a mood filter). | 155 to 198 ms | 4 to 7 ms |
+
+- Fixes:
+  - The 5 `<mood>_painterly.tres` have `resource_local_to_scene = true`. Each instance of `mood_filter.tscn` gets its own copies. Inside one instance the nodes still share one copy (the mood rectangles, `PainterlyCamera` and `PaintBake`), so the game bake works as before. Code must not `load()` these files to change the look: that gives the original, not the copies in use. Use the `materials` of `PainterlyCamera` or `PaintBake`.
+  - `PaintBake` turns itself off when its viewport does not show the game world (`find_world_3d()` is not the world of the root viewport). Then it makes no cache, no viewports and joins no group. A filter in a `SubViewport` that shares the game world still bakes.
+  - `GameManager` loads the balloon scene once, in the background (`ResourceLoader.load_threaded_request()` in `_ready()`), keeps it, and opens dialogues with `show_dialogue_balloon_scene()`.
+- **Check (Gaia):** the portrait pictures are imported at 1536 x 2048 px, lossless, without mipmaps, and shown at 210 x 280 px. They use about 50 MB of video memory, now kept all the time. In the Import dock, set `Process > Size Limit` to 512 (and turn on mipmaps) for the 4 files in `art/portraits/images/`, then Reimport.
+
+### D60. The paint bake is off in all graphics presets, and it is "experimental"
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. This changes the presets of D52.
+- No preset turns the paint bake on (D51). The option stays in the graphics menu as "Paint bake (experimental)". A player who turns it on gets the preset "Custom".
+- Reason: for the prototype, a stable image is more important than the frame rate. The bake has known limits: a long frame for each new tile (about 10 ms on a GTX 1070 Ti, about 110 ms on a GTX 750 Ti), soft tiles when the camera zooms in, frozen tiles where something moves, and it is not tested in a browser. A fault in the dialogue portrait came from it on the same day (D59). Without the bake, the auto preset keeps the frame rate: it lowers the render resolution on a slow computer.
+- The preset "Maximum" (High without the bake) is removed, because it is now the same as "High". The presets are Potato (720p, medium brushes), Low (900p, medium), Medium (same as display, medium) and High (same as display, high).
+- Cost (whole frame, home start position, mood clear, 1080p, GTX 1070 Ti, from D52): High 5.2 ms with the bake, about 10.3 ms without it. The game starts on High and the auto preset goes down only below 56 FPS.
+- `paint_bake.gd` did not change. A scene without the graphics menu (the graphics demo, the benchmark) still bakes, because the node is on by default.

@@ -40,6 +40,12 @@
 #    The state must change BEFORE the balloon opens, so the player cannot
 #    click the world during a dialogue. One entry point = no mistakes.
 #
+#  THE BALLOON SCENE
+#    The balloon (the project setting dialogue_manager/runtime/balloon_path)
+#    is loaded once, in the background, when the game starts, and kept. The
+#    plugin would load it again for each dialogue: about 160 ms (it holds the
+#    portraits and its own mood filter), a freeze each time a dialogue opens.
+#
 #  MUST NOT
 #    - Know the content of a dialogue, or any NPC.
 #    - Change emotion or time values. Dialogue files do that.
@@ -69,6 +75,8 @@ enum State {
 
 var state: State = State.MAIN_MENU
 var _state_before_pause: State = State.EXPLORATION
+var _balloon_path: String = ""
+var _balloon_scene: PackedScene  # Kept, so it is not loaded again (see the banner).
 
 
 func _ready() -> void:
@@ -81,6 +89,9 @@ func _ready() -> void:
 		dialogue_manager.dialogue_ended.connect(_on_dialogue_ended)
 	if dialogue_manager and dialogue_manager.has_signal("got_dialogue"):
 		dialogue_manager.got_dialogue.connect(_on_got_dialogue)
+	_balloon_path = ProjectSettings.get_setting("dialogue_manager/runtime/balloon_path", "")
+	if ResourceLoader.exists(_balloon_path):
+		ResourceLoader.load_threaded_request(_balloon_path)
 	if OS.is_debug_build():
 		_debug_ready()
 
@@ -141,7 +152,22 @@ func start_dialogue(resource: Resource, title: String = "start") -> void:
 		push_error("The Dialogue Manager plugin is not enabled.")
 		return
 	change_state(State.DIALOGUE)
-	dialogue_manager.show_dialogue_balloon(resource, title)
+	var balloon: PackedScene = _get_balloon_scene()
+	if balloon != null:
+		dialogue_manager.show_dialogue_balloon_scene(balloon, resource, title)
+	else:
+		dialogue_manager.show_dialogue_balloon(resource, title)
+
+
+# The balloon scene, loaded in the background in _ready(). If the load is not
+# finished yet, this waits for it.
+func _get_balloon_scene() -> PackedScene:
+	if _balloon_scene == null and ResourceLoader.exists(_balloon_path):
+		if ResourceLoader.load_threaded_get_status(_balloon_path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_balloon_scene = load(_balloon_path) as PackedScene
+		else:
+			_balloon_scene = ResourceLoader.load_threaded_get(_balloon_path) as PackedScene
+	return _balloon_scene
 
 
 func end_dialogue() -> void:

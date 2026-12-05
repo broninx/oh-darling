@@ -148,6 +148,7 @@ var _mask_viewport: SubViewport
 var _mask_camera: Camera3D
 var _rect: ColorRect
 var _tiles: Texture2DArray
+var _off: bool = false  # True: this filter does not show the game world (see _ready).
 
 var _layer_of: Dictionary[Vector2i, int] = { }  # tile -> cache layer
 var _tile_of_layer: Array[Vector2i] = []
@@ -179,6 +180,14 @@ var _in_menu: bool = false
 
 
 func _ready() -> void:
+	# Only the game world is baked. A MoodFilter in a viewport with its own
+	# world (the portrait of the dialogue balloon) paints live: do not make the
+	# tile cache (about 76 MB) and the bake viewports there.
+	if get_viewport().find_world_3d() != get_tree().root.find_world_3d():
+		_off = true
+		enabled = false
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	if materials.size() != mood_names.size():
 		push_warning("PaintBake: 'materials' and 'mood_names' must have the same size.")
 	add_to_group(&"paint_bake")
@@ -195,6 +204,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _off:
+		return
 	if RenderingServer.frame_pre_draw.is_connected(_send):
 		RenderingServer.frame_pre_draw.disconnect(_send)
 	_deactivate()
