@@ -32,6 +32,12 @@
 #               given at the end. So the total is always "amount".
 #    - AFTER  : the whole push comes when the dialogue ends.
 #
+#  ONE DIALOGUE CAN CHANGE THE AMOUNT
+#    A line of the dialogue can carry the tag [#impact=0.2]. For this talk
+#    only, the push uses 0.2 instead of "amount" (same axis, mode, timing).
+#    Put the tag on the FIRST line, so it is read before any push.
+#    Example: Roger gives 0.8, but the light car scene asks for 0.2.
+#
 #  SIGNALS IT LISTENS TO
 #    - GameManager.dialogue_line_shown
 #
@@ -72,6 +78,7 @@ enum Timing { DURING, AFTER }
 @export_range(1, 20) var steps: int = 4
 
 var _talking: bool = false
+var _talk_amount: float = 0.0  # "amount", or the [#impact=...] of this talk.
 var _given: float = 0.0  # Size already given in this talk (DURING).
 var _choice_shown: bool = false  # A line with answers was shown (DURING).
 var _answered: bool = false  # The player chose the first answer (DURING).
@@ -101,6 +108,7 @@ func _on_interacted() -> void:
 	if is_zero_approx(amount):
 		return
 	_talking = true
+	_talk_amount = amount
 	_given = 0.0
 	_choice_shown = false
 	_answered = false
@@ -108,7 +116,10 @@ func _on_interacted() -> void:
 
 # One line of the dialogue was shown.
 func _on_line(line: Variant) -> void:
-	if not _talking or timing != Timing.DURING:
+	if not _talking:
+		return
+	_read_impact_tag(line)
+	if timing != Timing.DURING:
 		return
 	if not _answered:
 		# The first line after a line with answers comes after the choice.
@@ -118,7 +129,7 @@ func _on_line(line: Variant) -> void:
 			if line is Object and not (line.get("responses") as Array).is_empty():
 				_choice_shown = true
 			return
-	var total := absf(amount)
+	var total := absf(_talk_amount)
 	var slice := minf(total / steps, total - _given)
 	if slice <= 0.0:
 		return
@@ -133,15 +144,24 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 	if new_state == GameManager.State.DIALOGUE or new_state == GameManager.State.PAUSED:
 		return
 	_talking = false
-	var rest := absf(amount) - _given
+	var rest := absf(_talk_amount) - _given
 	if rest > 0.0:
 		_push(rest)
+
+
+# The tag [#impact=0.2] on a line changes the amount for this talk only.
+func _read_impact_tag(line: Variant) -> void:
+	if not (line is Object and line.has_method("get_tag_value")):
+		return
+	var value: String = line.get_tag_value("impact")
+	if value.is_valid_float():
+		_talk_amount = value.to_float()
 
 
 # size is always positive. The sign comes from amount (ADD), the axis (FOLLOW)
 # or the mood (REGULATE).
 func _push(size: float) -> void:
-	var sign_value: float = signf(amount)
+	var sign_value: float = signf(_talk_amount)
 	match mode:
 		Mode.FOLLOW:
 			sign_value = 1.0 if EmotionManager.debug_get_axis(axis) >= 0.0 else -1.0
