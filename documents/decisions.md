@@ -621,3 +621,47 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
 - The old NPC scenes did not change. The graphics demo still uses them.
 - The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.
+
+### D52. A prototype graphics menu in the pause
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`. A prototype. The UI owner can move the controls into the settings screen later.
+- `scenes/ui/graphics_settings/graphics_settings.tscn` is a `CanvasLayer` in `town_v4.tscn`. It shows while the state is `PAUSED` (the `pause` action, Esc). Each change applies at once, so the player sees the result behind the menu. The menu shows the frame rate and the image size.
+
+| Setting | Values | How |
+| --- | --- | --- |
+| Display resolution | 1280 x 720, 1600 x 900, 1920 x 1080, full screen | The size and the mode of the `Window`. Off in a web build (the browser owns the window). |
+| Render resolution | Same as display, 1080p, 900p, 720p | "Same as display" is the project stretch mode (`canvas_items`). A fixed height changes the stretch mode to `viewport`: the game draws a smaller image and the window stretches it. |
+| Paint bake | on / off | `enabled` of the node in the group `paint_bake`. One switch for all moods. Bright and storm are never baked (D51). |
+| Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
+
+- Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`).
+- `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
+- The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
+- The settings are not saved (D25).
+- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause.
+- Test (pub, mood clear, 1080p window, GTX 1070 Ti, whole frame, ms):
+
+| Setting | Time |
+| --- | --- |
+| Bake on, low, same as display | 3.5 |
+| Bake off, low / medium / high | 6.2 / 8.6 / 10.2 |
+| Bake on, low, render 900p | 2.7 |
+| Bake on, low, render 720p | 2.0 |
+
+- **Presets, window mode and auto preset (2026-12-05, later).** Franco asked for them.
+  - Presets (the constant `PRESETS` in `graphics_settings.gd`). "Custom" shows when the values are not those of a preset.
+
+| Preset | Render resolution | Paint bake | Brush quality |
+| --- | --- | --- | --- |
+| Potato | 720p | Yes | Medium |
+| Low | 900p | Yes | Medium |
+| Medium | Same as display | Yes | Medium |
+| High | Same as display | Yes | High |
+| Maximum | Same as display | No | High |
+
+  - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
+  - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 45 FPS (`min_fps`) it goes down one preset, then waits 3 seconds. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again.
+  - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
+  - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
+  - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.

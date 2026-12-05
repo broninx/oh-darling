@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dresiuo0g3h2o"
+path="res://.godot/imported/wake_up.dialogue-4ae9616f9fdbaa724e82d416b65f4f15.tres"
+
+[deps]
+
+source_file="res://dialogue/home/wake_up.dialogue"
+dest_files=["res://.godot/imported/wake_up.dialogue-4ae9616f9fdbaa724e82d416b65f4f15.tres"]
+
+[params]
+
+defaults=true

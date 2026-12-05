@@ -1,5 +1,5 @@
 # ==============================================================================
-#  PAINT BAKE  (task T05, test)  -  see D41 in documents/decisions.md
+#  PAINT BAKE  (task T05, test)  -  see D51 in documents/decisions.md
 # ==============================================================================
 #  TASK
 #    Make the painterly filter cheaper. The camera is orthographic and never
@@ -35,6 +35,7 @@
 #    - A dialogue ends (the clock and the ConditionGates change the world
 #      only then, D13 and D18).
 #    - The game window changes its height.
+#    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
 #
 #  WHICH MOODS ARE BAKED
@@ -160,10 +161,15 @@ var _warned_rects: bool = false
 func _ready() -> void:
 	if materials.size() != mood_names.size():
 		push_warning("PaintBake: 'materials' and 'mood_names' must have the same size.")
+	add_to_group(&"paint_bake")
+	# The world does not move in a pause, so the bake can go on. Then the
+	# graphics menu shows the result of the bake switch at once.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_make_viewports()
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	GameManager.state_changed.connect(_on_state_changed)
 	RenderingServer.frame_pre_draw.connect(_send)
+	_connect_level_loader.call_deferred()
 	_cooldown = 0.5  # The first frames set up the camera and the weather.
 
 
@@ -216,9 +222,12 @@ func _process(delta: float) -> void:
 		if _active == null:
 			return
 	# The stroke grid depends on the screen height (grid_res_y in the shader).
+	# The real pixel height of the image. Stretch mode viewport (the render
+	# resolution of the graphics menu): the visible rectangle. Other modes: the
+	# window height.
 	var res_y: int = get_viewport().get_visible_rect().size.y as int
 	var window := get_viewport() as Window
-	if window != null:
+	if window != null and window.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT:
 		res_y = window.size.y
 	if res_y != _grid_res_y:
 		_grid_res_y = res_y
@@ -243,6 +252,20 @@ func _on_state_changed(new_state: int, old_state: int) -> void:
 		_clear_cache()
 		_find_usable()
 		_cooldown = maxf(_cooldown, 0.3)
+
+
+# The LevelLoader is found through its group. It can be missing (a test scene).
+func _connect_level_loader() -> void:
+	var loader := get_tree().get_first_node_in_group(&"level_loader")
+	if loader != null and loader.has_signal(&"level_changed"):
+		loader.connect(&"level_changed", _on_level_changed)
+
+
+func _on_level_changed(_scene_path: String) -> void:
+	# The tiles show the old level. Without this, they stay until they are old.
+	_clear_cache()
+	_find_usable()
+	_cooldown = maxf(_cooldown, 0.3)
 
 
 # Reads the mode of the painted backdrop. True = it is not the same as in the

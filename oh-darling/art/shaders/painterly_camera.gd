@@ -84,6 +84,7 @@ var _has_last_ground: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"painterly_camera")
 	_current_quality = quality
 	_send_quality()
 	RenderingServer.frame_pre_draw.connect(_send_view)
