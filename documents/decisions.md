@@ -665,3 +665,38 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
   - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
   - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
+
+### D53. Model credits go in `art/models/CREDITS.md`
+**Status:** In code (2026-12-05).
+- The lead asked for one place for the rights of the models. It is `oh-darling/art/models/CREDITS.md`, with the same table as `audio/CREDITS.md`: file, source, author, license.
+- Models from other people: the UAL mannequin and animations (Quaternius, CC0) and the MakeHuman system assets in the 5 MPFB characters (CC0). The town, the interiors and the car are made by the team.
+- The license text of a downloaded pack stays next to its model (`characters/ual/LICENSE.txt`).
+- **Check:** the MPFB characters have no license file in their folders. The CC0 line comes from D47.
+
+### D54. Day-1 props, and which of them the player can click
+**Status:** In code (2026-12-05), not committed. The dialogues of most props are on the branch `gameplay-changes`, not merged.
+- The lead asked for the props that the day-1 dialogues name. The source is the dialogue files of `gameplay-changes` and the Figma board (clue items). Nothing else was added.
+- New model files: `art/models/town/day1_props_town.glb` and `day1_props_hall.glb` (from `oh_darling_day1_props.blend`, scripts `oh_darling_day1_props_build.py` then `oh_darling_day1_props_place.py`, outside the repository). The node `Day1Props` in `town_exterior.tscn` and in `town_hall_interior.tscn` instances them. The home props are in the home model files.
+- Each level has a node `Interactables`. Its children are `InteractionComponent` instances with `target_mesh` set to a mesh of the model. A Godot tool script wrote the node references, not a person.
+
+| Prop | Place | Click | Dialogue |
+| --- | --- | --- | --- |
+| Answering machine | Home, hall table | Yes | `answering_machine.dialogue` |
+| Pill organizer | Home, bedside table (south) | Yes | `pill_organizer.dialogue` |
+| Calendar | Home, fridge door | Yes | None yet (`dialogue/home/calendar.dialogue` on `gameplay-changes`) |
+| Bedroom curtains (closed) | Home, first floor | Yes | None yet (`curtains.dialogue`) |
+| Harvest Day flyer | Next to the Mayor's car, and at Roger's shelter | Yes | None yet (`harvest_flyer.dialogue`) |
+| Archive boxes 14 to 22, box 17, the stack, the list of names | Town Hall archive, reading table | Yes | None yet (`archive_room.dialogue`) |
+| Alarm clock | Home, bedside table (north) | No | - |
+| Spray can and fresh paint | Next to the Mayor's car | No | - |
+| Harvest Day banner ("HARVEST DAY", "7-8 SEPTEMBER") | Over the Town Hall door | No | - |
+| Wall clock | Archive, north wall | No | - |
+| Round Neon Padma sign | Pub front, in the last big window | No | - |
+
+- A component without a dialogue only sends `interacted`. The owner of the day-1 dialogues sets the dialogue after the merge of `gameplay-changes`.
+- Not changed: the clock of the Town Hall tower (it only exists), the mandalas in the pub (they already have emission 5.0), the fridge (only the calendar takes the click).
+- The curtains: `SM_Home4_Bedroom_Curtains_Closed` is in the game. `SM_Home4_Bedroom_Curtains_Open` is in the `.blend` with the eye off, so the export does not have it. No code changes closed to open. **Check:** somebody must write that change (a `ConditionGate` or a small component), then export the open model.
+- The bedroom changed: the bed is now at the west side with a bedside table on each side of the head, and the dresser is at the east wall. Reason: the alarm clock must be on a bedside table that the camera can see. The lights `BedsideNorth` and `BedsideSouth` moved with the tables.
+- Removed: the punch card (the lead chose the wall clock), and the two dark boxes `SM_Hall_Arc_Books_11` and `_12` on the reading table (the day-1 boxes are there now).
+- **Check:** `gameplay-changes` also changes `town_exterior.tscn` and `town_hall_interior.tscn`. A merge can give conflicts in these files.
+- **Check:** `archive_room.dialogue` says the boxes are on the bottom shelf. They are on the reading table.
