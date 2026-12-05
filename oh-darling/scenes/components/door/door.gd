@@ -19,6 +19,10 @@
 #    building model, turn on Editable Children and give MeshInstance3D a box
 #    with an invisible material. The overlay still shows on hover.
 #
+#  SOUND
+#    Each door plays "door_open" (AudioManager) when it moves the player,
+#    also the stairs.
+#
 #  RULES
 #    - It does not use get_parent(). It finds the player in the group "player"
 #      and the loader in the group "level_loader".
@@ -41,6 +45,7 @@ func _ready() -> void:
 
 
 func _on_interacted() -> void:
+	AudioManager.play_sfx(&"door_open")
 	if not destination_scene.is_empty():
 		get_tree().call_group("level_loader", "change_level", destination_scene, destination)
 		return

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c4i1o857bxkpe"]
+
+[ext_resource type="Script" uid="uid://dox0ef38xfi72" path="res://scenes/components/condition_gate/walk_fatigue/walk_fatigue.gd" id="1_ah7y3"]
+
+[node name="WalkFatigue" type="Node" unique_id=1155632174]
+script = ExtResource("1_ah7y3")

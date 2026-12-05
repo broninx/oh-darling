@@ -1,6 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://0y58rns44qrw"]
 
-[ext_resource type="Script" path="res://scenes/ui/dialogue_ui/dialogue_balloon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cff52c03rm48h" path="res://scenes/ui/dialogue_ui/dialogue_balloon.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood"]
+[ext_resource type="Texture2D" uid="uid://bxtwbeqwkvtba" path="res://art/portraits/images/portrait_roger.jpg" id="3_roger"]
+[ext_resource type="Texture2D" uid="uid://brnpwxgni8gws" path="res://art/portraits/images/portrait_neha.jpg" id="4_neha"]
+[ext_resource type="Texture2D" uid="uid://ca6vcvrp82jfe" path="res://art/portraits/images/portrait_major.jpg" id="5_mayor"]
+[ext_resource type="Texture2D" uid="uid://caohe24axc7bh" path="res://art/portraits/images/portrait_pragent.jpg" id="6_pragent"]
 
 [sub_resource type="Gradient" id="Gradient_fade"]
 offsets = PackedFloat32Array(0, 1)
@@ -32,6 +37,16 @@ content_margin_top = 10.0
 content_margin_right = 28.0
 content_margin_bottom = 10.0
 
+[sub_resource type="StyleBoxFlat" id="Style_portrait"]
+bg_color = Color(0.04, 0.04, 0.05, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.1, 0.1, 0.11, 1)
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 10
+
 [sub_resource type="Theme" id="Theme_dialogue"]
 default_font_size = 24
 Button/colors/font_color = Color(0.88, 0.45, 0.25, 1)
@@ -52,6 +67,12 @@ RichTextLabel/font_sizes/normal_font_size = 24
 [node name="DialogueBalloon" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_script")
+portraits = Dictionary[String, Texture2D]({
+"Mayor": ExtResource("5_mayor"),
+"Neha": ExtResource("4_neha"),
+"PR Agent": ExtResource("6_pragent"),
+"Roger": ExtResource("3_roger")
+})
 speaker_colors = Dictionary[String, Color]({
 "The Fog": Color(0.62, 0.72, 0.82, 1),
 "The Storm": Color(0.85, 0.35, 0.55, 1)
@@ -141,3 +162,40 @@ theme_override_styles/pressed = SubResource("Style_continue_hover")
 theme_override_styles/focus = SubResource("Style_continue")
 focus_mode = 0
 text = "CONTINUE"
+
+[node name="PortraitFrame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.64
+anchor_right = 0.64
+offset_left = -230.0
+offset_top = 130.0
+offset_right = -8.0
+offset_bottom = 422.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_portrait")
+
+[node name="PortraitView" type="SubViewportContainer" parent="PortraitFrame"]
+layout_mode = 2
+mouse_filter = 2
+stretch = true
+
+[node name="PortraitViewport" type="SubViewport" parent="PortraitFrame/PortraitView"]
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(210, 280)
+render_target_update_mode = 3
+
+[node name="Portrait" type="TextureRect" parent="PortraitFrame/PortraitView/PortraitViewport"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MoodFilter" parent="PortraitFrame/PortraitView/PortraitViewport" instance=ExtResource("2_mood")]

@@ -1,15 +1,24 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_home.wav" id="amb_home"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_jslnb"]
 [ext_resource type="PackedScene" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
 [ext_resource type="PackedScene" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Resource" path="res://dialogue/home/answering_machine.dialogue" id="d1_answering_machine"]
+[ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d1_pill_organizer"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dne6o"]
 size = Vector3(9.6, 6, 9.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="HomeLevel" type="Node3D" unique_id=2135525362]
 
@@ -65,13 +74,13 @@ light_energy = 1.8
 omni_range = 10.4
 
 [node name="BedsideNorth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1832805163]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.3, 0.95, 19.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.73, 0.95, 19.6)
 light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 0.9
 omni_range = 3.9
 
 [node name="BedsideSouth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=211001772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.25, 0.95, 22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.68, 0.95, 21.85)
 light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 0.7
 omni_range = 3.9
@@ -101,13 +110,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.65, 0, 4.9)
 destination = Vector3(-4.45, 0.4, 23.08)
 destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
 
+[node name="MeshInstance3D" parent="Doors/HomeExit" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = ExtResource("d_home_mc")
+
 [node name="HomeStairsUp" parent="Doors" unique_id=1719839214 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 0.8)
 destination = Vector3(253.5, 0.1, 17.2)
 
+[node name="MeshInstance3D" parent="Doors/HomeStairsUp" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HomeStairsUp" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HomeGround/SM_Home4_G_Stairs")
+
 [node name="HomeStairsDown" parent="Doors" unique_id=337098266 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252.1, 0, 17.25)
 destination = Vector3(153.1, 0.1, 1.7)
+
+[node name="MeshInstance3D" parent="Doors/HomeStairsDown" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HomeStairsDown" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HomeFirst/SM_Home4_F_StairRailing")
 
 [node name="InteriorZoneGround" parent="." unique_id=1527559412 node_paths=PackedStringArray("exterior") instance=ExtResource("4_jslnb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
@@ -122,3 +147,31 @@ exterior = NodePath("../HomeFirst/SM_Home4_F_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZoneFirst" unique_id=991856059]
 shape = SubResource("BoxShape3D_dne6o")
+
+[node name="Interactables" type="Node3D" parent="." unique_id=131055537]
+
+[node name="AnsweringMachine" parent="Interactables" unique_id=1658645106 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Hall_Table/SM_Home4_AnsweringMachine")
+dialogue_resource = ExtResource("d1_answering_machine")
+
+[node name="PillOrganizer" parent="Interactables" unique_id=975842156 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_BedsideTable_South/SM_Home4_PillOrganizer")
+dialogue_resource = ExtResource("d1_pill_organizer")
+
+[node name="Calendar" parent="Interactables" unique_id=1438395913 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Kitchen_Calendar")
+
+[node name="BedroomCurtains" parent="Interactables" unique_id=148743969 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_home")
+volume_db = -6.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")
+
+[editable path="Doors/HomeExit"]
+[editable path="Doors/HomeStairsUp"]
+[editable path="Doors/HomeStairsDown"]

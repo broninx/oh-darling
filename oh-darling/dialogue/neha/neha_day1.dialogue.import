@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b3roh8tjcm0f6"
+path="res://.godot/imported/neha_day1.dialogue-84a0c1d596965e4608e50e5ffbe136fb.tres"
+
+[deps]
+
+source_file="res://dialogue/neha/neha_day1.dialogue"
+dest_files=["res://.godot/imported/neha_day1.dialogue-84a0c1d596965e4608e50e5ffbe136fb.tres"]
+
+[params]
+
+defaults=true

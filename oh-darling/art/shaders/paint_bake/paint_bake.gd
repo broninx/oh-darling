@@ -37,8 +37,10 @@
 #    - The game window changes its height.
 #    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
-#    - An InteriorZone shows or hides the roof and the upper walls of a
-#      building (the player goes in or out).
+#    - An InteriorZone shows or hides its outer walls and roof (it calls
+#      invalidate() through the group "paint_bake"). Without this, a tile
+#      baked in the frame before the switch keeps the roof (the archive of
+#      the Town Hall after the stairs).
 #
 #  DOORS
 #    After a door, the LevelLoader calls bake_screen() while the paint of the
@@ -205,6 +207,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		debug_colour = not debug_colour
 
 
+## Empties the cache, also the tile that is in the bake now. Call it when the
+## static world changes in a way that the tiles cannot know (an InteriorZone).
+func invalidate() -> void:
+	_clear_cache()
+	# The switch shows in the next frame. Do not bake before it.
+	_cooldown = maxf(_cooldown, 0.1)
+
+
 ## The number of tiles in the cache now, and the number of bakes since the start.
 func get_stats() -> Dictionary:
 	return { "tiles": _layer_of.size(), "bakes": _baked_count, "active": _active != null }
@@ -301,12 +311,6 @@ func _on_level_changed(_scene_path: String) -> void:
 	_clear_cache()
 	_find_usable()
 	_cooldown = maxf(_cooldown, 0.3)
-
-
-# An InteriorZone showed or hid the roof and the upper walls of a building.
-# The tiles have the old picture (a wall in front of the room).
-func _on_interior_changed(_inside: bool) -> void:
-	_clear_cache()
 
 
 # Reads the mode of the painted backdrop. True = it is not the same as in the
@@ -481,10 +485,6 @@ func _collect_usable(node: Node) -> void:
 		return
 	if node is InteractionComponent:
 		_usable.append(node as InteractionComponent)
-	elif node is InteriorZone:
-		var zone := node as InteriorZone
-		if not zone.player_inside_changed.is_connected(_on_interior_changed):
-			zone.player_inside_changed.connect(_on_interior_changed)
 	for child: Node in node.get_children():
 		_collect_usable(child)
 
