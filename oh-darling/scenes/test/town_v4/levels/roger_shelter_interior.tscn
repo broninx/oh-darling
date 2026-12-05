@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/components/interior_zone/interior_zone.gd" id="5_qs8d7"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_int_door.res" id="d_roger_int"]
 [ext_resource type="PackedScene" path="res://art/models/town/roger_shelter_v4_interior.glb" id="m_RogerInterior"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ncloi"]
 size = Vector3(5.2, 2.6, 4.2)
@@ -66,5 +67,10 @@ exterior = NodePath("../RogerInterior/SM_Roger_Int_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=1441550657]
 shape = SubResource("BoxShape3D_ncloi")
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="RogerModel" parent="Npcs" unique_id=104579703 instance=ExtResource("t_roger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 593.5, 0, -28.3)
 
 [editable path="Doors/RogerExit"]

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
 [ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
 [ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
 transparency = 1
@@ -384,6 +386,14 @@ exterior = NodePath("../HallArchive/SM_Hall_Arc_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZoneArchive" unique_id=352279205]
 shape = SubResource("BoxShape3D_q7m1b")
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="MayorModel" parent="Npcs" unique_id=591661803 instance=ExtResource("t_mayor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.6, 0, -31)
+
+[node name="PrAgentModel" parent="Npcs" unique_id=766046142 instance=ExtResource("t_pr_agent")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 182.8, 0, 17.35)
 
 [editable path="Doors/GroundToFirst"]
 [editable path="Doors/FirstToGround"]

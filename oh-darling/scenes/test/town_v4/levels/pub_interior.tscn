@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
 [ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
 size = Vector3(15, 6, 19)
@@ -129,5 +130,10 @@ exterior = NodePath("../PubInterior/SM_Pub2_Int_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=334218586]
 shape = SubResource("BoxShape3D_h0omc")
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="NehaModel" parent="Npcs" unique_id=600696173 instance=ExtResource("t_neha")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -21.5)
 
 [editable path="Doors/PubExit"]

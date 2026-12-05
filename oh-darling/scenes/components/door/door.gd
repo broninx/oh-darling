@@ -16,11 +16,16 @@
 #    The default mesh is a visible door panel. For a door that is part of a
 #    building model, turn on Editable Children and give MeshInstance3D a box
 #    with an invisible material. The overlay still shows on hover.
+#    For a place with opening hours, add the hours to "Open Hours" and set
+#    "Closed Dialogue". Outside the hours a click does not move the player.
+#    It starts the dialogue (for example a card with the opening time).
 #
 #  RULES
 #    - It does not use get_parent(). It finds the player in the group "player"
 #      and the loader in the group "level_loader".
 #    - It only moves the player. It does not change the game state.
+#    - It reads the clock with TimeManager.is_between(). It does not change it.
+#    - It opens the closed dialogue only with GameManager.start_dialogue().
 # ==============================================================================
 extends Node3D
 ## Moves the player to [member destination] when the door is clicked.
@@ -29,6 +34,14 @@ extends Node3D
 @export var destination: Vector3 = Vector3.ZERO
 ## The level to load before the move. Empty: the player stays in this level.
 @export_file("*.tscn") var destination_scene: String = ""
+
+@export_group("Opening Hours")
+## When the door is open. Each item is (first hour, end hour), for example
+## (17, 2) for 17:00 to 02:00. Empty: the door is always open.
+@export var open_hours: Array[Vector2i] = []
+## What a click starts when the door is closed. It tells the opening time.
+@export var closed_dialogue: DialogueResource
+@export var closed_title: String = "start"
 
 @onready var _interaction: InteractionComponent = $InteractionComponent
 
@@ -39,6 +52,10 @@ func _ready() -> void:
 
 
 func _on_interacted() -> void:
+	if not is_open():
+		if closed_dialogue != null:
+			GameManager.start_dialogue(closed_dialogue, closed_title)
+		return
 	if not destination_scene.is_empty():
 		get_tree().call_group("level_loader", "change_level", destination_scene, destination)
 		return
@@ -49,3 +66,14 @@ func _on_interacted() -> void:
 	var body := player as CharacterBody3D
 	if body != null:
 		body.velocity = Vector3.ZERO
+
+
+## True if the clock is in one of the ranges of [member open_hours].
+func is_open() -> bool:
+	if open_hours.is_empty():
+		return true
+	for hours: Vector2i in open_hours:
+		if TimeManager.is_between(hours.x, hours.y):
+			return true
+	return false
+
