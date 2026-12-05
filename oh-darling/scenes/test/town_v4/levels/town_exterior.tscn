@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://bwp1xltb7hpr3"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="PackedScene" path="res://scenes/components/music_zone/music_zone.tscn" id="music_zone"]
+[ext_resource type="AudioStream" path="res://audio/music/outside.ogg" id="music_outside"]
+[ext_resource type="AudioStream" path="res://audio/music/night.tres" id="music_night"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town.wav" id="amb_town"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_night.wav" id="amb_town_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
-[ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_v4_ext_door.res" id="d_hall_ext"]
-[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_ext_door.res" id="d_roger_ext"]
 [ext_resource type="PackedScene" uid="uid://jidcr7m2nokh" path="res://art/models/town/town_v4_buildings.glb" id="m_Buildings"]
@@ -18,9 +22,17 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
+[ext_resource type="PackedScene" path="res://art/models/town/day1_props_town.glb" id="d1_day1_props_town"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
 
 [sub_resource type="BoxShape3D" id="Box_hall_entrance"]
 size = Vector3(3, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_musiczone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="TownLevel" type="Node3D" unique_id=795425564]
 
@@ -366,8 +378,10 @@ destination = Vector3(153.65, 0.1, 3.6)
 destination_scene = "res://scenes/test/town_v4/levels/home_interior.tscn"
 
 [node name="MeshInstance3D" parent="Doors/HomeDoor" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = ExtResource("d_home_mc")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HomeDoor" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../Buildings/SM_T4_Door_Home_MC")
 
 [node name="HallEntrance" parent="Doors" unique_id=708632426 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -17.3025)
@@ -375,10 +389,10 @@ destination = Vector3(190, 0.1, 18.6)
 destination_scene = "res://scenes/test/town_v4/levels/town_hall_interior.tscn"
 
 [node name="MeshInstance3D" parent="Doors/HallEntrance" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = ExtResource("d_hall_ext")
+visible = false
 
-[node name="InteractionComponent" parent="Doors/HallEntrance" index="1" unique_id=2042955081]
+[node name="InteractionComponent" parent="Doors/HallEntrance" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallExterior/SM_Hall_Ext_Door")
 fit_collision_to_mesh = false
 interaction_range = 8.0
 
@@ -409,8 +423,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.06, 1.2)
 [node name="PrAgentModel" parent="NpcModelTest" unique_id=766046142 instance=ExtResource("t_pr_agent")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.06, 1.2)
 
+[node name="Day1Props" type="Node3D" parent="." unique_id=140757501 instance=ExtResource("d1_day1_props_town")]
+
+[node name="Interactables" type="Node3D" parent="." unique_id=1466767996]
+
+[node name="HarvestFlyerCar" parent="Interactables" unique_id=1862032409 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Town_HarvestFlyer_Car")
+
+[node name="HarvestFlyerRoger" parent="Interactables" unique_id=944889997 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../RogerMargins/SM_Roger_Flyer")
+
 [editable path="Doors/PubDoor"]
 [editable path="Doors/HomeDoor"]
 [editable path="Doors/HallEntrance"]
 [editable path="Doors/HallEntrance/InteractionComponent"]
 [editable path="Doors/RogerDoor"]
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town")
+night_stream = ExtResource("amb_town_night")
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")
+
+[node name="MusicZone" parent="." instance=ExtResource("music_zone")]
+stream = ExtResource("music_outside")
+loop_from_seconds = 70.2439
+night_stream = ExtResource("music_night")
+mood_layers = Dictionary[String, int]({
+"bright": 1,
+"clear": 1,
+"fog": 0,
+"overcast": 0,
+"storm": 1
+})
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="MusicZone"]
+shape = SubResource("BoxShape3D_musiczone0")

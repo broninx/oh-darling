@@ -621,3 +621,128 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
 - The old NPC scenes did not change. The graphics demo still uses them.
 - The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.
+
+### D52. A prototype graphics menu in the pause
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`. A prototype. The UI owner can move the controls into the settings screen later.
+- `scenes/ui/graphics_settings/graphics_settings.tscn` is a `CanvasLayer` in `town_v4.tscn`. It shows while the state is `PAUSED` (the `pause` action, Esc). Each change applies at once, so the player sees the result behind the menu. The menu shows the frame rate and the image size.
+
+| Setting | Values | How |
+| --- | --- | --- |
+| Display resolution | 1280 x 720, 1600 x 900, 1920 x 1080, full screen | The size and the mode of the `Window`. Off in a web build (the browser owns the window). |
+| Render resolution | Same as display, 1080p, 900p, 720p | "Same as display" is the project stretch mode (`canvas_items`). A fixed height changes the stretch mode to `viewport`: the game draws a smaller image and the window stretches it. |
+| Paint bake | on / off | `enabled` of the node in the group `paint_bake`. One switch for all moods. Bright and storm are never baked (D51). |
+| Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
+
+- Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`).
+- `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
+- The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
+- The settings are not saved (D25).
+- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause.
+- Test (pub, mood clear, 1080p window, GTX 1070 Ti, whole frame, ms):
+
+| Setting | Time |
+| --- | --- |
+| Bake on, low, same as display | 3.5 |
+| Bake off, low / medium / high | 6.2 / 8.6 / 10.2 |
+| Bake on, low, render 900p | 2.7 |
+| Bake on, low, render 720p | 2.0 |
+
+- **Presets, window mode and auto preset (2026-12-05, later).** Franco asked for them.
+  - Presets (the constant `PRESETS` in `graphics_settings.gd`). "Custom" shows when the values are not those of a preset.
+
+| Preset | Render resolution | Paint bake | Brush quality |
+| --- | --- | --- | --- |
+| Potato | 720p | Yes | Medium |
+| Low | 900p | Yes | Medium |
+| Medium | Same as display | Yes | Medium |
+| High | Same as display | Yes | High |
+| Maximum | Same as display | No | High |
+
+  - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
+  - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again.
+  - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
+  - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
+  - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
+
+### D54. Ambience: one `AmbienceZone` for each place
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. T13 (audio) has no owner yet: tell the owner.
+- `scenes/components/ambience_zone/` is an `Area3D`. While the player is in one of its shapes, it asks `AudioManager` to play a looped sound. It can have a second sound for the night (`night_stream`, default 19:00 to 06:00). It listens to `TimeManager.time_changed`, so the switch happens during a dialogue (D18).
+- `AudioManager` owns the ambience players (`play_place_sound`, `stop_place_sound`), not the zone. Reason: a zone dies with its level, so a door to another level cut its sound. Now the old place fades out slowly (`fade_out_seconds`, 6 s) while the new place fades in (`fade_in_seconds`, 4 s). The same happens between two zones in one level (the Town Hall floors and the archive). The fade changes the linear volume, not the dB value: a dB fade from -80 dB sounds short.
+- Reason: `LevelLoader` keeps one level in the tree (D42), so a sound in the level starts and stops with it. A zone is needed only because the Town Hall level holds the office floors and the archive. A 3D player with a distance limit was not used: the camera is up to about 50 m from the player, too near the 100 m between the floors.
+
+| Level | Zone | Sound | Night | Volume |
+| --- | --- | --- | --- | --- |
+| `town_exterior` | one large box | `amb_town` | `amb_town_night` | 0 dB |
+| `home_interior` | one large box | `amb_home` | - | -6 dB |
+| `pub_interior` | one large box | `amb_bar` | - | 0 dB |
+| `town_hall_interior` | `AmbienceOffice` (a box on each of the 3 floors), `AmbienceArchive` | `amb_town_hall`, `amb_archive` | - | -3 dB |
+| `roger_shelter_interior` | one large box | `amb_town` (the town through thin walls) | `amb_town_night` | -8 dB |
+
+- The files are in `audio/ambience/`. Each one is cut, levelled to a median of -30 dBFS and crossfaded at the loop point. It has a loop marker (`smpl` chunk), so Godot loops it with the default import setting. Sources: `audio/CREDITS.md` (all CC0).
+- The ambience plays on the new `Ambience` bus (`default_bus_layout.tres`: Master, Music, SFX, Ambience).
+- The volumes are first values. Tune them by ear in the Inspector of each zone.
+- Doors and footsteps (2026-12-05, later):
+  - Each door plays `door_open` when it moves the player, also the stairs (`door.gd`).
+  - The player plays `footstep` twice in each animation cycle: every 0.625 s when it walks (Man_Walk 1.25 s) and every 0.675 s when it jogs (Man_Jog 1.35 s). Below 0.3 m/s (against a wall) and outside `EXPLORATION` there is no step. If a timeline in `locomotion_mc.tres` changes, change `STEP_TIME_WALK` or `STEP_TIME_JOG` in `player.gd` too.
+  - `footstep` is one sound in an `AudioStreamRandomizer` (`audio/sfx/footstep.tres`): pitch up to 12% and volume up to 2 dB different on each step, so one file does not repeat exactly. The same sound on all floors for now.
+- Music of the town (2026-12-05, evening): `audio/music/outside.ogg` (Franco, FL Studio). 82 BPM, 36 bars, 105.366 s, in three parts of 12 bars (35.122 s): build-up, main part, loop. A `MusicZone` (`scenes/components/music_zone/`) in `town_exterior.tscn` plays it on the `Music` bus at -3 dB:
+  - It starts at 0 (the build-up) each time the player goes outside. Franco asked for this (2026-12-05): the drums must come in again after a while. `MusicZone` can still start a return later in the track (`return_from_seconds`, a static list remembers the tracks that played), but in the town the value is 0.
+  - The loop goes from 70.2439 s (bar 25, `loop_from_seconds`) to the end. The file has no reverb tail, so the end goes straight back to bar 25. The time is the exact bar line at 82 BPM: the 70.24 of the FL Studio display is 4 ms early, and the beat stumbles at each repeat.
+  - `MusicZone` sets `loop` and `loop_offset` of the OGG stream in `_ready()`, so the import settings of the file stay at their defaults.
+  - `AudioManager` plays it with the ambience functions, now named `play_place_sound()` and `stop_place_sound()` (with a bus and a start time). So the music fades out slowly through a door, like the ambience.
+  - It does not use the mood stems of `AudioManager` (`audio/music/stems/`, still empty). The mood does not change the town music yet.
+- Volume sliders: the pause menu (`graphics_settings.tscn`, D52) has a section "Audio" with four sliders: Master, Music, Ambience, Effects (SFX). Each one is `volume_slider.gd` on an `HSlider`, with the bus name as an export, so it can move to the settings screen of the UI task (`scenes/ui/sub_uis/settings.tscn`) when that screen is in the game. 0 mutes the bus. The values are not saved (D25).
+- Night music of the town (2026-12-05, evening). For now the archive track of Franco (FL Studio, 90 BPM, 64 bars, 170.667 s) is the night music. Later it goes to the archive.
+  - The track has an intro (0 to 42.667 s), a calm part without lead and drums (42.667 to 85.333 s), and a full part (128 to 170.667 s).
+  - Two WAV files, made from the track: `night_calm.wav` (intro + calm part) and `night_full.wav` (intro + full part). They are the same length. Each one has a loop marker from the end of the intro (42.667 s) to the end.
+  - `audio/music/night.tres` is an `AudioStreamSynchronized` with the two files. They play in exact sync. Only the volume of each layer changes.
+  - `MusicZone` has a new `night_stream` (19:00 to 06:00) and a list `mood_layers`: overcast and fog → layer 0 (calm), clear, bright and storm → layer 1 (full). A mood change crossfades the layers in 4 s (`layer_fade_seconds`), at the same position in the bar. Day and night crossfade like two places.
+  - The intro plays each time the player goes outside, like the day music (`night_return_from_seconds` is 0).
+  - Reason for two WAV files and not `AudioStreamInteractive`: its bar sync needs `bpm`, and a WAV stream has no `bpm`. The synchronized stream needs no sync at all.
+- Dialogue (2026-12-05, evening): during a dialogue the Music and Ambience buses are 6 dB quieter. `AudioManager` adds an `AudioEffectAmplify` to each bus in `_ready()` and tweens it on `state_changed` (down in 0.8 s, up in 1.5 s). The sliders change the bus volume, so they stay independent of this.
+
+### D53. Model credits go in `art/models/CREDITS.md`
+**Status:** In code (2026-12-05).
+- The lead asked for one place for the rights of the models. It is `oh-darling/art/models/CREDITS.md`, with the same table as `audio/CREDITS.md`: file, source, author, license.
+- Models from other people: the UAL mannequin and animations (Quaternius, CC0) and the MakeHuman system assets in the 5 MPFB characters (CC0). The town, the interiors and the car are made by the team.
+- The license text of a downloaded pack stays next to its model (`characters/ual/LICENSE.txt`).
+- **Check:** the MPFB characters have no license file in their folders. The CC0 line comes from D47.
+
+### D55. Day-1 props, and which of them the player can click
+**Status:** In code (2026-12-05), not committed. The dialogues of most props are on the branch `gameplay-changes`, not merged.
+- The lead asked for the props that the day-1 dialogues name. The source is the dialogue files of `gameplay-changes` and the Figma board (clue items). Nothing else was added.
+- New model files: `art/models/town/day1_props_town.glb` and `day1_props_hall.glb` (from `oh_darling_day1_props.blend`, scripts `oh_darling_day1_props_build.py` then `oh_darling_day1_props_place.py`, outside the repository). The node `Day1Props` in `town_exterior.tscn` and in `town_hall_interior.tscn` instances them. The home props are in the home model files.
+- Each level has a node `Interactables`. Its children are `InteractionComponent` instances with `target_mesh` set to a mesh of the model. A Godot tool script wrote the node references, not a person.
+
+| Prop | Place | Click | Dialogue |
+| --- | --- | --- | --- |
+| Answering machine | Home, hall table | Yes | `answering_machine.dialogue` |
+| Pill organizer | Home, bedside table (south) | Yes | `pill_organizer.dialogue` |
+| Calendar | Home, fridge door | Yes | None yet (`dialogue/home/calendar.dialogue` on `gameplay-changes`) |
+| Bedroom curtains (closed) | Home, first floor | Yes | None yet (`curtains.dialogue`) |
+| Harvest Day flyer | Next to the Mayor's car, and at Roger's shelter | Yes | None yet (`harvest_flyer.dialogue`) |
+| Archive boxes 14 to 22, box 17, the stack, the list of names | Town Hall archive, reading table | Yes | None yet (`archive_room.dialogue`) |
+| Alarm clock | Home, bedside table (north) | No | - |
+| Spray can and fresh paint | Next to the Mayor's car | No | - |
+| Harvest Day banner ("HARVEST DAY", "7-8 SEPTEMBER") | Over the Town Hall door | No | - |
+| Wall clock | Archive, north wall | No | - |
+| Round Neon Padma sign | Pub front, in the last big window | No | - |
+
+- A component without a dialogue only sends `interacted`. The owner of the day-1 dialogues sets the dialogue after the merge of `gameplay-changes`.
+- Not changed: the clock of the Town Hall tower (it only exists), the mandalas in the pub (they already have emission 5.0), the fridge (only the calendar takes the click).
+- The curtains: `SM_Home4_Bedroom_Curtains_Closed` is in the game. `SM_Home4_Bedroom_Curtains_Open` is in the `.blend` with the eye off, so the export does not have it. No code changes closed to open. **Check:** somebody must write that change (a `ConditionGate` or a small component), then export the open model.
+- The bedroom changed: the bed is now at the west side with a bedside table on each side of the head, and the dresser is at the east wall. Reason: the alarm clock must be on a bedside table that the camera can see. The lights `BedsideNorth` and `BedsideSouth` moved with the tables.
+- Removed: the punch card (the lead chose the wall clock), and the two dark boxes `SM_Hall_Arc_Books_11` and `_12` on the reading table (the day-1 boxes are there now).
+- **Check:** `gameplay-changes` also changes `town_exterior.tscn` and `town_hall_interior.tscn`. A merge can give conflicts in these files.
+- **Check:** `archive_room.dialogue` says the boxes are on the bottom shelf. They are on the reading table.
+
+### D56. Doors inside a level use the paint transition, and the bake runs under the paint
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`.
+- A door without `destination_scene` (stairs, a door to another floor) now calls `LevelLoader.move_player(spawn)`. The loader covers the screen with the `LevelTransition`, moves the player, and removes the paint. This is the same as a change of level. In a scene without a `LevelLoader`, the door moves the player at once, as before.
+- Under the paint, the loader calls `bake_screen()` of the paint bake (group `paint_bake`). The bake makes one tile in each frame, only for the tiles on the screen. It takes `BAKE_WAIT` seconds at most (0.8, a constant in `paint_bake.gd`). Then the paint goes away. The tiles around the screen wait the same time, so their long frames are not in the animation.
+- Reason: after a door, the player saw the tiles come one by one for 1 to 2 seconds, and each bake frame is long (about 110 ms at 900p on a GTX 750 Ti).
+- A fault is fixed: a tile could have the upper walls and the roof of a room (the `Exterior` of an `InteriorZone`, D46). The zone hides them a few physics frames after the player arrives, and the bake was sometimes faster. Now each `InteriorZone` calls `invalidate()` on the group `paint_bake` after a switch (Franco, the same day), and the bake empties the cache. The first version of this entry connected the bake to `player_inside_changed`. It did the same work, so the merge removed it.
+- Time of a door on the GTX 750 Ti (preset Low): the paint is on the screen for about 0.9 to 1.05 s before it goes away (0.35 s before). `invalidate()` waits 0.1 s before the next bake, so this is a little more than `BAKE_WAIT`. On a fast GPU the bake needs much less time.
+- The player can still walk while the paint covers the screen. The state does not change (D42).

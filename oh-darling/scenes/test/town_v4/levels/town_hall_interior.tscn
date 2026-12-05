@@ -1,24 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bif0y8xa6xdi3"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_archive.wav" id="amb_archive"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_hall.wav" id="amb_town_hall"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="6_m830k"]
-[ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
-[ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
-[ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
-[ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_door_hidden"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 1, 1, 0)
-
-[sub_resource type="BoxMesh" id="Mesh_Door"]
-material = SubResource("Mat_door_hidden")
-size = Vector3(1.4, 2.5, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_Spiral"]
-material = SubResource("Mat_door_hidden")
-size = Vector3(1.9, 2.3, 1.9)
+[ext_resource type="PackedScene" uid="uid://7vocgfdvg6rq" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
+[ext_resource type="PackedScene" uid="uid://dvu2trhs4rntu" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
+[ext_resource type="PackedScene" uid="uid://dg450tueofjkt" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
+[ext_resource type="PackedScene" uid="uid://ccl1hr7e54a36" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
+[ext_resource type="PackedScene" path="res://art/models/town/day1_props_hall.glb" id="d1_day1_props_hall"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_y4a8e"]
 size = Vector3(20.8, 6, 14.8)
@@ -31,6 +23,18 @@ size = Vector3(20.8, 6, 14.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_q7m1b"]
 size = Vector3(20.7, 6, 14.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice0"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice1"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice2"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
+size = Vector3(40, 20, 40)
 
 [node name="TownHallLevel" type="Node3D" unique_id=947876999]
 
@@ -285,77 +289,71 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 0, 19.88)
 destination = Vector3(0, 1.1, -16.462)
 destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
 
+[node name="MeshInstance3D" parent="Doors/HallExit" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HallExit" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Exit_Door")
+
 [node name="GroundToFirst" parent="Doors" unique_id=2019324814 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1.5, 6.25)
 destination = Vector3(288.5, 0.1, -12.8)
 
 [node name="MeshInstance3D" parent="Doors/GroundToFirst" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Door")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/GroundToFirst" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Stairs_Door")
 
 [node name="FirstToGround" parent="Doors" unique_id=2032936562 instance=ExtResource("4_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 288.5, 0, -13.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.0973, 0, -13.946679)
 destination = Vector3(190, 0.1, 10.4)
 
 [node name="MeshInstance3D" parent="Doors/FirstToGround" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Door")
+visible = false
 
-[node name="FirstToSecond" parent="Doors" unique_id=2124850809 instance=ExtResource("4_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 291.5, 0, -13.75)
-destination = Vector3(390, 0.1, -32.8)
-
-[node name="MeshInstance3D" parent="Doors/FirstToSecond" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Door")
-
-[node name="SecondToFirst" parent="Doors" unique_id=95879093 instance=ExtResource("4_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 0, -33.75)
-destination = Vector3(291.5, 0.1, -12.8)
-
-[node name="MeshInstance3D" parent="Doors/SecondToFirst" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Door")
+[node name="InteractionComponent" parent="Doors/FirstToGround" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallFirst/SM_Hall_1st_Stairs_Door")
 
 [node name="MayorSpiralUp" parent="Doors" unique_id=1317354915 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 298.5, 0, -12.5)
 destination = Vector3(396.75, 0.1, -32.5)
 
 [node name="MeshInstance3D" parent="Doors/MayorSpiralUp" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Spiral")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/MayorSpiralUp" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallFirst/SM_Hall_1st_MeetingPlanning_Structure_01")
 
 [node name="MayorSpiralDown" parent="Doors" unique_id=250368931 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.5, 0, -32.5)
 destination = Vector3(298.4, 0.1, -10.75)
 
 [node name="MeshInstance3D" parent="Doors/MayorSpiralDown" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Spiral")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/MayorSpiralDown" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallSecond/SM_Hall_2nd_MayorOffice_Brass_01")
 
 [node name="GroundToArchive" parent="Doors" unique_id=1490902728 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.8, 0, 7.9)
 destination = Vector3(481.8, 1.7, 29.4)
 
 [node name="MeshInstance3D" parent="Doors/GroundToArchive" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Spiral")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/GroundToArchive" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Walls_Brass_01")
 
 [node name="ArchiveToGround" parent="Doors" unique_id=119865269 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.35, 1.6, 27.5)
 destination = Vector3(182.85, 0.1, 10.2)
 
 [node name="MeshInstance3D" parent="Doors/ArchiveToGround" index="0" unique_id=338424483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_Spiral")
+visible = false
+
+[node name="InteractionComponent" parent="Doors/ArchiveToGround" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallArchive/SM_Hall_Arc_Gallery_SpiralStair")
 
 [node name="InteriorZoneGround" parent="." unique_id=1327183340 node_paths=PackedStringArray("exterior") instance=ExtResource("6_m830k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
@@ -385,11 +383,50 @@ exterior = NodePath("../HallArchive/SM_Hall_Arc_Exterior")
 [node name="Shape" type="CollisionShape3D" parent="InteriorZoneArchive" unique_id=352279205]
 shape = SubResource("BoxShape3D_q7m1b")
 
+[node name="Day1Props" type="Node3D" parent="." unique_id=1050946268 instance=ExtResource("d1_day1_props_hall")]
+
+[node name="Interactables" type="Node3D" parent="." unique_id=2067462521]
+
+[node name="ArchiveBoxes" parent="Interactables" unique_id=1317405736 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor")
+
+[node name="ArchiveBox17" parent="Interactables" unique_id=496033779 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor/SM_Hall_Arc_Box_17")
+
+[node name="ArchiveStack" parent="Interactables" unique_id=327643668 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Stack")
+
+[node name="NameList" parent="Interactables" unique_id=1225878966 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_NameList")
+
+[editable path="Doors/HallExit"]
 [editable path="Doors/GroundToFirst"]
 [editable path="Doors/FirstToGround"]
-[editable path="Doors/FirstToSecond"]
-[editable path="Doors/SecondToFirst"]
 [editable path="Doors/MayorSpiralUp"]
 [editable path="Doors/MayorSpiralDown"]
 [editable path="Doors/GroundToArchive"]
 [editable path="Doors/ArchiveToGround"]
+
+[node name="AmbienceOffice" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town_hall")
+volume_db = -3.0
+
+[node name="Shape0" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+shape = SubResource("BoxShape3D_ambienceoffice0")
+
+[node name="Shape1" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+shape = SubResource("BoxShape3D_ambienceoffice1")
+
+[node name="Shape2" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+shape = SubResource("BoxShape3D_ambienceoffice2")
+
+[node name="AmbienceArchive" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_archive")
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+shape = SubResource("BoxShape3D_ambiencearchive0")
