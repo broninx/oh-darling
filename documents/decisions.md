@@ -24,7 +24,7 @@ Sources: the design chats of 2026-11-06 to 2026-11-09, the README, the code snap
 
 ### D01. Engine and tools
 **Status:** In code
-- Godot **4.7**, Forward Plus renderer, Jolt Physics, typed GDScript.
+- Godot **4.7**, Compatibility renderer (since 2026-12-04, see D40; before: Forward Plus), Jolt Physics, typed GDScript.
 - Dialogue: the **Dialogue Manager** plugin (`.dialogue` files).
 - The game has a 3D world, an isometric camera, and a painterly look.
 
@@ -41,6 +41,47 @@ Sources: the design chats of 2026-11-06 to 2026-11-09, the README, the code snap
 ### D03. Language of the team documents
 **Status:** In code
 README and code banners use short sentences and simple words (mostly ASD-STE100). Each autoload starts with a banner comment: task, data, signals, public functions, and a "MUST NOT" list. Read it before you change the script.
+
+### D32. Resolution 1920 x 1080
+**Status:** In code (2026-11-26)
+`project.godot` sets the viewport to 1920 x 1080. The stretch mode stays `canvas_items` with aspect `expand`. On a 1080p screen with a taskbar, the window can be larger than the free space. Then use full screen or maximize the window.
+
+### D40. The game runs in the browser: Compatibility renderer and a web export
+**Status:** In code (2026-12-04), on the branch `web-compat-test`.
+- The game must be playable on itch.io in the browser, without a download. A Godot 4 web build uses WebGL 2, and only the Compatibility renderer supports it. Forward Plus and Mobile do not run in a browser. So the whole project uses Compatibility. The team tests in the editor with the same renderer as the players.
+- `project.godot`:
+  - `rendering_method` and `rendering_method.mobile` are `gl_compatibility`.
+  - `window/dpi/allow_hidpi.web` is off. On a HiDPI screen the game renders at the CSS size, not at 2x. Reason: the painterly filter costs more for each pixel.
+- `export_presets.cfg` has the preset `Web`:
+
+| Option | Value | Reason |
+| --- | --- | --- |
+| Thread support | off | itch.io then needs no special headers (`SharedArrayBuffer`). |
+| Extensions support | off | We use no GDExtension. |
+| VRAM compression for desktop | on | Needed for the imported textures. |
+| Canvas resize policy | adaptive | The game fills the itch.io frame. |
+| Progressive web app | off | Not needed. |
+| Exclude filter | the editor plugins (`godot_vim`, `gittydot`, the formatter), and the C# files of Dialogue Manager | The C# files gave 10 export errors. The game uses the GDScript balloon. |
+
+- Make a build: `godot --headless --export-release "Web" ../build/web/index.html` (from `oh-darling/`). Use `--export-debug` for tests. `build/` is in `.gitignore`.
+- Test it on your computer: `python -m http.server 8060` in `build/web`, then open `http://127.0.0.1:8060`. The game takes the keys, so F12 does not open the browser tools. Use the browser menu.
+- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build.
+- Painterly shader: Compatibility has no `dFdxFine`. The shader uses `dFdx` there, with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY`. The times in D39 were measured with Forward Plus.
+- The light is different. Compatibility gives a darker image with more colour and more contrast: the sky ambient light is weak, and the tone curve is different. `town_v3.tscn` got start values. A script compared 6 views with the Forward Plus images and chose these:
+
+| Setting | Before | Now |
+| --- | --- | --- |
+| Ambient light source | Sky | Colour `(0.5, 0.55, 0.62)` |
+| Ambient energy | 1.0 | 2.5 |
+| Adjustments | off | on: contrast 0.85, saturation 0.7 |
+| Sun energy | 1.0 | 0.75 |
+| Exposure | 0.6 | 0.6 |
+
+- Known limits of the light:
+  - The interiors have lighter shadows and less colour. The pub floor is less warm, because Compatibility lights the omni lamps differently. The owner of each place tunes the lamps by eye.
+  - `scenes/world/town.tscn` and `town_hills.tscn` did not get the new values.
+  - Higher light limits (`rendering/limits/opengl/*`) gave only a small gain. They are not changed.
+- First test (debug build, desktop browser, GTX 1070 Ti, 1080p): 78 to 82 FPS outside, 99 to 112 FPS inside. The audio works. A test on a laptop is still to do. If it is slow, add a lower render scale for the web.
 
 ---
 
@@ -104,7 +145,7 @@ Only the debug panel shows them. The player reads the world.
 ### D11. `InteractionComponent` rules
 **Status:** In code
 - Hover outline and click work only if the player is in range. Default 6 m. `0` means no limit.
-- A key (Alt, or right mouse button) shows a highlight on all usable objects.
+- A key (Ctrl, or right mouse button) shows a highlight on all usable objects. The key was Alt until 2026-12-04. Firefox uses Alt for its menu bar, so the web build needs another key (D40).
 - Other components stop it with `block(source)` and free it with `unblock(source)`. They do not use `enabled`. Each source has its own block, so two sources cannot remove each other's block.
 - It sends the signal `interacted`. It works only in `EXPLORATION`.
 - `target_mesh` is a node export. Open the instance with **Editable Children**, so the default mesh stays set.
@@ -141,6 +182,7 @@ Only the debug panel shows them. The player reads the world.
 ### D27. Greybox town
 **Status:** In code (2026-11-25)
 - `scenes/world/town.tscn` holds `Streets` and the 4 places under `Places`. Each place has its own file in `scenes/world/places/<place>/`. Repeated props are in `scenes/world/props/`.
+- The town is 60 x 60 m (it was 100 x 100 until 2026-11-26; made smaller because the player only walks, at 1.35 m/s). Home to Town Hall takes about 27 s. The square is in the centre, home north-west, Town Hall north-east, Neon Padma south-west, the park and Roger's shelter south-east.
 - Everything is CSG (`CSGBox3D`, `CSGCylinder3D`) with `use_collision`. Reason: it is fast to change. Artists replace it later, place by place.
 - The camera looks from the south-east. So the north and west walls are 3 m high, and the south and east walls are 1 m high (cutaway).
 - Test NPCs: `scenes/characters/npcs/` (mayor, pr_agent, neha, roger), inherited from `npc.tscn`. Test items use the files in `dialogue/test_characters/`.
@@ -158,6 +200,16 @@ Only the debug panel shows them. The player reads the world.
 - An instant switch, not a fade. Reason: a fade needs transparent materials, and CSG with transparency sorts badly. A fade needs a dither shader. That can come later.
 - **Rule:** a big `Area3D` must have `input_ray_pickable` off. The first version did not, and it caught every mouse click inside the building.
 - Known issue: outside, a building can hide the player when the player walks behind it (north or west of it). The fix (fade the building between the camera and the player) is not done.
+
+### D30. Character model slot, UAL mannequin and AnimationTree
+**Status:** In code (2026-11-26)
+- The player and `npc.tscn` have a `Model` node (`CharacterModel`) with the model (`Character`) and an `AnimationTree`. `Model` turns toward the walk direction and sends the speed to the tree. Only `Model` turns, because the camera is a child of the player body.
+- Model and animations: the **Universal Animation Library** (Quaternius, CC0), `art/models/characters/ual/UAL1_Standard.glb`, without root motion (the code moves the body). It is imported with a humanoid `BoneMap`, so any humanoid model retargeted the same way can use its 43 animations.
+- `locomotion.tres` is a `BlendSpace1D` on speed: `Idle` at 0, `Walk` at 1.35 m/s and `Jog_Fwd` at 4.0 m/s. Reason: the standard Godot way, and the designer can edit it in the AnimationTree editor.
+- The character walks with the normal `Walk` (`Walk_Formal` was tried and looked too elegant). Holding Shift (the Input Map action `jog`) makes it jog with `Jog_Fwd` at 4.0 m/s: 4.92 m per cycle at 1.80 m, slowed to 0.76x (custom timeline 1.23 s; first 5.29 m/s, too fast) (decided on 2026-11-26). No sprint. The walk plays 1.4x faster than in the file (custom timeline 0.95 s, `stretch_time_scale`). The model is scaled to 1.80 m (0.984). So one cycle is 1.28 m in 0.95 s, and the player speed is 1.35 m/s. The distance was measured from the root-motion version of the file. If the speed, the scale or the timeline changes, the other values must change too, or the feet slide.
+- First version (replaced the same day): a generated box rig with hand-made bone animations. It was removed, because a real imported model tests the real pipeline.
+- The NPC click shape is a capsule (`fit_collision_to_mesh` off), because the mesh is in a T-pose and 1.9 m wide. The NPC colour is `surface_material_override/0` on the mannequin.
+- Import bug: "Remove Tracks → Except Bone Transform" deletes almost all tracks in Godot 4.7.2. Keep it off.
 
 ---
 
@@ -182,7 +234,7 @@ Only the debug panel shows them. The player reads the world.
 - Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`.
 
 ### D16. Mood and Distortion visuals are screen filters
-**Status:** In code. **Check:** the README says something different.
+**Status:** Replaced by D33 (2026-12-03).
 - Code: `art/shaders/mood_filter.tscn` has one child for each mood. The child name is the mood name. It fades between them when `mood_changed` comes. `distortion_filter.tscn` shows level 2 (sway) and level 3 (shatter). Add both to a level scene.
 - README (T05): `MoodPreset` Resources and an `EnvironmentController` that tweens light, fog and camera values. This is not in the code.
 - Ask the team: do the filters replace the presets, or do both stay? Change the README or the code to match.
@@ -192,7 +244,157 @@ Only the debug panel shows them. The player reads the world.
 - The camera is a child of the player now. If the camera becomes a separate rig, the player movement code must change, because it reads the camera direction.
 - GDD: the camera changes only in extreme moods (Storm: it sways. Fog: it moves back).
 
+### D31. Camera controls in the style of Disco Elysium
+**Status:** In code (2026-11-26). T04 has no owner yet. Tell the T04 owner.
+- `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
+- It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
+- It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+
+### D33. Mood visuals: screen filters AND MoodPresets
+**Status:** In code (2026-12-03). This replaces D16 and answers Q3.
+- Both systems stay. Each one has a different job:
+
+| System | Job | Values |
+| --- | --- | --- |
+| `art/shaders/mood_filter.tscn` | The 2D look: brush strokes (`painterly.gdshader`) and a colour pass. | `art/shaders/moods/<mood>_painterly.tres` and `<mood>_tint.tres` |
+| `art/shaders/environment_controller.tscn` | The 3D weather: fog, rain, lightning. | `data/moods/<mood>.tres` (`MoodPreset`) |
+| `art/shaders/painted_backdrop/` | The dark painted canvas in the void (on again since 2026-12-04, with a ragged edge of brush strokes that is fixed in the world, see D51). The wash under the strokes of the whole screen was removed on 2026-12-04. | `palettes` and `strengths` in the node |
+| `art/shaders/distortion_filter.tscn` | The Distortion effects. Empty since 2026-12-03: the glass rain of storm was removed (it looked bad). Its files stay in `art/vfx/glass_rain/`. | - |
+
+- The mood materials are `.tres` files (D08), so a designer can tune a mood without opening the shared scene `mood_filter.tscn`.
+- `clear` is the calm centre (warm light, near the shader defaults). `overcast` is grey, cool and flat, with a light 3D haze.
+- 2026-12-04, mood tuning (Franco asked for it): `overcast` and `fog` were too hard to read. Now `overcast` is about 60% as clear as `clear`, and `fog` about 40%: less 3D fog (`data/moods/`), less `flatten` and more contrast in the tints, less `soften` and `paint_over` in the strokes. `bright` was too harsh (tint saturation 3.0, brightness 1.5, glow 0.7). It now has the stroke values of `storm`, a little weaker, with its own warm colours and a soft tint (1.3, 1.12, 0.3). Its backdrop strength is 0.55. `storm` and `clear` did not change. A second pass the same day made `bright` calmer again (tint 1.15, 1.06, 0.2) and gave `overcast` and `fog` more visibility. The values are in the mood files. Then Franco set new values for `clear` (`underpaint_smear` 0, `edge_respect` 1.0, `paint_over` 0.137, `smear_cross_edges` 0.776, `impasto` 0.067, `boil_fps` 1.0). They are the reference. The other moods follow: the values that are off or at the maximum in `clear` are the same in all moods (`underpaint_smear` 0, `follow_edges` 0, `edge_respect` 1.0, `fine_strokes` 1.0, `smear_cross_edges` 0.776), and `impasto` and `paint_over` went up by the same step. Kept on purpose: the moving swirl and `angle_jitter` of `bright` and `storm` (their style), and `boil_fps` 0 in `overcast` and `fog` (still air, and the paint bake needs it, D51). With `boil_fps` 1.0, `clear` is not baked any more.
+
+### D34. Brush strokes in screen space
+**Status:** In code (2026-12-03).
+- The painterly strokes are a 2D painting over the 3D image. The stroke grid and the swirls stay still on the screen, and the image moves under them. The stroke size on screen is the same at every zoom.
+- Reason: the strokes on the ground were not well aligned, and walls and other tall things moved in an odd way when the camera moved. The screen look is also the art direction that we want: a good painting with clear edges.
+- The old mode stays: `anchor_to_world` on the `PainterlyCamera` node in `mood_filter.tscn`. Default off. (Removed on 2026-12-04, see D39.)
+- For clearer edges, all moods have `edge_respect` 0.8 and `detail_keep` 0.9 (storm 0.7 and 0.85).
+- 2026-12-03: the strokes live on the camera view plane, in metres. They move with the camera pan and grow and shrink with the zoom. The player camera is orthographic, so this is exact at every depth.
+- The stroke direction is fixed: `follow_edges` is 0 in all moods. Edge following read the edges of the image, and they change a little at each zoom step. `edge_respect` still keeps the edges clean.
+
+### D35. Character and shadow capsules for the strokes
+**Status:** Replaced by D36 (2026-12-04).
+- Screen capsules around each character and its sun shadow. The background strokes read the screen outside the capsules, and a second stroke layer painted inside them.
+- Removed: the capsules are much larger than the character, so the effect was easy to see and it changed the paint around the character.
+
+### D36. Characters have their own strokes, with a mask and blob shadows
+**Status:** Replaced by D37 (2026-12-04).
+- Problem: the strokes read the whole screen. A character or its shadow that moved changed the direction, colour and clip of the background strokes near it.
+- `CharacterModel` puts its meshes on render layer 20 and joins the group `dynamic_paint`. With `blob_shadow` on (default), the meshes cast no real shadow, and a soft disc under the feet (`blob_shadow.gdshader`) replaces it.
+- `painterly_camera.gd` renders a small mask of layer 20 (a `SubViewport` with a second camera that copies the active one: unshaded, transparent background, `mask_scale` 0.5 of the screen) and sends one screen rectangle per character.
+- In the shader, the background strokes read the nearest unmasked pixel to the left or right instead of a character pixel, so they stay still. A second layer of smaller strokes paints the masked pixels. Its grid moves with the character.
+- Cost: the mask render (only the characters, unshaded) and some extra reads near the characters. Not measured yet. To compare, turn off `paint_characters` on `PainterlyCamera`.
+- Layer 20 is now reserved for this. Do not use it for other things.
+- Known limit: a character behind a wall is still in the mask, so the wall pixels there get the character strokes.
+- Uniforms in the `dynamic` group of each mood material: `dynamic_paint` (0 = off), `dynamic_brush`, `dynamic_debug` (the rectangles in blue, the mask in red).
+
+### D37. Characters are drawn after the background paint (option A)
+**Status:** Replaced by D38 (2026-12-04).
+- Problem with D36: the background strokes still guessed the colour behind a character (left/right reads), so they changed near it. A cache of the background was also tried and rolled back.
+- The main image has no characters: `CharacterModel` puts its meshes and the blob shadow on render layer 20 ONLY, and `PainterlyCamera` removes layer 20 from the cull mask of the active camera.
+- `PainterlyCamera` renders layer 20 alone into a transparent `SubViewport` (`CharacterView`, lit like the main image, full size) and sends it to the shader (`dyn_char_tex`).
+- The painterly shader paints the background from the screen only, then draws the characters over it, with the second stroke layer of D36. The outlines, colour grading, mood tints and FXAA come after, so the characters get them too.
+- A camera only uses the lights on the layers that it sees. So `PainterlyCamera` adds layer 20 to every `Light3D`, `ReflectionProbe`, `VoxelGI`, `LightmapGI`, `Decal` and `FogVolume`, also the ones added later. Without this, the characters were lit by the ambient light only.
+- Without the mood filter, the camera sees layer 20 and the characters show as normal.
+- Cost (`town_v3`, 1080p): `CharacterView` 0.41 ms GPU, the filter about 0.3 to 0.6 ms more. About 1 ms per frame in total.
+- Known limit: the characters are drawn over everything, also over a wall in front of them. Fix later with a depth test (option C: copy the depth of both renders with a `CompositorEffect`) or a ray test for each character.
+- A real shadow of a character (`blob_shadow` off) is still cast on the main image, because the light does not use the camera cull mask.
+- Layer 20 is reserved for this.
+
+### D38. No separate character layer for now
+**Status:** In code (2026-12-04). This replaces D35, D36 and D37.
+- The code is back to the state of commit `bcef9be` (screen-space strokes on the view plane, orthographic camera, retuned moods). The characters are part of the screen again, so the strokes near a moving character can change.
+- Reason: every character layer had a cost or a visible limit (D35 to D37). The look of `bcef9be` is a good compromise for the prototype.
+- The blob shadows, the `dynamic_paint` group and the render layer 20 rule are gone. Layer 20 is free again.
+- Later (final version): pre-rendered backgrounds with passes (albedo, normal, depth), as in Pillars of Eternity and Disco Elysium. The depth pass gives per-pixel occlusion of 3D characters. Not planned yet.
+
+### D39. A faster painterly shader, and low quality is the default
+**Status:** In code (2026-12-04).
+- Problem: the painterly filter took about 80% of the GPU time of a frame (12 to 14 ms of 15 ms at 1080p, high quality, GTX 1070 Ti).
+- The camera is orthographic and never turns, and the strokes live on the view plane (D34). So the shader now has only this case:
+  - The mode "strokes on the ground" (`anchor_to_world`, the two stroke octaves and their fade during a zoom) is removed from `painterly.gdshader` and `painterly_camera.gd`. It is in the Git history (commit `ca888cd`).
+  - The `cam_*` uniforms are removed. The mood `.tres` files lost the line `cam_valid = false`.
+- Fewer texture reads: 3 blurred reads in a triangle give the edges, the direction and the blurred colour (before: 5). The original image is read only during a mood fade.
+- The stroke loop does the cheap tests first. A stroke is skipped when the pixel is out of its box, before the other hashes. The direction of a pixel has no `atan`, `cos` or `sin`.
+- Low quality now has the small strokes near detail. Low is the default (`quality` in `painterly_camera.gd`).
+- GPU time of the filter (graphics demo, 1080p, GTX 1070 Ti, the 5 moods, ms):
+
+| Quality | Before | After |
+| --- | --- | --- |
+| Low | 2.7 to 3.7 (no small strokes) | 3.2 to 3.8 (with small strokes) |
+| Medium | 9.5 to 11.5 | 6.0 to 7.0 |
+| High | 11.4 to 14.1 | 7.4 to 8.7 |
+
+- Tested and rejected (no gain or slower): reading the stroke colours after the loop, a test of each cell before its hash, a cheaper 1D hash, painting the strokes before the smear. The GPU seems limited by registers more than by arithmetic or texture reads.
+- In fast mode (low and medium), the small strokes bend along the flow of the pixel, so some look curled. High gives straight small strokes.
+
+### D51. Baked paint tiles (test)
+**Number:** this entry was D41 on the branch `paint-bake`. It became D51 in the merge into `ohdarling-experimental` (2026-12-04), because D41 was already the MC model.
+**Status:** In code (2026-12-04), only on the branch `paint-bake`. A test. The team has not agreed on it. Gaia owns T05: ask her before a merge.
+- Idea: the camera is orthographic and never turns, and the strokes live on the view plane (D34). So the painted image of the static world is always the same picture. Paint it once, keep it, and show it.
+- The whole town is too large for one image (about 320 x 220 m on the view plane, 450 megapixels). So `art/shaders/paint_bake/paint_bake.gd` (the node `PaintBake` in `mood_filter.tscn`) keeps a cache of square tiles near the camera:
+  - A tile is 888 pixels (about 11 m) at the default zoom. The cache has 24 tiles (about 76 MB of video memory).
+  - Every 4 frames it bakes one tile: a hidden `SubViewport` renders the world there, and the painterly material of the mood paints it. The image goes into one layer of a `Texture2DArray`.
+  - `painterly.gdshader` shows the tile of a pixel and skips all the stroke work. A pixel without a tile is painted live, as before.
+- Painted live, always: a screen rectangle around the player, its sun shadow, each NPC (group `npcs`) and each `InteractionComponent` mesh (for the hover outline and the highlight). The void is also live if it shows only sky, because the sky moves with the screen. With the painted backdrop the void is baked (see "The void is cheap" below).
+- The border of a live rectangle is soft (`bake_blend` in the shader, 3% of the screen height): there the live paint and the tile are mixed. The 4 pixels of each 2 x 2 block make the same choice, because the relief light (`dFdx`) needs the neighbour pixels.
+- Two errors of the first version made a visible square around the player (fixed on 2026-12-04):
+  - The bake painted with `intensity` 1. The mood material has its own value (clear: 0.835), so the tiles had a little more paint and less blue. The bake now keeps the value of the material.
+  - A hole in a tile (where the player stood during the bake) is black with alpha 0. The texture filter mixed some black into the pixels next to it: thin dark lines. The shader now divides the colour by alpha.
+- The cache is emptied when the mood changes, when a dialogue ends (the world changes only then, D13 and D18), and when the window height changes.
+- Only moods with still strokes are baked (`boil_fps` = 0 and `swirl_speed` = 0): clear, overcast, fog. Bright and storm use the live filter.
+- Test keys in a debug build: F9 = bake on / off, F10 = baked pixels in green.
+- First numbers (`town_v3`, mood clear, 1080p, GTX 1070 Ti, Compatibility, whole frame):
+
+| Place | Live filter | Bake |
+| --- | --- | --- |
+| Town square | 5.5 ms | 2.8 ms |
+| Home (much void on screen) | 4.8 ms | 4.0 ms |
+
+- The baked image and the live image have the same strokes in the same places. The mean difference is about 1.3 of 255. What is left: sharp edges are a little softer in a tile (it is scaled to the screen), small strokes on fine textures (the wood floor) can differ, and the soft edge of a sun shadow can be in a slightly different place.
+- **The void is cheap (2026-12-04).** In an interior, about half of the screen is void. It was painted live.
+  - The painted backdrop is on again: `mode = 1` (only the canvas, no wash) on `PaintedBackdrop` in `mood_filter.tscn`. Its canvas is flat on the view plane, so it is the same picture at each camera position. The bake keeps it in the tiles like the world. The void mask is not used then (one GPU read less for each bake).
+  - The soft, ragged edge of the canvas is removed (24 depth reads for each pixel, and strokes that came and went at the room corners). The quad is now at the far plane with the depth test on: the edge is the clean edge of the geometry, and the shader reads no depth or screen texture. The old backdrop cost 6 ms in the home. The new one costs about 1 ms when it is live.
+  - The stroke maths of the canvas is cheaper (the gradient of the swirl noise in one call, cheap tests first). The look is the same.
+  - Under a baked tile the canvas draws one flat colour and does no stroke maths: `paint_bake.gd` sends the tile window and the live rectangles also to the canvas material. The bake cameras have bit 21 in their cull mask, and the canvas shader reads it (`CAMERA_VISIBLE_LAYERS`), so the bake gets the full canvas.
+  - The canvas was made with Forward Plus. With Compatibility it was pure black. Measured: Compatibility does not change `source_color` uniforms to linear light here, and it shows values below about 0.11 as black. `backdrop.gdshader` corrects both (group `compatibility`). The raw canvas now has the Forward Plus values in all 5 moods (difference 1 to 2 of 255, storm up to 8). The numbers are for the Environment of `town_v3`.
+  - Whole frame, home, 1080p, GTX 1070 Ti (ms):
+
+| Mood | Live, no backdrop | Bake, no backdrop (before) | Bake with backdrop (now) | Live with backdrop |
+| --- | --- | --- | --- | --- |
+| clear | 5.0 | 4.2 | 3.2 | 6.0 |
+| overcast | - | 4.4 | 3.7 | 6.6 |
+| fog | - | 4.9 | 4.3 | 7.0 |
+| bright (not baked) | 5.3 | - | - | 6.4 |
+| storm (not baked) | 5.0 | - | - | 6.5 |
+
+  - Town square (no void): 3.0 ms, no change.
+  - Cost: in bright and storm the bake is off, so the canvas is live. An interior is 1.0 to 1.5 ms slower there than without the backdrop.
+  - **The ragged edge is back, and it is fixed in the world (2026-12-04, later the same day).** Franco asked for it: the clean edge was too hard.
+    - On the world, the canvas shader draws two layers of small strokes (`edge_stroke_width` 0.24 m, about the size of the painterly strokes). A stroke shows only if its centre is in the void (one depth read at the centre). So each stroke is there as a whole or not at all, and the edge looks like the end of the paint.
+    - The strokes live on the view plane in metres, like the canvas. They do not move when the camera moves, and the bake keeps them in the tiles. Baked and live images differ by about 1.1 of 255, as before.
+    - The quad has the depth test off again and reads the depth texture: 1 read for the pixel, 6 reads on a circle as a cheap test, then 1 read for each stroke near the pixel. No screen texture.
+    - `edge_amount` (0.7) in the group `look` is the part of the strokes that go over the edge. 0 gives the clean edge.
+    - Cost (1080p, GTX 1070 Ti, ms): home, bake: clear 3.3 to 3.6 (was 3.2), overcast 3.8, fog 4.2. Home, bright and storm: 6.2 to 6.4, no change. Town square: bake 3.2 (was 2.8 in the same test), bright and storm about 0.4 more.
+    - The wash ("B": the two mood colours under the strokes of the whole screen) is removed from `painterly.gdshader`, the mood materials and `painted_backdrop.gd`. It was off already. The backdrop is now only in the void. `mode` is `OFF` or `BACKDROP`.
+    - Limits: the strokes also go over a character that stands in front of the edge (up to about 0.4 m). In the live filter, a stroke with its centre out of the screen does not show, so a stroke can appear in a thin band at the screen border when the camera moves. The tiles do not have this limit.
+- Known limits:
+  - A bake frame is slow: about 10 ms more on the GTX 1070 Ti, mostly to read the image back from the GPU. A slow GPU can show a small stutter when the camera comes to new tiles.
+  - A tile has the sharpness of the default zoom. It is soft when the camera zooms in.
+  - Not tested yet: the web build (the shader uses a texture array), the moods overcast and fog, NPCs, a zoom, a slow GPU.
+  - Things that move outside a live rectangle stay frozen in the tile (water, doors that open).
+
 ---
+
+### D41. The player uses the MC model and its own animations
+**Status:** In code (2026-12-04). This changes the player part of D30. The NPCs still use the UAL mannequin.
+- `player.tscn` instances `art/models/characters/mc/mc.glb` (a Quaternius Ultimate Animated Character, edited) at scale 0.387, so the body is 1.80 m.
+- The player tree is `locomotion_mc.tres`: `Man_Idle` at 0, `Man_Walk` at 1.35 m/s (timeline 1.25 s), `Man_Jog` at 4.0 m/s (timeline 1.35 s). The timelines were measured from the planted foot, so the feet do not slide. `locomotion.tres` stays for the NPCs.
+- The GLB has 13 animations: the 12 `Man_*` of the Quaternius pack and `Man_Jog`. `Man_Run` was too fast for a jog, so `Man_Jog` is the UAL `Jog_Fwd_Loop` retargeted in Blender to the MC rig (script `jog_bake2.py`, kept next to `oh_darling_character_mc_game.blend`). Its legs are FK: the leg IK has influence 0 in `Man_Jog` and 1 in the other actions (a key in each).
+- The hair is parented to the `Head` bone, so Godot puts it under a `BoneAttachment3D`.
+- Export from Blender with Animation mode "Actions". The first export of this model had all animations empty (only the rest pose). Check that an export has moving bone channels before you use it.
 
 ## 5. Time, save and debug
 
@@ -255,7 +457,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The README has a "Prototype" column in the task list.
 
 ### D24. One town scene, no level loading
-**Status:** Check
+**Status:** Replaced by D42 (2026-12-04)
 - All places are in `scenes/world/town.tscn`. Each place is a sub-scene with its own file, so each person edits only their place. Only the T08 owner edits `town.tscn`.
 - Open map: the player walks between the places. There are no doors (Q8, chosen on 2026-11-25).
 - Reason: level loading needs a `Main` scene, spawn points, a new game state, and the level in the save. The prototype does not need this.
@@ -273,6 +475,49 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Put each NPC where it is on day 1. If an NPC moves during the day, put one instance in each place. A `ConditionGate` with hours shows the correct one.
 - T07 (`NpcData`, `ScheduleEntry`, `ScheduleComponent`, `go_to_spot()`) waits until after the prototype. D14 stays for later.
 
+### D42. The town and each interior are separate levels. A door loads the level.
+**Status:** In code (2026-12-04). This replaces D24.
+- Problem: town v4 had all interiors in one scene (far from the town), so all 115 lamps and all meshes were in the tree at the same time.
+- The main scene `scenes/test/town_v4/town_v4.tscn` (the `run/main_scene`) keeps only what stays: the sun, `WorldEnvironment`, the player (MC, D41), the mood and distortion filters, the `EnvironmentController`, and a `LevelLoader`.
+- The levels are in `scenes/test/town_v4/levels/`: `town_exterior.tscn`, `home_interior.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn` (4 floors and the archive). Each level has its models, its `Lights` and its `Doors`. The interiors keep their old world positions, so the door destinations did not change.
+- `LevelLoader` (`scenes/components/level_loader/`) holds one level as its child. A door with `destination_scene` calls `change_level(path, spawn)` through the group `level_loader`. A door without it (stairs, floors in the same building) only moves the player. After a change, the loader loads in the background the levels that the doors lead to, so the next door does not stop the game.
+- The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
+- Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
+- The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
+- Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
+- Click through (2026-12-04): only `InteractionComponent` areas take the mouse click ray. The `LevelLoader` sets `input_ray_pickable = false` on every other physics body when it enters the tree (walls, columns, furniture, the player). Reason: the Town Hall door was behind the columns, and the exit doors were inside the wall collision, so the click never reached them. A big door can have a hand-made click box: `fit_collision_to_mesh = false` and a `CollisionShape3D` in the component (the Town Hall entrance: 3 x 3.6 x 1 m, range 8 m). Do not scale the component: the shape follows the mesh, and a non-uniform scale on an Area3D is not supported.
+- An instant change, no fade (a fade can come later). The game state does not change, and the save does not store the level (the prototype does not save, D25).
+
+### D43. Roger's shelter has an inside, and the Margins have camps
+**Status:** In code (2026-12-04).
+- The shelter and the Margins have their own Blender file and model files. The old shelter, sculptures, pig and Margins (and their 6 collision boxes) are no longer in `town_v4_park.glb`. The new model has its own collisions. **Check:** the objects are still in `oh_darling_town_v4.blend` (the file was open in Blender, so it was not saved). Delete them there before the next export of the park. Done on 2026-12-04 (17:52): the 6 objects and their 6 collision boxes are deleted in the blend, and the park was exported again from it.
+- Content comes only from the GDD and the Figma board:
+
+| Thing | Source |
+| --- | --- |
+| A tin and plank shack, "extremely messy and chaotic" | GDD, The Park and the Shelter |
+| Junk sculptures (tyres, drums, plank arch) and the pig made of junk, the "town's savior" | GDD |
+| The Annual Harvest Day flyer on the ground near the shelter (`SM_Roger_Flyer`) | Figma, clue items |
+| Bottles inside and outside | GDD: Roger abuses recreational substances |
+| Makeshift camps in the Margins (tarps, cardboard, crates) | GDD: the homeless live in the Margins |
+
+- No fire (not in the GDD). The light of the camp is a lantern next to the door. The inside has a lantern on a crate.
+- 2026-12-04, later: the lead asked for light that people without a home use. Still no fire. The models have candles in bottles, in tins and in jars, and storm lanterns: `SM_Roger_Ext_Candles_Decor` (left of the door, on the crates), `SM_Margins_Camp_Lights_Decor` (one light for each camp), `SM_Roger_Int_Candles_Decor` (on the drum, next to the armchair, at the foot of the bed). Each group has a warm `OmniLight3D` without shadows: 6 in `Lights/RogerCamp` of `town_exterior.tscn` (energy 1.4 to 2.5) and 4 in `roger_shelter_interior.tscn` (energy 1.2 to 2.2). The town level now has 49 lamps (limit 64, D42).
+- The sky of `town_v4.tscn` has the ground colour equal to the horizon colour. Reason: in an interior, the void around the room showed a hard line between the sky and the dark ground. The ambient light is a colour (D40), so the light did not change.
+- The hedges of the park (`SM_T4_ParkBeds`) were almost black. Their green is 1.9x lighter in `town_v4_park.glb` only. **Check:** `oh_darling_town_v4.blend` still has the dark green (it was open in Blender). Change it there too, or the next export brings the dark hedges back. Done on 2026-12-04 (17:52): the blend has the lighter green too.
+- The inside is a new level, `scenes/test/town_v4/levels/roger_shelter_interior.tscn`, at x ≈ 590 to 596 (D42). Doors: `RogerDoor` in the town, `RogerExit` inside.
+- The inside has full walls and a roof. The top of the south and east walls and the roof are one object, `SM_Roger_Int_Exterior`. An `InteriorZone` in the level has it as `exterior` (D29): while the player is inside, it is not visible but it still casts its shadow. The always visible part (`SM_Roger_Int_Shell`) has the north and west walls at full height and the south and east walls up to 1 m. A Godot tool script wrote the node reference, not a person.
+- Model files: `art/models/town/roger_margins_v4_exterior.glb` (6,510 triangles), `roger_shelter_v4_interior.glb` (3,960 triangles), and the two door meshes in `art/models/town/doors/`.
+- The flyer has no interaction yet. It is a separate object, so the owner of the day-1 clues can add an `InteractionComponent`.
+- The camps have no people. NPCs for the Margins are not in the prototype list.
+
+### D44. Old town files are in `_unused/`, and the graphics demo shows town v4
+**Status:** In code (2026-12-04).
+- `oh-darling/_unused/` holds the files that the game does not use: town v3 (`town_v3.tscn`, its models, `home_v3_items.tscn`, the `townhall_textured_*` models), the town of 2026-11-25 (`oh_darling_town.glb`, `town_hills.tscn`), `home_v4_interior.glb` and `home_v4_curtains_closed.glb`. The folder has a `.gdignore`, so Godot does not import or export it. Nothing was deleted. `_unused/README.md` has the list.
+- Older entries (D40, D42) name `town_v3.tscn` and `town_hills.tscn` with their old paths. The files are now under `_unused/`.
+- `scenes/test/graphics_demo/` now instances `scenes/test/town_v4/town_v4.tscn`. A stop can give a `level`: the demo asks the `LevelLoader` to load it and to move the player (the pub and the archive stops). The spots are town v4 positions.
+- The greybox town (`scenes/world/town.tscn` and `places/`) did not move. It is the T08 scene of the README.
+
 ---
 
 ## 8. Open questions
@@ -281,11 +526,98 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | --- | --- | --- |
 | Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
-| Q3 | Mood visuals: screen filters or `MoodPreset` Resources? (D16) | T05, T10 |
+| Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
 | Q4 | The GDD says exploration uses "point-and-click mouse and keyboard". The player uses WASD only. Change the GDD or the player. | GDD, T03 |
 | Q5 | Above mental state 0.75, nothing new happens (the "Echo zone"). What should happen? | T11 |
-| Q6 | Sprint: `SPRINT_SPEED` exists in `player.gd` but nothing uses it. | T03 |
+| Q6 | Answered on 2026-11-26: no sprint. The player walks, and jogs while Shift is held (D30). `SPRINT_SPEED` was replaced by `JOG_SPEED`. | T03 |
 | Q7 | The GDD sections "Technical specification" and "Design History" are empty. Fill them from D15 and this file. | GDD |
 | Q8 | Answered on 2026-11-25: open map, no doors (D24). | T08 |
 | Q9 | Does the prototype need these tasks, and how much of them: T04, T05, T10, T11, T12, T13, T15, T17? They are "Ask" in the README. | Prototype |
 | Q10 | In day 1, the player asks Roger OR Neha about a name, and the afternoon dialogue changes. This needs one fact that more than one dialogue reads. Use a Dialogue Manager variable, or a small `StoryFlags` (T15)? | T15, T02, dialogues |
+
+### D45. No image textures on the models. The colour is in Blender materials and vertex colours.
+**Status:** In code (2026-12-04, evening). This changes D44.
+- The lead decided: the textures of the Town Hall were a test. They make the project heavy. For now, a model gets its colour from Blender materials and vertex colours, like the town (`MAT_Town4_Painted`). Do not add image textures.
+- Only the Town Hall used textures (9 `MAT_TH_*` materials, 13 images, 7 MB). In `oh_darling_townhall_v4.blend`, the mean colour of each texture was multiplied into the vertex colours (`Col`, now on the face corners), and each `MAT_TH_*` material reads only the vertex colour. The normal maps are gone. The textures were almost grey, so the look is close to the old one.
+- The 5 `townhall_v4_*.gltf` files were exported again without images and without UVs (4.6 MB of `.bin`, before 7.3 MB). Checked in Godot: the same meshes, collision bodies, triangles and vertex colour flags as before, and no texture.
+- The door of the Town Hall is now `art/models/town/doors/townhall_v4_ext_door.res` (the old one had a texture).
+- `art/textures/` no longer exists. The images are in `_unused/art/textures/townhall/`.
+- Also moved to `_unused/` on the same day: the greybox town (`scenes/world/`), `scenes/test/test_scene.tscn`, `scenes/test/room/`, `scenes/test/test_shaders/`, `scenes/characters/test_npc/`, `art/models/room.glb` and `clock.glb`. Nothing used them. So the line of D44 "the greybox town did not move" is no longer true, and the README still names `scenes/test/test_scene.tscn` and `scenes/world/town.tscn` (T08). **Check:** the lead updates the README.
+- To export the Town Hall again: `test_utili/export_townhall.py` (outside the repository).
+
+### D46. Every interior has full walls and a roof, and an `InteriorZone` hides them
+**Status:** In code (2026-12-04, evening). This applies D28 and D29 to the town v4 levels. Before, only Roger's shelter had it (D43).
+- Each interior floor has a new object in its model file: the upper part of the south and east walls (from the top of the low wall to the full wall height) and a roof slab. It is one closed quad mesh (24 faces) with the wall colour in the vertex colours, and no collision.
+
+| Floor | Object | Low wall top | Full height |
+| --- | --- | --- | --- |
+| Home, ground | `SM_Home4_G_Exterior` | 1.0 m | 3.0 m |
+| Home, first | `SM_Home4_F_Exterior` | 1.0 m | 3.0 m |
+| Pub | `SM_Pub2_Int_Exterior` | 0.6 m | 3.7 m |
+| Town Hall, ground | `SM_Hall_Gnd_Exterior` | 0.4 m | 3.5 m |
+| Town Hall, first | `SM_Hall_1st_Exterior` | 0.4 m | 3.3 m |
+| Town Hall, second | `SM_Hall_2nd_Exterior` | 0.4 m | 3.4 m |
+| Town Hall, archive | `SM_Hall_Arc_Exterior` | 1.0 m | 3.6 m |
+
+- Each level has one `InteriorZone` for each floor (`InteriorZoneGround`, `InteriorZoneFirst`, ...; the pub has `InteriorZone`). Its `exterior` is the object above. A Godot tool script wrote the node references, not a person.
+- While the player is on a floor, the object of that floor is not visible but it casts its shadow. The objects of the other floors stay visible, but the camera never sees them (D42).
+- The sun does not light the interiors now. The lamps and the ambient colour light them. So the interiors are darker than before, most of all the archive and the wood floor of the home. The owner of each place tunes the lamps.
+- Later on the same day the lead asked for more light. The lamps of the home have 1.8x the energy and 1.3x the range (now 0.7 to 1.8). The lamps of the archive have about 3x the energy and 1.6x the range (now 2.8 to 4.9). The pub and the other floors of the Town Hall did not change.
+- A few parts are taller than the full wall height (the stairs of the home, the clock wall of the second floor). They go through the roof. The player cannot see this, because the roof is not visible from inside.
+- To build the objects again: `oh_darling_interior_exteriors_build.py` (outside the repository). It saves the `.blend`. Then export with the usual scripts.
+
+### D47. MPFB characters: the MC and four NPC models (test)
+**Status:** In code (2026-12-04, night), as a test. Not checked in Godot yet. This changes the model part of D41.
+- The MC and four NPCs are made with MPFB 2 (MakeHuman for Blender, CC0 output) and the MakeHuman system assets (CC0). Each has the MPFB `game_engine` rig (53 bones) and animations from the Universal Animation Library (CC0), baked to that rig in Blender. No retarget in Godot.
+- Files: `art/models/characters/<name>/<name>.glb` for `mc`, `neha`, `roger`, `mayor`, `pr_agent`. The Blender files are `oh_darling_character_<name>_mpfb.blend` (outside the repository).
+- Each GLB has the clips `Man_Idle`, `Man_Walk`, `Man_Jog`, `Man_Talk`, `Man_Sit_Enter`, `Man_Sit_Idle`, `Man_Sit_Talk`, `Man_Sit_Exit` (the MC has `Man_Sprint` too). The names are the same as in `locomotion_mc.tres`, so all five use that tree. The clips are in place (no root motion).
+- Size: 14,000 to 16,000 triangles for each character. The NPC models are in metres (scale 1): Neha 1.57 m, Roger 1.75 m, the Mayor 1.89 m, the PR agent 1.74 m, the MC 1.74 m.
+- The look comes from the GDD and the Figma board (age, job, backstory). The system assets have few clothes, so the clothes are the nearest ones with new colours.
+- Test scenes: `scenes/characters/npcs/models/<name>_model.tscn` (model, `CharacterModel`, `AnimationTree`, name label). They have no `InteractionComponent`. The four are in `town_exterior.tscn` under the node `NpcModelTest`, in the square next to the fountain. The NPC scenes with dialogue (`scenes/characters/npcs/*.tscn`) did not change and still use the UAL mannequin.
+- The old MC is in `_unused/art/models/characters/mc/`.
+- **Check:** these models have image textures (1024 px, about 8 MB for each NPC GLB, 23 MB for the MC). D45 says no image textures on the models. The lead decides: keep textures for characters, or change them to vertex colours.
+- **Check:** `animation_tree` in the four test scenes was written by hand (the same line as in `npc.tscn`). Open each scene in Godot and look for warnings.
+
+### D48. The Mayor's car in front of the Town Hall
+**Status:** In code (2026-12-04, night).
+- The lead asked for a car for the Mayor, with small scratches on the side.
+- Model: `art/models/town/mayor_car.glb` (1,472 triangles). A dark navy executive saloon with chrome trims: clean and formal, for a perfectionist Mayor (GDD). It has a small pennant in the red of the Town Hall flags. The number plates have no text.
+- Objects: `SM_Mayor_Car` (body, glass, trims, scratches), `SM_Mayor_Car_Wheels` (the 4 wheels, one group) and one collision box (`SM_Mayor_Car_COL-colonly`). Closed quad meshes. The colour is in the vertex colours, and the glass is a Blender material (D45).
+- Scratches: 7 thin marks on the right side (rear door and rear fender), 9 to 24 cm long. With the painterly filter the player cannot see them. The lead knows this.
+- Place: the node `MayorCar` in `town_exterior.tscn`, at (8, 0.04, -11.2), east of the stairs, in front of the flower bed. The nose points east and the right side faces the camera.
+- The car has no interaction. The owner of the day-1 clues can add an `InteractionComponent`.
+- To build it again: `oh_darling_mayor_car_build.py` (outside the repository). It writes `oh_darling_mayor_car.blend` and the GLB.
+
+### D49. Home: the high walls come from the walls of the `.blend`, at export time
+**Status:** In code (2026-12-04, night). This changes the home part of D46.
+- The lead did not want the generated `Exterior` objects of the home (upper walls and roof slab). The lead made the south and east walls of the ground floor 3 m high by hand in Blender. The `.blend` has no `SM_Home4_G_Exterior` and no `SM_Home4_F_Exterior`.
+- The export script `oh_darling_home_mc_v4_split_export.py` (outside the repository) now makes these two objects during the export. It does not save the `.blend`:
+
+| Wall in the `.blend` | What the script does |
+| --- | --- |
+| Higher than 1 m (ground floor, south and east) | It cuts the wall at 1 m. The upper part goes into `SM_Home4_G_Exterior`. |
+| 1 m high (first floor, south and east) | It makes an upper part from 1 m to 3 m (a stretched copy of the wall). It goes into `SM_Home4_F_Exterior`. |
+
+- The object names are the same as before, so `InteriorZoneGround` and `InteriorZoneFirst` in `home_interior.tscn` did not change.
+- The home has no roof slab now, so some sun comes into the two floors.
+- Always export the home with the script. A hand-made export has no `Exterior` objects, and Godot 4.7.2 shows it white (the script also puts the glass material first in the ground shell).
+- For a hand-made GLB of the ground floor there is `test_utili/split_home_ground_exterior.py`. It does the same cut on the GLB.
+- A copy of a material (for example `MAT_Home4_Painted.001` on `SM_Home4_Bedroom_Window`) goes back to the normal material during the export. Godot 4.7.2 does not use the vertex colours of the copy, so the brown window was white. To change the colour of one object, change its vertex colours, not the material.
+
+### D50. The four MPFB NPCs in the town have their dialogues
+**Status:** In code (2026-12-04, night). This changes the "no `InteractionComponent`" line of D47.
+- The lead asked: give the NPCs their dialogues and keep them where they are in `town_exterior.tscn` (`NpcModelTest`, next to the fountain).
+- Each `scenes/characters/npcs/models/<name>_model.tscn` now has the same parts as the old NPC scene of that character (`scenes/characters/npcs/<name>.tscn`): an `InteractionComponent` with the dialogue and the title `one`, a capsule click shape (0.35 x 1.7 m), the group `npcs`, and the same `EmotionImpact`:
+
+| NPC | Dialogue | EmotionImpact |
+| --- | --- | --- |
+| Neha | `NS_convos.dialogue` | energy 0.4, mode 2 |
+| Roger | `JR_convos.dialogue` | energy 0.8, 3 steps |
+| Mayor | `CM_convos.dialogue` | none |
+| PR agent | `FLI_convos.dialogue` | energy -0.8, 1 step |
+
+- The hover outline is on the clothes mesh (`SM_Char_<Name>_Cloth_Outfit`), because `target_mesh` takes one mesh.
+- A Godot tool script wrote the node references, not a person.
+- Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
+- The old NPC scenes did not change. The graphics demo still uses them.
+- The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.

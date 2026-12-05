@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dytegas5fvgrk" path="res://scenes/components/interactables/item.tscn" id="i_item"]
+[ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d_pills"]
+[ext_resource type="Resource" path="res://dialogue/home/answering_machine.dialogue" id="d_machine"]
+[ext_resource type="Resource" path="res://dialogue/home/fridge_door.dialogue" id="d_fridge"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pills"]
+albedo_color = Color(0.3, 0.55, 0.9, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_pills"]
+material = SubResource("Mat_pills")
+size = Vector3(0.22, 0.05, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Mat_machine"]
+albedo_color = Color(0.15, 0.15, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_machine"]
+material = SubResource("Mat_machine")
+size = Vector3(0.22, 0.1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_fridge_door"]
+albedo_color = Color(0.95, 0.95, 0.97, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_fridge_door"]
+material = SubResource("Mat_fridge_door")
+size = Vector3(0.7, 1.7, 0.04)
+
+[node name="HomeV3Items" type="Node3D"]
+
+[node name="PillOrganizer" parent="." instance=ExtResource("i_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.4, 0, -4.25)
+
+[node name="MeshInstance3D" parent="PillOrganizer" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+mesh = SubResource("Mesh_pills")
+
+[node name="InteractionComponent" parent="PillOrganizer" index="1"]
+dialogue_resource = ExtResource("d_pills")
+dialogue_title = "start"
+
+[node name="AnsweringMachine" parent="." instance=ExtResource("i_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.6, 0, 1.9)
+
+[node name="MeshInstance3D" parent="AnsweringMachine" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Mesh_machine")
+
+[node name="InteractionComponent" parent="AnsweringMachine" index="1"]
+dialogue_resource = ExtResource("d_machine")
+dialogue_title = "start"
+
+[node name="FridgeDoor" parent="." instance=ExtResource("i_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.45, 0, -4.22)
+
+[node name="MeshInstance3D" parent="FridgeDoor" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("Mesh_fridge_door")
+
+[node name="InteractionComponent" parent="FridgeDoor" index="1"]
+dialogue_resource = ExtResource("d_fridge")
+dialogue_title = "start"
+
+[editable path="PillOrganizer"]
+[editable path="AnsweringMachine"]
+[editable path="FridgeDoor"]

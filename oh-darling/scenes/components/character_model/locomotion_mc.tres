@@ -1,0 +1,39 @@
+[gd_resource type="AnimationNodeBlendSpace1D" format=3 uid="uid://bnqlec5nwwgkg"]
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
+animation = &"Man_Idle"
+use_custom_timeline = true
+timeline_length = 4.167
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_walk"]
+animation = &"Man_Walk"
+use_custom_timeline = true
+timeline_length = 1.25
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_jog"]
+animation = &"Man_Jog"
+use_custom_timeline = true
+timeline_length = 1.35
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[resource]
+min_space = 0.0
+max_space = 4.5
+value_label = "speed (m/s)"
+blend_point_0/node = SubResource("Anim_idle")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("Anim_walk")
+blend_point_1/pos = 1.35
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("Anim_jog")
+blend_point_2/pos = 4.0
+blend_point_2/name = &"2"

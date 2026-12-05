@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Oh Darling"
-run/main_scene="uid://tqsrjshvohes"
-config/features=PackedStringArray("4.7", "Forward Plus")
+run/main_scene="res://scenes/test/town_v4/town_v4.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -26,8 +26,15 @@ GameManager="*uid://cm1lh358sadr1"
 UiManager="*uid://72l6l5ataasr"
 DebugPanel="*uid://bh841bkut3ve0"
 
+[dialogue_manager]
+
+runtime/balloon_path="res://scenes/ui/dialogue_ui/dialogue_balloon.tscn"
+
 [display]
 
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/dpi/allow_hidpi.web=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
@@ -74,13 +81,18 @@ debug_toggle={
 highlight_interactables={
 "deadzone": 0.2,
 "events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":2,"canceled":false,"pressed":false,"double_click":false,"script":null)
-, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194328,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194326,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+jog={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194325,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/test_characters/NS_convos.dialogue", "res://dialogue/test_characters/test_characters/MLI_convos.dialogue", "res://dialogue/test_characters/test_characters/JR_convos.dialogue", "res://dialogue/test_characters/test_characters/FLI_convos.dialogue", "res://dialogue/test_characters/test_characters/CM_convos.dialogue", "res://dialogue/test_characters/test_objects/Town_Obs.dialogue", "res://dialogue/test_characters/test_objects/Pub_Obs.dialogue", "res://dialogue/test_characters/test_objects/Park_Obs.dialogue", "res://dialogue/test_characters/test_objects/Home_Obs.dialogue", "res://dialogue/test_characters/test_objects/Hall_Obs.dialogue")
+locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/test_characters/NS_convos.dialogue", "res://dialogue/test_characters/test_characters/MLI_convos.dialogue", "res://dialogue/test_characters/test_characters/JR_convos.dialogue", "res://dialogue/test_characters/test_characters/FLI_convos.dialogue", "res://dialogue/test_characters/test_characters/CM_convos.dialogue", "res://dialogue/test_characters/test_objects/Town_Obs.dialogue", "res://dialogue/test_characters/test_objects/Pub_Obs.dialogue", "res://dialogue/test_characters/test_objects/Park_Obs.dialogue", "res://dialogue/test_characters/test_objects/Home_Obs.dialogue", "res://dialogue/test_characters/test_objects/Hall_Obs.dialogue", "res://dialogue/home/pill_organizer.dialogue", "res://dialogue/home/fridge_door.dialogue", "res://dialogue/home/answering_machine.dialogue")
 
 [physics]
 
@@ -89,3 +101,8 @@ locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+limits/opengl/max_renderable_lights=64
+limits/opengl/max_lights_per_object=64
+anti_aliasing/quality/msaa_3d=1

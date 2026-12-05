@@ -1,0 +1,51 @@
+[gd_resource type="ShaderMaterial" format=4 uid="uid://lb3j1ojqmvbo"]
+
+[ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/intensity = 0.8350000396625
+shader_parameter/brush_size = 0.0125
+shader_parameter/stroke_length = 3.4
+shader_parameter/stroke_jitter = 0.8
+shader_parameter/angle_jitter = 0.0
+shader_parameter/fine_strokes = 1.0
+shader_parameter/underpaint_smear = 0.0
+shader_parameter/follow_edges = 0.0
+shader_parameter/swirl = 0.5
+shader_parameter/swirl_size = 13.0
+shader_parameter/swirl_speed = 0.0
+shader_parameter/hatch_angle = -36.2829974484425
+shader_parameter/edge_respect = 1.0
+shader_parameter/paint_over = 0.15
+shader_parameter/smear_cross_edges = 0.776
+shader_parameter/soften = 0.28
+shader_parameter/detail_keep = 0.50000002375
+shader_parameter/impasto = 0.06
+shader_parameter/bristles = 0.25
+shader_parameter/light_angle = 225.0
+shader_parameter/canvas_grain = 0.0
+shader_parameter/saturation = 0.95
+shader_parameter/value_steps = 0.0
+shader_parameter/step_softness = 0.45
+shader_parameter/color_jitter = 0.1
+shader_parameter/shadow_color = Color(0.3, 0.34, 0.42, 1)
+shader_parameter/light_color = Color(0.85, 0.86, 0.86, 1)
+shader_parameter/complement = 0.35
+shader_parameter/outline = 0.18
+shader_parameter/outline_threshold = 0.16
+shader_parameter/outline_color = Color(0.06, 0.07, 0.16, 1)
+shader_parameter/boil_fps = 0.0
+shader_parameter/quality = 2
+shader_parameter/view_origin = Vector2(0, 0)
+shader_parameter/view_height = 10.0
+shader_parameter/ref_view_height = 10.0
+shader_parameter/bake_on = false
+shader_parameter/bake_tile_size = 10.0
+shader_parameter/bake_window_origin = Vector2i(0, 0)
+shader_parameter/bake_layers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/bake_rect_count = 0
+shader_parameter/bake_rects = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/bake_blend = 0.03
+shader_parameter/bake_debug = 0.0
+shader_parameter/grid_res_y = 0.0
