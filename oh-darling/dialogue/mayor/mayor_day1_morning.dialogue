@@ -1,0 +1,73 @@
+# The Mayor, day 1 morning (Town Hall, at the MC's office).
+# Text: Figma, Story and Dialogues > Chris MacLean > FIRST DAY > MORNING
+# (Emotional Dialogue #1) and its OPTIONAL DIALOGUE (Plot Dialogue #1).
+# The Mayor's lines are the Figma text. Stage directions became narration.
+# The mood remarks after "What is he talking about?" are new.
+# Trigger: auto, once, the first time the MC reaches the office (#23).
+# A second talk shows only "again".
+# Figma effects: +0.05 paranoia, overall -0.75 energy.
+# Check: -0.75 energy is a very large push. Alone, it takes a clear MC near
+# overcast (D15).
+# TODO flag: mayor_morning_day1_done -> "again". The flyer option shows only
+# with has_harvest_flyer (harvest_flyer.dialogue). For now it always shows.
+
+~ start
+# TODO flag: if mayor_morning_day1_done => again
+Mayor: There you are, looking sharp. How are you settling in? Are the archives dark enough?
+- "...A bit slowly..."
+	Mayor: Yeah, I can see that.
+- "Fine, could have been worse."
+	Mayor: Give it some time, you'll get the hang of it.
+- [color=#e85a35]"Very well, sir! The archives seem tailor-made for me."[/color]
+	Mayor: What a trooper you are! I always love seeing that kind of grit in my employees.
+Mayor: Listen, I'll cut straight to it. I passed by your office and noticed you may have fallen a bit behind.
+Mayor: Now, since you're still new, I'd normally turn a blind eye, but we're in a tight spot here and I've got twice as much paperwork headed your way before Friday.
+You lower your head.
+Mayor: Look, I took quite a risk when I hired you. Your previous employer wasn't exactly singing your praises when I called for a reference, and placing you in such a sensitive role was a gamble.
+Mayor: But I told myself, "Chris, you know what it means to fall and have no one extend a hand to you."
+[i]What is he talking about?[/i]
+do EmotionManager.shift("paranoia", 0.05)
+if EmotionManager.get_mood() == "fog"
+	The Fog: He called them. [fade start=0 length=16]Of course everybody knows.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	The old job. It follows you, [speed=0.5]like it always does.[/speed]
+elif EmotionManager.get_mood() == "clear"
+	A reference call. Normal for a new job. Your stomach drops anyway.
+elif EmotionManager.get_mood() == "bright"
+	He took a gamble on you. [wave amp=8 freq=2]On you![/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: He [shake rate=30 level=6]CALLED[/shake] them. What else did they tell him?
+Mayor: So, I decided that risking my own stability was worth it...
+- "I appreciate the chance, Mayor. I promise I'll work faster."
+	Mayor: That's the spirit!
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]"That wasn't entirely fair..."[/glitch]
+	He chuckles lightly.
+	Mayor: Hey, no need to get defensive. Water under the bridge. Just focus on the files in front of you, not the ghosts behind you.
+do EmotionManager.shift("energy", -0.75)
+# TODO flag: mayor_morning_day1_done = true
+do TimeManager.advance(10)
+Mayor: Now, if there's nothing else, I'll let you get back to work!
+- "Actually, I found this flyer for the Annual Harvest Day."
+	# TODO flag: show only if has_harvest_flyer
+	=> flyer
+- Nod, and go back to work.
+	=> END
+
+~ flyer
+His eyes light up at once.
+Mayor: Oh! You saw it! Gorgeous layout, isn't it? I insisted on the gold lettering myself.
+Mayor: Five years ago, you couldn't pay people to drive through this town. And now, people are fighting tooth and nail to get a taste of our excellence. Every handpicked shop in town gets to showcase its best.
+- "Handpicked? Not every local business gets to participate?"
+	Mayor: Standards, my friend. You don't win Best in Show by bringing bruised fruit to the table.
+	Mayor: If a shop can't keep up with the town's standards, well... you have to prune the dead branches so the rest of the tree can bloom.
+	# TODO flag: heard_handpicked = true
+- "Sounds like a huge deal. No wonder everyone's stressed."
+	Mayor: Oh, it's more than a festival, it's a showcase of loyalty. I made a promise to this town when they trusted me to administer it. And so did each of my collaborators. You'll see how seriously we take it.
+He checks his watch.
+Mayor: It's a very important occasion, and it requires each of us to do our part, so those folders aren't going to sort themselves!
+do TimeManager.advance(5)
+=> END
+
+~ again
+Mayor: Back to work, champ. Show me what you've got.
+=> END

@@ -1,0 +1,22 @@
+# Neon Padma thought: leaving in the morning without breakfast. Day 1.
+# Trigger: the MC uses the bar door in the morning and did not have
+# breakfast (TODO flag: had_breakfast_day1 is not true, Neha's breakfast).
+# It does not block the door.
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+The door bell rings behind you. No pain au chocolat. No cold coffee.
+[font=res://art/fonts/handwriting.tres][u]NOT optional.[/u][/font] Your own handwriting.
+if EmotionManager.get_mood() == "fog"
+	The Fog: You didn't deserve it anyway.
+elif EmotionManager.get_mood() == "overcast"
+	The day starts crooked. [speed=0.5]You feel it in your stomach.[/speed]
+elif EmotionManager.get_mood() == "clear"
+	One step of the routine, skipped. You notice it, and you go on.
+elif EmotionManager.get_mood() == "bright"
+	Who needs breakfast? [wave amp=8 freq=2]You're running on something better.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Good. A full stomach is a slow mind. [shake rate=25 level=4]Stay hungry.[/shake]
+do EmotionManager.shift("energy", -0.03)
+do EmotionManager.shift("paranoia", 0.02)
+=> END
