@@ -52,6 +52,7 @@
 #    - If ALL the options of a choice are locked, the balloon adds one more
 #      option (leave_text, "Leave."). It ends the dialogue.
 #    - The memory is for one run of the game. It is not in the save file.
+#      A return to the main menu resets the clock, and that clears it.
 #      TODO (T15): move it to the story flags when the team has them.
 #
 #  TODO (later)
@@ -111,6 +112,9 @@ var _title_line_ids: Dictionary = {}  # line id -> true
 # Options the player chose in this run of the game ("<file>|<text>" -> true).
 # Static: each dialogue makes a new balloon, and the memory must stay.
 static var _chosen_options: Dictionary = {}
+# The clock at the last dialogue start. The clock goes back only when a new
+# game starts (GameManager.return_to_main_menu()), so then the memory is cleared.
+static var _chosen_clock: int = 0
 
 @onready var _panel: Control = %Panel
 @onready var _scroll: ScrollContainer = %Scroll
@@ -132,6 +136,10 @@ func _ready() -> void:
 ## Called by the Dialogue Manager plugin.
 func start(resource: DialogueResource, cue: String = "", extra_game_states: Array = []) -> void:
 	_resource = resource
+	var now: int = TimeManager.day * 1440 + TimeManager.minutes
+	if now < _chosen_clock:
+		_chosen_options.clear()
+	_chosen_clock = now
 	_game_states = [self] + extra_game_states
 	_collect_title_lines()
 	_show_line(await _resource.get_next_dialogue_line(cue, _game_states))
