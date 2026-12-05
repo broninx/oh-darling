@@ -1,0 +1,123 @@
+# Jolly Roger in his shelter. Day 1 (Monday 2 September 2002), early morning.
+# First real talk with the MC (they already know each other by sight).
+# Started by roger_day1.dialogue between 07:00 and 09:00 (MC routine).
+# Roger's own energy push is in his EmotionImpact node (0.8, DURING). Do not
+# add it here. Answers change only self_perception, dereism and paranoia.
+# Text copied from JR_convos.dialogue (title "one" is now "start").
+# Narration lines describe the shelter (Figma, Park: tarps, junk sculptures).
+# TODO flag (T15): met_roger = true at the end.
+
+~ start
+After the last trimmed hedge, the park just gives up. Right in the brambles there's a shelter of tarps and old doors, and junk sculptures everywhere you look.
+A guy in a coat two sizes too big is sitting on a crate out front, rolling a cigarette. It doesn't smell like tobacco.
+Roger: Oh. You again. You walk past here at the exact same minute every day, you know that? I could set a clock by you.
+Roger: And now you're in my living room. Shoes on and everything.
+Roger: Watch it, you nearly stepped on the flyer. Go on, take it, it's got a lovely golden pig on it.
+- Sorry. I didn't know someone lived here.
+	do EmotionManager.shift("self_perception", -0.15)
+	Roger: Nobody lives here. Officially, hahaha!
+- Have you been watching me?
+	do EmotionManager.shift("paranoia", 0.3)
+	Roger: Kid, everybody here watches everybody. I just don't pretend I don't.
+- (Look at the sculptures.)
+	Bike wheels, saucepans, a shopping trolley, half a mannequin. The biggest one's taller than you: rusty bolts and a smile cut out of a tin can.
+	Roger: You like 'em? The big one's the Town's saviour. Hehehe.
+	Roger: I wouldn't get too close. It bites, same as the real one.
+=> look
+
+~ look
+He looks you up and down, slowly, like he's ticking things off a list.
+Roger: Shiny shoes, and that little badge round your neck. Every day.
+Roger: So where'd they stick you, sheep? Communications? Polishing the smiles?
+- I work in the archive.
+	=> archive
+- That's none of your business.
+	do EmotionManager.shift("self_perception", 0.15)
+	Roger: Everything's my business. Nobody else wants it, so.
+	Roger: No, wait, let me guess. Basement, a lamp that buzzes... you're the new one down in the archive.
+	=> archive
+
+~ archive
+Roger: Third shelf past the boiler, does it still stink of wet paper? Like somebody left a ham down there?
+He laughs. For a bit too long. Then he just stops.
+MC: How do you know that?
+Roger: Ten years I sat at that desk, kid. Same lamp. Had a little routine too, just like yours.
+He knocks on the crate he's sitting on. It's stamped TOWN HALL - ARCHIVE.
+Roger: Then I read one page I shouldn't have. Nine years ago, more or less, just before the big man got elected.
+- What did you find?
+	do EmotionManager.shift("paranoia", 0.15)
+	do EmotionManager.shift("dereism", 0.1)
+	=> secret
+- You were an archivist? What happened?
+	do EmotionManager.shift("paranoia", 0.15)
+	Roger: I asked questions. In that building, of all places.
+	Roger: Two weeks later I was a thief and a liar, ask around if you don't believe me. Funny how quick that happens.
+	Roger: The wife left, and then somehow the roof did too. The junk stuck around, though, junk doesn't leave you.
+	=> secret
+- I'm not interested in your stories.
+	do EmotionManager.shift("dereism", -0.1)
+	Roger: Nah, nobody is. Not till they are, and by then it's a bit late for manners.
+	=> warning
+
+~ secret
+He leans in close. His breath smells sweet and a little burnt.
+Roger: Ha! What, you want me to just say it? Out loud?
+Roger: Go ask the bacon baron who he cuddles up to at night.
+Roger: And ask yourself why a town full of carrots and cabbages smells like truffles.
+Roger: Oh, and ask about Gerda. Sounds like somebody's sweet old granny, right? Hehe. You'd be surprised.
+- Truffles... and the market. Somebody owned that land before.
+	do EmotionManager.shift("self_perception", 0.3)
+	Roger: YES! There it is! Fresh eyes! Wills and contracts, kid, it's all just paper!
+	He jumps up so fast the tarp nearly comes down.
+	Roger: A wedding's a contract too, you know. And contracts get filed, and filed stuff... well, somebody always finds it.
+	Roger: And the shops that don't play along? Somebody draws a nice little line through their name. Then one day they're just gone.
+	=> theory
+- A golden pig, a harvest festival... Is this some kind of cult?
+	do EmotionManager.shift("paranoia", 0.4)
+	do EmotionManager.shift("dereism", 0.4)
+	Roger: I KNEW that bacon-****ing parasite was up to something!
+	Roger: Look at the little squiggles in the corners of that flyer. You think some print shop came up with those?
+	Roger: Nine years, kid. Every nine years the harvest gets hungry.
+	=> theory
+- You're not making any sense.
+	do EmotionManager.shift("dereism", -0.15)
+	Roger: Sense? Ha! That's for people with a roof over their heads.
+	=> warning
+
+~ theory
+He grabs you by the shoulders. His hands are ice cold.
+Roger: You see it too. You're like me. No, you're better than me. You're gonna finish what I started.
+- Then help me. Tell me what you found.
+	do EmotionManager.shift("self_perception", 0.15)
+	do EmotionManager.shift("dereism", 0.2)
+	Roger: Oh no. No no no. If I tell you, it's just crazy Roger talking. You've gotta find it yourself, kid.
+	Roger: Nobody believes me anyway. Some mornings I don't either.
+- Maybe I'm just seeing patterns. It's happened before.
+	do EmotionManager.shift("self_perception", -0.3)
+	do EmotionManager.shift("dereism", -0.15)
+	Roger: Before, huh? Ha. Yeah, they told me the same thing. "You're tired, Roger. You're seeing things, Roger."
+	For once, he doesn't laugh.
+	Roger: And I was. I was seeing them.
+=> warning
+
+~ warning
+He drops back onto the crate and picks up his cigarette again.
+Roger: Listen, I'll give you some advice for free. Not like anyone pays me for anything.
+Roger: The big man loves saying he prunes the dead branches so the tree can bloom. You'll hear it, trust me.
+Roger: Well, I was one of the branches. Now people cross the street when they see me coming.
+Roger: So dig all you want. Just remember they put people in holes too.
+- I'm not going to end up like you.
+	do EmotionManager.shift("self_perception", 0.3)
+	Roger: Ha! That's what I said! Word for word, kid!
+	Roger: And you've got a head start on me, haven't you? Somebody's already handed you pills once, I can tell.
+- Then why do they let you stay?
+	do EmotionManager.shift("paranoia", 0.3)
+	Roger: 'Cause a crazy guy yelling in the park is funny. Lock him up and people start asking why.
+	Roger: And the Mayor hates questions. Almost as much as he hates graffiti.
+=> goodbye
+
+~ goodbye
+Roger: Go on, off you go. Nine o'clock sharp, isn't it? Wouldn't want the big man catching you late on a Monday.
+Roger: And hang on to that flyer. Saturday's the big party, but the real one's Sunday night, up at his place. Hehehe.
+Roger: Come back when you've seen it. Sooner or later you will, everybody does.
+=> END

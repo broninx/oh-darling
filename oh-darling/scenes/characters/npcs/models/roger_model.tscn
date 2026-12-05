@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cmbm4uhxy5nc7"]
 
-[ext_resource type="Script" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
-[ext_resource type="PackedScene" path="res://art/models/characters/roger/roger.glb" id="2_character"]
-[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_upcoj"]
-[ext_resource type="Resource" path="res://dialogue/test_characters/test_characters/JR_convos.dialogue" id="5_yxctd"]
-[ext_resource type="Script" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_pjjrp"]
+[ext_resource type="Script" uid="uid://dh1m2q5v8jkrr" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://di2jcrn2n8u3i" path="res://art/models/characters/roger/roger.glb" id="2_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
+[ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="4_upcoj"]
+[ext_resource type="Resource" uid="uid://cboiple7couoe" path="res://dialogue/roger/Roger day1.dialogue" id="5_upcoj"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_pjjrp"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gp4so"]
 radius = 0.35
@@ -33,8 +33,7 @@ font_size = 48
 
 [node name="InteractionComponent" parent="." unique_id=257515836 node_paths=PackedStringArray("target_mesh") instance=ExtResource("4_upcoj")]
 target_mesh = NodePath("../Model/Character/Armature/Skeleton3D/SM_Char_Roger_Cloth_Outfit")
-dialogue_resource = ExtResource("5_yxctd")
-dialogue_title = "one"
+dialogue_resource = ExtResource("5_upcoj")
 fit_collision_to_mesh = false
 
 [node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]
