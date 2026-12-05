@@ -2,26 +2,32 @@
 # His InteractionComponent starts this file with the title "start".
 # It reads the clock and jumps to the dialogue for that part of the day.
 # Roger's timetable: early morning in the park, late morning at the
-# Mayor's car. The first meeting is before work (MC routine 07:00-09:00).
+# Mayor's car, evening-night in the park.
+# The first meeting is before work (MC routine 07:00-09:00).
 # Energy: the standard push is on his EmotionImpact (0.8). The car scene asks
-# for a lower one with the tag [#impact=0.2] on its first line.
+# for a lower one with [#impact=0.2], the evening chat with [#impact=0.05],
+# the "busy" lines with [#impact=0].
 # TODO schedule (T07): at 12:00 Roger should stand by the Mayor's car, not
 # by the shelter.
-# TODO flag (T15): start each dialogue only one time in a day, and the car
-# scene only after the first meeting. For now a second click starts it again.
 import "res://dialogue/roger/roger_day1_shelter.dialogue" as shelter
 import "res://dialogue/roger/roger_day1_car.dialogue" as car
+import "res://dialogue/roger/roger_day1_evening.dialogue" as evening
 
 ~ start
 if TimeManager.is_between(7, 9)
 	=> shelter/start
 elif TimeManager.is_between(12, 13)
 	=> car/start
+elif TimeManager.is_between(17, 22)
+	=> evening/start
 => busy
 
 ~ busy
 if TimeManager.is_between(9, 12)
 	Roger: Shouldn't you be down in your basement, kid? Go on, the big man's counting. [#impact=0]
-if TimeManager.is_between(13, 18)
-	Roger is asleep on a pile of cardboard, snoring like a tractor. [#impact=0]
+if TimeManager.is_between(13, 17)
+	Roger is talking to the big sculpture, very seriously. "No, no. You listen to me for once." He doesn't notice you. [#impact=0]
+	# TODO flag: do EventManager.set_event("saw_roger_sculptures_day1")
+if TimeManager.is_between(22, 7)
+	Roger is asleep under a heap of old blankets. One candle is still burning next to him. [#impact=0]
 => END

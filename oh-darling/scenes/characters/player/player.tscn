@@ -42,4 +42,5 @@ script = ExtResource("5_camera")
 [node name="WalkFatigue" type="Node" parent="." unique_id=2097501771 node_paths=PackedStringArray("body")]
 script = ExtResource("6_6avc5")
 body = NodePath("..")
+meters = 10.0
 metadata/_custom_type_script = "uid://dox0ef38xfi72"
