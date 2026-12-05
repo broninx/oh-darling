@@ -1,7 +1,7 @@
 # Jolly Roger, day 1 (Monday 2 September 2002), 12:00. Second meeting, after JR_convos.
 # Town Hall car park, start of the lunch break (MC and Mayor: lunch 12:00-14:00).
 # Roger's timetable (Figma): late morning = messing with the Mayor's car.
-# A light scene: no answers, no shift() lines.
+# A light scene: no answers, no shift() lines. At the end the clock goes to 14:00 (840 minutes), the end of the lunch break.
 # Started by roger_day1.dialogue between 12:00 and 13:00.
 # Energy push: LOW. The tag [#impact=0.2] on the first line tells Roger's
 # EmotionImpact to give 0.2 this time instead of his standard 0.8.
@@ -25,5 +25,12 @@ Roger: A crooked tulip drives him nuts, but me? Me he puts up with.
 Behind you the Town Hall doors swing open. Voices, someone laughing. "Enjoy your lunch, Mayor!"
 Roger: Ooh, that's my cue. Toodle-oo!
 He slips off between two hedges, still humming.
-do TimeManager.advance(5)
+do TimeManager.advance(840 - TimeManager.minutes)
+=> END
+
+# A second click on Roger at the car, after the scene (the clock is 14:00).
+~ tired
+Roger is sitting on the kerb by the car, the spray can between his feet. [#impact=0]
+Roger: Not now, kid. Art takes it out of a man. I'm beat.
+Roger: Go on, back to your basement. Lunch is over, the big man's counting.
 => END
