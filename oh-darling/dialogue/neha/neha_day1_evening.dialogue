@@ -24,7 +24,6 @@ elif EmotionManager.get_mood() == "storm"
 # TODO flag: if had_breakfast_day1, Neha says "my third-stool archivist". Else she says "the new archivist".
 Neha: Ah, my third-stool archivist! You survived another Monday with the Mayor. Sit, sit.
 Neha: Tell me everything. Facts only, please. I can make up the rest myself.
-do TimeManager.advance(5)
 => news
 
 ~ busy
@@ -192,7 +191,6 @@ elif EmotionManager.get_mood() == "clear"
 	He wants you to know that he can. That is a fact. You can work with facts.
 elif EmotionManager.get_mood() == "storm"
 	The Storm: He has a file on you. [shake rate=30 level=6]Of course he has a file on you.[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ tell_band
@@ -214,7 +212,6 @@ elif EmotionManager.get_mood() == "clear"
 	A hobby, and a list of friends. Both normal. Together, a little less normal.
 elif EmotionManager.get_mood() == "storm"
 	The Storm: A band. A circle. New men, all his men. [shake rate=30 level=6]Count them again.[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ tell_list
@@ -235,7 +232,6 @@ elif EmotionManager.get_mood() == "clear"
 	Shops close. People move. But "every September" is a pattern. You remember it.
 elif EmotionManager.get_mood() == "storm"
 	The Storm: Every September, before the harvest. [shake rate=30 level=7]Like a harvest.[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ tell_gerda
@@ -251,7 +247,6 @@ elif EmotionManager.get_mood() == "bright"
 	Golden wheat on every truck. [wave amp=6 freq=2]The whole town eats from one big table.[/wave]
 elif EmotionManager.get_mood() == "storm"
 	The Storm: Gerda. That is not the name of a company. [shake rate=30 level=6]That is the name of a woman.[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ tell_harvest
@@ -268,7 +263,6 @@ elif EmotionManager.get_mood() == "bright"
 	A whole town brought back to life. [wave amp=6 freq=2]You arrived at exactly the right time.[/wave]
 elif EmotionManager.get_mood() == "storm"
 	The Storm: Invited. Chosen. [shake rate=30 level=6]And the ones who are not chosen?[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ tell_roger
@@ -286,7 +280,6 @@ elif EmotionManager.get_mood() == "clear"
 	"Only a fact." She chose that fact with care.
 elif EmotionManager.get_mood() == "storm"
 	The Storm: The archive did not break him. [shake rate=30 level=6]The archive showed him something.[/shake]
-do TimeManager.advance(15)
 => END
 
 ~ close
@@ -305,15 +298,13 @@ if EmotionManager.get_mood() == "clear"
 	When the lime goes in, the drink changes colour, blue to violet. Neha winks, as if it is a trick only for you.
 	do EmotionManager.shift("dereism", -0.04)
 	do EmotionManager.shift("paranoia", -0.03)
-	do TimeManager.advance(10)
 	=> goodbye
 - "Did you put something else in it?" [if EmotionManager.get_mood() in ["fog", "storm"] /]
 	Neha: Lime, my friend. Only lime. Dadima would be ashamed of you.
 	She smiles, but she watches you drink the first sip.
 	do EmotionManager.shift("paranoia", 0.03)
-	do TimeManager.advance(10)
 	=> goodbye
-- "I should go home."
+- "I should go home." [#keep]
 	Neha: Then take it with you in your head. Next time.
 	=> goodbye
 
