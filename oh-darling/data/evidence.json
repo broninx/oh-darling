@@ -1,0 +1,105 @@
+{
+  "harvest_flyer": {
+    "title": "Annual Harvest Day flyer",
+    "icon": "res://art/evidences/harvest_flyer.png",
+    "found_thoughts": {
+      "fog": "...an annual harvest...?",
+      "overcast": "...what?",
+      "clear": "Harvest Festival...what is this?",
+      "bright": "Curious...Maybe some more info will be useful!",
+      "storm": "I should ask everyone about this!"
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+  },
+  
+  "names_list": {
+    "title": "List of Town's Owners",
+    "icon": "res://art/evidences/names_list.png",
+    "found_thoughts": {
+      "fog": "Why is Neha in this list? Is she in danger? Blabla",
+      "overcast": "",
+      "clear": "Mmh, some names are crossed.",
+      "bright": "Curious...Maybe some more info will be useful!",
+      "storm": "I should ask everyone about this!"
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+},
+  "documents_pile": {
+    "title": "Pile of Invited Owners' files",
+    "icon": "res://art/evidences/documents_pile.png",
+    "found_thoughts": {
+      "fog": "...",
+      "overcast": "...what?",
+      "clear": "Harvest Festival...what is this?",
+      "bright": "Curious...Maybe some more info will be useful!",
+      "storm": "I should ask everyone about this!"
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+  }
+}
