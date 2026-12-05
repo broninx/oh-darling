@@ -6,8 +6,19 @@
 # Text copied from JR_convos.dialogue (title "one" is now "start").
 # Narration lines describe the shelter (Figma, Park: tarps, junk sculptures).
 # TODO flag (T15): met_roger = true at the end.
+# Time (a first rule, until the team decides how time passes; it was in
+# JR_convos.dialogue before):
+#   - The talk does not move the clock until it ends ("goodbye").
+#   - No breakfast before (the clock is before 08:40): the clock goes to 08:41.
+#   - After Neha's breakfast (the clock is 08:40): the clock goes to 09:01,
+#     so the MC is late for work.
+#   - "work_check": after 08:40 the MC thinks about work and the talk does not
+#     start. So the MC can talk to Roger only one time in the morning.
+#   The game has no story flags yet (T15), so the clock tells if the MC had
+#   breakfast. 520 minutes = 08:40, 540 = 09:00.
 
 ~ start
+=>< work_check
 After the last trimmed hedge, the park just gives up. Right in the brambles there's a shelter of tarps and old doors, and junk sculptures everywhere you look.
 A guy in a coat two sizes too big is sitting on a crate out front, rolling a cigarette. It doesn't smell like tobacco.
 Roger: Oh. You again. You walk past here at the exact same minute every day, you know that? I could set a clock by you.
@@ -120,4 +131,21 @@ Roger: So dig all you want. Just remember they put people in holes too.
 Roger: Go on, off you go. Nine o'clock sharp, isn't it? Wouldn't want the big man catching you late on a Monday.
 Roger: And hang on to that flyer. Saturday's the big party, but the real one's Sunday night, up at his place. Hehehe.
 Roger: Come back when you've seen it. Sooner or later you will, everybody does.
+if TimeManager.minutes < 520
+	do TimeManager.advance(521 - TimeManager.minutes)
+else
+	do TimeManager.advance(541 - TimeManager.minutes)
+=> END
+
+# "=> END!" ends the full dialogue. "=> END" returns to the talk.
+~ work_check
+if TimeManager.minutes > 520
+	You look at your watch. It says {{TimeManager.get_time_string()}}. [#impact=0]
+	Work starts at nine. There is no time for the man in the shelter now.
+	if EmotionManager.get_mood() == "fog"
+		The Fog: You can't even be on time. [fade start=0 length=20]He already knows that about you.[/fade]
+	elif EmotionManager.get_mood() == "storm"
+		The Storm: He writes down the minute you come in. [shake rate=25 level=5]Every minute.[/shake]
+	Roger: Tick, tock, sheep. Off you go.
+	=> END!
 => END
