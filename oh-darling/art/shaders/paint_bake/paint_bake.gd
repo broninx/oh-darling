@@ -37,6 +37,10 @@
 #    - The game window changes its height.
 #    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
+#    - An InteriorZone shows or hides its outer walls and roof (it calls
+#      invalidate() through the group "paint_bake"). Without this, a tile
+#      baked in the frame before the switch keeps the roof (the archive of
+#      the Town Hall after the stairs).
 #
 #  WHICH MOODS ARE BAKED
 #    Only moods whose strokes do not move (boil_fps = 0 and swirl_speed = 0
@@ -190,6 +194,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		print("PaintBake: %s." % ("on" if enabled else "off"))
 	elif key.keycode == KEY_F10:
 		debug_colour = not debug_colour
+
+
+## Empties the cache, also the tile that is in the bake now. Call it when the
+## static world changes in a way that the tiles cannot know (an InteriorZone).
+func invalidate() -> void:
+	_clear_cache()
+	# The switch shows in the next frame. Do not bake before it.
+	_cooldown = maxf(_cooldown, 0.1)
 
 
 ## The number of tiles in the cache now, and the number of bakes since the start.
