@@ -1,5 +1,5 @@
 # ==============================================================================
-#  PAINT BAKE  (task T05, test)  -  see D41 in documents/decisions.md
+#  PAINT BAKE  (task T05, test)  -  see D51 in documents/decisions.md
 # ==============================================================================
 #  TASK
 #    Make the painterly filter cheaper. The camera is orthographic and never
@@ -35,6 +35,7 @@
 #    - A dialogue ends (the clock and the ConditionGates change the world
 #      only then, D13 and D18).
 #    - The game window changes its height.
+#    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
 #
 #  WHICH MOODS ARE BAKED
@@ -164,6 +165,7 @@ func _ready() -> void:
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	GameManager.state_changed.connect(_on_state_changed)
 	RenderingServer.frame_pre_draw.connect(_send)
+	_connect_level_loader.call_deferred()
 	_cooldown = 0.5  # The first frames set up the camera and the weather.
 
 
@@ -243,6 +245,20 @@ func _on_state_changed(new_state: int, old_state: int) -> void:
 		_clear_cache()
 		_find_usable()
 		_cooldown = maxf(_cooldown, 0.3)
+
+
+# The LevelLoader is found through its group. It can be missing (a test scene).
+func _connect_level_loader() -> void:
+	var loader := get_tree().get_first_node_in_group(&"level_loader")
+	if loader != null and loader.has_signal(&"level_changed"):
+		loader.connect(&"level_changed", _on_level_changed)
+
+
+func _on_level_changed(_scene_path: String) -> void:
+	# The tiles show the old level. Without this, they stay until they are old.
+	_clear_cache()
+	_find_usable()
+	_cooldown = maxf(_cooldown, 0.3)
 
 
 # Reads the mode of the painted backdrop. True = it is not the same as in the
