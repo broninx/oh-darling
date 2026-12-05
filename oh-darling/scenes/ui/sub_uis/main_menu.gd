@@ -12,6 +12,8 @@ func _ready() -> void:
 	_continue_option.pressed.connect(_on_continue_pressed)
 	_settings_option.pressed.connect(_on_settings_pressed)
 	visibility_changed.connect(_on_visibility_changed)
+	_title.mood_shown.connect(_on_title_mood_shown)
+	GameManager.state_changed.connect(_on_game_state_changed)
 	UiManager.register_screen(&"main_menu", self)
 	_on_visibility_changed()
 
@@ -21,8 +23,22 @@ func _on_visibility_changed() -> void:
 	if visible:
 		_continue_option.disabled = not SaveManager.has_save()
 		_start_title_rhythm()
+		_on_title_mood_shown(_title.get_cycle_mood())
 	else:
 		_stop_title_rhythm()
+
+
+# The town behind the menu shows the mood of the title picture (D58). Only the
+# look changes (the mood filter and the weather), not the emotions.
+func _on_title_mood_shown(mood: String) -> void:
+	get_tree().call_group(&"mood_preview", &"preview_mood", mood)
+
+
+# The game left the main menu: the town shows the real mood again. The
+# Settings screen of the main menu keeps the preview.
+func _on_game_state_changed(_new_state: GameManager.State, old_state: GameManager.State) -> void:
+	if old_state == GameManager.State.MAIN_MENU:
+		get_tree().call_group(&"mood_preview", &"end_preview")
 
 
 # Connects the title to AudioManager's beat signal if available, or starts the fallback timer.

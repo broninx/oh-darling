@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c2jy7pjbn407n"
+path="res://.godot/imported/roger_day1_evening.dialogue-034b112ed3f7ecafe2f9fb7e785a12cf.tres"
+
+[deps]
+
+source_file="res://dialogue/roger/roger_day1_evening.dialogue"
+dest_files=["res://.godot/imported/roger_day1_evening.dialogue-034b112ed3f7ecafe2f9fb7e785a12cf.tres"]
+
+[params]
+
+defaults=true

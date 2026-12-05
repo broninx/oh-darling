@@ -23,6 +23,8 @@ offset_left = -420.0
 offset_right = 420.0
 offset_bottom = 410.0
 grow_vertical = 1
+beats_per_transition = 5
+fallback_bpm = 60.0
 
 [node name="menu_options" type="VBoxContainer" parent="." unique_id=687349205]
 layout_mode = 1

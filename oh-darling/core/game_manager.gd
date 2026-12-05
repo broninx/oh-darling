@@ -30,6 +30,9 @@
 #    - end_dialogue()                   : returns to EXPLORATION and autosaves
 #    - on_choice_made()                 : hook for the dialogue balloon (see TODO)
 #    - new_game() / continue_game()
+#    - return_to_main_menu()            : ends the game. The clock, the
+#                                         emotions and the main scene start
+#                                         again, as when the game opens (D58).
 #    - toggle_pause()
 #    - change_state(new_state)
 #
@@ -106,6 +109,20 @@ func new_game() -> void:
 	change_state(State.EXPLORATION)
 	# TODO, load start scene (from a default save?)
 
+
+
+## Ends the game and shows the main menu, as when the game opens.
+## The main scene is loaded again, so the level, the player, the NPCs, the
+## dialogue balloon and the UI are new. The managers are autoloads: they stay,
+## so the clock and the emotions are reset here. AudioManager stops the place
+## sounds when the state becomes MAIN_MENU.
+func return_to_main_menu() -> void:
+	get_tree().paused = false
+	_state_before_pause = State.EXPLORATION
+	TimeManager.reset()
+	EmotionManager.reset()
+	change_state(State.MAIN_MENU)
+	get_tree().reload_current_scene()
 
 
 func continue_game() -> void:

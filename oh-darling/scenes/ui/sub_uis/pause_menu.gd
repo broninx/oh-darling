@@ -32,7 +32,6 @@ func _on_settings_pressed() -> void:
 	UiManager.show_screen(&"settings")
 
 
-# Unpauses the tree and returns to the main menu state.
+# Ends the game and opens the main menu, as when the game starts (D58).
 func _on_main_menu_pressed() -> void:
-	get_tree().paused = false
-	GameManager.change_state(GameManager.State.MAIN_MENU)
+	GameManager.return_to_main_menu()
