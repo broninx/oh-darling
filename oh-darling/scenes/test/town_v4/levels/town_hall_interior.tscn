@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_archive.wav" id="amb_archive"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_hall.wav" id="amb_town_hall"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="6_m830k"]
 [ext_resource type="PackedScene" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
@@ -31,6 +34,18 @@ size = Vector3(20.8, 6, 14.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_q7m1b"]
 size = Vector3(20.7, 6, 14.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice0"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice1"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice2"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
+size = Vector3(40, 20, 40)
 
 [node name="TownHallLevel" type="Node3D" unique_id=947876999]
 
@@ -393,3 +408,27 @@ shape = SubResource("BoxShape3D_q7m1b")
 [editable path="Doors/MayorSpiralDown"]
 [editable path="Doors/GroundToArchive"]
 [editable path="Doors/ArchiveToGround"]
+
+[node name="AmbienceOffice" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town_hall")
+volume_db = -3.0
+
+[node name="Shape0" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+shape = SubResource("BoxShape3D_ambienceoffice0")
+
+[node name="Shape1" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+shape = SubResource("BoxShape3D_ambienceoffice1")
+
+[node name="Shape2" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+shape = SubResource("BoxShape3D_ambienceoffice2")
+
+[node name="AmbienceArchive" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_archive")
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+shape = SubResource("BoxShape3D_ambiencearchive0")

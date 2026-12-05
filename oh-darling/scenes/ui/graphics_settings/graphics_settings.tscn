@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/graphics_settings/graphics_settings.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/graphics_settings/volume_slider.gd" id="2_volume"]
 
 [node name="GraphicsSettings" type="CanvasLayer"]
 process_mode = 3
@@ -39,7 +40,7 @@ theme_override_constants/separation = 16
 [node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Paused  -  Graphics"
+text = "Paused  -  Settings"
 horizontal_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="Center/Panel/Margin/Rows"]
@@ -113,6 +114,78 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
+
+[node name="AudioTitle" type="Label" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Audio"
+horizontal_alignment = 1
+
+[node name="AudioGrid" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="MasterLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Master volume"
+
+[node name="MasterSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("2_volume")
+bus = &"Master"
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("2_volume")
+bus = &"Music"
+
+[node name="AmbienceLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Ambience"
+
+[node name="AmbienceSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("2_volume")
+bus = &"Ambience"
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Effects"
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("2_volume")
+bus = &"SFX"
 
 [node name="InfoLabel" type="Label" parent="Center/Panel/Margin/Rows"]
 unique_name_in_owner = true

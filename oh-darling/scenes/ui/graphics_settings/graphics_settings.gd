@@ -29,6 +29,10 @@
 #      "Medium" is quality LOW of the shader and "High" is quality HIGH. The
 #      menu does not use quality MEDIUM of the shader.
 #
+#  AUDIO
+#    The same panel has four volume sliders (Master, Music, Ambience, SFX).
+#    Each one is a volume_slider.gd and needs nothing from this script.
+#
 #  AUTO PRESET
 #    - The game starts with start_preset. While the player explores, the menu
 #      measures the frame rate. Below min_fps, it goes down one preset.

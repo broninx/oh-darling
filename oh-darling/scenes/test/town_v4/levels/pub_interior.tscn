@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_bar.wav" id="amb_bar"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_335rt"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
@@ -7,6 +9,9 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
 size = Vector3(15, 6, 19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="PubLevel" type="Node3D" unique_id=423946139]
 
@@ -131,3 +136,10 @@ exterior = NodePath("../PubInterior/SM_Pub2_Int_Exterior")
 shape = SubResource("BoxShape3D_h0omc")
 
 [editable path="Doors/PubExit"]
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_bar")
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")

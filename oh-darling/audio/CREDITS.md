@@ -18,6 +18,18 @@
 | `sfx/laugh_loud.ogg` | Freesound "Man's laugh" (HQ preview), https://freesound.org/people/quavosh/sounds/670839/ | quavosh | CC0 |
 | `sfx/tower_clock.ogg` | Freesound "Clock Tower in Graz" (HQ preview), https://freesound.org/people/GirlWithSoundRecorder/sounds/473818/ | GirlWithSoundRecorder | CC0 |
 | `sfx/shop_bell.ogg` | Freesound "shop_door_bell.wav" (HQ preview), https://freesound.org/people/3bagbrew/sounds/57743/ | 3bagbrew | CC0 |
+| `music/outside.ogg` | Made by the team (FL Studio) | Franco Antonini | Team work |
+| `music/night_calm.wav`, `music/night_full.wav` (used by `music/night.tres`) | Made by the team (FL Studio), cut from the archive track | Franco Antonini | Team work |
+| `sfx/door_open.wav` | Freesound "door - open 01.wav" (HQ preview), 0.03–1.24 s, https://freesound.org/s/398750/ | Anthousai | CC0 |
+| `sfx/footstep.wav` | Freesound "Hard Female Footstep (2)" (HQ preview), 0.10–0.45 s, https://freesound.org/s/151238/ | OwlStorm | CC0 |
+| `ambience/amb_home.wav` | Freesound "House Room Tone", 50–110 s, https://freesound.org/s/641306/ | aleclubin | CC0 |
+| `ambience/amb_town.wav` | Freesound "Calm square ambience with pigeons and birds at St Saturnin Les Apt, France" (HQ preview), 65–158 s, https://freesound.org/s/690572/ | Raphael.Malfliet | CC0 |
+| `ambience/amb_bar.wav` | Freesound "Coffee Shop Sounds 2" (HQ preview), 575–697 s, https://freesound.org/s/562863/ | buzzatsea | CC0 |
+| `ambience/amb_town_hall.wav` | Freesound "Office Ambience 01 OWI.wav", https://freesound.org/s/327497/ | DavidFrbr | CC0 |
+| `ambience/amb_archive.wav` | Freesound "Office interior, empty room roomtone inside bunker storage with fan blowing", 0–64 s, https://freesound.org/s/709869/ | felix.blume | CC0 |
+| `ambience/amb_town_night.wav` | Freesound "Crickets chirping at dusk in the summer next to a plantation field", https://freesound.org/s/742878/ | Simonus18 | CC0 |
+
+The ambience files are cut, levelled to a median of -30 dBFS, and crossfaded at the loop point (3 s, 2 s for the night). Each WAV has a loop marker, so Godot loops it with the default import setting.
 
 Add one row for each new audio file: the file, where it comes from, the author and the license.
 CC-BY sounds must also appear in the game credits.

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/music_zone/music_zone.gd" id="1_zone"]
+
+[node name="MusicZone" type="Area3D"]
+input_ray_pickable = false
+monitorable = false
+script = ExtResource("1_zone")
