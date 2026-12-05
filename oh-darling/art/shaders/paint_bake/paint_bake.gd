@@ -161,6 +161,10 @@ var _warned_rects: bool = false
 func _ready() -> void:
 	if materials.size() != mood_names.size():
 		push_warning("PaintBake: 'materials' and 'mood_names' must have the same size.")
+	add_to_group(&"paint_bake")
+	# The world does not move in a pause, so the bake can go on. Then the
+	# graphics menu shows the result of the bake switch at once.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_make_viewports()
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	GameManager.state_changed.connect(_on_state_changed)
@@ -218,9 +222,12 @@ func _process(delta: float) -> void:
 		if _active == null:
 			return
 	# The stroke grid depends on the screen height (grid_res_y in the shader).
+	# The real pixel height of the image. Stretch mode viewport (the render
+	# resolution of the graphics menu): the visible rectangle. Other modes: the
+	# window height.
 	var res_y: int = get_viewport().get_visible_rect().size.y as int
 	var window := get_viewport() as Window
-	if window != null:
+	if window != null and window.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT:
 		res_y = window.size.y
 	if res_y != _grid_res_y:
 		_grid_res_y = res_y

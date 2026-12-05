@@ -621,3 +621,29 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
 - The old NPC scenes did not change. The graphics demo still uses them.
 - The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.
+
+### D52. A prototype graphics menu in the pause
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`. A prototype. The UI owner can move the controls into the settings screen later.
+- `scenes/ui/graphics_settings/graphics_settings.tscn` is a `CanvasLayer` in `town_v4.tscn`. It shows while the state is `PAUSED` (the `pause` action, Esc). Each change applies at once, so the player sees the result behind the menu. The menu shows the frame rate and the image size.
+
+| Setting | Values | How |
+| --- | --- | --- |
+| Display resolution | 1280 x 720, 1600 x 900, 1920 x 1080, full screen | The size and the mode of the `Window`. Off in a web build (the browser owns the window). |
+| Render resolution | Same as display, 1080p, 900p, 720p | "Same as display" is the project stretch mode (`canvas_items`). A fixed height changes the stretch mode to `viewport`: the game draws a smaller image and the window stretches it. |
+| Paint bake | on / off | `enabled` of the node in the group `paint_bake`. One switch for all moods. Bright and storm are never baked (D51). |
+| Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
+
+- Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`).
+- `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
+- The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
+- The settings are not saved (D25).
+- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause.
+- Test (pub, mood clear, 1080p window, GTX 1070 Ti, whole frame, ms):
+
+| Setting | Time |
+| --- | --- |
+| Bake on, low, same as display | 3.5 |
+| Bake off, low / medium / high | 6.2 / 8.6 / 10.2 |
+| Bake on, low, render 900p | 2.7 |
+| Bake on, low, render 720p | 2.0 |
