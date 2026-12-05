@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://bwp1xltb7hpr3"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="PackedScene" path="res://scenes/components/music_zone/music_zone.tscn" id="music_zone"]
+[ext_resource type="AudioStream" path="res://audio/music/outside.ogg" id="music_outside"]
+[ext_resource type="AudioStream" path="res://audio/music/night.tres" id="music_night"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town.wav" id="amb_town"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_night.wav" id="amb_town_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/townhall_v4_ext_door.res" id="d_hall_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
@@ -21,6 +27,12 @@
 
 [sub_resource type="BoxShape3D" id="Box_hall_entrance"]
 size = Vector3(3, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_musiczone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="TownLevel" type="Node3D" unique_id=795425564]
 
@@ -414,3 +426,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.06, 1.2)
 [editable path="Doors/HallEntrance"]
 [editable path="Doors/HallEntrance/InteractionComponent"]
 [editable path="Doors/RogerDoor"]
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town")
+night_stream = ExtResource("amb_town_night")
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")
+
+[node name="MusicZone" parent="." instance=ExtResource("music_zone")]
+stream = ExtResource("music_outside")
+loop_from_seconds = 70.2439
+night_stream = ExtResource("music_night")
+mood_layers = Dictionary[String, int]({
+"bright": 1,
+"clear": 1,
+"fog": 0,
+"overcast": 0,
+"storm": 1
+})
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="MusicZone"]
+shape = SubResource("BoxShape3D_musiczone0")

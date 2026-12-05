@@ -665,3 +665,40 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
   - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
   - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
+
+### D54. Ambience: one `AmbienceZone` for each place
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. T13 (audio) has no owner yet: tell the owner.
+- `scenes/components/ambience_zone/` is an `Area3D`. While the player is in one of its shapes, it asks `AudioManager` to play a looped sound. It can have a second sound for the night (`night_stream`, default 19:00 to 06:00). It listens to `TimeManager.time_changed`, so the switch happens during a dialogue (D18).
+- `AudioManager` owns the ambience players (`play_place_sound`, `stop_place_sound`), not the zone. Reason: a zone dies with its level, so a door to another level cut its sound. Now the old place fades out slowly (`fade_out_seconds`, 6 s) while the new place fades in (`fade_in_seconds`, 4 s). The same happens between two zones in one level (the Town Hall floors and the archive). The fade changes the linear volume, not the dB value: a dB fade from -80 dB sounds short.
+- Reason: `LevelLoader` keeps one level in the tree (D42), so a sound in the level starts and stops with it. A zone is needed only because the Town Hall level holds the office floors and the archive. A 3D player with a distance limit was not used: the camera is up to about 50 m from the player, too near the 100 m between the floors.
+
+| Level | Zone | Sound | Night | Volume |
+| --- | --- | --- | --- | --- |
+| `town_exterior` | one large box | `amb_town` | `amb_town_night` | 0 dB |
+| `home_interior` | one large box | `amb_home` | - | -6 dB |
+| `pub_interior` | one large box | `amb_bar` | - | 0 dB |
+| `town_hall_interior` | `AmbienceOffice` (a box on each of the 3 floors), `AmbienceArchive` | `amb_town_hall`, `amb_archive` | - | -3 dB |
+| `roger_shelter_interior` | one large box | `amb_town` (the town through thin walls) | `amb_town_night` | -8 dB |
+
+- The files are in `audio/ambience/`. Each one is cut, levelled to a median of -30 dBFS and crossfaded at the loop point. It has a loop marker (`smpl` chunk), so Godot loops it with the default import setting. Sources: `audio/CREDITS.md` (all CC0).
+- The ambience plays on the new `Ambience` bus (`default_bus_layout.tres`: Master, Music, SFX, Ambience).
+- The volumes are first values. Tune them by ear in the Inspector of each zone.
+- Doors and footsteps (2026-12-05, later):
+  - Each door plays `door_open` when it moves the player, also the stairs (`door.gd`).
+  - The player plays `footstep` twice in each animation cycle: every 0.625 s when it walks (Man_Walk 1.25 s) and every 0.675 s when it jogs (Man_Jog 1.35 s). Below 0.3 m/s (against a wall) and outside `EXPLORATION` there is no step. If a timeline in `locomotion_mc.tres` changes, change `STEP_TIME_WALK` or `STEP_TIME_JOG` in `player.gd` too.
+  - `footstep` is one sound in an `AudioStreamRandomizer` (`audio/sfx/footstep.tres`): pitch up to 12% and volume up to 2 dB different on each step, so one file does not repeat exactly. The same sound on all floors for now.
+- Music of the town (2026-12-05, evening): `audio/music/outside.ogg` (Franco, FL Studio). 82 BPM, 36 bars, 105.366 s, in three parts of 12 bars (35.122 s): build-up, main part, loop. A `MusicZone` (`scenes/components/music_zone/`) in `town_exterior.tscn` plays it on the `Music` bus at -3 dB:
+  - It starts at 0 (the build-up) each time the player goes outside. Franco asked for this (2026-12-05): the drums must come in again after a while. `MusicZone` can still start a return later in the track (`return_from_seconds`, a static list remembers the tracks that played), but in the town the value is 0.
+  - The loop goes from 70.2439 s (bar 25, `loop_from_seconds`) to the end. The file has no reverb tail, so the end goes straight back to bar 25. The time is the exact bar line at 82 BPM: the 70.24 of the FL Studio display is 4 ms early, and the beat stumbles at each repeat.
+  - `MusicZone` sets `loop` and `loop_offset` of the OGG stream in `_ready()`, so the import settings of the file stay at their defaults.
+  - `AudioManager` plays it with the ambience functions, now named `play_place_sound()` and `stop_place_sound()` (with a bus and a start time). So the music fades out slowly through a door, like the ambience.
+  - It does not use the mood stems of `AudioManager` (`audio/music/stems/`, still empty). The mood does not change the town music yet.
+- Volume sliders: the pause menu (`graphics_settings.tscn`, D52) has a section "Audio" with four sliders: Master, Music, Ambience, Effects (SFX). Each one is `volume_slider.gd` on an `HSlider`, with the bus name as an export, so it can move to the settings screen of the UI task (`scenes/ui/sub_uis/settings.tscn`) when that screen is in the game. 0 mutes the bus. The values are not saved (D25).
+- Night music of the town (2026-12-05, evening). For now the archive track of Franco (FL Studio, 90 BPM, 64 bars, 170.667 s) is the night music. Later it goes to the archive.
+  - The track has an intro (0 to 42.667 s), a calm part without lead and drums (42.667 to 85.333 s), and a full part (128 to 170.667 s).
+  - Two WAV files, made from the track: `night_calm.wav` (intro + calm part) and `night_full.wav` (intro + full part). They are the same length. Each one has a loop marker from the end of the intro (42.667 s) to the end.
+  - `audio/music/night.tres` is an `AudioStreamSynchronized` with the two files. They play in exact sync. Only the volume of each layer changes.
+  - `MusicZone` has a new `night_stream` (19:00 to 06:00) and a list `mood_layers`: overcast and fog → layer 0 (calm), clear, bright and storm → layer 1 (full). A mood change crossfades the layers in 4 s (`layer_fade_seconds`), at the same position in the bar. Day and night crossfade like two places.
+  - The intro plays each time the player goes outside, like the day music (`night_return_from_seconds` is 0).
+  - Reason for two WAV files and not `AudioStreamInteractive`: its bar sync needs `bpm`, and a WAV stream has no `bpm`. The synchronized stream needs no sync at all.
+- Dialogue (2026-12-05, evening): during a dialogue the Music and Ambience buses are 6 dB quieter. `AudioManager` adds an `AudioEffectAmplify` to each bus in `_ready()` and tweens it on `state_changed` (down in 0.8 s, up in 1.5 s). The sliders change the bus volume, so they stay independent of this.

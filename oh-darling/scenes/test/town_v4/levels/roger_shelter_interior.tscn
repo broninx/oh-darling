@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town.wav" id="amb_town"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_night.wav" id="amb_town_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_t8fn0"]
 [ext_resource type="Script" path="res://scenes/components/interior_zone/interior_zone.gd" id="5_qs8d7"]
@@ -8,6 +11,9 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ncloi"]
 size = Vector3(5.2, 2.6, 4.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="RogerShelterLevel" type="Node3D" unique_id=1392201764]
 
@@ -68,3 +74,12 @@ exterior = NodePath("../RogerInterior/SM_Roger_Int_Exterior")
 shape = SubResource("BoxShape3D_ncloi")
 
 [editable path="Doors/RogerExit"]
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town")
+night_stream = ExtResource("amb_town_night")
+volume_db = -8.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")
