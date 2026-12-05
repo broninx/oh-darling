@@ -20,6 +20,12 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
 - Use a code block for each command and each path.
 - Use a table or a diagram when it makes the text easier to understand.
 
+## Time estimate
+
+- ALWAYS estimate how long a task takes.
+- If the estimate is more than 2 minutes, tell the user the estimated time FIRST, before you do anything else (before tool calls and before questions).
+- If the task has more than one step (for example a skill, or a plan with steps), give the total time for all the steps. You can also give the time for each step.
+
 ## Work rules
 
 1. **Ask before you change a shared file.** Shared files are `project.godot`, any autoload in `core/`, and any `.tscn` file in a folder that the user does not own. Only the lead changes autoloads, signals and `project.godot`.
@@ -34,6 +40,20 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
    - Keep node names stable.
 5. **Do not edit the same `.tscn` file as another person.** Ask the user if somebody else has the scene.
 6. **Do not guess the Godot API.** If you are not sure, say so. Godot 4.7 can differ from your memory.
+7. **Prefer Godot's built-in solutions.** Use the nodes, resources, import options, project settings and Input Map that Godot already has (for example `AnimationTree` and `BlendSpace1D` for animation blending, import settings for models). Write custom code or generate assets only when no built-in fits, and tell the user why.
+
+## 3D modeling with Blender
+
+ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
+
+### How to split a model into objects (all models, from 2026-12-04)
+
+- Walls, floors, floor tiles, rugs, roofs, windows and other structure: ONE editable mesh for each level (`SM_<building>_<level>_Shell`).
+- Separate objects only for props that need detail or can become interactive: chairs, tables, desks, cabinets, lamps, notes, story props. A prop that stands on a piece of furniture is a child of that furniture.
+- Repeated props that the player does not use (books on a shelf, hanging lamps, leaves): one object for each group (`SM_<group>_Decor` or `SM_<group>_Books`).
+- Clean topology: quads, closed boxes, no floating planes, no twisted quads, no T-junctions. Do not leave one-triangle slivers or single tiles as objects.
+- Origin at the bottom centre. Collision boxes are `<object>_COL-colonly` children of the furniture they cover.
+- Reference: the script `oh_darling_shell_merge.py` and the section "One structure mesh per level" in `oh_darling_town_v4_notes.md` (both outside the repository).
 
 ## Code rules (short version, see README section 3 and 7)
 

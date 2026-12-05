@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bnmseym55kcft"
+path.s3tc="res://.godot/imported/roger_T_Char_Roger_Cloth_Outfit_Normal.png-ae51da390ee42c1b4928cbe5905c587d.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "c91813a74882d2b69c4a76f1d66054a2"
+}
+
+[deps]
+
+source_file="res://art/models/characters/roger/roger_T_Char_Roger_Cloth_Outfit_Normal.png"
+dest_files=["res://.godot/imported/roger_T_Char_Roger_Cloth_Outfit_Normal.png-ae51da390ee42c1b4928cbe5905c587d.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=1
+roughness/src_normal="res://art/models/characters/roger/roger_T_Char_Roger_Cloth_Outfit_Normal.png"
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

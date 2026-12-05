@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://og3ik2obadm5"]
+
+[ext_resource type="Shader" uid="uid://dnyoexc03vvvc" path="res://art/shaders/test_shaders_bright.tres" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/Saturation = 1.15
+shader_parameter/Brightness = 1.06
+shader_parameter/highlight_tint = Color(1, 0.851, 0.627, 1)
+shader_parameter/glow_threshold = 0.5
+shader_parameter/glow_strength = 0.2
+shader_parameter/shadow_tint = Color(0.549, 0.502, 0.851, 1)
+shader_parameter/shadow_amount = 0.15

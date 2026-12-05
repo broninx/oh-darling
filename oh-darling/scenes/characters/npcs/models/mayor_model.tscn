@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/models/characters/mayor/mayor.glb" id="2_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_w2yf6"]
+[ext_resource type="Resource" path="res://dialogue/test_characters/test_characters/CM_convos.dialogue" id="5_tdg4c"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_762el"]
+radius = 0.35
+height = 1.7
+
+[node name="MayorModel" type="Node3D" unique_id=1638848757 groups=["npcs"]]
+
+[node name="Model" type="Node3D" parent="." unique_id=1568502158 node_paths=PackedStringArray("animation_tree")]
+script = ExtResource("1_model")
+animation_tree = NodePath("AnimationTree")
+
+[node name="Character" parent="Model" unique_id=1595075786 instance=ExtResource("2_character")]
+
+[node name="AnimationTree" type="AnimationTree" parent="Model" unique_id=1669284966]
+root_node = NodePath("../Character")
+tree_root = ExtResource("3_locomotion")
+anim_player = NodePath("../Character/AnimationPlayer")
+parameters/blend_position = 0.0
+
+[node name="NameLabel" type="Label3D" parent="." unique_id=589639072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "Mayor"
+font_size = 48
+
+[node name="InteractionComponent" parent="." unique_id=257515836 node_paths=PackedStringArray("target_mesh") instance=ExtResource("4_w2yf6")]
+target_mesh = NodePath("../Model/Character/Armature/Skeleton3D/SM_Char_Mayor_Cloth_Outfit")
+dialogue_resource = ExtResource("5_tdg4c")
+dialogue_title = "one"
+fit_collision_to_mesh = false
+
+[node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_762el")
+
+[editable path="InteractionComponent"]

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/models/characters/roger/roger.glb" id="2_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_upcoj"]
+[ext_resource type="Resource" path="res://dialogue/test_characters/test_characters/JR_convos.dialogue" id="5_yxctd"]
+[ext_resource type="Script" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_pjjrp"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gp4so"]
+radius = 0.35
+height = 1.7
+
+[node name="RogerModel" type="Node3D" unique_id=1151373682 groups=["npcs"]]
+
+[node name="Model" type="Node3D" parent="." unique_id=300104460 node_paths=PackedStringArray("animation_tree")]
+script = ExtResource("1_model")
+animation_tree = NodePath("AnimationTree")
+
+[node name="Character" parent="Model" unique_id=1439397430 instance=ExtResource("2_character")]
+
+[node name="AnimationTree" type="AnimationTree" parent="Model" unique_id=839383]
+root_node = NodePath("../Character")
+tree_root = ExtResource("3_locomotion")
+anim_player = NodePath("../Character/AnimationPlayer")
+parameters/blend_position = 0.0
+
+[node name="NameLabel" type="Label3D" parent="." unique_id=1431107157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "Roger"
+font_size = 48
+
+[node name="InteractionComponent" parent="." unique_id=257515836 node_paths=PackedStringArray("target_mesh") instance=ExtResource("4_upcoj")]
+target_mesh = NodePath("../Model/Character/Armature/Skeleton3D/SM_Char_Roger_Cloth_Outfit")
+dialogue_resource = ExtResource("5_yxctd")
+dialogue_title = "one"
+fit_collision_to_mesh = false
+
+[node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_gp4so")
+
+[node name="EmotionImpact" type="Node" parent="." unique_id=1602914160 node_paths=PackedStringArray("interaction")]
+script = ExtResource("6_pjjrp")
+interaction = NodePath("../InteractionComponent")
+amount = 0.8
+timing = 0
+steps = 3
+
+[editable path="InteractionComponent"]

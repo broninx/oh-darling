@@ -1,112 +1,18 @@
 [gd_scene format=3 uid="uid://c7oxem4w2prf"]
 
 [ext_resource type="Script" uid="uid://btbg4nvrg0h6j" path="res://art/shaders/mood_filter.gd" id="1_5w4m5"]
-[ext_resource type="Shader" uid="uid://c12wvuh5x4w2v" path="res://art/shaders/test_shaders_fog.gdshader" id="2_knxiq"]
-[ext_resource type="Shader" uid="uid://b7lyefgfqtk2" path="res://art/shaders/kuwahara_clear.gdshader" id="3_8wlhm"]
-[ext_resource type="Shader" uid="uid://bxthmjkncwl2q" path="res://art/shaders/test_shaders_Overcast.tres" id="4_0obqr"]
-[ext_resource type="Shader" uid="uid://dnyoexc03vvvc" path="res://art/shaders/test_shaders_bright.tres" id="5_6fgq6"]
-[ext_resource type="Shader" uid="uid://c56nchjeoddpt" path="res://art/shaders/test_shaders_storm.gdshader" id="6_4pfvy"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mqki2"]
-shader = ExtResource("2_knxiq")
-shader_parameter/intensity = 1.0
-shader_parameter/thin = 0.0
-shader_parameter/stretch = 0.0
-shader_parameter/saturation = 0.12
-shader_parameter/contrast = 0.7
-shader_parameter/brightness = 1.0
-shader_parameter/deep_blue = Color(0.05, 0.08, 0.16, 1)
-shader_parameter/grey_blue = Color(0.3, 0.38, 0.47, 1)
-shader_parameter/dull_green = Color(0.42, 0.47, 0.42, 1)
-shader_parameter/dirty_ochre = Color(0.66, 0.6, 0.45, 1)
-shader_parameter/palette_amount = 0.5
-shader_parameter/line_strength = 0.567
-shader_parameter/line_threshold = 0.5
-shader_parameter/line_gaps = 0.209
-shader_parameter/line_jitter = 0.473
-shader_parameter/jitter_fps = 4.44
-shader_parameter/line_color = Color(0.04, 0.05, 0.09, 1)
-shader_parameter/canvas_color = Color(0.78, 0.76, 0.7, 1)
-shader_parameter/canvas_amount = 0.162000007695
-shader_parameter/canvas_scale = 1.8050000619875
-shader_parameter/fade = 0.06
-shader_parameter/edge_canvas = 0.062
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rqjvi"]
-shader = ExtResource("3_8wlhm")
-shader_parameter/radius = 5
-shader_parameter/offset = Vector3(0, 0, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_423ci"]
-shader = ExtResource("4_0obqr")
-shader_parameter/Saturation = 0.9
-shader_parameter/Brightness = 0.8
-shader_parameter/highlight_tint = Color(0.839216, 0.901961, 0.992157, 1)
-shader_parameter/glow_threshold = 0.6
-shader_parameter/glow_strength = 0.2
-shader_parameter/shadow_tint = Color(0.478, 0.455, 0.424, 1)
-shader_parameter/shadow_amount = 0.1
-shader_parameter/flatten = 0.2
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xm1cc"]
-shader = ExtResource("3_8wlhm")
-shader_parameter/radius = 9
-shader_parameter/offset = Vector3(0, 0, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3skvw"]
-shader = ExtResource("3_8wlhm")
-shader_parameter/radius = 5
-shader_parameter/offset = Vector3(0, 0, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cagyc"]
-shader = ExtResource("5_6fgq6")
-shader_parameter/Saturation = 3.0
-shader_parameter/Brightness = 1.5
-shader_parameter/highlight_tint = Color(1, 0.851, 0.627, 1)
-shader_parameter/glow_threshold = 0.5
-shader_parameter/glow_strength = 0.7
-shader_parameter/shadow_tint = Color(0.549, 0.502, 0.851, 1)
-shader_parameter/shadow_amount = 0.2
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tm38c"]
-shader = ExtResource("6_4pfvy")
-shader_parameter/intensity = 1.0
-shader_parameter/wave_strength = 1.143
-shader_parameter/wave_size = 6.0
-shader_parameter/sway = 2.0
-shader_parameter/swirl_strength = 4.0
-shader_parameter/swirl_scale = 4.0
-shader_parameter/swirl_speed = 0.15
-shader_parameter/follow_forms = 0.6
-shader_parameter/stroke_length = 6.0
-shader_parameter/stroke_samples = 6
-shader_parameter/impasto = 0.45
-shader_parameter/stroke_width = 4.0
-shader_parameter/outline_strength = 0.58
-shader_parameter/outline_thickness = 2.212
-shader_parameter/outline_threshold = 0.15
-shader_parameter/outline_color = Color(0.04, 0.05, 0.12, 1)
-shader_parameter/halo_strength = 0.966
-shader_parameter/halo_threshold = 0.427
-shader_parameter/halo_radius = 60.0
-shader_parameter/lamp_brightness = 0.228
-shader_parameter/ring_count = 7.919
-shader_parameter/ring_speed = 2.566
-shader_parameter/halo_tint = Color(1, 0.69, 0, 1)
-shader_parameter/saturation = 3.0
-shader_parameter/contrast = 0.854
-shader_parameter/brightness = 1.275
-shader_parameter/gamma = 0.7
-shader_parameter/shadow_lift = 0.7
-shader_parameter/ultramarine = Color(0.18, 0.26, 0.72, 1)
-shader_parameter/deep_blue = Color(0.025, 0.025, 0.12, 1)
-shader_parameter/orange = Color(1, 0.49, 0.12, 1)
-shader_parameter/chrome_yellow = Color(1, 0.79, 0.11, 1)
-shader_parameter/tint_amount = 1.47
-shader_parameter/yellow_strength = 1.0
-shader_parameter/yellow_threshold = 0.708
-shader_parameter/pulse = 0.082
-shader_parameter/pulse_speed = 1.011
+[ext_resource type="Script" uid="uid://bd7n1jtjaxx2e" path="res://art/shaders/painterly_camera.gd" id="8_paintcam"]
+[ext_resource type="PackedScene" path="res://art/shaders/fxaa_filter.tscn" id="9_fxaa"]
+[ext_resource type="Script" path="res://art/shaders/paint_bake/paint_bake.gd" id="11_bake"]
+[ext_resource type="Script" uid="uid://kmju8vp8x7gj" path="res://art/shaders/painted_backdrop/painted_backdrop.gd" id="10_backdrop"]
+[ext_resource type="Material" uid="uid://dw333og010b3r" path="res://art/shaders/moods/bright_painterly.tres" id="m_bright_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/bright_tint.tres" id="m_bright_tint"]
+[ext_resource type="Material" uid="uid://p1sb0rdf1njw" path="res://art/shaders/moods/clear_painterly.tres" id="m_clear_painterly"]
+[ext_resource type="Material" uid="uid://blcbfuhghgqmw" path="res://art/shaders/moods/fog_painterly.tres" id="m_fog_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/fog_tint.tres" id="m_fog_tint"]
+[ext_resource type="Material" uid="uid://lb3j1ojqmvbo" path="res://art/shaders/moods/overcast_painterly.tres" id="m_overcast_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/overcast_tint.tres" id="m_overcast_tint"]
+[ext_resource type="Material" uid="uid://bkyejraww2wc0" path="res://art/shaders/moods/storm_painterly.tres" id="m_storm_painterly"]
 
 [node name="MoodFilter" type="CanvasLayer" unique_id=164119760]
 script = ExtResource("1_5w4m5")
@@ -120,8 +26,21 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Painterly" type="ColorRect" parent="fog" unique_id=603703804]
+material = ExtResource("m_fog_painterly")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="fog" unique_id=891331600]
+copy_mode = 2
+
 [node name="ColorRect" type="ColorRect" parent="fog" unique_id=839177762]
-material = SubResource("ShaderMaterial_mqki2")
+material = ExtResource("m_fog_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -140,15 +59,11 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="overcast" unique_id=1347152082]
-material = SubResource("ShaderMaterial_rqjvi")
+material = ExtResource("m_overcast_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -10.0
-offset_right = -10.0
-offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -157,7 +72,7 @@ mouse_filter = 2
 copy_mode = 2
 
 [node name="ColorRect2" type="ColorRect" parent="overcast" unique_id=1623846566]
-material = SubResource("ShaderMaterial_423ci")
+material = ExtResource("m_overcast_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -180,7 +95,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="clear" unique_id=308770667]
-material = SubResource("ShaderMaterial_xm1cc")
+material = ExtResource("m_clear_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -199,15 +114,11 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="bright" unique_id=947229119]
-material = SubResource("ShaderMaterial_3skvw")
+material = ExtResource("m_bright_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -10.0
-offset_right = -10.0
-offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -216,7 +127,7 @@ mouse_filter = 2
 copy_mode = 2
 
 [node name="ColorRect2" type="ColorRect" parent="bright" unique_id=902719875]
-material = SubResource("ShaderMaterial_cagyc")
+material = ExtResource("m_bright_tint")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -235,13 +146,28 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="ColorRect" type="ColorRect" parent="storm" unique_id=847534060]
-material = SubResource("ShaderMaterial_tm38c")
+material = ExtResource("m_storm_painterly")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 3.0
-offset_right = 3.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="PainterlyCamera" type="Node" parent="." unique_id=1784512903]
+script = ExtResource("8_paintcam")
+materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
+quality = 0
+auto_quality = false
+
+[node name="PaintBake" type="Node" parent="."]
+script = ExtResource("11_bake")
+materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
+mood_names = PackedStringArray("fog", "overcast", "clear", "bright", "storm")
+
+[node name="FxaaFilter" parent="." unique_id=1773559269 instance=ExtResource("9_fxaa")]
+
+[node name="PaintedBackdrop" type="Node" parent="." unique_id=1765279076]
+script = ExtResource("10_backdrop")
+mode = 1

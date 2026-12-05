@@ -14,7 +14,7 @@
 #      4. Rules: it works only in EXPLORATION, and only if nobody blocks it.
 #
 #  SETUP (once for the project)
-#    - Input Map: add the action "highlight_interactables" (for example Alt).
+#    - Input Map: add the action "highlight_interactables" (for example Ctrl).
 #    - The player scene must be in the group "player".
 #
 #  HOW TO USE IT
