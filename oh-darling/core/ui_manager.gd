@@ -65,8 +65,18 @@ func hide_screen(id: StringName) -> void:
 
 
 func is_screen_visible(id: StringName) -> bool:
-	var control: Control = _screens.get(id)
+	var control: Control = _get_screen(id)
 	return control != null and control.visible
+
+
+# A screen is freed when the main scene loads again (return to the main menu).
+# The new screen registers itself with the same id.
+func _get_screen(id: StringName) -> Control:
+	var entry: Variant = _screens.get(id)
+	if not is_instance_valid(entry):
+		_screens.erase(id)
+		return null
+	return entry as Control
 
 
 func _on_state_changed(new_state: int, _old_state: int) -> void:
@@ -83,7 +93,7 @@ func _apply_state(state: int) -> void:
 
 
 func _set_visible(id: StringName, value: bool) -> void:
-	var control: Control = _screens.get(id)
+	var control: Control = _get_screen(id)
 	if control == null or control.visible == value:
 		return
 	control.visible = value

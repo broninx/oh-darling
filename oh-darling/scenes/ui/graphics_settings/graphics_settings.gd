@@ -2,9 +2,12 @@
 #  GRAPHICS SETTINGS  (prototype)
 # ==============================================================================
 #  TASK
-#    A small menu that shows while the game is paused. The player changes the
-#    graphics settings, and the image behind the menu changes at once.
-#    It also chooses a graphics preset for the computer (auto preset).
+#    The graphics and audio panel of the Settings screen
+#    (scenes/ui/sub_uis/settings.tscn, the UI of T02). The player opens it from
+#    the main menu or the pause menu. A change applies at once, so in the pause
+#    the player sees the result behind the menu.
+#    It also chooses a graphics preset for the computer (auto preset). This
+#    runs all the time, also when the panel is not visible.
 #
 #  SETTINGS
 #    - Preset: Potato, Low, Medium, High, Maximum. A preset sets the render
@@ -55,8 +58,10 @@
 #      The start preset is web_start_preset.
 #
 #  HOW TO USE
-#    Add graphics_settings.tscn to the main scene. It needs no setup.
+#    It is in the Settings screen of ui.tscn. It needs no setup. The Settings
+#    screen shows and hides it, and has the Back button.
 #    "Simulate Web" gives the web rules on a desktop computer (for tests).
+#    Use only one instance in a scene: two would both run the auto preset.
 #
 #  RULES
 #    - It uses only built-in Window properties and the public properties of
@@ -65,8 +70,8 @@
 #      _process().
 #    - The settings are not saved (the prototype does not save, D25).
 # ==============================================================================
-extends CanvasLayer
-## A graphics menu for the pause state, with presets and an auto preset.
+extends Control
+## The graphics and audio panel of the Settings screen, with presets and an auto preset.
 
 enum Preset { POTATO, LOW, MEDIUM, HIGH, MAXIMUM }
 enum WindowMode { WINDOWED, MAXIMIZED, FULLSCREEN }
@@ -113,9 +118,15 @@ const MAX_FRAME_TIME: float = 0.25
 ## Use the rules of the web build on a desktop computer (for tests).
 @export var simulate_web: bool = false
 
+# Static: these stay when the main scene loads again (return to the main
+# menu, D58). The first panel reads the project size and mode of the window.
+# Later panels must not read them again: the render resolution changes them.
+static var _base_size: Vector2i = Vector2i.ZERO
+static var _base_mode: Window.ContentScaleMode
+# The values of the last panel (empty before the first one is freed).
+static var _kept: Dictionary = { }
+
 var _is_web: bool = false
-var _base_size: Vector2i
-var _base_mode: Window.ContentScaleMode
 # The values that the game uses now.
 var _preset: int = CUSTOM
 var _render_height: int = 0
@@ -139,15 +150,15 @@ var _fps_frames: int = 0
 @onready var _brush_option: OptionButton = %QualityOption
 @onready var _info_label: Label = %InfoLabel
 @onready var _reset_button: Button = %ResetButton
-@onready var _resume_button: Button = %ResumeButton
 
 
 func _ready() -> void:
-	visible = false
+	add_to_group(&"graphics_settings")
 	_is_web = simulate_web or OS.has_feature("web")
 	var window: Window = get_window()
-	_base_size = window.content_scale_size
-	_base_mode = window.content_scale_mode
+	if _base_size == Vector2i.ZERO:
+		_base_size = window.content_scale_size
+		_base_mode = window.content_scale_mode
 	_fill_options()
 	_preset_option.item_selected.connect(_on_preset_selected)
 	_mode_option.item_selected.connect(_on_mode_selected)
@@ -156,7 +167,7 @@ func _ready() -> void:
 	_bake_option.item_selected.connect(_on_bake_selected)
 	_brush_option.item_selected.connect(_on_brush_selected)
 	_reset_button.pressed.connect(_on_reset_pressed)
-	_resume_button.pressed.connect(_on_resume_pressed)
+	visibility_changed.connect(_on_visibility_changed)
 	GameManager.state_changed.connect(_on_state_changed)
 	_recommended = web_start_preset if _is_web else start_preset
 	# The filter nodes can be later in the tree, so wait for them.
@@ -167,14 +178,33 @@ func _start() -> void:
 	var camera: Node = get_tree().get_first_node_in_group(&"painterly_camera")
 	if camera != null:
 		camera.set(&"auto_quality", false)
-	_apply_preset(_recommended)
+	if _kept.is_empty():
+		_apply_preset(_recommended)
+	else:
+		# The main scene was loaded again: keep the choices of the player.
+		auto_preset = _kept["auto_preset"]
+		_recommended = _kept["recommended"]
+		_apply_render(_kept["render"])
+		_apply_bake(_kept["bake"])
+		_apply_brush(_kept["brush"])
+		_find_preset()
 	_on_state_changed(GameManager.state, GameManager.state)
+
+
+func _exit_tree() -> void:
+	_kept = {
+		"auto_preset": auto_preset,
+		"recommended": _recommended,
+		"render": _render_height,
+		"bake": _bake,
+		"brush": _brush,
+	}
 
 
 func _process(delta: float) -> void:
 	if auto_preset and _exploring:
 		_measure(delta)
-	if not visible:
+	if not is_visible_in_tree():
 		return
 	_fps_time += delta
 	_fps_frames += 1
@@ -224,12 +254,16 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 	_measure_time = 0.0
 	_measure_frames = 0
 	_settle = maxf(_settle, 1.0)
-	visible = new_state == GameManager.State.PAUSED
-	if visible:
-		_show_values()
-		_fps_time = 0.0
-		_fps_frames = 0
-		_resume_button.grab_focus()
+
+
+# The Settings screen opened (this signal also comes when a parent shows).
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		return
+	_show_values()
+	_fps_time = 0.0
+	_fps_frames = 0
+	_preset_option.grab_focus()
 
 
 # Puts the values that the game uses now in the controls.
@@ -317,10 +351,6 @@ func _on_reset_pressed() -> void:
 	_settle = SETTLE_TIME
 	_apply_preset(_recommended)
 	_show_values()
-
-
-func _on_resume_pressed() -> void:
-	GameManager.toggle_pause()
 
 
 # --- Apply -----------------------------------------------------------------------

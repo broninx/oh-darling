@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://art/shaders/environment_controller.tscn" id="5_env_controller"]
 [ext_resource type="Script" uid="uid://c08c6vcuch4ht" path="res://scenes/components/level_loader/level_loader.gd" id="6_level_loader"]
 [ext_resource type="PackedScene" path="res://scenes/components/level_transition/level_transition.tscn" id="7_level_transition"]
-[ext_resource type="PackedScene" path="res://scenes/ui/graphics_settings/graphics_settings.tscn" id="8_graphics_settings"]
+[ext_resource type="PackedScene" uid="uid://biooswm46juti" path="res://scenes/ui/ui.tscn" id="8_ui"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
@@ -31,7 +31,7 @@ adjustment_saturation = 0.7
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=58139797]
 transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
-light_energy = 0.75
+light_energy = 1.25
 shadow_enabled = true
 shadow_normal_bias = 1.0
 shadow_blur = 0.3
@@ -56,4 +56,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.41, 0.1, 3.17)
 [node name="EnvironmentController" parent="." unique_id=1963532697 instance=ExtResource("5_env_controller")]
 rain_bounds = AABB(-130, -20, -126, 265, 60, 246)
 
-[node name="GraphicsSettings" parent="." instance=ExtResource("8_graphics_settings")]
+[node name="UI" parent="." instance=ExtResource("8_ui")]
+layer = 60

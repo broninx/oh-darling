@@ -30,6 +30,11 @@
 #    - During a dialogue the Music and Ambience buses are DIALOGUE_DUCK_DB
 #      quieter (an AudioEffectAmplify that this script adds to each bus).
 #
+#  MAIN MENU
+#    - When the state becomes MAIN_MENU, all place sounds fade out in
+#      MENU_FADE_SECONDS. The main scene loads again, and its zones start
+#      their sounds again (D58).
+#
 #  SOUND EFFECTS
 #    - ui_click       the balloon plays it (a choice, CONTINUE)
 #    - dialogue_open  when the state goes from EXPLORATION to DIALOGUE
@@ -118,6 +123,8 @@ const DIALOGUE_DUCK_DB: float = -6.0
 const DUCK_DOWN_SECONDS: float = 0.8
 const DUCK_UP_SECONDS: float = 1.5
 const DUCKED_BUSES: Array[StringName] = [&"Music", &"Ambience"]
+## Back to the main menu: the fade out of all place sounds.
+const MENU_FADE_SECONDS: float = 0.5
 ## Silence at the start of some files, in seconds. play_sfx() skips it.
 ## Measured in Godot: a few ms before the sound becomes clearly audible.
 const SFX_START_SECONDS: Dictionary[StringName, float] = {
@@ -311,6 +318,11 @@ func _on_state_changed(new_state: int, old_state: int) -> void:
 		_duck(DIALOGUE_DUCK_DB, DUCK_DOWN_SECONDS)
 	elif old_state == GameManager.State.DIALOGUE:
 		_duck(0.0, DUCK_UP_SECONDS)
+	if new_state == GameManager.State.MAIN_MENU:
+		# Back to the main menu: the main scene loads again (D58), and its zones
+		# start their sounds again from the start. The old sounds stop quickly.
+		for source: Object in _place_players.keys():
+			stop_place_sound(source, MENU_FADE_SECONDS)
 
 
 # One AudioEffectAmplify at the end of each ducked bus. Added in code, so the
