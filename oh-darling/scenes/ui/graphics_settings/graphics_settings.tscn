@@ -48,6 +48,28 @@ theme_override_constants/h_separation = 28
 theme_override_constants/v_separation = 12
 columns = 2
 
+[node name="PresetLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Preset"
+
+[node name="PresetOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="ModeLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Window mode"
+
+[node name="ModeOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
 [node name="DisplayLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
@@ -75,10 +97,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Paint bake"
 
-[node name="BakeCheck" type="CheckButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="BakeOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 22
 
 [node name="QualityLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
 layout_mode = 2
@@ -97,6 +120,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "- FPS"
 horizontal_alignment = 1
+
+[node name="ResetButton" type="Button" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Reset to recommended"
 
 [node name="ResumeButton" type="Button" parent="Center/Panel/Margin/Rows"]
 unique_name_in_owner = true

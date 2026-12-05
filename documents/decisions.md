@@ -647,3 +647,21 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Bake off, low / medium / high | 6.2 / 8.6 / 10.2 |
 | Bake on, low, render 900p | 2.7 |
 | Bake on, low, render 720p | 2.0 |
+
+- **Presets, window mode and auto preset (2026-12-05, later).** Franco asked for them.
+  - Presets (the constant `PRESETS` in `graphics_settings.gd`). "Custom" shows when the values are not those of a preset.
+
+| Preset | Render resolution | Paint bake | Brush quality |
+| --- | --- | --- | --- |
+| Potato | 720p | Yes | Medium |
+| Low | 900p | Yes | Medium |
+| Medium | Same as display | Yes | Medium |
+| High | Same as display | Yes | High |
+| Maximum | Same as display | No | High |
+
+  - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
+  - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 45 FPS (`min_fps`) it goes down one preset, then waits 3 seconds. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again.
+  - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
+  - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
+  - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
