@@ -105,7 +105,7 @@ const MAX_FRAME_TIME: float = 0.25
 ## Go down one preset when the game is slower than min_fps.
 @export var auto_preset: bool = true
 ## Below this frame rate, the auto preset goes down one step.
-@export_range(20, 144) var min_fps: int = 45
+@export_range(20, 144) var min_fps: int = 56
 ## Use the rules of the web build on a desktop computer (for tests).
 @export var simulate_web: bool = false
 
