@@ -665,3 +665,12 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
   - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
   - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
+
+### D53. Doors inside a level use the paint transition, and the bake runs under the paint
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`.
+- A door without `destination_scene` (stairs, a door to another floor) now calls `LevelLoader.move_player(spawn)`. The loader covers the screen with the `LevelTransition`, moves the player, and removes the paint. This is the same as a change of level. In a scene without a `LevelLoader`, the door moves the player at once, as before.
+- Under the paint, the loader calls `bake_screen()` of the paint bake (group `paint_bake`). The bake makes one tile in each frame, only for the tiles on the screen. The loader waits `max_bake_wait` seconds at most (0.8). Then the paint goes away. The tiles around the screen wait 0.6 s more, so their long frames are not in the animation.
+- Reason: after a door, the player saw the tiles come one by one for 1 to 2 seconds, and each bake frame is long (about 110 ms at 900p on a GTX 750 Ti).
+- A fault is fixed: a tile could have the upper walls and the roof of a room (the `Exterior` of an `InteriorZone`, D46). The zone hides them a few physics frames after the player arrives, and the bake was sometimes faster. Now the bake listens to `player_inside_changed` of each `InteriorZone` and empties the cache. A camera jump of more than 4 m in one frame also makes the bake wait 0.15 s.
+- Time of a door on the GTX 750 Ti (preset Low): the paint is on the screen for about 0.8 to 0.9 s before it goes away (0.35 s before). On a fast GPU the bake needs much less time.
+- The player can still walk while the paint covers the screen. The state does not change (D42).

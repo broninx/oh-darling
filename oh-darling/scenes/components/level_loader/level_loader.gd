@@ -12,7 +12,7 @@
 #    "Start Level". The player, the sun, the WorldEnvironment and the filters
 #    stay in the main scene. They are not part of a level.
 #    A door with "Destination Scene" calls change_level() through the group
-#    "level_loader". A door without it only moves the player.
+#    "level_loader". A door without it calls move_player().
 #
 #  SIGNALS
 #    level_changed(scene_path)   after the new level is in the tree.
@@ -20,7 +20,10 @@
 #  TRANSITION
 #    If the main scene has a LevelTransition node (group "level_transition"),
 #    a change to another level first waits for the paint to cover the screen.
+#    A door inside a level (move_player) does the same.
 #    Without that node, the change is instant.
+#    Under the paint, the loader asks the paint bake (group "paint_bake") to
+#    make the picture of the new place, for max_bake_wait seconds at most.
 #
 #  CLICK THROUGH
 #    Only the InteractionComponent areas take mouse clicks. Every other
@@ -40,6 +43,9 @@ signal level_changed(scene_path: String)
 
 ## The level that is loaded when the game starts.
 @export_file("*.tscn") var start_level: String = ""
+## The longest time that the paint of the transition stays on the screen
+## while the paint bake makes the picture of the new place. 0 = do not wait.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var max_bake_wait: float = 0.8
 
 var _current: Node = null
 var _current_path: String = ""
@@ -84,11 +90,41 @@ func change_level(scene_path: String, spawn: Vector3) -> void:
 	if transition == null or scene_path == _current_path:
 		_change.call_deferred(scene_path, spawn)
 		return
+	_change_under_paint(transition, scene_path, spawn)
+
+
+## Moves the player to spawn in the level that is loaded now (a door to
+## another floor, stairs). With a LevelTransition in the scene, the move waits
+## for the paint to cover the screen, like a change of level. A second call
+## during that time is ignored.
+func move_player(spawn: Vector3) -> void:
+	if _in_transition:
+		return
+	var transition := get_tree().get_first_node_in_group("level_transition") as LevelTransition
+	if transition == null:
+		_change.call_deferred(_current_path, spawn)
+		return
+	_change_under_paint(transition, _current_path, spawn)
+
+
+func _change_under_paint(transition: LevelTransition, scene_path: String, spawn: Vector3) -> void:
 	_in_transition = true
 	await transition.cover()
 	_change(scene_path, spawn)
+	if transition.enabled:
+		await _bake_new_view()
 	_in_transition = false
 	transition.reveal()
+
+
+# The paint bake makes the picture of the new place while the paint covers
+# the screen. So the player does not see the tiles come one by one.
+func _bake_new_view() -> void:
+	if max_bake_wait <= 0.0:
+		return
+	var bake := get_tree().get_first_node_in_group("paint_bake")
+	if bake != null and bake.has_method("bake_screen"):
+		await bake.call("bake_screen", max_bake_wait)
 
 
 func _change(scene_path: String, spawn: Vector3) -> void:

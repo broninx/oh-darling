@@ -37,6 +37,15 @@
 #    - The game window changes its height.
 #    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
+#    - An InteriorZone shows or hides the roof and the upper walls of a
+#      building (the player goes in or out).
+#
+#  DOORS
+#    After a door, the LevelLoader calls bake_screen() while the paint of the
+#    LevelTransition covers the screen. Then the tiles of the new place are
+#    ready when the paint goes away, and the long bake frames are not seen.
+#    Without that call, a camera cut makes the bake wait a moment (see
+#    _watch_cut).
 #
 #  WHICH MOODS ARE BAKED
 #    Only moods whose strokes do not move (boil_fps = 0 and swirl_speed = 0
@@ -86,6 +95,14 @@ const SHADOW_PARTS: int = 3
 # shader of the backdrop reads it (CAMERA_VISIBLE_LAYERS), so it knows that
 # the bake wants the full canvas.
 const BAKE_CAMERA_BIT: int = 1 << 20
+# The camera moved more than this on the view plane in one frame: a cut (a
+# door), not a pan. The bake then waits CUT_WAIT seconds.
+const CUT_DISTANCE: float = 4.0
+const CUT_WAIT: float = 0.15
+# The wait after bake_screen(), before the tiles around the screen.
+const AFTER_SCREEN_WAIT: float = 0.6
+# The most that one frame takes from a wait.
+const MAX_COOLDOWN_STEP: float = 0.05
 
 ## Bake on. Off = the live filter everywhere.
 @export var enabled: bool = true:
@@ -156,6 +173,10 @@ var _backdrop_mode: int = -1  # The mode of the painted backdrop. -1 = there is 
 var _void_painted: bool = false  # The backdrop draws its canvas in the void.
 var _canvas: ShaderMaterial  # The canvas material of the backdrop, if it draws the void.
 var _warned_rects: bool = false
+var _fast: bool = false  # bake_screen() runs: one tile in each frame.
+var _screen_done: bool = false  # The last search found no tile to bake.
+var _last_centre: Vector2 = Vector2.ZERO  # The camera on the view plane, last frame.
+var _has_centre: bool = false
 
 
 func _ready() -> void:
@@ -205,11 +226,14 @@ func _process(delta: float) -> void:
 		_finish_bake()
 	if not enabled:
 		return
-	if _cooldown > 0.0:
-		_cooldown -= delta
-		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null or camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
+	var usable_camera: bool = camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+	_watch_cut(camera if usable_camera else null)
+	if _cooldown > 0.0:
+		# A long frame (a level that loads) does not end the wait at once.
+		_cooldown -= minf(delta, MAX_COOLDOWN_STEP)
+		return
+	if not usable_camera:
 		_deactivate()
 		return
 	if _backdrop_changed():
@@ -237,8 +261,52 @@ func _process(delta: float) -> void:
 	if _usable_age > 5.0:
 		_find_usable()
 	_wait -= 1
+	if _fast:
+		_wait = 0
 	if _wait <= 0:
 		_start_bake(camera)
+
+
+## Bakes the tiles of the screen quickly: one tile in each frame, for
+## max_time seconds at most. Use it with await, while something covers the
+## screen (the LevelTransition after a door). It ends when the screen is
+## baked, or when the mood is not baked.
+func bake_screen(max_time: float = 0.6) -> void:
+	if not enabled:
+		return
+	# Some physics frames: the InteriorZone of the new place hides its roof
+	# and upper walls first. If it does it later, _on_interior_changed
+	# empties the cache and the bake starts again.
+	for i: int in 3:
+		await get_tree().physics_frame
+	_cooldown = 0.0
+	_screen_done = false
+	_fast = true
+	var end: int = Time.get_ticks_msec() + int(max_time * 1000.0)
+	await get_tree().process_frame
+	while enabled and is_inside_tree() and Time.get_ticks_msec() < end:
+		if _active == null or (_screen_done and _pending.is_empty()):
+			break
+		await get_tree().process_frame
+	_fast = false
+	# The tiles around the screen wait until the cover has gone away, so
+	# their long bake frames do not show in its animation.
+	_cooldown = maxf(_cooldown, AFTER_SCREEN_WAIT)
+
+
+# A camera cut (a door moves the player): the world at the new place can
+# change in the next physics frames (an InteriorZone hides a roof). So the
+# bake waits a moment. bake_screen() does its own wait.
+func _watch_cut(camera: Camera3D) -> void:
+	if camera == null:
+		_has_centre = false
+		return
+	var xform: Transform3D = camera.global_transform
+	var centre: Vector2 = _anchor(xform.basis.orthonormalized(), xform.origin)
+	if _has_centre and not _fast and centre.distance_to(_last_centre) > CUT_DISTANCE:
+		_cooldown = maxf(_cooldown, CUT_WAIT)
+	_last_centre = centre
+	_has_centre = true
 
 
 func _on_mood_changed(_new_mood: String, _old_mood: String) -> void:
@@ -266,6 +334,14 @@ func _on_level_changed(_scene_path: String) -> void:
 	_clear_cache()
 	_find_usable()
 	_cooldown = maxf(_cooldown, 0.3)
+
+
+# An InteriorZone showed or hid the roof and the upper walls of a building.
+# The tiles have the old picture (a wall in front of the room).
+func _on_interior_changed(_inside: bool) -> void:
+	_clear_cache()
+	if not _fast:
+		_cooldown = maxf(_cooldown, CUT_WAIT)
 
 
 # Reads the mode of the painted backdrop. True = it is not the same as in the
@@ -333,6 +409,7 @@ func _clear_cache() -> void:
 	_empty.clear()
 	_dirty.clear()
 	_pending = { }
+	_screen_done = false
 	_layer_used.fill(false)
 	_last_seen.fill(0)
 
@@ -439,6 +516,10 @@ func _collect_usable(node: Node) -> void:
 		return
 	if node is InteractionComponent:
 		_usable.append(node as InteractionComponent)
+	elif node is InteriorZone:
+		var zone := node as InteriorZone
+		if not zone.player_inside_changed.is_connected(_on_interior_changed):
+			zone.player_inside_changed.connect(_on_interior_changed)
 	for child: Node in node.get_children():
 		_collect_usable(child)
 
@@ -557,7 +638,8 @@ func _send() -> void:
 func _start_bake(camera: Camera3D) -> void:
 	var xform: Transform3D = camera.global_transform
 	var basis: Basis = xform.basis.orthonormalized()
-	var view: Rect2 = _view_rect(camera, xform).grow(ahead * _tile_size)
+	# bake_screen(): only the tiles on the screen. The tiles around it come later.
+	var view: Rect2 = _view_rect(camera, xform).grow(0.0 if _fast else ahead * _tile_size)
 	var first := Vector2i((view.position / _tile_size).floor())
 	var last := Vector2i((view.end / _tile_size).floor())
 	var movers: Array[Rect2] = []
@@ -582,6 +664,7 @@ func _start_bake(camera: Camera3D) -> void:
 			if distance < best_distance:
 				best_distance = distance
 				best = tile
+	_screen_done = true
 	if best_distance == INF:
 		return
 	var layer: int = _layer_of.get(best, -1)
@@ -589,6 +672,7 @@ func _start_bake(camera: Camera3D) -> void:
 		layer = _free_layer()
 		if layer < 0:
 			return  # The cache is too small for the screen. Keep what it has.
+	_screen_done = false
 	_layer_used[layer] = true
 	_tile_of_layer[layer] = best
 	_last_seen[layer] = _frame
