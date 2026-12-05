@@ -19,6 +19,10 @@
 #    - mood_down      the mood moves toward overcast / fog
 #    - clock_tick     the clock passes a full or half hour (game time)
 #                     during a dialogue. One tick, also for a long jump.
+#    - alarm_clock1..4, tape_click1..3, tape_hiss1..3, tape_rewind1..4,
+#      answering_beep1..3, phone_ring1..4, spray_can1..4, metal_scrape1..4,
+#      laugh_loud1..4, laugh_distant1..4, tower_clock1..4, shop_bell1..4
+#                     options for the day-1 dialogues. Not chosen yet.
 #    Mood and clock sounds play only in EXPLORATION or DIALOGUE, so a new
 #    game or a load does not play them.
 #
@@ -61,6 +65,53 @@ const SFX_PATHS: Dictionary[StringName, String] = {
 	&"mood_up": "res://audio/sfx/mood_up.ogg",
 	&"mood_down": "res://audio/sfx/mood_down.ogg",
 	&"clock_tick": "res://audio/sfx/clock_tick.ogg",
+	# Options for the day-1 sounds (Freesound, CC0). The team chooses one
+	# of each group. Then remove the others here and in audio/sfx/.
+	&"alarm_clock1": "res://audio/sfx/alarm_clock1.ogg",
+	&"alarm_clock2": "res://audio/sfx/alarm_clock2.ogg",
+	&"alarm_clock3": "res://audio/sfx/alarm_clock3.ogg",
+	&"alarm_clock4": "res://audio/sfx/alarm_clock4.ogg",
+	&"tape_click1": "res://audio/sfx/tape_click1.ogg",
+	&"tape_click2": "res://audio/sfx/tape_click2.ogg",
+	&"tape_click3": "res://audio/sfx/tape_click3.ogg",
+	&"tape_hiss1": "res://audio/sfx/tape_hiss1.ogg",
+	&"tape_hiss2": "res://audio/sfx/tape_hiss2.ogg",
+	&"tape_hiss3": "res://audio/sfx/tape_hiss3.ogg",
+	&"tape_rewind1": "res://audio/sfx/tape_rewind1.ogg",
+	&"tape_rewind2": "res://audio/sfx/tape_rewind2.ogg",
+	&"tape_rewind3": "res://audio/sfx/tape_rewind3.ogg",
+	&"tape_rewind4": "res://audio/sfx/tape_rewind4.ogg",
+	&"answering_beep1": "res://audio/sfx/answering_beep1.ogg",
+	&"answering_beep2": "res://audio/sfx/answering_beep2.ogg",
+	&"answering_beep3": "res://audio/sfx/answering_beep3.ogg",
+	&"phone_ring1": "res://audio/sfx/phone_ring1.ogg",
+	&"phone_ring2": "res://audio/sfx/phone_ring2.ogg",
+	&"phone_ring3": "res://audio/sfx/phone_ring3.ogg",
+	&"phone_ring4": "res://audio/sfx/phone_ring4.ogg",
+	&"spray_can1": "res://audio/sfx/spray_can1.ogg",
+	&"spray_can2": "res://audio/sfx/spray_can2.ogg",
+	&"spray_can3": "res://audio/sfx/spray_can3.ogg",
+	&"spray_can4": "res://audio/sfx/spray_can4.ogg",
+	&"metal_scrape1": "res://audio/sfx/metal_scrape1.ogg",
+	&"metal_scrape2": "res://audio/sfx/metal_scrape2.ogg",
+	&"metal_scrape3": "res://audio/sfx/metal_scrape3.ogg",
+	&"metal_scrape4": "res://audio/sfx/metal_scrape4.ogg",
+	&"laugh_loud1": "res://audio/sfx/laugh_loud1.ogg",
+	&"laugh_loud2": "res://audio/sfx/laugh_loud2.ogg",
+	&"laugh_loud3": "res://audio/sfx/laugh_loud3.ogg",
+	&"laugh_loud4": "res://audio/sfx/laugh_loud4.ogg",
+	&"laugh_distant1": "res://audio/sfx/laugh_distant1.ogg",
+	&"laugh_distant2": "res://audio/sfx/laugh_distant2.ogg",
+	&"laugh_distant3": "res://audio/sfx/laugh_distant3.ogg",
+	&"laugh_distant4": "res://audio/sfx/laugh_distant4.ogg",
+	&"tower_clock1": "res://audio/sfx/tower_clock1.ogg",
+	&"tower_clock2": "res://audio/sfx/tower_clock2.ogg",
+	&"tower_clock3": "res://audio/sfx/tower_clock3.ogg",
+	&"tower_clock4": "res://audio/sfx/tower_clock4.ogg",
+	&"shop_bell1": "res://audio/sfx/shop_bell1.ogg",
+	&"shop_bell2": "res://audio/sfx/shop_bell2.ogg",
+	&"shop_bell3": "res://audio/sfx/shop_bell3.ogg",
+	&"shop_bell4": "res://audio/sfx/shop_bell4.ogg",
 }
 ## Volume change in dB for some sound effects. The others play at 0 dB.
 const SFX_VOLUME_DB: Dictionary[StringName, float] = {
