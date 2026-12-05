@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://bypumrxaeccdx" path="res://scenes/characters/player/player.gd" id="1_7uws0"]
 [ext_resource type="Script" uid="uid://dh1m2q5v8jkrr" path="res://scenes/components/character_model/character_model.gd" id="2_model"]
 [ext_resource type="PackedScene" uid="uid://b7rnfg3m737x4" path="res://art/models/characters/mc/mc.glb" id="3_character"]
-[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="4_locomotion"]
+[ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="4_locomotion"]
 [ext_resource type="Script" uid="uid://b05bk6xc6pweb" path="res://scenes/camera/player_camera.gd" id="5_camera"]
+[ext_resource type="Script" uid="uid://dox0ef38xfi72" path="res://scenes/components/condition_gate/walk_fatigue/walk_fatigue.gd" id="6_6avc5"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rq2rp"]
 margin = 0.1
@@ -37,3 +38,8 @@ fov = 20.9
 size = 13.6
 near = 0.059
 script = ExtResource("5_camera")
+
+[node name="WalkFatigue" type="Node" parent="." unique_id=2097501771 node_paths=PackedStringArray("body")]
+script = ExtResource("6_6avc5")
+body = NodePath("..")
+metadata/_custom_type_script = "uid://dox0ef38xfi72"
