@@ -1,3 +1,4 @@
+# [#keep]: the option stays after the player chooses it (menu options).
 ~ one
 MC: My notes. The files, I left them right here! Someone came in. They know I'm onto them!
 Contractor: Shh, you're shaking. You didn't bring any files with you, remember?
@@ -10,6 +11,6 @@ MC: [[(select your answer...)]]
 	do EmotionManager.shift("self_perception", -0.3)
 	do EmotionManager.shift("energy", -0.2)
 	Contractor: It's just the stress. Let me take care of everything. You don't have to worry about work when I'm here.
-- Go back => one
-- End => END
+- Go back [#keep] => one
+- End [#keep] => END
 => END

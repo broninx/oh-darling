@@ -10,6 +10,7 @@
 #      - Numbered choices. Keys 1 to 9 choose too. A locked choice (its
 #        [if ... /] is false) is shown grey and cannot be chosen.
 #      - The chosen line goes into the log.
+#      - An option that the player chose does not show again (see below).
 #      - A line with no choices waits for CONTINUE (click, Space or Enter).
 #
 #  HOW IT OPENS
@@ -38,6 +39,18 @@
 #      own SubViewport (PortraitViewport) with its own MoodFilter. That
 #      viewport has its own World3D, so the 3D parts of that MoodFilter (the
 #      backdrop quad) do not go into the game world.
+#
+#  CHOSEN OPTIONS
+#    When the player chooses an option, the balloon remembers it
+#    (_chosen_options). After that, an option with the same text in the same
+#    file does not show. This is true in the same dialogue and in a later one.
+#    - An option with the tag [#keep] always shows. Use it for menu options
+#      ("Back", "Leave"):   - Back. [#keep]
+#    - If no option that the player can choose is left (none, or only locked
+#      ones), the balloon shows all of them, so a dialogue cannot stop with
+#      no way out.
+#    - The memory is for one run of the game. It is not in the save file.
+#      TODO (T15): move it to the story flags when the team has them.
 #
 #  TODO (later)
 #    - A theme that follows the mood.
@@ -90,6 +103,10 @@ var _line: DialogueLine
 var _typing_label: DialogueLabel
 var _waiting_for_continue: bool = false
 var _title_line_ids: Dictionary = {}  # line id -> true
+
+# Options the player chose in this run of the game ("<file>|<text>" -> true).
+# Static: each dialogue makes a new balloon, and the memory must stay.
+static var _chosen_options: Dictionary = {}
 
 @onready var _panel: Control = %Panel
 @onready var _scroll: ScrollContainer = %Scroll
@@ -212,7 +229,11 @@ func _calm(label: RichTextLabel) -> void:
 	label.visible_characters = -1
 
 
-func _show_responses(responses: Array) -> void:
+func _show_responses(all_responses: Array) -> void:
+	var responses: Array = all_responses.filter(_is_option_visible)
+	# Never leave the player with no option to choose (none, or only locked).
+	if not responses.any(func(r: DialogueResponse) -> bool: return r.is_allowed):
+		responses = all_responses
 	for i: int in responses.size():
 		var response: DialogueResponse = responses[i]
 		# A RichTextLabel, not a Button, so the option text can use BBCode
@@ -236,6 +257,20 @@ func _show_responses(responses: Array) -> void:
 		_responses.add_child(item)
 
 
+# The key of an option in _chosen_options: its file and its text. Two options
+# with the same text in the same file are the same option (a file can repeat
+# a menu in more than one title).
+# The plugin id of an option from an imported file is "<file uid>@<line>".
+func _option_key(response: DialogueResponse) -> String:
+	var id: String = response.id.get_slice("|", 0)
+	var file: String = id.get_slice("@", 0) if id.contains("@") else _resource.resource_path
+	return "%s|%s" % [file, _strip_bbcode(response.text)]
+
+
+func _is_option_visible(response: DialogueResponse) -> bool:
+	return response.has_tag("keep") or not _chosen_options.has(_option_key(response))
+
+
 func _on_response_gui_input(event: InputEvent, response: DialogueResponse) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -251,6 +286,7 @@ func _choose(response: DialogueResponse) -> void:
 	if not response.is_allowed:
 		return
 	AudioManager.play_sfx(&"ui_click")
+	_chosen_options[_option_key(response)] = true
 	_clear_responses()
 	_dim_old_lines()
 	var chosen := RichTextLabel.new()

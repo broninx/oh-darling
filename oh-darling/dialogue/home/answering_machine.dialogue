@@ -5,11 +5,13 @@
 # Text effects: Mum's recorded voice has a warm colour and a small tape
 # wobble ([wave] with a high frequency). On the phone she has no wobble.
 
+# [#keep]: the option stays after the player chooses it (menu options).
 ~ start
 if TimeManager.is_between(17, 4)
 	=> evening
 An old answering machine with a real tape. A red light blinks. [pulse freq=1.2 color=#ff303080 ease=-2.0]One new message.[/pulse]
 - Play it.
+	do TimeManager.advance(5)
 	=> message
 - Look at the tape counter.
 	The tape is almost full. Most of it is one voice.
@@ -24,7 +26,7 @@ An old answering machine with a real tape. A red light blinks. [pulse freq=1.2 c
 	elif EmotionManager.get_mood() == "storm"
 		The Storm: A full tape. [glitch chance=0.25]Anyone could listen to it[/glitch] while you're at work.
 	=> start
-- Not now.
+- Not now. [#keep]
 	=> END
 
 ~ message
@@ -54,6 +56,7 @@ elif EmotionManager.get_mood() == "storm"
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Take the tape out and hide it.[/glitch]
 	Sock drawer, under the winter socks. Nobody looks there.
 	do EmotionManager.shift("paranoia", 0.05)
+	do TimeManager.advance(5)
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Nobody looks there.[wait=0.8] [glitch chance=0.5 level=6]Yet.[/glitch]
 	=> END
@@ -88,7 +91,6 @@ It rings once.[wait=0.6] Twice. [color=#e8c39a]"Baby! I knew it was you."[/color
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]"Has anyone called you? Asking about me?"[/glitch]
 	[color=#e8c39a]"No, baby. Why? You tell me [b]who[/b]."[/color] She sounds ready to get on a train.
 	do EmotionManager.shift("paranoia", 0.05)
-	do TimeManager.advance(5)
 	=> END
 
 ~ evening
@@ -124,7 +126,6 @@ It rings once. [color=#e8c39a]"Baby!"[/color]
 	[color=#e8c39a]"Good. Normal is good for you."[/color][wait=0.4] She sounds a little disappointed.
 	do EmotionManager.shift("self_perception", 0.02)
 	do EmotionManager.shift("paranoia", -0.03)
-	do TimeManager.advance(5)
 	=> END
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]"The Mayor talked about my last job. He called them."[/glitch]
 	[speed=0.5]A long pause.[/speed] [color=#e8c39a]"He called them? Baby, that's how it starts. You watch him. You watch all of them."[/color]

@@ -5,6 +5,8 @@
 # Text effects: the MC's notes use the handwriting font, the Town Hall letter
 # the typewriter font, the strange note the marker font.
 
+# [#keep]: the option stays after the player chooses it (menu options).
+
 ~ start
 The fridge door is a notice board. Each magnet in its own place, all the same distance apart. You measured it with a ruler.
 if EmotionManager.get_mood() == "fog"
@@ -23,7 +25,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> letter
 - Look at the flyer.
 	=> flyer
-- Leave.
+- Leave. [#keep]
 	=> END
 
 ~ routine
@@ -51,7 +53,7 @@ elif EmotionManager.get_mood() == "storm"
 	do EmotionManager.shift("paranoia", 0.05)
 	do EmotionManager.shift("self_perception", 0.04)
 	=> start
-- Back.
+- Back. [#keep]
 	=> start
 
 ~ letter
@@ -74,7 +76,7 @@ elif EmotionManager.get_mood() == "storm"
 	if EmotionManager.get_mood() == "storm"
 		The Storm: A name everybody repeats and nobody explains. That is a [glitch chance=0.5 level=6]password.[/glitch]
 	=> letter
-- Back.
+- Back. [#keep]
 	=> start
 
 ~ flyer
@@ -102,5 +104,5 @@ elif EmotionManager.get_mood() == "storm"
 	do EmotionManager.shift("paranoia", -0.04)
 	do EmotionManager.shift("energy", -0.03)
 	=> END
-- Leave it where it is.
+- Leave it where it is. [#keep]
 	=> start

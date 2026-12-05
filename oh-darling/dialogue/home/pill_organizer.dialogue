@@ -6,6 +6,7 @@
 # motion. Lines here add BBCode ([wave], [shake], [glitch], [fade], [speed],
 # [wait]) only where the moment asks for it.
 
+# [#keep]: the option stays after the player chooses it (menu options).
 ~ start
 A pill organizer, seven little doors with the days of the week. Someone wrote the dose on the lid in marker.
 Not your hand.[wait=0.6] [font=res://art/fonts/clinical.tres]The doctor's.[/font]
@@ -30,7 +31,7 @@ elif EmotionManager.get_mood() == "storm"
 	elif EmotionManager.get_mood() == "clear"
 		You could look the number up. Later.
 	=> choice
-- Leave it.
+- Leave it. [#keep]
 	=> END
 
 ~ choice
