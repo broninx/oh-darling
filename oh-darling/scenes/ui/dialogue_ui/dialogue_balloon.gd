@@ -49,6 +49,8 @@
 #    - If no option that the player can choose is left (none, or only locked
 #      ones), the balloon shows all of them, so a dialogue cannot stop with
 #      no way out.
+#    - If ALL the options of a choice are locked, the balloon adds one more
+#      option (leave_text, "Leave."). It ends the dialogue.
 #    - The memory is for one run of the game. It is not in the save file.
 #      TODO (T15): move it to the story flags when the team has them.
 #
@@ -86,6 +88,8 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 ## Option colours. An option can set its own colour with BBCode.
 @export var response_color: Color = Color(0.88, 0.45, 0.25)
 @export var locked_color: Color = Color(0.38, 0.38, 0.38)
+## The option that the balloon adds when all the options of a choice are locked.
+@export var leave_text: String = "Leave."
 ## Colour multiplier while the mouse is over an option.
 @export var hover_tint: Color = Color(1.35, 1.3, 1.2)
 ## Colour of the line that the player chose, when it goes into the log.
@@ -255,6 +259,35 @@ func _show_responses(all_responses: Array) -> void:
 			item.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 			item.text = "%d. %s" % [i + 1, _strip_bbcode(response.text)]
 		_responses.add_child(item)
+	# All options are locked (their conditions are false): add a way out.
+	if not all_responses.any(func(r: DialogueResponse) -> bool: return r.is_allowed):
+		var leave := RichTextLabel.new()
+		_setup_rich_label(leave)
+		leave.mouse_filter = Control.MOUSE_FILTER_STOP
+		leave.add_theme_color_override(&"default_color", response_color)
+		leave.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		leave.text = "%d. %s" % [responses.size() + 1, leave_text]
+		leave.mouse_entered.connect(func() -> void: leave.modulate = hover_tint)
+		leave.mouse_exited.connect(func() -> void: leave.modulate = Color.WHITE)
+		leave.gui_input.connect(_on_leave_gui_input)
+		_responses.add_child(leave)
+	_refresh_layout()
+
+
+# A RichTextLabel with fit_content gets its height one frame late. With only
+# one option, the log did not grow for it, so the option was below the edge
+# of the panel and the player saw no option. Measure again for a few frames.
+func _refresh_layout() -> void:
+	for i: int in 3:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		for item: Node in _responses.get_children():
+			(item as Control).update_minimum_size()
+		_responses.update_minimum_size()
+		(_responses.get_parent() as Control).update_minimum_size()
+		_scroll.queue_sort()
+		_scroll_to_bottom()
 
 
 # The key of an option in _chosen_options: its file and its text. Two options
@@ -276,6 +309,13 @@ func _on_response_gui_input(event: InputEvent, response: DialogueResponse) -> vo
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		_choose(response)
+
+
+func _on_leave_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 static func _strip_bbcode(text: String) -> String:
@@ -367,7 +407,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key and key.pressed and not key.echo:
 		var index: int = key.physical_keycode - KEY_1
 		if index >= 0 and index < 9 and index < _responses.get_child_count():
-			var response: DialogueResponse = _responses.get_child(index).get_meta(&"response")
+			var item: Node = _responses.get_child(index)
+			if not item.has_meta(&"response"):
+				_close()  # The "Leave." option of _show_responses().
+				return
+			var response: DialogueResponse = item.get_meta(&"response")
 			if response.is_allowed:
 				_choose(response)
 
