@@ -777,3 +777,19 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - Speed in the menu with this look: 78 to 83 FPS (before: 66 to 73). The extra blur uses smaller mip levels, and there are fewer small strokes.
 - Limits:
   - A debug build still starts the game at once (D20). "Back to Menu" shows the main menu.
+
+### D59. Each mood filter has its own materials, and the dialogue portrait does not bake
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes Gaia's portrait setup (T05) and the shared autoload `GameManager`.
+- The dialogue balloon paints the portrait with its own instance of `mood_filter.tscn` in a `SubViewport` (`PortraitViewport`, with its own `World3D`). Three faults came from this, all measured in a test (town square, 1080p, GTX 1070 Ti):
+
+| Fault | Cause | Before | After |
+| --- | --- | --- | --- |
+| The portrait showed bake tiles of the town over the face. | Both mood filters used the same 5 `<mood>_painterly.tres`. The game bake set `bake_on`, the tile window and the view values on them. | 43 of 255 difference between bake on and off | 0 |
+| Each dialogue made a second tile cache and two bake viewports. | The portrait's `MoodFilter` has its own `PaintBake`. | +154 MB of video memory | +1 MB |
+| Each dialogue froze the game. | The plugin loaded the balloon scene again for each dialogue (4 portraits of 1536 x 2048 px, and a mood filter). | 155 to 198 ms | 4 to 7 ms |
+
+- Fixes:
+  - The 5 `<mood>_painterly.tres` have `resource_local_to_scene = true`. Each instance of `mood_filter.tscn` gets its own copies. Inside one instance the nodes still share one copy (the mood rectangles, `PainterlyCamera` and `PaintBake`), so the game bake works as before. Code must not `load()` these files to change the look: that gives the original, not the copies in use. Use the `materials` of `PainterlyCamera` or `PaintBake`.
+  - `PaintBake` turns itself off when its viewport does not show the game world (`find_world_3d()` is not the world of the root viewport). Then it makes no cache, no viewports and joins no group. A filter in a `SubViewport` that shares the game world still bakes.
+  - `GameManager` loads the balloon scene once, in the background (`ResourceLoader.load_threaded_request()` in `_ready()`), keeps it, and opens dialogues with `show_dialogue_balloon_scene()`.
+- **Check (Gaia):** the portrait pictures are imported at 1536 x 2048 px, lossless, without mipmaps, and shown at 210 x 280 px. They use about 50 MB of video memory, now kept all the time. In the Import dock, set `Process > Size Limit` to 512 (and turn on mipmaps) for the 4 files in `art/portraits/images/`, then Reimport.
