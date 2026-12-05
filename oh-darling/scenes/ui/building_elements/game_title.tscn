@@ -6,6 +6,16 @@
 [ext_resource type="Texture2D" uid="uid://bld176qoqe7g3" path="res://art/ui_components/title_overcast.png" id="3_jsc5c"]
 [ext_resource type="Texture2D" uid="uid://cjngpc4nfhqeg" path="res://art/ui_components/title_storm.png" id="4_jsc5c"]
 [ext_resource type="Texture2D" uid="uid://4cjsn0twgsvk" path="res://art/ui_components/title_bright.png" id="5_cu3qa"]
+[ext_resource type="Shader" uid="uid://c01cjcvbqg4an" path="res://art/shaders/title_transition.gdshader" id="7_jsc5c"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e0yyd"]
+shader = ExtResource("7_jsc5c")
+shader_parameter/progress = 0.0
+shader_parameter/warp_strength = 0.030000001425
+shader_parameter/blur_amount = 0.0
+shader_parameter/ink_melt = 0.150000007125
+shader_parameter/wave_spread = 0.50000002375
+shader_parameter/noise_scale = 5.5
 
 [node name="game_title" type="Control" unique_id=1717306585]
 layout_mode = 3
@@ -35,6 +45,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="current_texture" type="TextureRect" parent="." unique_id=418008209]
+material = SubResource("ShaderMaterial_e0yyd")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

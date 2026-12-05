@@ -93,11 +93,6 @@ func get_world_viewport() -> SubViewport:
 	return _viewport
 
 
-## The index of the height in "heights" (0 = the best).
-func get_level() -> int:
-	return _level
-
-
 ## The height of the world now, in pixels.
 func get_height() -> int:
 	return _viewport.size.y

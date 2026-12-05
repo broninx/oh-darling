@@ -18,6 +18,8 @@
 #    - It finds the player with the group "player".
 #    - It does not take mouse clicks (input_ray_pickable is off), so the
 #      objects inside the room stay clickable.
+#    - After each switch it calls invalidate() on the group "paint_bake", so
+#      the baked tiles do not keep the old walls (D51).
 #
 #  SIGNALS IT SENDS
 #    - player_inside_changed(inside) : when the player goes in or out.
@@ -75,6 +77,8 @@ func _set_inside(inside: bool) -> void:
 		return
 	is_inside = inside
 	_apply()
+	# The paint bake keeps a painted picture of the walls. It must paint again.
+	get_tree().call_group(&"paint_bake", &"invalidate")
 	player_inside_changed.emit(is_inside)
 
 

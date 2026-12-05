@@ -9,6 +9,15 @@ const SPEED = 1.35
 # Jog (Man_Jog, hold the "jog" action, Shift): one cycle in 1.35 s (the file
 # has 0.90 s). Man_Jog is the UAL Jog_Fwd, retargeted to the MC rig.
 const JOG_SPEED = 4.0
+# Footsteps: one sound for each foot, so two in each animation cycle.
+const STEP_TIME_WALK: float = 1.25 / 2.0
+const STEP_TIME_JOG: float = 1.35 / 2.0
+# Slower than this (m/s) is standing, for example against a wall.
+const STEP_MIN_SPEED: float = 0.3
+# The first step after a stop comes a little later than the start.
+const FIRST_STEP_DELAY: float = 0.15
+
+var _step_timer: float = FIRST_STEP_DELAY
 
 @onready var camera_3d: Camera3D = $Camera3D
 # The model slot. It turns the model and plays idle and walk. The body itself
@@ -51,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	if GameManager.state != GameManager.State.EXPLORATION:
 		_stop()
 		_model.play_idle()
+		_step_timer = FIRST_STEP_DELAY
 		return
 	# Get the input direction and handle the movement/deceleration.
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -69,3 +79,19 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	# The real velocity: against a wall the player stands, it does not walk in place.
 	_model.set_motion(get_real_velocity(), delta)
+	_update_footsteps(delta)
+
+
+# Plays a footstep at the step rate of the walk or jog animation.
+func _update_footsteps(delta: float) -> void:
+	var real := get_real_velocity()
+	var ground_speed: float = Vector2(real.x, real.z).length()
+	if not is_on_floor() or ground_speed < STEP_MIN_SPEED:
+		_step_timer = FIRST_STEP_DELAY
+		return
+	_step_timer -= delta
+	if _step_timer > 0.0:
+		return
+	AudioManager.play_sfx(&"footstep")
+	var jogging: bool = ground_speed > (SPEED + JOG_SPEED) * 0.5
+	_step_timer += STEP_TIME_JOG if jogging else STEP_TIME_WALK

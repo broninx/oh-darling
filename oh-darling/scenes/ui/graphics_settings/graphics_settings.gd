@@ -29,6 +29,10 @@
 #      "Medium" is quality LOW of the shader and "High" is quality HIGH. The
 #      menu does not use quality MEDIUM of the shader.
 #
+#  AUDIO
+#    The same panel has four volume sliders (Master, Music, Ambience, SFX).
+#    Each one is a volume_slider.gd and needs nothing from this script.
+#
 #  AUTO PRESET
 #    - The game starts with start_preset. While the player explores, the menu
 #      measures the frame rate. Below min_fps, it goes down one preset.
@@ -105,7 +109,7 @@ const MAX_FRAME_TIME: float = 0.25
 ## Go down one preset when the game is slower than min_fps.
 @export var auto_preset: bool = true
 ## Below this frame rate, the auto preset goes down one step.
-@export_range(20, 144) var min_fps: int = 45
+@export_range(20, 144) var min_fps: int = 56
 ## Use the rules of the web build on a desktop computer (for tests).
 @export var simulate_web: bool = false
 
