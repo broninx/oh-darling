@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://djsf1y8csg4j1"]
+
+[ext_resource type="Texture2D" uid="uid://c4v3w44lbkunk" path="res://art/portrait/portrait_major.jpg" id="1_tex"]
+[ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood"]
+
+[node name="TestPortrait" type="Control" unique_id=527595597]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ratio = 0.75
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="AspectRatioContainer"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="AspectRatioContainer/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(810, 1080)
+render_target_update_mode = 4
+
+[node name="TextureRect" type="TextureRect" parent="AspectRatioContainer/SubViewportContainer/SubViewport" unique_id=249791280]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_tex")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoodFilter" parent="AspectRatioContainer/SubViewportContainer/SubViewport" unique_id=164119760 instance=ExtResource("2_mood")]

@@ -26,9 +26,22 @@
 #    - It does NOT call GameManager.on_choice_made() (that saves, and the
 #      prototype does not save).
 #
+#  PORTRAITS
+#    - The portrait of the speaker is in a dark frame on the left of the
+#      panel, near the top, as in Disco Elysium (drawing style: Hades 2).
+#      "portraits" gives one picture for each speaker name, the
+#      same name as in the .dialogue files ("Roger", "Neha"...).
+#    - A line of a speaker with no portrait (MC, the narrator, an inner voice)
+#      does not change it, as in Disco Elysium. A dialogue with no portrait
+#      at all (an object) shows no portrait.
+#    - The picture is painted in the style of the current mood: it is in its
+#      own SubViewport (PortraitViewport) with its own MoodFilter. That
+#      viewport has its own World3D, so the 3D parts of that MoodFilter (the
+#      backdrop quad) do not go into the game world.
+#
 #  TODO (later)
 #    - A theme that follows the mood.
-#    - Portraits, a nicer font.
+#    - A nicer font.
 #
 #  SOUNDS
 #    - A choice and CONTINUE play AudioManager.play_sfx(&"ui_click").
@@ -38,6 +51,9 @@ extends CanvasLayer
 ## Disco Elysium style dialogue panel: a scrolling log with numbered choices.
 
 
+## Portrait for each speaker name (the name in the .dialogue files).
+## Speakers with no portrait do not change the one on screen.
+@export var portraits: Dictionary[String, Texture2D] = {}
 ## Colour of the name, for each speaker. Other speakers use default_speaker_color.
 @export var speaker_colors: Dictionary[String, Color] = {}
 @export var default_speaker_color: Color = Color(0.95, 0.8, 0.5)
@@ -80,6 +96,8 @@ var _title_line_ids: Dictionary = {}  # line id -> true
 @onready var _log: VBoxContainer = %Log
 @onready var _responses: VBoxContainer = %Responses
 @onready var _continue_button: Button = %ContinueButton
+@onready var _portrait_frame: Control = %PortraitFrame
+@onready var _portrait: TextureRect = %Portrait
 
 
 func _ready() -> void:
@@ -103,6 +121,7 @@ func _show_line(line: DialogueLine) -> void:
 		_close()
 		return
 	_line = line
+	_show_portrait(line.character)
 	_waiting_for_continue = false
 	_continue_button.hide()
 	_clear_responses()
@@ -248,6 +267,15 @@ func _continue() -> void:
 	AudioManager.play_sfx(&"ui_click")
 	_continue_button.hide()
 	_show_line(await _resource.get_next_dialogue_line(_line.next_id, _game_states))
+
+
+# Shows the portrait of this speaker. A speaker with no portrait changes nothing.
+func _show_portrait(character: String) -> void:
+	var texture: Texture2D = portraits.get(character)
+	if texture == null:
+		return
+	_portrait.texture = texture
+	_portrait_frame.show()
 
 
 func _close() -> void:
