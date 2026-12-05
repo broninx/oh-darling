@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://ccl1hr7e54a36" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
 [ext_resource type="PackedScene" path="res://art/models/town/day1_props_hall.glb" id="d1_day1_props_hall"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Resource" path="res://dialogue/town_hall/archive_room.dialogue" id="dlg_archive_room"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
 
@@ -399,12 +400,15 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 182.8, 0, 17.35)
 
 [node name="ArchiveBoxes" parent="Interactables" unique_id=1317405736 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor")
+dialogue_resource = ExtResource("dlg_archive_room")
 
 [node name="ArchiveBox17" parent="Interactables" unique_id=496033779 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor/SM_Hall_Arc_Box_17")
+dialogue_resource = ExtResource("dlg_archive_room")
 
 [node name="ArchiveStack" parent="Interactables" unique_id=327643668 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Stack")
+dialogue_resource = ExtResource("dlg_archive_room")
 
 [node name="NameList" parent="Interactables" unique_id=1225878966 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_NameList")

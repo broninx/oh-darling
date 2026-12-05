@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
 [ext_resource type="Resource" path="res://dialogue/home/answering_machine.dialogue" id="d1_answering_machine"]
 [ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d1_pill_organizer"]
+[ext_resource type="Resource" path="res://dialogue/home/calendar.dialogue" id="dlg_calendar"]
+[ext_resource type="Resource" path="res://dialogue/home/curtains.dialogue" id="dlg_curtains"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
@@ -160,9 +162,11 @@ dialogue_resource = ExtResource("d1_pill_organizer")
 
 [node name="Calendar" parent="Interactables" unique_id=1438395913 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Kitchen_Calendar")
+dialogue_resource = ExtResource("dlg_calendar")
 
 [node name="BedroomCurtains" parent="Interactables" unique_id=148743969 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
+dialogue_resource = ExtResource("dlg_curtains")
 
 [node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_home")
