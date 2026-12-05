@@ -793,3 +793,11 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - `PaintBake` turns itself off when its viewport does not show the game world (`find_world_3d()` is not the world of the root viewport). Then it makes no cache, no viewports and joins no group. A filter in a `SubViewport` that shares the game world still bakes.
   - `GameManager` loads the balloon scene once, in the background (`ResourceLoader.load_threaded_request()` in `_ready()`), keeps it, and opens dialogues with `show_dialogue_balloon_scene()`.
 - **Check (Gaia):** the portrait pictures are imported at 1536 x 2048 px, lossless, without mipmaps, and shown at 210 x 280 px. They use about 50 MB of video memory, now kept all the time. In the Import dock, set `Process > Size Limit` to 512 (and turn on mipmaps) for the 4 files in `art/portraits/images/`, then Reimport.
+
+### D60. The paint bake is off in all graphics presets, and it is "experimental"
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. This changes the presets of D52.
+- No preset turns the paint bake on (D51). The option stays in the graphics menu as "Paint bake (experimental)". A player who turns it on gets the preset "Custom".
+- Reason: for the prototype, a stable image is more important than the frame rate. The bake has known limits: a long frame for each new tile (about 10 ms on a GTX 1070 Ti, about 110 ms on a GTX 750 Ti), soft tiles when the camera zooms in, frozen tiles where something moves, and it is not tested in a browser. A fault in the dialogue portrait came from it on the same day (D59). Without the bake, the auto preset keeps the frame rate: it lowers the render resolution on a slow computer.
+- The preset "Maximum" (High without the bake) is removed, because it is now the same as "High". The presets are Potato (720p, medium brushes), Low (900p, medium), Medium (same as display, medium) and High (same as display, high).
+- Cost (whole frame, home start position, mood clear, 1080p, GTX 1070 Ti, from D52): High 5.2 ms with the bake, about 10.3 ms without it. The game starts on High and the auto preset goes down only below 56 FPS.
+- `paint_bake.gd` did not change. A scene without the graphics menu (the graphics demo, the benchmark) still bakes, because the node is on by default.

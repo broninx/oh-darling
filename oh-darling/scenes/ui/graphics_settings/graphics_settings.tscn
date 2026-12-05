@@ -81,7 +81,7 @@ theme_override_font_sizes/font_size = 22
 [node name="BakeLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Paint bake"
+text = "Paint bake (experimental)"
 
 [node name="BakeOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true

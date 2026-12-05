@@ -10,8 +10,11 @@
 #    runs all the time, also when the panel is not visible.
 #
 #  SETTINGS
-#    - Preset: Potato, Low, Medium, High, Maximum. A preset sets the render
+#    - Preset: Potato, Low, Medium, High. A preset sets the render
 #      resolution, the paint bake and the brush quality (see PRESETS).
+#      No preset turns the paint bake on: it is experimental (D60). The
+#      player can turn it on in the menu. "Maximum" (High without the bake)
+#      was removed, because it is now the same as High.
 #      "Custom" shows when the three values are not those of a preset.
 #    - Window mode: windowed, maximized, full screen.
 #    - Display resolution: the size of the window (windowed mode only).
@@ -26,8 +29,8 @@
 #                            (1.5x at 720p). A sharp UI needs the world in a
 #                            SubViewport (the WorldView test in
 #                            scenes/test/render_scale/).
-#    - Paint bake: yes / no, for all moods (the node in the group
-#      "paint_bake").
+#    - Paint bake (experimental): yes / no, for all moods (the node in the
+#      group "paint_bake"). Off in all presets.
 #    - Brush quality: Medium, High (the node in the group "painterly_camera").
 #      "Medium" is quality LOW of the shader and "High" is quality HIGH. The
 #      menu does not use quality MEDIUM of the shader.
@@ -54,8 +57,7 @@
 #      browser.
 #    - Paint bake: always "No". The bake reads images back from the GPU and
 #      uses a texture array. That is not tested in a browser (D51).
-#    - Presets: no "Maximum" (without the bake it is the same as "High").
-#      The start preset is web_start_preset.
+#    - The start preset is web_start_preset.
 #
 #  HOW TO USE
 #    It is in the Settings screen of ui.tscn. It needs no setup. The Settings
@@ -73,17 +75,16 @@
 extends Control
 ## The graphics and audio panel of the Settings screen, with presets and an auto preset.
 
-enum Preset { POTATO, LOW, MEDIUM, HIGH, MAXIMUM }
+enum Preset { POTATO, LOW, MEDIUM, HIGH }
 enum WindowMode { WINDOWED, MAXIMIZED, FULLSCREEN }
 
-const PRESET_NAMES: Array[String] = ["Potato", "Low", "Medium", "High", "Maximum"]
+const PRESET_NAMES: Array[String] = ["Potato", "Low", "Medium", "High"]
 # render: the image height (0 = the same as the display).
 # brush: an index of BRUSH_QUALITIES.
 const PRESETS: Array[Dictionary] = [
-	{ "render": 720, "bake": true, "brush": 0 },
-	{ "render": 900, "bake": true, "brush": 0 },
-	{ "render": 0, "bake": true, "brush": 0 },
-	{ "render": 0, "bake": true, "brush": 1 },
+	{ "render": 720, "bake": false, "brush": 0 },
+	{ "render": 900, "bake": false, "brush": 0 },
+	{ "render": 0, "bake": false, "brush": 0 },
 	{ "render": 0, "bake": false, "brush": 1 },
 ]
 const CUSTOM: int = -1
@@ -130,7 +131,7 @@ var _is_web: bool = false
 # The values that the game uses now.
 var _preset: int = CUSTOM
 var _render_height: int = 0
-var _bake: bool = true
+var _bake: bool = false
 var _brush: int = 0
 var _recommended: int = Preset.HIGH
 # Auto preset.
@@ -239,7 +240,6 @@ func _fill_options() -> void:
 	for brush_name: String in BRUSH_NAMES:
 		_brush_option.add_item(brush_name)
 	if _is_web:
-		_preset_option.set_item_disabled(Preset.MAXIMUM, true)
 		_mode_option.set_item_disabled(WindowMode.MAXIMIZED, true)
 		_display_option.disabled = true
 		_display_option.tooltip_text = "The browser sets the size of the game."
