@@ -21,9 +21,9 @@ There's a fat pink pig on the door, in a bow tie, inside a big red heart.
 MC: You and pigs, huh?
 Roger: Me? Nah, kid. Not my muse.[wait=0.4] [speed=0.5]His.[/speed] [#push]
 He pats the Mayor's car door, right on the pig's snout.
-Roger: Look at that smile. Loaded, that one. [wave amp=12 freq=5]Hehehe.[/wave]
+Roger: Look at that smile. Loaded, that one. [do AudioManager.play_sfx("laugh_loud")][wave amp=12 freq=5]Hehehe.[/wave]
 Roger: Right, eyelashes. Eyelashes are the tricky bit.
-He sprays on three long lashes, steps back and squints at it.
+He [do AudioManager.play_sfx("spray_can")]sprays on three long lashes, steps back and squints at it.
 Roger: [wave amp=10 freq=4]Perfect.[/wave] Ten out of ten. Town should give me a medal. [#push]
 MC: The town should give you a fine.
 Roger: [wave amp=12 freq=5]Ha![/wave] Nine years, kid.[wait=0.3] Not one fine. Funny guy, our Mayor.
