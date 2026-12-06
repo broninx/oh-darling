@@ -903,3 +903,30 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
 - `menu_to_game_high` is now 1.2 and `menu_to_game_medium` 1.16. Measure again when the look of the menu or the game changes a lot.
 - Tests (debug build in a window): the start is in the home on `PlayerSpawn`. "Back to Menu" loads the town, the player is on the square, and the camera size is 68 (far view). The calibration screen shows, and the calibration measures the town. Play loads the home, the player is on `PlayerSpawn`, and the camera size is 13.6 (normal view). No script errors.
+
+### D65. Day-1 thoughts start by themselves: `DialogueTrigger`
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel asked for it. It changes the shared files `door.gd`, `town_v4.tscn`, three levels and `data/events.json`.
+- Problem: 9 dialogue files of day 1 had no trigger. No scene started them. Each file says in its header when it must start.
+- `scenes/components/dialogue_trigger/` is a new component (`Node3D`). It opens its dialogue with `GameManager.start_dialogue()` when its conditions are true, only in `EXPLORATION`. Modes: `LEVEL_START`, `PLAYER_ENTERS` (a radius on the ground), `EXPLORATION` (after each dialogue and at each mood change), `IDLE`, `MANUAL`. Conditions: hours, moods, required events, blocked events, a "once" event, levels to skip.
+- Reason for a radius and not an `Area3D`: one component has all the modes, and most modes need no shape (an `Area3D` without a shape shows a warning).
+- A door with a `DialogueTrigger` child (`MANUAL`) opens that dialogue first, and moves the player when it ends. The thought does not block the door.
+
+| Dialogue | Node | When |
+| --- | --- | --- |
+| `home/wake_up` | `home_interior` `Triggers/WakeUp` | Level start, 04:00 to 09:00, once, 3 s delay. In a release build the home loads after Play (D64). |
+| `home/front_door` | `home_interior` `Doors/HomeExit/FrontDoorThought` | Click on the front door, 04:00 to 12:00, pill not taken, once. |
+| `home/fridge_door` | `home_interior` `Interactables/FridgeDoor` | Click on the papers of the fridge. |
+| `neon_padma/leaving_without_breakfast` | `pub_interior` `Doors/PubExit/LeaveHungryThought` | Click on the pub door, 07:00 to 10:00, no breakfast, once. |
+| `town_hall/outside_at_five` | `town_exterior` `Triggers/OutsideAtFive` | The player arrives through the Town Hall door, 17:00 to 04:00, once. |
+| `thoughts/first_visit` (fog, storm) | `town_v4` `StoryTriggers/FogFirstVisit`, `StormFirstVisit` | The mood becomes fog or storm, once each. |
+| `town_hall/late_for_work` | `town_v4` `StoryTriggers/LateForWork` | 09:00 to 12:00, outside the Town Hall level, before the Mayor's morning talk, once. |
+| `thoughts/nudge` | `town_v4` `StoryTriggers/Nudge` | 120 s of `EXPLORATION` with no dialogue. It can come again. |
+
+- The fridge click box covers only the three papers (routine, letter, flyer). The convex shape of the whole fridge covered the calendar, so the calendar took no click.
+- Overlays of the fridge papers: `InteractionComponent` has a new export, `extra_meshes` (empty by default). These meshes get the same overlays as the target mesh. `FridgeDoor` has the routine sheet as its target and the letter and the flyer as extra meshes. Other objects did not change.
+- The papers lie flat on the fridge door, so the door hides the outline hull (`outline.tres`). `FridgeDoor` uses `hover_tint.tres` instead: a yellow tint over the whole paper, like the hover of the front door and the flyer.
+- `FridgeFlyerSwitch` (`EventSwitch`) hides the flyer on the fridge when `HOME_D1_fridge_flyer_gone` is true.
+- New events in `data/events.json`: `HOME_D1_woke_up`, `HOME_D1_front_door_thought`, `NEON_D1_left_without_breakfast`, `TH_D1_late_for_work`, `TH_D1_outside_at_five`, `THOUGHT_fog_first_visit`, `THOUGHT_storm_first_visit`.
+- `mayor/mayor_day1_morning.dialogue` has no trigger on purpose. It is an old copy of `chris/chris_d1_morning1.dialogue`, which the Mayor already uses.
+- Tested (headless): each trigger opens its dialogue at the right moment, a "once" trigger does not come again, the doors move the player after the thought, and the calendar and the papers each take their own click.
+- `town_hall/roger_noise.dialogue` has no trigger (Daniel decided on 2026-12-06). It says that somebody damages the Mayor's car from 07:00 to 09:00, but Roger stands at his shelter in the park then (`RogerOutside`). The `PLAYER_ENTERS` mode stays in the component.
