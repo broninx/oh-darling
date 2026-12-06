@@ -1,5 +1,9 @@
 {
-  "pile_filed": false,
-  "id_event_1": false,
-  "id_event_2": false
+  "CML_D1_MORNING1": false,
+  "CML_D1_MORNING2_coverband": false,
+  "CML_D1_AFTERNOON1_before_filing": false,
+  "CML_D1_AFTERNOON2_after_filing": false,
+  "PR_D1_meeting": false,
+  "D1_filed_stack": false,
+  "D1_read_files": false
 }
