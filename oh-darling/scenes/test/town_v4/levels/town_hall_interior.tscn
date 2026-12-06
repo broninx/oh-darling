@@ -395,7 +395,7 @@ shape = SubResource("BoxShape3D_q7m1b")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.6, 0, -31)
 
 [node name="PrAgentModel" parent="Npcs" unique_id=766046142 instance=ExtResource("t_pr_agent")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 182.8, 0, 17.35)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 287.2, 0, -4.7)
 
 [node name="MayorArchive" type="Node3D" parent="Npcs"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 495.1, 0, 33.4)
@@ -410,7 +410,7 @@ cue_id = &"mayor_archive"
 
 [node name="ArchiveBoxes" parent="Interactables" unique_id=1317405736 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor")
-dialogue_resource = ExtResource("dlg_archive_files")
+dialogue_resource = ExtResource("dlg_archive_room")
 
 [node name="ArchiveBox17" parent="Interactables" unique_id=496033779 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor/SM_Hall_Arc_Box_17")
