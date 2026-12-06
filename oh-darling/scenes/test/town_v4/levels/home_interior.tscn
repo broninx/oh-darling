@@ -30,6 +30,9 @@ size = Vector3(2000, 400, 2000)
 [node name="HomeFirst" parent="." unique_id=771176705 instance=ExtResource("m_HomeFirst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
 
+[node name="SM_Home4_Bedroom_Curtains_Open" parent="HomeFirst" index="13" unique_id=1708909443]
+visible = false
+
 [node name="Lights" type="Node3D" parent="." unique_id=1812222905]
 
 [node name="HomeInterior" type="Node3D" parent="Lights" unique_id=1603303291]

@@ -426,6 +426,26 @@ A new game starts on day 1 at 07:00. `TimeManager.advance(minutes)` moves the cl
 **Status:** In code (rule)
 Do not call `create_tween()` before you know that you will add at least one tweener. An empty tween gives the error "started with no Tweeners". (The first case was in `AudioManager._apply_mood()`.)
 
+### D63. Day and night: the light follows the game clock
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. This is the "Time of day" axis of D12. It touches the area of T05: tell the owner.
+- `scenes/components/day_night/day_night_controller.tscn` is in `town_v4.tscn` (`WorldView/World`, D61), next to the `EnvironmentController`. It listens to `TimeManager.time_changed` and only reads the clock. The way the clock moves did not change (D18).
+- The values are in `data/time_of_day/day_night.tres` (`DayNightPreset`). Each curve has the hour (0 to 24) on the X axis. Each gradient goes from 00:00 to 24:00. A designer edits them in the Inspector.
+
+| Value | What it changes | Day (06:30 to 17:30) | Night (20:30 to 05:00) |
+| --- | --- | --- | --- |
+| `sun_energy`, `sun_color` | The `DirectionalLight3D` in the group `sun` | 0.75, white (the town_v4 look) | 0.15, blue (0.5, 0.62, 1.0) |
+| `ambient_energy`, `ambient_color` | The ambient light of the Environment | 2.5, (0.5, 0.55, 0.62) | 1.6, (0.22, 0.32, 0.62) |
+| `sky_energy` | `background_energy_multiplier` | 1.0 | 0.25 |
+| `night_lights` | The lamps | 0 (off) | 1 (on) |
+
+- Dusk is 17:30 to 20:30: a warm sun (orange at 18:30, violet at 19:30). Dawn is 05:00 to 06:30.
+- The lamps in the group `night_lights` come on from 18:30 to 19:15, and go off from 06:00 to 06:30. Each lamp keeps its energy from the scene, and the curve multiplies it. A lamp at 0 is hidden. Now the group has the 49 lamps of `town_exterior.tscn` (street, square, shops, pub, Town Hall, Roger's camp, road ends). A light in the group `day_lights` does the opposite: now only `Window` in `roger_shelter_interior.tscn` (cool light through the window). The lamps inside the rooms are always on.
+- When the clock moves, the light changes in 3 s (`transition_time`). The clock moves only in dialogues, so the change happens during a dialogue. After the change the controller empties the paint bake (`invalidate()`), because the tiles have the old light. The lamps of a level that a door loads get the light of the hour at once (`SceneTree.node_added`).
+- The ambient light is the same inside and outside, so the rooms are darker and bluer at night. The lamps of the rooms are not changed.
+- Test in a debug build: the debug panel (F1) has +10 min and +60 min.
+- Tested (headless, preset High): 07:00 and 12:00 have the same image as before. 18:00, 18:45, 19:30 and 22:00 change step by step. The lamps are off at 18:00, at 33% at 18:45 and full at 19:30. The night is dark blue. (A first test with the old auto preset of D52 went down to Potato, and the night looked grey. D62 replaced that auto preset.)
+- **Check:** the light pools of the street lamps are weak under the night ambient. Tune the lamp energy or the night curve by eye in the game.
+
 ---
 
 ## 6. Git and team
@@ -723,7 +743,9 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Calendar | Home, fridge door | Yes | None yet (`dialogue/home/calendar.dialogue` on `gameplay-changes`) |
 | Bedroom curtains (closed) | Home, first floor | Yes | None yet (`curtains.dialogue`) |
 | Harvest Day flyer | Next to the Mayor's car, and at Roger's shelter | Yes | None yet (`harvest_flyer.dialogue`) |
-| Archive boxes 14 to 22, box 17, the stack, the list of names | Town Hall archive, reading table | Yes | None yet (`archive_room.dialogue`) |
+| Archive boxes 14 to 22, box 17 | Town Hall archive, middle tall shelf row (`SM_Hall_Arc_Books_04`), south face, bottom level, second bay from the east end (since 2026-12-06, later; the 6 book blocks of that bay level were removed; the row of boxes is 0.88 m wide to fit the bay) | Yes | None yet (`archive_room.dialogue`) |
+| The stack of files | Town Hall archive, reading table | Yes | None yet (`d1_archive_files.dialogue`) |
+| The list of names | Town Hall first floor, office grid, the desk with the red chair (`SM_Hall_1st_OfficeGrid_Brass_05`), used as the PR agent's desk (since 2026-12-06) | Yes | None yet (`d1_owners_list.dialogue`) |
 | Alarm clock | Home, bedside table (north) | No | - |
 | Spray can and fresh paint | Next to the Mayor's car | No | - |
 | Harvest Day banner ("HARVEST DAY", "7-8 SEPTEMBER") | Over the Town Hall door | No | - |
@@ -734,9 +756,10 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Not changed: the clock of the Town Hall tower (it only exists), the mandalas in the pub (they already have emission 5.0), the fridge (only the calendar takes the click).
 - The curtains: `SM_Home4_Bedroom_Curtains_Closed` is in the game. `SM_Home4_Bedroom_Curtains_Open` is in the `.blend` with the eye off, so the export does not have it. No code changes closed to open. **Check:** somebody must write that change (a `ConditionGate` or a small component), then export the open model.
 - The bedroom changed: the bed is now at the west side with a bedside table on each side of the head, and the dresser is at the east wall. Reason: the alarm clock must be on a bedside table that the camera can see. The lights `BedsideNorth` and `BedsideSouth` moved with the tables.
+- The protected zone of the archive (the low shelf rows behind the grille, north-east corner) is open since 2026-12-06: the grille has a doorway of 1.2 m in its south face, between the first two posts (the top rail stays), and the collision box of that face starts at the second post. The lead asked for it. The 5 book blocks of `SM_Hall_Arc_Books_05` are back. **Check:** `archive_room.dialogue` calls this zone the protected archive. Tell the owner of the day-1 dialogues.
+- 2026-12-06, later: the boxes 14 to 22 are darker (vertex colours x 0.6 linear; `BOX_DARK` in the build script), because they stood out too much on the shelf. The three low shelf rows in the open zone have collision boxes (`SM_Hall_Arc_Books_05_COL-colonly`, `_06_`, `_07_`, 0 to 1.56 m high). The player walks only in the aisles at the west and the south of the rows.
 - Removed: the punch card (the lead chose the wall clock), and the two dark boxes `SM_Hall_Arc_Books_11` and `_12` on the reading table (the day-1 boxes are there now).
 - **Check:** `gameplay-changes` also changes `town_exterior.tscn` and `town_hall_interior.tscn`. A merge can give conflicts in these files.
-- **Check:** `archive_room.dialogue` says the boxes are on the bottom shelf. They are on the reading table.
 
 ### D56. Doors inside a level use the paint transition, and the bake runs under the paint
 **Status:** In code (2026-12-05), on the branch `ohdarling-experimental`.
@@ -746,6 +769,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - A fault is fixed: a tile could have the upper walls and the roof of a room (the `Exterior` of an `InteriorZone`, D46). The zone hides them a few physics frames after the player arrives, and the bake was sometimes faster. Now each `InteriorZone` calls `invalidate()` on the group `paint_bake` after a switch (Franco, the same day), and the bake empties the cache. The first version of this entry connected the bake to `player_inside_changed`. It did the same work, so the merge removed it.
 - Time of a door on the GTX 750 Ti (preset Low): the paint is on the screen for about 0.9 to 1.05 s before it goes away (0.35 s before). `invalidate()` waits 0.1 s before the next bake, so this is a little more than `BAKE_WAIT`. On a fast GPU the bake needs much less time.
 - The player can still walk while the paint covers the screen. The state does not change (D42).
+
 ### D57. The UI of T02 is in the main scene, with the graphics and audio panel in its Settings screen
 **Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. The UI is alba's task (T02): tell her.
 - `town_v4.tscn` has `scenes/ui/ui.tscn` (node `UI`, layer 60, above the paint filters and the door transition at layer 50). `UiManager` shows its screens by the game state: `MainMenu` in `MAIN_MENU`, `HUD` in `EXPLORATION` and `DIALOGUE`, `Pause` in `PAUSED`. `Settings` opens from the main menu and from the pause menu.
