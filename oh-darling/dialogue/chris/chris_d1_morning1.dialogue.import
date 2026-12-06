@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b8cn6ehvystfh"
+path="res://.godot/imported/chris_d1_morning1.dialogue-0923552fb74fbdc1b3c2832ad60e28fd.tres"
+
+[deps]
+
+source_file="res://dialogue/chris/chris_d1_morning1.dialogue"
+dest_files=["res://.godot/imported/chris_d1_morning1.dialogue-0923552fb74fbdc1b3c2832ad60e28fd.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,36 @@
+# Thought: a small nudge for a lost player. Day 1.
+# Trigger: about 2 real minutes in EXPLORATION with no new dialogue.
+# "start" chooses the line by the clock. A trigger that knows more (the
+# level, the flags) can open a title directly.
+# One or two lines only. It never moves the clock.
+
+~ start
+if TimeManager.is_between(4, 9)
+	=> morning
+elif TimeManager.is_between(9, 17)
+	=> work
+elif TimeManager.is_between(17, 22)
+	=> evening
+=> night
+
+~ morning
+Breakfast at the Neon Padma, the round sign. Then the Town Hall clock, before nine.
+if EmotionManager.get_mood() == "storm"
+	The Storm: Stop walking in circles. [shake rate=25 level=4]Move.[/shake]
+=> END
+
+~ work
+The archive is waiting. Boxes 14 to 22.
+if EmotionManager.get_mood() == "fog"
+	The Fog: They won't sort themselves. [fade start=0 length=14]Sadly.[/fade]
+=> END
+
+~ evening
+The Neon Padma is open. Something laughs in the park. Or home, and the curtains.
+=> END
+
+~ night
+It's late. Home. Bed.
+if EmotionManager.get_mood() == "storm"
+	The Storm: Sleep is for people with nothing to find.
+=> END

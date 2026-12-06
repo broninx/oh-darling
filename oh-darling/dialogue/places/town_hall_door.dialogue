@@ -1,0 +1,16 @@
+# The street door of the Town Hall, when the Town Hall is closed.
+# The door (door.gd) starts this file when the clock is outside its
+# "Open Hours". The hours are on the HallEntrance node in town_exterior.tscn.
+# The Town Hall is open 08:00-18:00. The clock reaches 08:40 after Neha's
+# breakfast and 08:41 after Roger, so one of the two talks opens the door.
+# Do not use a later hour than 08:40: only a dialogue moves the clock.
+# The MC works 09:00-12:00 and 14:00-17:00 (Figma, MC card).
+
+~ start
+The big door of the Town Hall is locked. A brass plate shines next to it.
+[i]Town Hall. Open to the public 08\:00 - 18\:00.[/i]
+if TimeManager.is_between(18, 24)
+	It is {{TimeManager.get_time_string()}}. The lights are off. Nobody works late in this town.
+else
+	It is {{TimeManager.get_time_string()}}. Too early. The door opens at 08\:00.
+=> END

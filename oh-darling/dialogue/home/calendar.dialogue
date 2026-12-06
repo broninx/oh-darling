@@ -1,0 +1,32 @@
+# Home observation: the calendar (kitchen). Day 1.
+# A free calendar from the Town Hall. Saturday 7 and Sunday 8 are printed in
+# gold (the Mayor: "I insisted on the gold lettering myself", Figma).
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+A free calendar from the Town Hall. September 2002, and a photo of the square with nobody in it.
+Every day since you arrived has a small, neat cross. Today has none yet.
+if EmotionManager.get_mood() == "fog"
+	The Fog: A month of crosses. [fade start=0 length=20]They all look the same.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	One month. It feels longer.
+elif EmotionManager.get_mood() == "clear"
+	One month here. One month of the routine. It works.
+elif EmotionManager.get_mood() == "bright"
+	A month already! [wave amp=8 freq=2]Look at all those days you got through.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: An empty square on the photo. [glitch chance=0.3]Where did all the people go?[/glitch]
+- Look at the weekend.
+	Saturday 7 and Sunday 8 are printed in gold\: [b]ANNUAL HARVEST DAY[/b]. Nothing else in the month is gold.
+	if EmotionManager.get_mood() == "bright"
+		A festival! [rainbow freq=0.4 sat=0.4 val=1.0]Five days to go.[/rainbow]
+	elif EmotionManager.get_mood() == "storm"
+		The Storm: Gold. Like a deadline. [shake rate=25 level=4]Five days.[/shake]
+	=> END
+- Cross off today. Now, before it starts.
+	A small cross. Neat.[wait=0.4] On paper, the day is already under control.
+	do EmotionManager.shift("dereism", -0.02)
+	do EmotionManager.shift("self_perception", 0.02)
+	=> END
+- Leave.
+	=> END

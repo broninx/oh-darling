@@ -1,0 +1,105 @@
+{
+  "harvest_flyer": {
+    "title": "Annual Harvest Day flyer",
+    "icon": "res://art/evidences/harvest_flyer.png",
+    "found_thoughts": {
+      "fog": "Annual Harvest Day, Sept 7–8. Expensive, shiny trash for a weekend I barely have the strength to get through—just another deadline I'm bound to mess up.",
+      "overcast": "Harvest Day market on Sept 7–8: local produce, selected shops. Looks neat and cheerful enough on paper, yet it feels strangely hollow—like a stage set missing half its props.",
+      "clear": "Annual Harvest Day (Sept 7–8). Heavy paper and real gold ink. Remarkable how a town that used to scrape the barrel for recognition can suddenly afford this level of extravagance.",
+      "bright": "Sept 7–8: Annual Harvest Day, printed in glowing gold lettering. A dead town doesn't burst into bloom overnight for nothing—there's a rhythm behind all this, and I'm on the right path.",
+      "storm": "Sept 7–8 isn't a market, it's a countdown. Everyone's moving too fast, chasing the gold straight into a wide-open mouth. Something is being reaped here—and I'm going to uncover everything. I did it once, I can do it twice."
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "Chris chose the gold lettering himself and handpicks every shop. Five years to turn the whole town around, and he expects everyone to keep up. Listening to him just makes me feel heavier.",
+        "overcast": "The Mayor takes personal credit for the gold branding and the town's five-year turnaround. Only handpicked shops get a spot—all smooth talk about excellence, with no sign of what happens to the rest.",
+        "clear": "Chris personally pushed the gold ink and frames the town's five-year revival as his own achievement. Entry to the festival is strictly handpicked—less a local market, more a filter for who fits his standards.",
+        "bright": "Chris insisted on the gold lettering himself and lit up talking about turning a dead town around in five years! Every shop is handpicked—he's orchestrating something huge, and I'm right in the middle of it.",
+        "storm": "He picked the gold ink, he handpicks the shops, he claims the whole five-year miracle—then checks his watch and shoves me back to the folders. It's not a celebration, it's a selection, and he's hiding what feeds it."
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+  },
+  
+  "owners_list": {
+    "title": "List of Town's Owners",
+    "icon": "res://art/evidences/owners_list.png",
+    "found_thoughts": {
+        "fog": "A file of local business owners on the PR desk, half crossed out in thick black ink. Neha's name is untouched, though staring at those lines just makes me feel like mine is next.",
+        "overcast": "A printed list of local shopkeepers with a note from Chris about sending 'detailed reminders' to the unchecked ones. Neha's bar is still untouched—a lot of names for a town that supposedly boomed from nothing, even if I don't have the energy to dig into why.",
+        "clear": "A roster of local business owners on the PR desk with Chris's urgent note to send 'detailed reminders' to the unchecked names. Nearly half are struck off, yet Neha's is intact—odd, considering she tries to stay clear of the Mayor.",
+        "bright": "Half the town's shopkeepers struck off in neat, deep-brown strokes...not even black ink. Neha's name is untouched, and Chris left a sketchy note about 'detailed reminders' for the unchecked ones. They weren't dropped—they were marked.",
+        "storm": "Half the town slashed off right before Harvest Day—ostracized, eliminated, maybe even KILLED—while Chris leaves notes about 'detailed reminders' for the rest. Is Neha next, or is she in on it? I'll find out soon. Nobody here is brighter than me."
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "Chris says the crossed-off owners just couldn't keep up with the pace and moved on—then he brought up my last job and warned me not to snoop. Maybe I really should just keep my head down.",
+        "overcast": "The Mayor brushed the crossed-off names aside as routine turnover, helping shops 'wrap up cleanly' before Harvest Day. Smooth answer, followed by a quiet warning about my old job. Something still feels off.",
+        "clear": "Chris claims the crossed-off shopkeepers left voluntarily for 'greener pastures' and that Town Hall just clears empty storefronts before Harvest Day. The moment I pressed him, he used my previous job to shut it down.",
+        "bright": "Chris smiled right through it—calling half a town's vanished shopkeepers 'routine turnover' to make room for newcomers before Saturday! Then he dropped a veiled warning about my last job. He knows I'm seeing the pattern.",
+        "storm": "'Helping them wrap things up cleanly'—that's what he calls erasing half the town before Harvest Day! The instant I asked, his smile turned cold and he threatened me with my old job. He's hiding something massive."
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+},
+  "gerda_files": {
+    "title": "G.E.R.D.A. Transfers Files",
+    "icon": "res://art/evidences/gerda_files.png",
+    "found_thoughts": {
+      "fog": "Too many pages and numbers swimming together while my brain feels full of water. I just need to shelve these before Chris comes back and not fail again.",
+      "overcast": "Transfers, buyouts, and account closures all routed to G.E.R.D.A. Probably just some multinational—my head is spinning, and it's not my job to care anyway.",
+      "clear": "Every crossed-out shopkeeper liquidated at the end of August, with every lease and transfer funneling straight into G.E.R.D.A. Someone is buying up the whole town from the shadows—and why is Chris letting it happen?",
+      "bright": "G.E.R.D.A.—drop the periods and it's 'Gerda', a woman's name. Why is an entire town emptying its pockets at her feet right before the harvest, and what is this town's deal with her?",
+      "storm": "G.E.R.D.A. Gerda. SHE'S THE MOUTH—a black hole swallowing every shop and buyout as an offering before the Harvest Gala! And Chris thinks he can bury a truth this loud in my dark little archive."
+    },
+    "npc_thoughts": {
+      "NEHA": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      },
+      "CHRIS": {
+        "fog": "Chris laughed it off as an agricultural holding keeping the town alive, then brought up my last job to warn me against reading the files. I shouldn't have asked.",
+        "overcast": "Chris calls G.E.R.D.A. an agricultural development holding handling buyouts and licensing. A tidy corporate answer, followed by an uncomfortable reminder about my old job. Easier not to dig further.",
+        "clear": "Chris describes G.E.R.D.A. as an agricultural development holding behind the town's buyouts, supply chains, and licensing—claiming the town would be dead without them. When I asked too much, he warned me using my last job.",
+        "bright": "Chris played it off as a boring 'agricultural holding' handling logistics and buyouts—yet the second I questioned him, he smiled and brought up my old job. Nobody gets that defensive over boring logistics. Who is Gerda?",
+        "storm": "He calls Gerda an 'agricultural holding'—the financial backbone of his miracle—then threatens me with my last job the second I pull the thread! Buyouts, licensing, supply chains: she owns the whole town, and Chris is her gatekeeper."
+      },
+      "ROGER": {
+        "fog": "",
+        "overcast": "",
+        "clear": "",
+        "bright": "",
+        "storm": ""
+      }
+    }
+  }
+}

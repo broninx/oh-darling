@@ -6,8 +6,17 @@
 # "Pumpernickel" is a placeholder for the pig's name (see fridge_door).
 # Flags are TODO comments until Q10 / T15 is decided.
 # Text effects use only built-in tags (wave, shake, fade, rainbow, speed, wait).
+# Time: the topics do not move the clock. When the breakfast ends (the title
+# "goodbye", or the work reminder), the clock goes to 08:40 (520 minutes), if
+# it is earlier. This is a first rule, until the team decides how time passes.
+# The MC starts work at 09:00 (Figma, MC card). Before each topic "work_check"
+# reads the clock. After 08:30 the MC remembers work and the dialogue ends,
+# so a second breakfast on the same morning is not possible.
 
 ~ start
+=>< work_check
+# The breakfast starts here. A work reminder later still counts as breakfast.
+do EventManager.set_event("NEHA_D1_breakfast")
 The door bell rings once. Warm wood, glass lamps, the smell of cardamom and burnt sugar. At this hour the mandalas on the walls are only paint.
 if EmotionManager.get_mood() == "fog"
 	The Fog: Everybody here slept last night. [fade start=0 length=20]You can see it on their faces.[/fade]
@@ -20,14 +29,13 @@ elif EmotionManager.get_mood() == "bright"
 elif EmotionManager.get_mood() == "storm"
 	The Storm: Count the petals on the mandalas. Eight, eight, eight...[wait=0.5] [shake rate=30 level=6]and one with nine.[/shake]
 Neha: Good morning, archivist! Third stool from the left, as always. You are a creature of habit, my friend. I like that.
-Neha: So. The usual?
+Neha: So.[wait=0.3] The usual?
 - "The usual. Pain au chocolat and a cold coffee. Bitter, please."
-	Neha: Bitter as a Monday. Coming right up.
+	Neha: [wave amp=6 freq=2]Bitter as a Monday.[/wave] Coming right up.
 	# TODO flag: had_breakfast_day1 = true
-	do TimeManager.advance(10)
 	=> notice
 - "Surprise me. Something new today." [if EmotionManager.get_mood() in ["bright", "storm"] /]
-	Neha: A surprise? From you?
+	Neha: A surprise?[wait=0.4] From you?
 	She puts down the cup she was holding.
 	Neha: Hm. Today is an interesting day, then.
 	She makes a cardamom bun and a coffee with honey. Not on the list. [wave amp=6 freq=2]It tastes like a holiday.[/wave]
@@ -36,21 +44,20 @@ Neha: So. The usual?
 	# TODO flag: had_breakfast_day1 = true
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Routines are for people who are afraid of the day. [shake rate=20 level=4]You are not afraid.[/shake]
-	do TimeManager.advance(10)
 	=> notice
-- "Only the coffee. I'm not hungry."
+- [color=#8a9fc4]"Only the coffee. I'm not hungry."[/color]
 	Neha: Not hungry.[wait=0.4] Mm.
 	She puts a pain au chocolat on a plate anyway and slides it next to your cup.
-	Neha: For later. I won't watch.
+	Neha: For later.[wait=0.3] I won't watch.
 	do EmotionManager.shift("self_perception", -0.03)
 	if EmotionManager.get_mood() == "fog"
 		The Fog: She is being kind. [fade start=0 length=20]That is somehow harder.[/fade]
 	elif EmotionManager.get_mood() == "clear"
 		The routine sheet says NOT optional. You underlined it yourself.
-	do TimeManager.advance(5)
 	=> notice
 
 ~ notice
+=>< work_check
 Neha leans on the bar with both elbows and looks at you. Not at your face. At your hands, your collar, your eyes.
 if EmotionManager.get_mood() == "fog"
 	Neha: You look like you slept in a waiting room, my friend.
@@ -59,7 +66,7 @@ elif EmotionManager.get_mood() == "overcast"
 elif EmotionManager.get_mood() == "clear"
 	Neha: You look rested. That is new. Keep it, hm?
 elif EmotionManager.get_mood() == "bright"
-	Neha: Look at you, glowing. Careful. Morning glow likes to burn out by noon.
+	Neha: Look at you, glowing. Careful. [speed=0.7]Morning glow likes to burn out by noon.[/speed]
 elif EmotionManager.get_mood() == "storm"
 	Neha: You are talking with your eyes at double speed, and you haven't had the coffee yet.
 She takes an old notebook from under the counter. The cover is soft from years of hands. Her Dadima's recipes.
@@ -73,10 +80,9 @@ else
 	It is hot and a little sweet. Your shoulders drop a centimetre. You did not know they were up.
 	do EmotionManager.shift("dereism", -0.05)
 	do EmotionManager.shift("paranoia", -0.03)
-	Neha: Dadima said a tea is a letter you write to your body. This one says, be kind to yourself today.
-	do TimeManager.advance(5)
+	Neha: Dadima said a tea is a letter you write to your body. This one says,[wait=0.3] [wave amp=4 freq=1]be kind to yourself today.[/wave]
 	=> archive
-- "What's in it, exactly?"
+- [color=#8a9fc4]"What's in it, exactly?"[/color]
 	Neha: Everything I said, and nothing I didn't. Here, look.
 	She turns the notebook around. Small round handwriting, a stain of turmeric, the quantities in pinches and handfuls.
 	if EmotionManager.get_mood() == "clear"
@@ -86,12 +92,11 @@ else
 	You drink it.
 	do EmotionManager.shift("paranoia", -0.02)
 	do EmotionManager.shift("dereism", -0.03)
-	do TimeManager.advance(5)
 	=> archive
 - "Did somebody ask you to give me this?" [if EmotionManager.get_mood() in ["fog", "storm"] /]
 	Neha laughs. Then she sees your face and stops.
-	Neha: Nobody tells me what to serve in my pub. Not even the Mayor, and believe me, he has tried.
-	Neha: It is tea, my friend. Only tea. You can watch me drink half of it first.
+	Neha: Nobody tells me what to serve in my pub. Not even the Mayor, and believe me,[wait=0.3] he has tried.
+	Neha: It is tea, my friend.[wait=0.3] Only tea. You can watch me drink half of it first.
 	She does. Then she pushes the cup back to you.
 	do EmotionManager.shift("paranoia", 0.05)
 	if EmotionManager.get_mood() == "storm"
@@ -99,7 +104,6 @@ else
 	elif EmotionManager.get_mood() == "fog"
 		The Fog: You asked a kind woman if she was poisoning you. [fade start=0 length=24]Before eight in the morning.[/fade]
 	# TODO flag: neha_heard_mayor_tried = true
-	do TimeManager.advance(5)
 	=> archive
 - "No, thank you."
 	Neha: The offer stays open. Like my door, until ten.
@@ -107,19 +111,19 @@ else
 	=> archive
 
 ~ archive
-Neha: So. First month in the basement of the Town Hall. Tell me everything. What do they keep down there? Love letters? Scandals?
+=>< work_check
+Neha: So. First month in the basement of the Town Hall. [wave amp=6 freq=3]Tell me everything.[/wave] What do they keep down there? Love letters? Scandals?
 Her eyes shine. Half of this town tells her its secrets. She clearly wants the other half too.
-- "Zoning permits. Boxes of them. Very boring."
+- [color=#8a9fc4]"Zoning permits. Boxes of them. Very boring."[/color]
 	Neha: Boring.[wait=0.4] Then why do you smile when you say it?
 	do EmotionManager.shift("dereism", -0.03)
 	if EmotionManager.get_mood() == "clear"
 		It is true. You like boring boxes. Boring boxes are safe.
-	do TimeManager.advance(5)
 	=> pig
-- "I found a gap in the records. Some years are missing." [if EmotionManager.get_mood() != "fog" /]
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]"I found a gap in the records. Some years are missing."[/glitch] [if EmotionManager.get_mood() != "fog" /]
 	The words are out before you remember the note on the fridge.
 	Neha stops. She wipes a glass. Then she wipes the same glass again.
-	Neha: Missing years. In this town, people prefer the future to the past.
+	Neha: Missing years.[wait=0.5] In this town, people prefer the future to the past.
 	Neha: Be careful who you say that to.[wait=0.5] Not because of me. You know that, yes?
 	do EmotionManager.shift("paranoia", 0.04)
 	do EmotionManager.shift("self_perception", 0.04)
@@ -130,17 +134,16 @@ Her eyes shine. Half of this town tells her its secrets. She clearly wants the o
 		She is impressed. You can tell. [wave amp=6 freq=2]Your first real mystery[/wave], and somebody else finds it interesting too.
 	elif EmotionManager.get_mood() == "clear"
 		She is worried for you, not about you. Those are different things.
-	do TimeManager.advance(5)
 	=> pig
 - "Nothing interesting. Just dust."
-	Neha: Mm. Dadima used to say dust is never only dust. It is what people leave when they go.
+	Neha: Mm. Dadima used to say dust is never only dust. [speed=0.6]It is what people leave when they go.[/speed]
 	do EmotionManager.shift("paranoia", 0.02)
 	if EmotionManager.get_mood() == "fog"
 		The Fog: What people leave when they go. [fade start=0 length=20]Like your old life.[/fade]
-	do TimeManager.advance(5)
 	=> pig
 
 ~ pig
+=>< work_check
 Neha: You picked a busy month to arrive, my friend. Harvest Day is on Saturday. Half the region comes for it now.
 Neha: The Mayor will give his speech on the stage, and he will thank Pumpernickel again. He always does.
 - "Who is Pumpernickel?"
@@ -150,11 +153,11 @@ Neha: The Mayor will give his speech on the stage, and he will thank Pumpernicke
 
 ~ name
 Neha laughs and puts both hands flat on the bar. You asked her favourite question.
-Neha: Nobody knows! "We owe everything to Pumpernickel," and then that smile. Every speech, every ribbon he cuts. Not one word more.
+Neha: [wave amp=8 freq=4]Nobody knows![/wave] [i]"We owe everything to Pumpernickel,"[/i] and then that smile. Every speech, every ribbon he cuts. Not one word more.
 Neha: I collect the theories. The baker says it was his first love. The pharmacist says it was a racehorse that won him a fortune. His own wife thinks it was an old teacher.
-Neha: And Roger, in the park... Roger has a theory too. But Roger also thinks the pigeons work for the Town Hall.
+Neha: And Roger, in the park...[wait=0.4] Roger has a theory too. But Roger also thinks the pigeons work for the Town Hall.
 She shrugs.
-Neha: Me, I believe only facts. And the fact is, nobody knows.
+Neha: Me, I believe only facts. And the fact is,[wait=0.3] nobody knows.
 # TODO flag: asked_neha_about_pig = true
 if EmotionManager.get_mood() == "fog"
 	The Fog: A whole town says thank you to a name. [fade start=0 length=20]And you are the only one who has to ask.[/fade]
@@ -166,9 +169,9 @@ elif EmotionManager.get_mood() == "bright"
 	A mystery in the Mayor's own speeches! [rainbow freq=0.4 sat=0.4 val=1.0]Maybe you are the one who solves it.[/rainbow]
 elif EmotionManager.get_mood() == "storm"
 	The Storm: A name the whole town thanks and nobody can explain. [shake rate=30 level=6]Somebody can. The man in the park can.[/shake]
-- "What is Roger's theory?"
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]"What is Roger's theory?"[/glitch]
 	Neha: Ask him yourself. He sleeps in the shelter deep in the park, past the playground. Take him a sandwich and he will talk for an hour.
-	Neha: But my friend... listen to him the way you listen to the radio. Not the way you listen to a doctor.
+	Neha: But my friend... listen to him the way you listen to the radio. [speed=0.6]Not the way you listen to a doctor.[/speed]
 	do EmotionManager.shift("paranoia", 0.03)
 	do EmotionManager.shift("dereism", 0.02)
 	# TODO flag: neha_sent_mc_to_roger = true
@@ -178,12 +181,10 @@ elif EmotionManager.get_mood() == "storm"
 		A sandwich and a theory. [wave amp=6 freq=2]Your lunch break just got interesting.[/wave]
 	elif EmotionManager.get_mood() == "clear"
 		She is right. You will listen to him like the radio.[wait=0.5] Probably.
-	do TimeManager.advance(10)
 	=> goodbye
-- "Maybe it means nothing. A joke for the old voters."
+- [color=#8a9fc4]"Maybe it means nothing. A joke for the old voters."[/color]
 	Neha: Maybe. This town loves a happy story.
 	do EmotionManager.shift("dereism", -0.03)
-	do TimeManager.advance(5)
 	=> goodbye
 
 ~ goodbye
@@ -193,4 +194,27 @@ if EmotionManager.get_mood() in ["fog", "storm"]
 	Neha: And if the day gets too loud, or too quiet, you come back here. The door is open until ten, and again from five.
 else
 	Neha: Come back tomorrow. Third stool from the left. I will keep it warm.
+do EventManager.set_event("NEHA_D1_breakfast")
+if TimeManager.minutes < 520
+	do TimeManager.advance(520 - TimeManager.minutes)
+=> END
+
+# After 08:30 (510 minutes) there is no time for one more topic.
+# "=> END!" ends the full dialogue. "=> END" returns to the topic.
+~ work_check
+if TimeManager.minutes > 510
+	You look at the clock above the bar. It says {{TimeManager.get_time_string()}}.
+	if TimeManager.minutes < 540
+		Work starts at nine. The Mayor counts the minutes, and you are the new one.
+	else
+		Work started at nine. You are already late.
+	if EmotionManager.get_mood() == "fog"
+		The Fog: You can't even be on time. [fade start=0 length=20]He already knows that about you.[/fade]
+	elif EmotionManager.get_mood() == "storm"
+		The Storm: He writes down the minute you come in. [shake rate=25 level=5]Every minute.[/shake]
+	- "I have to go, Neha. Work." [#keep]
+		Neha: [wave amp=8 freq=5]Go, go, archivist![/wave] Don't give that man a reason. Come back at five and bring me some news.
+		if TimeManager.minutes < 520
+			do TimeManager.advance(520 - TimeManager.minutes)
+		=> END!
 => END

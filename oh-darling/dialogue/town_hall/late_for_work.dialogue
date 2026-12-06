@@ -1,0 +1,20 @@
+# Town Hall thought: late for work. Day 1.
+# Trigger: the clock passes 09:00 (TimeManager.time_changed) while the MC is
+# not in the Town Hall. Once. The clock moves only in dialogues (D18), so
+# this shows when a dialogue ends.
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+Somewhere above the roofs, the Town Hall clock strikes nine.[wait=0.6] You are not at your desk.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Late. Again. [fade start=0 length=16]He'll write it down somewhere.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	Your stomach turns over. Walk faster.
+elif EmotionManager.get_mood() == "clear"
+	A few minutes. Go now, and it stays a few minutes.
+elif EmotionManager.get_mood() == "bright"
+	Nobody minds a few minutes. [wave amp=8 freq=2]Probably.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: The Mayor notices these things. [shake rate=25 level=5]He notices everything.[/shake]
+do EmotionManager.shift("paranoia", 0.02)
+=> END

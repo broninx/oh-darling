@@ -1,0 +1,31 @@
+# Mayor Chris MacLean at Town Hall. Day 1 (Monday 2 September 2002), afternoon.
+# Emotional Dialogue #3 (Before the MC archives the Mayor's stack of files).
+# Triggered by chris_d1.dialogue (or d1_archive_files.dialogue) from 14:00 onward.
+
+~ start
+if EventManager.check_event("CML_D1_AFTERNOON1_before_filing")
+	He barely glances up. [#impact=0]
+	Chris MacLean: Files still on your desk? Then we don't have anything to talk about.
+	=> END
+
+do EmotionManager.shift("paranoia", 0.05)
+Chris MacLean: Tell me my eyes are playing tricks on me. Are those yesterday's archive files still sitting in your inbox?[#impact=-0.5]
+You lower your head.
+He sighs loudly, rubbing the bridge of his nose. 
+Chris MacLean: Unbelievable. We're four days out from Harvest Day, and the whole town is moving like clockwork. I asked you for one thing yesterday: speed.
+- "I'm sorry, I got held up. I'll finish them right now."
+	do EmotionManager.shift("self_perception", -0.10)
+	Chris MacLean: Don't tell me, show me. Apologies don't clear a desk.
+- "It's a massive stack for one person, Mayor."
+	do EmotionManager.shift("self_perception", -0.05)
+	do EmotionManager.shift("paranoia", 0.05)
+	He narrows his eyes.
+	Chris MacLean: That is not something I want to hear from my team... Go clear that stack.
+- Keep your eyes down.
+	do EmotionManager.shift("self_perception", -0.05)
+	do EmotionManager.shift("paranoia", 0.10)
+	He clucks his tongue.
+	Chris MacLean: Wonderful. The silent treatment. Look, I don't have the patience to hand-hold you today. Clear that stack before you come looking for a chat.
+do EventManager.set_event("CML_D1_AFTERNOON1_before_filing")
+do TimeManager.advance(10)
+=> END

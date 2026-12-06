@@ -17,6 +17,11 @@
 #  SIGNALS
 #    level_changed(scene_path)   after the new level is in the tree.
 #
+#  START POINT
+#    When the game starts, the player goes to the Marker3D in the group
+#    "player_spawn" of the start level (home_interior.tscn: PlayerSpawn).
+#    Move that marker in the editor to change the place.
+#
 #  TRANSITION
 #    If the main scene has a LevelTransition node (group "level_transition"),
 #    a change to another level first waits for the paint to cover the screen.
@@ -58,12 +63,24 @@ func _ready() -> void:
 		_make_click_through(node)
 	if not start_level.is_empty():
 		_set_level(start_level)
+		_move_player_to_start.call_deferred()
 
 
 # Only interactables take the click ray. See CLICK THROUGH in the banner.
 func _make_click_through(node: Node) -> void:
 	if node is CollisionObject3D and not node is InteractionComponent:
 		(node as CollisionObject3D).input_ray_pickable = false
+
+
+# Puts the player on the start point of the first level: a Marker3D in the
+# group "player_spawn" inside that level. Without it, the player stays where
+# the main scene has it.
+func _move_player_to_start() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"player_spawn"):
+		var marker := node as Node3D
+		if marker != null and _current != null and _current.is_ancestor_of(marker):
+			_change(_current_path, marker.global_position)
+			return
 
 
 ## The path of the level that is loaded now.

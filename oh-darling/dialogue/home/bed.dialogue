@@ -1,0 +1,78 @@
+# Home: going to bed. The end of day 1 (the end of the prototype).
+# Trigger: a click on the bed in the evening (17:00 to 04:00).
+# In the morning the bed has one short line.
+# The MC thinks about the day, part by part. Each part ends with a "what if"
+# line about a path the player may not have taken. The lines are questions,
+# so they are true in every playthrough. When story flags exist (Q10 / T15),
+# each part can also say what the player really did (TODO flag comments).
+# The last line depends on the mood: the mood is the sum of the day.
+# TODO (T09): after this dialogue, show "End of day 1" and "Try again?".
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+if not TimeManager.is_between(17, 4)
+	You made the bed at seven. Tight corners.[wait=0.4] It stays made until tonight.
+	=> END
+The bed. Cold, tight sheets, the way you like them.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Lie down. Let the day sink.
+elif EmotionManager.get_mood() == "overcast"
+	Your whole body is heavy. Good. Sleep comes faster.
+elif EmotionManager.get_mood() == "clear"
+	The day is done. Time to put it in order.
+elif EmotionManager.get_mood() == "bright"
+	You're not tired at all. [wave amp=8 freq=2]Your head is full of today.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Sleep? [shake rate=25 level=4]Now? After today?[/shake]
+Before sleep, the day comes back in pieces.
+=> think
+
+~ think
+- The morning.
+	=> morning
+- The Town Hall.
+	=> town_hall
+- The evening.
+	=> evening
+- [font_size=26]Enough. Sleep.[/font_size]
+	=> sleep
+
+~ morning
+The little pill door. The third stool. A routine, followed or not.
+# TODO flag: took_pill_day1, had_breakfast_day1 -> one line about each.
+Then a laugh near the Town Hall, and the Mayor's car.
+[i]That man by the car. What did he know, to laugh like that?[/i]
+=> think
+
+~ town_hall
+The Mayor's smile. His voice when he said "your previous employer".
+# TODO flag: has_harvest_flyer -> "And his eyes when you showed him the flyer."
+The woman from Communications. She listened as if you were the only person in the building.
+[i]Did she want to hear about you? Or about the archive?[/i]
+[i]And the stack on your desk. If you open those files tomorrow, what will he see on your face?[/i]
+=> think
+
+~ evening
+The park at dusk. Junk sculptures between the trees, and a laugh that did not stop.
+[i]Some doors only open when you are a little less careful.[/i]
+The Neon Padma, the mandalas in neon, Neha behind the bar.
+[i]Neha hears everything. What would she tell you, if you stayed for one more drink?[/i]
+# TODO flag: talked_roger_evening_day1, talked_neha_evening_day1 -> say which one the MC chose.
+=> think
+
+~ sleep
+if EmotionManager.get_mood() == "fog"
+	The Fog: Tomorrow is the same day with a different date. [fade start=0 length=30]You could have done it differently. You know that.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	A day, done. Not good, not bad. [speed=0.5]Done.[/speed]
+elif EmotionManager.get_mood() == "clear"
+	A day with a shape. Not every day had one, before.
+elif EmotionManager.get_mood() == "bright"
+	What a day. [rainbow freq=0.4 sat=0.4 val=1.0]And so many roads you didn't even try.[/rainbow]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: They all smiled today. Every one of them. [shake rate=30 level=6]Tomorrow you find out why.[/shake]
+[i]Another Monday would go differently. You are almost sure of it.[/i]
+[speed=0.4]The light goes off.[/speed]
+# The end of the prototype: reset the game and show the main menu.
+do GameManager.return_to_main_menu()
+=> END

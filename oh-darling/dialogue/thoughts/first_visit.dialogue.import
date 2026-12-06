@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cg1sque7fs6cm"
+path="res://.godot/imported/first_visit.dialogue-8649d3392274e8da3e0d9f98c36b3ef9.tres"
+
+[deps]
+
+source_file="res://dialogue/thoughts/first_visit.dialogue"
+dest_files=["res://.godot/imported/first_visit.dialogue-8649d3392274e8da3e0d9f98c36b3ef9.tres"]
+
+[params]
+
+defaults=true

@@ -10,6 +10,7 @@
 #      - Numbered choices. Keys 1 to 9 choose too. A locked choice (its
 #        [if ... /] is false) is shown grey and cannot be chosen.
 #      - The chosen line goes into the log.
+#      - An option that the player chose does not show again (see below).
 #      - A line with no choices waits for CONTINUE (click, Space or Enter).
 #
 #  HOW IT OPENS
@@ -38,6 +39,29 @@
 #      own SubViewport (PortraitViewport) with its own MoodFilter. That
 #      viewport has its own World3D, so the 3D parts of that MoodFilter (the
 #      backdrop quad) do not go into the game world.
+#
+#  CHOSEN OPTIONS
+#    When the player chooses an option, the balloon remembers it
+#    (_chosen_options). After that, an option with the same text in the same
+#    file does not show. This is true in the same dialogue and in a later one.
+#    - An option with the tag [#keep] always shows. Use it for menu options
+#      ("Back", "Leave"):   - Back. [#keep]
+#    - If no option that the player can choose is left (none, or only locked
+#      ones), the balloon shows all of them, so a dialogue cannot stop with
+#      no way out.
+#    - The memory is for one run of the game. It is not in the save file.
+#      A return to the main menu loads the main scene again, and that
+#      clears it.
+#      TODO (T15): move it to the story flags when the team has them.
+#
+#  LOCKED OPTIONS
+#    - Locked by the mood ([if EmotionManager.get_mood() ... /]): the option
+#      shows in grey, and the player cannot choose it.
+#    - Locked by the story ([if EventManager... /] or [if EvidenceManager... /]):
+#      the option does not show at all. It would tell the player about an
+#      event that did not happen.
+#    - If the player can choose none of the options, the balloon adds one
+#      more option (leave_text, "Leave."). It ends the dialogue.
 #
 #  TODO (later)
 #    - A theme that follows the mood.
@@ -73,6 +97,8 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 ## Option colours. An option can set its own colour with BBCode.
 @export var response_color: Color = Color(0.88, 0.45, 0.25)
 @export var locked_color: Color = Color(0.38, 0.38, 0.38)
+## The option that the balloon adds when all the options of a choice are locked.
+@export var leave_text: String = "Leave."
 ## Colour multiplier while the mouse is over an option.
 @export var hover_tint: Color = Color(1.35, 1.3, 1.2)
 ## Colour of the line that the player chose, when it goes into the log.
@@ -90,6 +116,13 @@ var _line: DialogueLine
 var _typing_label: DialogueLabel
 var _waiting_for_continue: bool = false
 var _title_line_ids: Dictionary = {}  # line id -> true
+
+# Options the player chose in this run of the game ("<file>|<text>" -> true).
+# Static: each dialogue makes a new balloon, and the memory must stay.
+static var _chosen_options: Dictionary = {}
+# The main scene at the last dialogue start. A new game loads the main scene
+# again (GameManager.return_to_main_menu()), so then the memory is cleared.
+static var _chosen_scene_id: int = 0
 
 @onready var _panel: Control = %Panel
 @onready var _scroll: ScrollContainer = %Scroll
@@ -111,6 +144,11 @@ func _ready() -> void:
 ## Called by the Dialogue Manager plugin.
 func start(resource: DialogueResource, cue: String = "", extra_game_states: Array = []) -> void:
 	_resource = resource
+	var scene: Node = get_tree().current_scene
+	var scene_id: int = scene.get_instance_id() if scene != null else 0
+	if scene_id != _chosen_scene_id:
+		_chosen_options.clear()
+	_chosen_scene_id = scene_id
 	_game_states = [self] + extra_game_states
 	_collect_title_lines()
 	_show_line(await _resource.get_next_dialogue_line(cue, _game_states))
@@ -126,6 +164,13 @@ func _show_line(line: DialogueLine) -> void:
 	_continue_button.hide()
 	_clear_responses()
 	_dim_old_lines()
+
+	# [#cue=name]: something appears in the world before this line (DialogueCue).
+	var cue_id: String = line.get_tag_value("cue")
+	if not cue_id.is_empty():
+		await _play_cue(cue_id)
+		if line != _line:
+			return
 
 	# The plugin returns ids like "<file key>@58|<trail>". Keep only "58".
 	var local_id: String = line.id.get_slice("|", 0).get_slice("@", line.id.count("@"))
@@ -156,6 +201,17 @@ func _show_line(line: DialogueLine) -> void:
 	else:
 		_waiting_for_continue = true
 		_continue_button.show()
+
+
+# Hides the balloon, plays every DialogueCue with this id and shows the
+# balloon again. The cue covers the screen with the level transition.
+func _play_cue(cue_id: String) -> void:
+	hide()
+	for node: Node in get_tree().get_nodes_in_group(&"dialogue_cues"):
+		var cue := node as DialogueCue
+		if cue != null and cue.cue_id == cue_id:
+			await cue.play()
+	show()
 
 
 # Find the first visible line of each title. A title can start with "do" lines
@@ -212,7 +268,14 @@ func _calm(label: RichTextLabel) -> void:
 	label.visible_characters = -1
 
 
-func _show_responses(responses: Array) -> void:
+func _show_responses(all_responses: Array) -> void:
+	# An option locked by a story flag never shows: it would tell the player
+	# about an event that did not happen.
+	var known: Array = all_responses.filter(func(r: DialogueResponse) -> bool: return not _is_story_locked(r))
+	var responses: Array = known.filter(_is_option_visible)
+	# Never leave the player with no option to choose (none, or only locked).
+	if not responses.any(func(r: DialogueResponse) -> bool: return r.is_allowed):
+		responses = known
 	for i: int in responses.size():
 		var response: DialogueResponse = responses[i]
 		# A RichTextLabel, not a Button, so the option text can use BBCode
@@ -234,6 +297,58 @@ func _show_responses(responses: Array) -> void:
 			item.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 			item.text = "%d. %s" % [i + 1, _strip_bbcode(response.text)]
 		_responses.add_child(item)
+	# All options are locked (their conditions are false): add a way out.
+	if not known.any(func(r: DialogueResponse) -> bool: return r.is_allowed):
+		var leave := RichTextLabel.new()
+		_setup_rich_label(leave)
+		leave.mouse_filter = Control.MOUSE_FILTER_STOP
+		leave.add_theme_color_override(&"default_color", response_color)
+		leave.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		leave.text = "%d. %s" % [responses.size() + 1, leave_text]
+		leave.mouse_entered.connect(func() -> void: leave.modulate = hover_tint)
+		leave.mouse_exited.connect(func() -> void: leave.modulate = Color.WHITE)
+		leave.gui_input.connect(_on_leave_gui_input)
+		_responses.add_child(leave)
+	_refresh_layout()
+
+
+# A RichTextLabel with fit_content gets its height one frame late. With only
+# one option, the log did not grow for it, so the option was below the edge
+# of the panel and the player saw no option. Measure again for a few frames.
+func _refresh_layout() -> void:
+	for i: int in 3:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		for item: Node in _responses.get_children():
+			(item as Control).update_minimum_size()
+		_responses.update_minimum_size()
+		(_responses.get_parent() as Control).update_minimum_size()
+		_scroll.queue_sort()
+		_scroll_to_bottom()
+
+
+# The key of an option in _chosen_options: its file and its text. Two options
+# with the same text in the same file are the same option (a file can repeat
+# a menu in more than one title).
+# The plugin id of an option from an imported file is "<file uid>@<line>".
+func _option_key(response: DialogueResponse) -> String:
+	var id: String = response.id.get_slice("|", 0)
+	var file: String = id.get_slice("@", 0) if id.contains("@") else _resource.resource_path
+	return "%s|%s" % [file, _strip_bbcode(response.text)]
+
+
+# True if the option is locked and its condition reads a story flag or an
+# evidence (EventManager, EvidenceManager). A mood lock is not a story lock.
+func _is_story_locked(response: DialogueResponse) -> bool:
+	if response.is_allowed:
+		return false
+	var condition: String = response.condition_as_text
+	return condition.contains("EventManager") or condition.contains("EvidenceManager")
+
+
+func _is_option_visible(response: DialogueResponse) -> bool:
+	return response.has_tag("keep") or not _chosen_options.has(_option_key(response))
 
 
 func _on_response_gui_input(event: InputEvent, response: DialogueResponse) -> void:
@@ -241,6 +356,13 @@ func _on_response_gui_input(event: InputEvent, response: DialogueResponse) -> vo
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		_choose(response)
+
+
+func _on_leave_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 static func _strip_bbcode(text: String) -> String:
@@ -251,6 +373,7 @@ func _choose(response: DialogueResponse) -> void:
 	if not response.is_allowed:
 		return
 	AudioManager.play_sfx(&"ui_click")
+	_chosen_options[_option_key(response)] = true
 	_clear_responses()
 	_dim_old_lines()
 	var chosen := RichTextLabel.new()
@@ -331,7 +454,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key and key.pressed and not key.echo:
 		var index: int = key.physical_keycode - KEY_1
 		if index >= 0 and index < 9 and index < _responses.get_child_count():
-			var response: DialogueResponse = _responses.get_child(index).get_meta(&"response")
+			var item: Node = _responses.get_child(index)
+			if not item.has_meta(&"response"):
+				_close()  # The "Leave." option of _show_responses().
+				return
+			var response: DialogueResponse = item.get_meta(&"response")
 			if response.is_allowed:
 				_choose(response)
 

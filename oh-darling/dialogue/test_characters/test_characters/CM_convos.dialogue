@@ -1,3 +1,4 @@
+# [#keep]: the option stays after the player chooses it (menu options).
 ~ one
 MC: Mr. Mayor, I was reorganizing the 1990s zoning permits, but the files for the farmers' market estate seem... redacted. There's a gap in the records.
 Mayor: Such a sharp mind, our new archivist! It's truly refreshing. But remember, the beauty of our town lies in its flourishing present, not its dusty past. Keep the archives tidy, enjoy the sunshine and don't get lost in the dark down there. We wouldn't want you to... overexert yourself, would we?
@@ -10,6 +11,6 @@ MC: [[(select your answer...)]]
 - Are you threatening me?
 	do EmotionManager.shift("paranoia", 0.3)
 	Mayor: I would never, I deeply value an attentive employee. However, my success has always been farsighted and so I espect from my team mates.
-- Go back => one
-- End => END
+- Go back [#keep] => one
+- End [#keep] => END
 => END
