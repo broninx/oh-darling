@@ -3,7 +3,24 @@
   "CML_D1_MORNING2_coverband": false,
   "CML_D1_AFTERNOON1_before_filing": false,
   "CML_D1_AFTERNOON2_after_filing": false,
+  
   "PR_D1_meeting": false,
+  
   "D1_filed_stack": false,
-  "D1_read_files": false
+  "D1_read_files": false,
+  
+  "NEHA_D1_breakfast": false,
+  "NEHA_D1_evening": false,
+  
+  "ROGER_D1_met": false,
+  "ROGER_D1_car": false,
+  
+  "HOME_D1_pill_decided": false,
+  "HOME_D1_took_pill": false,
+  "HOME_D1_crossed_routine": false,
+  "HOME_D1_fridge_flyer_gone": false,
+  "HOME_D1_has_market_flyer": false,
+  "HOME_D1_tape_erased": false,
+  "HOME_D1_tape_hidden": false,
+  "HOME_D1_called_mum": false
 }

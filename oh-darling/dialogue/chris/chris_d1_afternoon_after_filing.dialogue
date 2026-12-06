@@ -1,7 +1,7 @@
 # Mayor Chris MacLean at Town Hall. Day 1 (Monday 2 September 2002), afternoon.
 # Emotional Dialogue #3 (After filing confrontation).
-# Triggered automatically by D1_archive_files.dialogue right after the MC finishes clearing the inbox stack.
-# Branches on EventManager.check_event("d1_read_files"):
+# Triggered automatically by d1_archive_files.dialogue right after the MC finishes clearing the inbox stack.
+# Branches on EventManager.check_event("D1_read_files"):
 #   - false -> filed unread ("DID NOT READ THE FILES")
 #   - true  -> inspected contents ("READ THE FILES")
 
@@ -11,7 +11,7 @@ if EventManager.check_event("D1_read_files")
 	=> branch_read
 => branch_unread
 
-# BRANCH: DID NOT READ THE FILES 
+# BRANCH: DID NOT READ THE FILES
 ~ branch_unread
 He steps out instantly radiant again, carrying two paper cups of coffee. [#impact=-0.5]
 Chris MacLean: Now that is what I call a clean desk! Look at that efficiency. Here, brought you a fresh cup of coffee. You earned it.
@@ -29,10 +29,12 @@ Chris MacLean: Listen, sorry if I snapped earlier. Pre-festival jitters, you kno
 # --- BRANCH: READ THE FILES ---
 ~ branch_read
 Chris MacLean: Well, well, well, look at that empty inbox! See? I knew you just needed a little fire under your feet. Sorry about earlier, festival stress brings out the perfectionist in me. Everything went smoothly? [#impact=-0.5]
-- "I noticed a list outside my office where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?" [if EvidenceManager.check_evidence_found("owners_list")]
+- "I noticed a list on the PR desk where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?" [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< ask_shopkeepers
-	=> round_2_after_shopkeepers
-- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them."
+	if EvidenceManager.check_evidence_found("gerda_files")
+		=> round_2_after_shopkeepers
+	=> snooping_check
+- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< ask_gerda
 	if EvidenceManager.check_evidence_found("owners_list")
 		=> round_2_after_gerda
@@ -49,7 +51,7 @@ Chris MacLean: Well, well, well, look at that empty inbox! See? I knew you just 
 	=> snooping_check
 
 ~ round_2_after_gerda
-- "I noticed a list outside my office where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?"
+- "I noticed a list on the PR desk where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?"
 	=>< ask_shopkeepers
 	=> snooping_check
 - Leave it at that.

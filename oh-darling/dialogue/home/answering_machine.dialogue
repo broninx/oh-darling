@@ -5,6 +5,13 @@
 # wobble ([wave] with a high frequency). On the phone she has no wobble.
 
 ~ start
+if EventManager.check_event("HOME_D1_tape_hidden")
+	The answering machine sits silent, the cassette bay empty. The tape is tucked under your winter socks.
+	=> END
+if EventManager.check_event("HOME_D1_tape_erased")
+	The answering machine is dark. No blinking red light, no new messages.
+	=> END
+
 An old answering machine with a real tape. A red light blinks. [pulse freq=1.2 color=#ff303080 ease=-2.0]One new message.[/pulse]
 - Play it.
 	=> message
@@ -40,22 +47,27 @@ elif EmotionManager.get_mood() == "bright"
 	[rainbow freq=0.3 sat=0.4 val=1.0]Too great for small people.[/rainbow] She's right. This town is lucky to have you.
 elif EmotionManager.get_mood() == "storm"
 	The Storm: She is the only one who ever saw it. The only one who [shake rate=30 level=6]never laughed.[/shake]
+=> message_choices
+
+~ message_choices
 - Think about the last time people "got weird".
 	=> memory
-- Call her back.
+- Call her back. [if not EventManager.check_event("HOME_D1_called_mum")]
 	=> call
 - [color=#e85a35]Play it again.[/color]
 	[color=#e8c39a][wave amp=3 freq=7 connected=1]"...we're [b]too great[/b] for small people, remember that."[/wave][/color]
 	do EmotionManager.shift("self_perception", 0.04)
-	=> message
+	=> message_choices
 - [color=#8a9fc4][wave amp=6 freq=0.5 connected=1]Erase the message.[/wave][/color]
 	[shake rate=40 level=2]Whirr.[/shake] The red light stops. [fade start=10 length=30]The hallway gets darker by one small light.[/fade]
 	do EmotionManager.shift("energy", -0.03)
 	do EmotionManager.shift("self_perception", -0.03)
+	do EventManager.set_event("HOME_D1_tape_erased")
 	=> END
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Take the tape out and hide it.[/glitch]
 	It goes in the sock drawer, under the winter socks. Nobody looks there.
 	do EmotionManager.shift("paranoia", 0.05)
+	do EventManager.set_event("HOME_D1_tape_hidden")
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Nobody looks there.[wait=0.8] [glitch chance=0.5 level=6]Yet.[/glitch]
 	elif EmotionManager.get_mood() == "clear"
@@ -86,6 +98,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> END
 
 ~ call
+do EventManager.set_event("HOME_D1_called_mum")
 It rings once.[wait=0.6] Twice.
 [color=#e8c39a]"Baby! I knew it was you. Mothers know."[/color]
 - [color=#e85a35]"Everything is fine, Mum."[/color]

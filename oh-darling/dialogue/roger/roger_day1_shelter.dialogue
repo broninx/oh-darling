@@ -5,7 +5,6 @@
 # add it here. Answers change only self_perception, dereism and paranoia.
 # Text copied from JR_convos.dialogue (title "one" is now "start").
 # Narration lines describe the shelter (Figma, Park: tarps, junk sculptures).
-# TODO flag (T15): met_roger = true at the end.
 
 ~ start
 After the last trimmed hedge, the park just gives up. Right in the brambles there's a shelter of tarps and old doors, and junk sculptures everywhere you look.
@@ -13,6 +12,8 @@ A guy in a coat two sizes too big is sitting on a crate out front, rolling a cig
 Roger: Oh. You again. You walk past here at the exact same minute every day, you know that? I could set a clock by you.
 Roger: And now you're in my living room. Shoes on and everything.
 Roger: Watch it, you nearly stepped on the flyer. Go on, take it, it's got a lovely golden pig on it.
+if not EvidenceManager.check_evidence_found("harvest_flyer")
+	do EvidenceManager.discover_evidence("harvest_flyer")
 - Sorry. I didn't know someone lived here.
 	do EmotionManager.shift("self_perception", -0.15)
 	Roger: Nobody lives here. Officially, hahaha!
@@ -120,4 +121,5 @@ Roger: So dig all you want. Just remember they put people in holes too.
 Roger: Go on, off you go. Nine o'clock sharp, isn't it? Wouldn't want the big man catching you late on a Monday.
 Roger: And hang on to that flyer. Saturday's the big party, but the real one's Sunday night, up at his place. Hehehe.
 Roger: Come back when you've seen it. Sooner or later you will, everybody does.
+do EventManager.set_event("ROGER_D1_met")
 => END

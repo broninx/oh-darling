@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cboiple7couoe"
+path="res://.godot/imported/roger_day1.dialogue-d7939c6607753afef09e70a1b0b55d1a.tres"
+
+[deps]
+
+source_file="res://dialogue/roger/roger_day1.dialogue"
+dest_files=["res://.godot/imported/roger_day1.dialogue-d7939c6607753afef09e70a1b0b55d1a.tres"]
+
+[params]
+
+defaults=true

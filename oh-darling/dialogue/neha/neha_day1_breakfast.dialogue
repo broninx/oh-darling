@@ -193,4 +193,5 @@ if EmotionManager.get_mood() in ["fog", "storm"]
 	Neha: And if the day gets too loud, or too quiet, you come back here. The door is open until ten, and again from five.
 else
 	Neha: Come back tomorrow. Third stool from the left. I will keep it warm.
+do EventManager.set_event("NEHA_D1_breakfast")
 => END

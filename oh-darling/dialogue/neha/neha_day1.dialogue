@@ -1,23 +1,33 @@
-# Neha Sharma, day 1. This is the entry point for her NPC.
+# Neha Sharma, day 1. Entry point for her NPC.
 # Her InteractionComponent starts this file with the title "start".
-# It reads the clock and jumps to the dialogue for that part of the day.
-# Neha works 07:00-10:00 and 17:00-02:00 (Figma, Neha card).
-# TODO schedule (T07): outside these hours Neha must not be in the pub.
-# TODO flag (T15): start each dialogue only one time in a day. For now a
-# second click starts it again.
+# Neha works 07:00-10:00 and 17:00-02:00.
+# Idle/closed lines use [#impact=0] so repeat clicks do not re-trigger REGULATE.
+
 import "res://dialogue/neha/neha_day1_breakfast.dialogue" as breakfast
 import "res://dialogue/neha/neha_day1_evening.dialogue" as evening
 
 ~ start
 if TimeManager.is_between(7, 10)
-	=> breakfast/start
+	if not EventManager.check_event("NEHA_D1_breakfast")
+		=> breakfast/start
+	=> already_breakfast
 elif TimeManager.is_between(17, 2)
-	=> evening/start
+	if not EventManager.check_event("NEHA_D1_evening")
+		=> evening/start
+	=> already_evening
 => closed
+
+~ already_breakfast
+Neha: Off to the Town Hall, archivist! The boxes won't wait, and I'll see you at five. [#impact=0]
+=> END
+
+~ already_evening
+Neha: Go home and get some rest, my friend. Tomorrow at seven, third stool. [#impact=0]
+=> END
 
 ~ closed
 if TimeManager.is_between(10, 17)
-	Neha: Not now, my friend. The Neon Padma is closed until five. Come back then, and bring me some news.
+	Neha: Not now, my friend. The Neon Padma is closed until five. Come back then, and bring me some news. [#impact=0]
 else
-	Neha: It is very late, archivist. Go to sleep. I open again at seven.
+	Neha: It is very late, archivist. Go to sleep. I open again at seven. [#impact=0]
 => END

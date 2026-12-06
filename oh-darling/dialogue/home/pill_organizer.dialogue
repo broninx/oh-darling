@@ -6,6 +6,13 @@
 # [wait]) only where the moment asks for it.
 
 ~ start
+if EventManager.check_event("HOME_D1_pill_decided")
+	if EventManager.check_event("HOME_D1_took_pill")
+		Monday's little door is open and empty. One thing off the list.
+	else
+		Monday's little door is still clicked shut. You already made your call for today.
+	=> END
+
 A plastic pill organizer, seven little doors with the days of the week printed on them. Someone wrote the dose on the lid with a marker.
 Not your hand.[wait=0.6] [font=res://art/fonts/clinical.tres]The doctor's.[/font]
 if EmotionManager.get_mood() == "fog"
@@ -56,7 +63,7 @@ Today's door is under your thumb.
 	You close the little door. [b]Click.[/b][wait=0.5] The edges of the room get sharper. You notice the dust on the curtain rail. [shake rate=25 level=2]You notice everything.[/shake]
 	do EmotionManager.shift("dereism", 0.08)
 	do EmotionManager.shift("energy", 0.05)
-	# TODO flag: took_pill_day1 = false
+	do EventManager.set_event("HOME_D1_pill_decided")
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Good. That is [shake rate=30 level=6]exactly[/shake] what they didn't want.
 	elif EmotionManager.get_mood() == "bright"
@@ -68,7 +75,8 @@ Today's door is under your thumb.
 	You underline it [u]once[/u], not twice. Then you take the pill anyway, because the question is not an answer.
 	do EmotionManager.shift("dereism", -0.06)
 	do EmotionManager.shift("self_perception", 0.03)
-	# TODO flag: took_pill_day1 = true
+	do EventManager.set_event("HOME_D1_pill_decided")
+	do EventManager.set_event("HOME_D1_took_pill")
 	=> END
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Put the box in the drawer. Decide later.[/glitch]
 	The drawer closes over it. [fade start=14 length=20]Out of sight is not out of mind.[/fade]
@@ -80,7 +88,8 @@ Today's door is under your thumb.
 [speed=0.7]It goes down with a sip of cold bitter coffee.[/speed]
 do EmotionManager.shift("dereism", -0.08)
 do EmotionManager.shift("energy", -0.05)
-# TODO flag: took_pill_day1 = true
+do EventManager.set_event("HOME_D1_pill_decided")
+do EventManager.set_event("HOME_D1_took_pill")
 if EmotionManager.get_mood() == "fog"
 	The Fog: There. Now nothing can surprise you.[wait=0.8] [fade start=0 length=12]Not even you.[/fade]
 elif EmotionManager.get_mood() == "overcast"

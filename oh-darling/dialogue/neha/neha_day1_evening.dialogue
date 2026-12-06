@@ -5,8 +5,6 @@
 # it here. Answers change only self_perception, dereism and paranoia.
 # The MC can tell Neha only TWO things, then the bar gets busy (scarcity).
 # Each "news_after_*" title is the same menu without the topic already told.
-# Flags are TODO comments until Q10 / T15 is decided. For now every topic is
-# visible. The comment under each option says when it must show.
 # Text effects use only built-in tags (wave, shake, fade, rainbow, speed, wait).
 
 ~ start
@@ -21,8 +19,10 @@ elif EmotionManager.get_mood() == "bright"
 	The mandalas turn slowly in the neon. [rainbow freq=0.3 sat=0.5 val=1.0]Like the whole room is breathing.[/rainbow]
 elif EmotionManager.get_mood() == "storm"
 	The Storm: Pink, green, pink, green. [shake rate=30 level=6]The petals move when you don't look at them.[/shake]
-# TODO flag: if had_breakfast_day1, Neha says "my third-stool archivist". Else she says "the new archivist".
-Neha: Ah, my third-stool archivist! You survived another Monday with the Mayor. Sit, sit.
+if EventManager.check_event("NEHA_D1_breakfast")
+	Neha: Ah, my third-stool archivist! You survived another Monday with the Mayor. Sit, sit.
+else
+	Neha: Ah, the new archivist! You survived another Monday with the Mayor. Sit, sit.
 Neha: Tell me everything. Facts only, please. I can make up the rest myself.
 do TimeManager.advance(5)
 => news
@@ -33,149 +33,143 @@ Neha: One more thing, quickly. Then I must be a bartender.
 => END
 
 ~ news
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> news_after_boss
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> news_after_band
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> news_after_list
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> news_after_gerda
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> news_after_harvest
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
 	=> news_after_roger
 
 ~ news_after_boss
 =>< busy
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 ~ news_after_band
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 ~ news_after_list
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 ~ news_after_gerda
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 ~ news_after_harvest
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> close
-- "I met Roger in the park today."
-	# TODO flag: show only if met_roger_day1
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
 	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 ~ news_after_roger
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me."
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band."
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out."
-	# TODO flag: show only if saw_owner_list
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A."
-	# TODO flag: show only if read_files_day1
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
+	=> close
+- "Nothing else, really. It's been a long day."
 	=> close
 
 
@@ -228,7 +222,8 @@ Neha: It happens every September. Before Harvest Day, somebody always decides to
 Neha: My name is clean because I am not in his program. My suppliers are in the city. My herbs grow in my garden behind the bar. I owe him nothing, and I keep it that way.
 do EmotionManager.shift("paranoia", 0.05)
 do EmotionManager.shift("dereism", 0.02)
-# TODO flag: neha_told_shops_leave = true
+do EvidenceManager.discuss_evidence("NEHA", "owners_list")
+# Day 2+ flag: neha_told_shops_leave = true
 if EmotionManager.get_mood() == "fog"
 	The Fog: People leave this town. [fade start=0 length=20]You know how easy it is to be the one who goes.[/fade]
 elif EmotionManager.get_mood() == "clear"
@@ -244,7 +239,8 @@ Neha: Everybody buys from them. Flour, fruit, milk, even the flowers. Everybody 
 Neha: Who owns it? Ask anybody. They tell you it is wonderful, and then they talk about the weather.
 Neha: I asked the man at the bank once. He talked about the rain for ten minutes. It had not rained in a month.
 do EmotionManager.shift("paranoia", 0.04)
-# TODO flag: neha_told_gerda_trucks = true
+do EvidenceManager.discuss_evidence("NEHA", "gerda_files")
+# Day 2+ flag: neha_told_gerda_trucks = true
 if EmotionManager.get_mood() == "clear"
 	A supplier with an owner nobody will name. That is a fact. It is not a meaning yet.
 elif EmotionManager.get_mood() == "bright"
@@ -261,7 +257,9 @@ Neha: When I arrived here, half of the main street had paper on the windows. The
 Neha: Harvest Day is the show of all that. But not every shop goes. Only the shops he invites. And the shops he invites buy from the right people, and sell the right things, and smile the right way.
 Neha: I prefer my garden.
 do EmotionManager.shift("paranoia", 0.02)
-# TODO flag: heard_harvest_invite_only = true
+if EvidenceManager.check_evidence_found("harvest_flyer")
+	do EvidenceManager.discuss_evidence("NEHA", "harvest_flyer")
+# Day 2+ flag: heard_harvest_invite_only = true
 if EmotionManager.get_mood() == "clear"
 	A dead town that came back to life in a few years. Growth like that has a cause. Maybe boxes 14 to 22 know it.
 elif EmotionManager.get_mood() == "bright"
@@ -321,4 +319,5 @@ if EmotionManager.get_mood() == "clear"
 Neha: Go home, archivist. Close those famous curtains and sleep. Tomorrow at seven, third stool.
 if EmotionManager.get_mood() in ["fog", "storm"]
 	Neha: And if you can't sleep, I am here until two. Don't sit alone with your thoughts. They are bad company at night.
+do EventManager.set_event("NEHA_D1_evening")
 => END
