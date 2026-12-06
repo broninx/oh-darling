@@ -4,7 +4,7 @@
 # Base text is for every mood. Mood remarks show only in their mood.
 
 ~ start
-[shake rate=30 level=3]Beep.[/shake][wait=0.3] 06\:59. You turn the alarm off one minute before it can ring. You always win that game.
+[do AudioManager.play_sfx("alarm_clock")][shake rate=30 level=3]Beep.[/shake][wait=0.3][do AudioManager.stop_sfx("alarm_clock", 0.05)] 06\:59. You turn the alarm off one minute before it can ring. You always win that game.
 Monday. The pill, the plants, then the third stool at the Neon Padma. The Town Hall at nine.
 if EmotionManager.get_mood() == "fog"
 	The Fog: Four things before nine. [fade start=0 length=20]Four is a lot.[/fade]

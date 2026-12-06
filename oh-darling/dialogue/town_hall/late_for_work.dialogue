@@ -5,7 +5,7 @@
 # Base text is for every mood. Mood remarks show only in their mood.
 
 ~ start
-Somewhere above the roofs, the Town Hall clock strikes nine.[wait=0.6] You are not at your desk.
+Somewhere above the roofs, the Town Hall clock [do AudioManager.play_sfx("tower_clock")]strikes nine.[wait=0.6] You are not at your desk.
 if EmotionManager.get_mood() == "fog"
 	The Fog: Late. Again. [fade start=0 length=16]He'll write it down somewhere.[/fade]
 elif EmotionManager.get_mood() == "overcast"

@@ -930,3 +930,37 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - `mayor/mayor_day1_morning.dialogue` has no trigger on purpose. It is an old copy of `chris/chris_d1_morning1.dialogue`, which the Mayor already uses.
 - Tested (headless): each trigger opens its dialogue at the right moment, a "once" trigger does not come again, the doors move the player after the thought, and the calendar and the papers each take their own click.
 - `town_hall/roger_noise.dialogue` has no trigger (Daniel decided on 2026-12-06). It says that somebody damages the Mayor's car from 07:00 to 09:00, but Roger stands at his shelter in the park then (`RogerOutside`). The `PLAYER_ENTERS` mode stays in the component.
+
+### D66. The day-1 sound effects play from the dialogues
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel asked for it. It changes the shared autoload `AudioManager` and six dialogue files of the day-1 writers. T13 (audio) has no owner yet: tell the owner.
+- Problem: 11 day-1 sounds were in `SFX_PATHS` of `AudioManager` (Franco, 2026-12-05), but no script and no dialogue played them.
+- Each dialogue plays its sound with an inline tag at the word that names the sound: `[do AudioManager.play_sfx("tape_click")]`. The plugin (4.1.0) runs an inline tag when the typing reaches it. A `[wait]` and a `[do]` at the same place run in the order of the text.
+- New public function `AudioManager.stop_sfx(sfx_name, fade_seconds)`. It stops all copies of one sound, with a short fade if `fade_seconds` is above 0. A new `play_sfx()` of the same sound cancels the fade. Reason: some files are longer than the text (the phone rings for 10 s, the alarm beeps for 4.5 s).
+
+| Sound | Dialogue | Where it plays |
+| --- | --- | --- |
+| `alarm_clock` | `home/wake_up` | "Beep." It stops after `[wait=0.3]`: one beep, because the MC turns the alarm off. |
+| `tape_click` | `home/answering_machine` | Each "Click." (start and end of the morning and the evening message). |
+| `tape_hiss` | `home/answering_machine` | "Hiss." It fades out (0.2 s) at the last "Click." if it still plays. |
+| `answering_beep` | `home/answering_machine` | At the start of Mum's recorded voice, before her words (Daniel chose it). |
+| `tape_rewind` | `home/answering_machine` | "Whirr." (erase the message). |
+| `phone_ring` | `home/answering_machine` | "It rings once." It fades out (0.15 s) when Mum answers. |
+| `tower_clock` | `town_hall/late_for_work` | "strikes nine". The file has 9 strikes, 2 s apart, about 20 s. It goes on after the dialogue. |
+| `shop_bell` | - | Replaced the same day: it plays on the two pub doors, not in a dialogue (see below). |
+| `spray_can` | `roger/roger_day1_car` | "He sprays on three long lashes". |
+| `laugh_loud` | `roger/roger_day1_car` | Roger's "Hehehe." (Daniel chose it). |
+| `metal_scrape` | - | Not used. Its only place was `town_hall/roger_noise`, and Daniel does not want that dialogue or anything connected to it (D65). The file and its line in `SFX_PATHS` stay. |
+
+- Timing: the balloon types 0.01 s per letter and stops 0.3 s after `.`, `?` and `!`. So a tag in the middle of a line plays almost at once. New `[wait]` tags, only where the sound must come before the text:
+  - Morning call: `[wait=0.6]` after "Twice." The two short rings of the file then match "once" and "Twice", and Mum answers after about 2 s.
+  - Evening call: `[wait=0.4]` after "It rings once." One ring, then Mum.
+  - Mum's message (morning and evening): `[wait=1.1]` after the beep, before her words.
+- When the player skips the typing of a line, all its tags run at once and a `[wait]` does not wait. So the alarm and the phone stop at once.
+- The other sounds (`ui_click`, `dialogue_open`, `mood_up`, `mood_down`, `clock_tick`, `door_open`, `footstep`) were already used. They did not change.
+- Tested (headless, the real `DialogueLogLine`, seconds from the start of the line): alarm 0.01 to 0.38, morning phone 0 to 2.13, evening phone 0 to 0.97, click 0 and hiss 0.4, beep 0 to 1.4 with the text at 1.1, rewind 0 to 2.7, tower clock 0.3, shop bell 0.1, spray 0 to 1.6, laugh 0.9 to 2.5. The main scene runs with no script error, and `wake_up` (it starts at the game start in a debug build) plays and stops its beep.
+- **Check:** all these sounds play at 0 dB on the `SFX` bus. Tune them by ear in `SFX_VOLUME_DB`. "Somewhere above the roofs" can need a quieter `tower_clock`.
+- The pub bell (2026-12-06, later). Daniel asked for it: `shop_bell` rings each time the player goes in or out of the Neon Padma.
+  - `door.gd` has a new export `open_sfx` (group Sound, empty by default). It plays at the click on an open door, together with `door_open`, before a leave thought. `PubDoor` in `town_exterior.tscn` and `PubExit` in `pub_interior.tscn` have `open_sfx = "shop_bell"`.
+  - On the way in, the bell rings when the paint of the transition fills the screen (Daniel asked for it: at the click it rang before the transition). `PubDoor` has `open_sfx_when_covered = true`. `LevelTransition` has a new signal `covered` (end of `cover()`, also when the transition is off). The door connects `AudioManager.play_sfx` to it once, because the door is freed with its level under the paint. On the way out (`PubExit`) the bell still rings at the click.
+  - A closed pub door (outside the opening hours) does not ring.
+  - The `[do]` tags of `shop_bell` are removed from `neha_day1_breakfast` and `leaving_without_breakfast`, so the bell does not ring twice. The text "The door bell rings" stays. In `leaving_without_breakfast` the bell now rings at the click, just before the thought.

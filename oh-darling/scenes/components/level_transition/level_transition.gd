@@ -19,6 +19,10 @@
 #               is full of paint.
 #    reveal()   wipes the paint away. It does not wait.
 #
+#  SIGNALS
+#    covered    the screen is full of paint (at the end of cover()). A door
+#               uses it to play a sound under the paint.
+#
 #  RULES
 #    - It is only a picture. It does not move the player, load a level or
 #      change the game state.
@@ -33,6 +37,9 @@
 class_name LevelTransition
 extends CanvasLayer
 ## Black brush dabs that cover the screen during a change of level.
+
+## The screen is full of paint. Also sent when the transition is off.
+signal covered
 
 ## Off: cover() and reveal() do nothing, and the level changes at once.
 @export var enabled: bool = true
@@ -58,6 +65,7 @@ func _ready() -> void:
 ## Paints the screen. It ends when the screen is full of paint.
 func cover() -> void:
 	if not enabled:
+		covered.emit()
 		return
 	_stop_tween()
 	_material.set_shader_parameter("stroke_seed", randf() * 50.0)
@@ -68,6 +76,7 @@ func cover() -> void:
 	_tween.tween_property(_material, "shader_parameter/cover", 1.0, cover_time) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _tween.finished
+	covered.emit()
 
 
 ## Wipes the paint away. It does nothing if the screen has no paint.

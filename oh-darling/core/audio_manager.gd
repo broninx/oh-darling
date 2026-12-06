@@ -42,11 +42,14 @@
 #    - mood_down      the mood moves toward overcast / fog
 #    - clock_tick     the clock passes a full or half hour (game time)
 #                     during a dialogue. One tick, also for a long jump.
-#    - Day-1 sounds. The dialogues play them with play_sfx():
+#    - Day-1 sounds. The dialogues play them with inline tags, at the word
+#      that names the sound: [do AudioManager.play_sfx("tape_click")].
+#      A long sound stops early with [do AudioManager.stop_sfx("...", 0.1)].
 #      alarm_clock (wake_up), tape_click, tape_hiss, tape_rewind and
-#      answering_beep (answering machine), phone_ring (calling Mum),
-#      spray_can, metal_scrape and laugh_loud (Roger at the Mayor's car),
-#      tower_clock (late for work), shop_bell (Neon Padma door).
+#      answering_beep (answering_machine), phone_ring (calling Mum),
+#      spray_can and laugh_loud (roger_day1_car), tower_clock
+#      (late_for_work). metal_scrape is not used (D66).
+#    - shop_bell      the two pub doors (open_sfx of door.gd), in and out
 #    - door_open      a door moves the player (also the stairs)
 #    - footstep       the player plays it on each step. The file is an
 #                     AudioStreamRandomizer (small random pitch and volume).
@@ -64,6 +67,7 @@
 #  PUBLIC API
 #    - start_music() / stop_music()
 #    - play_sfx(sfx_name)
+#    - stop_sfx(sfx_name, fade_seconds)
 #    - play_place_sound(source, stream, volume_db, fade_in_seconds, bus,
 #      from_seconds)
 #    - stop_place_sound(source, fade_out_seconds)
@@ -160,6 +164,8 @@ const MOOD_VOLUMES_DB: Dictionary = {
 
 var _players: Dictionary = { } # stem name -> AudioStreamPlayer
 var _sfx_players: Dictionary[StringName, AudioStreamPlayer] = { }
+# The fade out of each sound effect that stop_sfx() fades.
+var _sfx_tweens: Dictionary[StringName, Tween] = { }
 var _tween: Tween
 # Place sounds: the player of each source, and the fade tween of each player.
 var _place_players: Dictionary[Object, AudioStreamPlayer] = { }
@@ -201,7 +207,45 @@ func play_sfx(sfx_name: StringName) -> void:
 	if player == null:
 		push_warning("AudioManager: no sound effect named '%s'." % sfx_name)
 		return
+	_end_sfx_fade(sfx_name)
 	player.play(SFX_START_SECONDS.get(sfx_name, 0.0))
+
+
+## Stop one sound effect by name (all its copies). With fade_seconds above 0
+## it fades out first. A dialogue calls it when a long sound must end early:
+## the phone rings until Mum answers, the alarm gives one beep.
+func stop_sfx(sfx_name: StringName, fade_seconds: float = 0.0) -> void:
+	var player: AudioStreamPlayer = _sfx_players.get(sfx_name)
+	if player == null:
+		push_warning("AudioManager: no sound effect named '%s'." % sfx_name)
+		return
+	if not player.playing:
+		return
+	_end_sfx_fade(sfx_name)
+	if fade_seconds <= 0.0:
+		player.stop()
+		return
+	# The tween gets its tweeners at once (D21).
+	var tween: Tween = create_tween()
+	tween.tween_property(player, "volume_linear", 0.0, fade_seconds)
+	tween.tween_callback(_finish_sfx_fade.bind(sfx_name))
+	_sfx_tweens[sfx_name] = tween
+
+
+# Stops the fade of sfx_name, if there is one, and gives its player the
+# normal volume again.
+func _end_sfx_fade(sfx_name: StringName) -> void:
+	var tween: Tween = _sfx_tweens.get(sfx_name)
+	if tween != null:
+		tween.kill()
+		_sfx_tweens.erase(sfx_name)
+	_sfx_players[sfx_name].volume_db = SFX_VOLUME_DB.get(sfx_name, 0.0)
+
+
+func _finish_sfx_fade(sfx_name: StringName) -> void:
+	_sfx_tweens.erase(sfx_name)
+	_sfx_players[sfx_name].stop()
+	_sfx_players[sfx_name].volume_db = SFX_VOLUME_DB.get(sfx_name, 0.0)
 
 
 ## Fades in the sound of source (an AmbienceZone or a MusicZone) on bus.

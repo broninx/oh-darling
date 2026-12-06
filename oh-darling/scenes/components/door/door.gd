@@ -32,6 +32,12 @@
 #  SOUND
 #    Each door plays "door_open" (AudioManager) when it moves the player,
 #    also the stairs.
+#    A door can also have "open_sfx" (for example "shop_bell" on the two pub
+#    doors). It plays at the click on an open door, before a leave thought,
+#    so the bell rings when the door opens, not when the thought ends.
+#    With "open_sfx_when_covered" on, it waits for the signal "covered" of
+#    the LevelTransition: the sound plays when the paint fills the screen
+#    (PubDoor, the way into the pub).
 #
 #  RULES
 #    - It does not use get_parent(). It finds the player in the group "player"
@@ -56,6 +62,14 @@ extends Node3D
 @export var closed_dialogue: DialogueResource
 @export var closed_title: String = "start"
 
+@export_group("Sound")
+## A second sound effect (an AudioManager name) when the open door is clicked,
+## for example "shop_bell". Empty: only "door_open".
+@export var open_sfx: StringName = &""
+## On: open_sfx plays when the paint of the transition fills the screen,
+## not at the click. Without a transition it plays at the click.
+@export var open_sfx_when_covered: bool = false
+
 @onready var _interaction: InteractionComponent = $InteractionComponent
 
 
@@ -69,9 +83,13 @@ func _on_interacted() -> void:
 		if closed_dialogue != null:
 			GameManager.start_dialogue(closed_dialogue, closed_title)
 		return
+	if not open_sfx.is_empty() and not open_sfx_when_covered:
+		AudioManager.play_sfx(open_sfx)
 	if await _play_leave_thought():
 		return
 	AudioManager.play_sfx(&"door_open")
+	if not open_sfx.is_empty() and open_sfx_when_covered:
+		_play_open_sfx_when_covered()
 	if not destination_scene.is_empty():
 		get_tree().call_group("level_loader", "change_level", destination_scene, destination)
 		return
@@ -107,6 +125,16 @@ func _play_leave_thought() -> bool:
 
 
 ## True if the clock is in one of the ranges of [member open_hours].
+# The door is freed with its level under the paint, so the signal calls
+# AudioManager directly, not a function of the door.
+func _play_open_sfx_when_covered() -> void:
+	var transition := get_tree().get_first_node_in_group("level_transition") as LevelTransition
+	if transition == null or not transition.enabled:
+		AudioManager.play_sfx(open_sfx)
+		return
+	transition.covered.connect(AudioManager.play_sfx.bind(open_sfx), CONNECT_ONE_SHOT)
+
+
 func is_open() -> bool:
 	if open_hours.is_empty():
 		return true

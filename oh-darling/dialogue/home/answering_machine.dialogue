@@ -36,10 +36,10 @@ An old answering machine with a real tape. A red light blinks. [pulse freq=1.2 c
 	=> END
 
 ~ message
-[b]Click.[/b][wait=0.4] [shake rate=40 level=1]Hiss.[/shake]
-[color=#e8c39a][wave amp=3 freq=7 connected=1]"Hi, baby. It's Mum. My baby works for the Town Hall now! Don't skip breakfast, you know you get...[wait=0.7] you know."[/wave][/color]
+[do AudioManager.play_sfx("tape_click")][b]Click.[/b][wait=0.4] [do AudioManager.play_sfx("tape_hiss")][shake rate=40 level=1]Hiss.[/shake]
+[do AudioManager.play_sfx("answering_beep")][wait=1.1][color=#e8c39a][wave amp=3 freq=7 connected=1]"Hi, baby. It's Mum. My baby works for the Town Hall now! Don't skip breakfast, you know you get...[wait=0.7] you know."[/wave][/color]
 [color=#e8c39a][wave amp=3 freq=7 connected=1]"And if people get weird with you, you call me. We're [b]too great[/b] for small people."[/wave][/color]
-[b]Click.[/b]
+[do AudioManager.stop_sfx("tape_hiss", 0.2)][do AudioManager.play_sfx("tape_click")][b]Click.[/b]
 if EmotionManager.get_mood() == "fog"
 	The Fog: "If people get weird." She already knows they will.
 elif EmotionManager.get_mood() == "overcast"
@@ -55,7 +55,7 @@ elif EmotionManager.get_mood() == "storm"
 - Call her back. [if not EventManager.check_event("HOME_D1_called_mum") /]
 	=> call
 - [color=#8a9fc4][wave amp=6 freq=0.5 connected=1]Erase the message.[/wave][/color]
-	[shake rate=40 level=2]Whirr.[/shake] The red light stops. [fade start=10 length=30]The hallway is one small light darker.[/fade]
+	[do AudioManager.play_sfx("tape_rewind")][shake rate=40 level=2]Whirr.[/shake] The red light stops. [fade start=10 length=30]The hallway is one small light darker.[/fade]
 	do EmotionManager.shift("energy", -0.03)
 	do EmotionManager.shift("self_perception", -0.03)
 	do EventManager.set_event("HOME_D1_tape_erased")
@@ -91,7 +91,7 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ call
 do EventManager.set_event("HOME_D1_called_mum")
-It rings once.[wait=0.6] Twice. [color=#e8c39a]"Baby! I knew it was you."[/color]
+[do AudioManager.play_sfx("phone_ring")]It rings once.[wait=0.6] Twice.[wait=0.6] [do AudioManager.stop_sfx("phone_ring", 0.15)][color=#e8c39a]"Baby! I knew it was you."[/color]
 - [color=#e85a35]"Everything is fine, Mum."[/color]
 	[color=#e8c39a]"Of course it is. Now go, eat something sweet."[/color]
 	do EmotionManager.shift("self_perception", 0.03)
@@ -110,10 +110,10 @@ The red light blinks again. [pulse freq=1.2 color=#ff303080 ease=-2.0]One new me
 	=> END
 
 ~ evening_message
-[b]Click.[/b][wait=0.4] [shake rate=40 level=1]Hiss.[/shake]
-[color=#e8c39a][wave amp=3 freq=7 connected=1]"Baby, it's Mum again. You didn't call. That's fine, you're busy. You're important now."[/wave][/color]
+[do AudioManager.play_sfx("tape_click")][b]Click.[/b][wait=0.4] [do AudioManager.play_sfx("tape_hiss")][shake rate=40 level=1]Hiss.[/shake]
+[do AudioManager.play_sfx("answering_beep")][wait=1.1][color=#e8c39a][wave amp=3 freq=7 connected=1]"Baby, it's Mum again. You didn't call. That's fine, you're busy. You're important now."[/wave][/color]
 [color=#e8c39a][wave amp=3 freq=7 connected=1]"Just tell me one thing. Did people get weird today?"[/wave][/color]
-[b]Click.[/b]
+[do AudioManager.stop_sfx("tape_hiss", 0.2)][do AudioManager.play_sfx("tape_click")][b]Click.[/b]
 if EmotionManager.get_mood() == "fog"
 	The Fog: "Did people get weird." [fade start=0 length=12]Or did you?[/fade]
 elif EmotionManager.get_mood() == "overcast"
@@ -130,7 +130,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> END
 
 ~ evening_call
-It rings once. [color=#e8c39a]"Baby!"[/color]
+[do AudioManager.play_sfx("phone_ring")]It rings once.[wait=0.4] [do AudioManager.stop_sfx("phone_ring", 0.15)][color=#e8c39a]"Baby!"[/color]
 - [color=#e85a35]"Nobody got weird, Mum. A normal Monday."[/color]
 	[color=#e8c39a]"Good. Normal is good for you."[/color][wait=0.4] She sounds a little disappointed.
 	do EmotionManager.shift("self_perception", 0.02)
