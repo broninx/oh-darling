@@ -1,0 +1,93 @@
+# Mayor Chris MacLean at Town Hall. Day 1 (Monday 2 September 2002), afternoon.
+# Emotional Dialogue #3 (After filing confrontation).
+# Triggered automatically by D1_archive_files.dialogue right after the MC finishes clearing the inbox stack.
+# Branches on EventManager.check_event("d1_read_files"):
+#   - false -> filed unread ("DID NOT READ THE FILES")
+#   - true  -> inspected contents ("READ THE FILES")
+
+~ start
+do EmotionManager.shift("paranoia", 0.05)
+if EventManager.check_event("D1_read_files")
+	=> branch_read
+=> branch_unread
+
+# BRANCH: DID NOT READ THE FILES 
+~ branch_unread
+He steps out instantly radiant again, carrying two paper cups of coffee. [#impact=-0.5]
+Chris MacLean: Now that is what I call a clean desk! Look at that efficiency. Here, brought you a fresh cup of coffee. You earned it.
+Chris MacLean: Listen, sorry if I snapped earlier. Pre-festival jitters, you know how it gets when you're trying to keep an entire town shining. Truth is, you didn't waste time asking unnecessary questions, you just put your head down and pulled through when it counted. I notice that kind of loyalty.
+- "Thanks. I'm glad I could help."
+	do EmotionManager.shift("self_perception", 0.05)
+	do EmotionManager.shift("paranoia", -0.05)
+	Chris MacLean: Keep it up and you're going to go very far in this town.
+- "No worries. Just glad the pile's gone."
+	do EmotionManager.shift("paranoia", 0.10)
+	do EmotionManager.shift("self_perception", -0.05)
+	Chris MacLean: Spoken like a true civil servant! Take five, enjoy the coffee. We've got a big week ahead of us and trust me, it's much smoother when nobody slows down the machine.
+=> finish
+
+# --- BRANCH: READ THE FILES ---
+~ branch_read
+Chris MacLean: Well, well, well, look at that empty inbox! See? I knew you just needed a little fire under your feet. Sorry about earlier, festival stress brings out the perfectionist in me. Everything went smoothly? [#impact=-0.5]
+- "I noticed a list outside my office where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?" [if EvidenceManager.check_evidence_found("owners_list")]
+	=>< ask_shopkeepers
+	=> round_2_after_shopkeepers
+- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them."
+	=>< ask_gerda
+	if EvidenceManager.check_evidence_found("owners_list")
+		=> round_2_after_gerda
+	=> snooping_check
+- "Erm... yes..."
+	do EmotionManager.shift("paranoia", 0.05)
+	=> snooping_check
+
+~ round_2_after_shopkeepers
+- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them."
+	=>< ask_gerda
+	=> snooping_check
+- Leave it at that.
+	=> snooping_check
+
+~ round_2_after_gerda
+- "I noticed a list outside my office where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?"
+	=>< ask_shopkeepers
+	=> snooping_check
+- Leave it at that.
+	=> snooping_check
+
+~ ask_shopkeepers
+He smiles warmly.
+Chris MacLean: Oh, those? Just a routine check on who's staying with us for the next season. Small businesses come and go! Some folks realize they aren't cut out for the new pace and decide to pack up and chase greener pastures. We're just helping them wrap things up cleanly so newcomers can move in before the Harvest Day. Nobody likes an empty storefront!
+do EmotionManager.shift("paranoia", 0.10)
+do EmotionManager.shift("dereism", -0.10)
+do EvidenceManager.discuss_evidence("CHRIS", "owners_list")
+=> END
+
+~ ask_gerda
+He chuckles.
+Chris MacLean: G.E.R.D.A.? Bless them, they're an agricultural development holding, the financial backbone of our little miracle! They handle supply chains, vendor licensing, buyouts... all the boring logistics that keep our shelves full and our streets spotless. Honestly, without G.E.R.D.A., this town would still be a ghost town.
+do EmotionManager.shift("paranoia", 0.10)
+do EmotionManager.shift("dereism", -0.05)
+do EvidenceManager.discuss_evidence("CHRIS", "gerda_files")
+=> END
+
+~ snooping_check
+He tilts his head, his smile never leaving his face, his tone softening into something uncomfortably gentle.
+Chris MacLean: Hang on... you weren't sitting there combing through archived documents, were you?
+Chris MacLean: I'll let it slide this once, curiosity is only human after all. However, I take my responsibilities very seriously, and one of them is protecting our citizens' privacy. You share that exact same responsibility, so be mindful next time. Snooping around, reading too much into routine paperwork... we don't need another incident like the one at your last job, do we?
+- "Apologies. I just..."
+	do EmotionManager.shift("self_perception", -0.05)
+	do EmotionManager.shift("paranoia", 0.05)
+	He laughs softly, almost pityingly.
+	Chris MacLean: Hey, don't beat yourself up. Listen, I care to see you healthy and smiling. So, let's move on and just do better next time.
+- "Yeah... you're right. It won't happen again."
+	do EmotionManager.shift("paranoia", -0.05)
+	Chris MacLean: There you go. Breathe easy. I've got the big picture handled, you just worry about filing the papers and enjoying the harvest.
+He turns away, already whistling a cheerful tune as he heads back into his office.
+=> finish
+
+~ finish
+do EventManager.set_event("CML_D1_AFTERNOON2_after_filing")
+if TimeManager.minutes < 1020
+	do TimeManager.advance(1020 - TimeManager.minutes)
+=> END
