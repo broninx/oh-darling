@@ -10,7 +10,6 @@
 process_mode = 3
 
 [node name="HUD" parent="." unique_id=2026177980 instance=ExtResource("1_g5kmx")]
-mouse_filter = 0
 
 [node name="Journal" parent="." unique_id=898648836 instance=ExtResource("2_0dwhk")]
 
