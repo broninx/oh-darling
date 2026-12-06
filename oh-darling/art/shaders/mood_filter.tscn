@@ -162,6 +162,7 @@ materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("
 quality = 0
 auto_quality = false
 menu_look = ExtResource("m_menu_painterly")
+menu_boil_fps = PackedFloat32Array(1, 1.5, 2, 3, 4.5)
 
 [node name="PaintBake" type="Node" parent="."]
 script = ExtResource("11_bake")
