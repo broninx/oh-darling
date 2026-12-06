@@ -374,6 +374,8 @@ destination = Vector3(162.4, 0.1, -14.3)
 destination_scene = "res://scenes/test/town_v4/levels/pub_interior.tscn"
 open_hours = Array[Vector2i]([Vector2i(7, 10), Vector2i(17, 2)])
 closed_dialogue = ExtResource("dlg_pub_door")
+open_sfx = &"shop_bell"
+open_sfx_when_covered = true
 
 [node name="MeshInstance3D" parent="Doors/PubDoor" index="0" unique_id=338424483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6026478, 0, 3.377111)
