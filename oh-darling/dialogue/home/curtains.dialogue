@@ -3,10 +3,15 @@
 # The Town Hall letter (fridge door) says: street curtains open from 8 to 8.
 # The morning gap shows the way: the Neon Padma sign and the Town Hall clock.
 # Base text is for every mood. Mood remarks show only in their mood.
+# The event HOME_D1_curtains_open says if the curtains are open. The node
+# CurtainsSwitch (home_interior.tscn, EventSwitch) shows the open or the
+# closed curtains in the room.
 
 ~ start
 if TimeManager.is_between(17, 4)
 	=> evening
+if EventManager.check_event("HOME_D1_curtains_open")
+	=> open_now
 Heavy curtains, closed. Not one line of light comes through. You chose the thickest ones in the shop.
 if EmotionManager.get_mood() == "fog"
 	The Fog: Behind them, a whole town that is awake already. [fade start=0 length=20]Let it wait.[/fade]
@@ -20,7 +25,8 @@ elif EmotionManager.get_mood() == "storm"
 	The Storm: Thick curtains, closed tight. [glitch chance=0.3]So who is outside?[/glitch]
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Open a small gap and look out.[/glitch]
 	=> gap
-- [wave amp=2 freq=9 connected=1]Open them wide, like the neighbours do.[/wave]
+- [wave amp=2 freq=9 connected=1]Open them wide, like the neighbours do.[/wave] [#keep]
+	do EventManager.set_event("HOME_D1_curtains_open")
 	Light floods in. Across the street, a man with a garden hose waves at you.[wait=0.4] You wave back. [speed=0.6]Too late to pretend you didn't see him.[/speed]
 	do EmotionManager.shift("paranoia", 0.03)
 	do EmotionManager.shift("energy", 0.03)
@@ -28,6 +34,16 @@ elif EmotionManager.get_mood() == "storm"
 - Leave them closed.
 	do EmotionManager.shift("paranoia", -0.02)
 	do EmotionManager.shift("energy", -0.02)
+	=> END
+
+~ open_now
+The curtains are open. Daylight on the floor, on the bed, on you. The street can see all of it.
+- Close them again. [#keep]
+	The room is yours again.
+	do EventManager.set_event("HOME_D1_curtains_open", false)
+	do EmotionManager.shift("paranoia", -0.02)
+	=> END
+- Leave them open. [#keep]
 	=> END
 
 ~ gap
@@ -52,6 +68,7 @@ elif EmotionManager.get_mood() == "storm"
 	The Storm: The street lamps are on. [glitch chance=0.3]Every window in the street can see yours.[/glitch]
 - Close them.
 	The room is yours again.
+	do EventManager.set_event("HOME_D1_curtains_open", false)
 	do EmotionManager.shift("paranoia", -0.03)
 	=> END
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Leave a gap. Watch the street a little longer.[/glitch]

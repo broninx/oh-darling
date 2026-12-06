@@ -23,5 +23,6 @@
   "HOME_D1_has_market_flyer": false,
   "HOME_D1_tape_erased": false,
   "HOME_D1_tape_hidden": false,
-  "HOME_D1_called_mum": false
+  "HOME_D1_called_mum": false,
+  "HOME_D1_curtains_open": false
 }
