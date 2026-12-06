@@ -1,23 +1,92 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hokbmas8ix7o"]
 
 [ext_resource type="PackedScene" uid="uid://c27wr74cxdr2i" path="res://scenes/components/interactables/npc.tscn" id="1_npc"]
 [ext_resource type="Resource" uid="uid://55bhhxw2neye" path="res://dialogue/test_characters/test_characters/CM_convos.dialogue" id="2_dialogue"]
+[ext_resource type="Script" uid="uid://dox0ef38xfi72" path="res://scenes/components/condition_gate/walk_fatigue/walk_fatigue.gd" id="3_74wbh"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.2, 0.25, 0.45, 1)
 
-[node name="Mayor" instance=ExtResource("1_npc")]
+[node name="Mayor" unique_id=450285549 instance=ExtResource("1_npc")]
 
-[node name="Mannequin" parent="Model/Character/Armature/GeneralSkeleton"]
+[node name="GeneralSkeleton" parent="Model/Character/Armature" index="0" unique_id=448062794]
+bones/1/position = Vector3(-0.0020900948, 0.87548137, -0.08624219)
+bones/1/rotation = Quaternion(-0.046757057, -0.11588586, -0.0054613827, 0.9921464)
+bones/3/rotation = Quaternion(0.08504199, 0.000110658715, 0.00025782918, 0.99637735)
+bones/4/rotation = Quaternion(0.08504204, 0.0003145415, 0.00025132802, 0.9963773)
+bones/5/rotation = Quaternion(-0.085042045, -0.00021286805, -0.00026326918, 0.9963774)
+bones/6/rotation = Quaternion(0.069795996, 0.09551534, 0.010148767, 0.99292624)
+bones/7/rotation = Quaternion(0.4904876, 0.5255957, 0.5273182, -0.45288688)
+bones/8/rotation = Quaternion(-0.052772243, 0.8191478, -0.57106596, 0.009781366)
+bones/9/rotation = Quaternion(0.17773145, -0.6599025, 0.17500752, 0.7087402)
+bones/10/rotation = Quaternion(0.09913024, 0.70686626, 0.0629003, 0.69753635)
+bones/11/rotation = Quaternion(0.6295969, -4.0978193e-08, -4.61936e-06, 0.77692205)
+bones/12/rotation = Quaternion(0.62334186, 2.9802322e-08, -4.261732e-06, 0.78194946)
+bones/13/rotation = Quaternion(0.62334144, -2.2351742e-07, -4.4703484e-06, 0.78194976)
+bones/15/rotation = Quaternion(0.6288943, -0.0297349, -4.470348e-06, 0.7769219)
+bones/16/rotation = Quaternion(0.6227327, -0.02755458, -4.410744e-06, 0.7819494)
+bones/17/rotation = Quaternion(0.6226684, -0.028961532, -4.4703493e-06, 0.78194976)
+bones/19/rotation = Quaternion(0.6630008, -0.044529784, 0.07369417, 0.7436506)
+bones/20/rotation = Quaternion(0.6203661, -0.06229401, 0.015573084, 0.7816796)
+bones/21/rotation = Quaternion(0.62192154, -0.04205184, -4.4703484e-06, 0.78194964)
+bones/23/rotation = Quaternion(0.6291978, -0.022414071, -4.202128e-06, 0.77692205)
+bones/24/rotation = Quaternion(0.6229472, -0.022176376, -4.321337e-06, 0.78194946)
+bones/25/rotation = Quaternion(0.6228982, -0.023505477, -4.5001498e-06, 0.7819497)
+bones/27/rotation = Quaternion(-0.123819165, 0.7195233, 0.2018354, 0.65285325)
+bones/28/rotation = Quaternion(0.18180694, 0.11012423, 0.060063303, 0.9753006)
+bones/29/rotation = Quaternion(0.5994299, 0.27396563, 0.19463211, 0.7264606)
+bones/30/scale = Vector3(1.0001454, 1.0004877, 1.0005833)
+bones/31/rotation = Quaternion(0.54267144, -0.47382632, -0.47528517, -0.5050748)
+bones/32/rotation = Quaternion(0.0920284, 0.8251578, -0.557274, -0.009545014)
+bones/33/rotation = Quaternion(0.2925136, 0.54156256, -0.20441143, 0.76115817)
+bones/34/rotation = Quaternion(0.12024976, -0.69903094, -0.056890074, 0.702609)
+bones/35/rotation = Quaternion(0.6295971, 3.7252903e-08, 4.172325e-06, 0.7769218)
+bones/36/rotation = Quaternion(0.62334144, 1.825392e-07, 4.470348e-06, 0.7819497)
+bones/37/rotation = Quaternion(0.62334156, 1.00582824e-07, 4.2319293e-06, 0.78194964)
+bones/38/rotation = Quaternion(4.6566133e-09, 1, 4.295285e-08, -5.7654454e-08)
+bones/39/rotation = Quaternion(0.6288947, 0.029734796, 4.351139e-06, 0.77692175)
+bones/40/rotation = Quaternion(0.62273216, 0.027554482, 4.5001507e-06, 0.78194976)
+bones/41/rotation = Quaternion(0.62266874, 0.028961398, 4.3213377e-06, 0.78194946)
+bones/43/rotation = Quaternion(0.6630007, 0.044529956, -0.07369393, 0.7436508)
+bones/44/rotation = Quaternion(0.62036633, 0.06229363, -0.015572906, 0.7816794)
+bones/45/rotation = Quaternion(0.62192184, 0.04205143, 4.4703484e-06, 0.7819494)
+bones/46/rotation = Quaternion(-0.03375008, 0.99943036, 4.924054e-08, -5.6300305e-08)
+bones/47/rotation = Quaternion(0.6291981, 0.022413792, 4.11272e-06, 0.7769218)
+bones/48/rotation = Quaternion(0.62294656, 0.022176204, 4.470349e-06, 0.7819501)
+bones/49/rotation = Quaternion(0.6228987, 0.02350526, 4.1723247e-06, 0.7819493)
+bones/50/rotation = Quaternion(-0.018857837, 0.9998222, -1.5216909e-08, -2.369153e-07)
+bones/51/rotation = Quaternion(-0.12381923, -0.7195234, -0.2018356, 0.6528533)
+bones/52/rotation = Quaternion(0.18180703, -0.11012423, -0.060063303, 0.97530067)
+bones/53/rotation = Quaternion(0.5994302, -0.2739653, -0.19463223, 0.7264605)
+bones/54/scale = Vector3(1.0001454, 1.0004876, 1.0005835)
+bones/55/rotation = Quaternion(-0.00081076176, 0.120579645, 0.9859129, -0.115912445)
+bones/56/rotation = Quaternion(0.01653891, 0.9819298, -0.15160297, 0.11205779)
+bones/57/rotation = Quaternion(-0.09815387, 0.7279941, -0.6784611, 0.0090132)
+bones/58/rotation = Quaternion(4.664862e-08, 1, 5.9604645e-08, 2.7766912e-08)
+bones/60/rotation = Quaternion(0.0008217448, -0.10649271, 0.9873484, 0.117481835)
+bones/61/rotation = Quaternion(-0.035083488, 0.9278474, -0.097489394, -0.3582798)
+bones/62/rotation = Quaternion(0.1697862, 0.6378846, -0.75118285, 0.00045403859)
+bones/63/rotation = Quaternion(-6.703263e-08, 1, 8.940697e-08, 2.1454163e-09)
+
+[node name="Mannequin" parent="Model/Character/Armature/GeneralSkeleton" index="0" unique_id=2042779913]
 surface_material_override/0 = SubResource("Mat_body")
 
-[node name="InteractionComponent" parent="."]
+[node name="AnimationTree" parent="Model" index="1"]
+parameters/blend_position = 0.0
+
+[node name="InteractionComponent" parent="." index="1" unique_id=1944455497]
 dialogue_resource = ExtResource("2_dialogue")
 dialogue_title = "one"
 
-[node name="NameLabel" type="Label3D" parent="."]
+[node name="NameLabel" type="Label3D" parent="." index="2" unique_id=2057231575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
 billboard = 1
 text = "Mayor"
 font_size = 48
-outline_size = 12
+
+[node name="WalkFatigue" type="Node" parent="." index="3" unique_id=1885602737]
+script = ExtResource("3_74wbh")
+metadata/_custom_type_script = "uid://dox0ef38xfi72"
+
+[editable path="Model/Character"]
+[editable path="InteractionComponent"]
