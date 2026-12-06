@@ -41,19 +41,24 @@
 #    Each one is a volume_slider.gd and needs nothing from this script.
 #
 #  CALIBRATION  (the recommended preset, D62)
-#    - When the game opens (once in each session), the calibration screen
-#      "Setting the recommended graphics preset" covers the game for
-#      2 seconds. The world still renders under it: the main menu view of
-#      the town, in the mood clear. The moods cost about the same (12.0 to
-#      12.7 ms in the menu), but a change of mood fades two moods for a
-#      moment, so the calibration keeps one mood.
+#    - When the game opens in the main menu (once in each session), the
+#      calibration screen "Setting the recommended graphics preset" covers
+#      the game for 2 seconds. The world still renders under it: only the
+#      main menu view, the town from far away (D64), in the mood clear. The
+#      moods cost about the same (12.0 to 12.7 ms in the menu), but a change
+#      of mood fades two moods for a moment, so the calibration keeps one
+#      mood.
+#    - A game that does not open in the main menu (a debug build, D20) does
+#      not calibrate then. It calibrates the first time the main menu shows
+#      ("Back to Menu").
 #    - It measures the GPU time of the world and the window (the median of
 #      each frame, RenderingServer.viewport_get_measured_render_time_gpu),
 #      0.8 s with High brushes and 0.8 s with Medium brushes, at the full
 #      resolution. GPU time does not count the frame drops of the CPU (loads,
 #      the first draw of a material), and the FPS limit does not hide it.
-#    - It estimates the GPU time of each preset in the game view: the menu
-#      time x menu_to_game_high (or _medium), x the pixel share of the render
+#    - It estimates the GPU time of each preset in the game view (the
+#      heavier of the town square and the home): the menu time x
+#      menu_to_game_high (or _medium), x the pixel share of the render
 #      resolution. The
 #      recommended preset is the best one that fits in gpu_budget of a frame
 #      at target_fps. No preset fits: Potato.
@@ -86,8 +91,8 @@
 #    - It uses only built-in Window and Engine properties and the public
 #      properties of the filter nodes and the WorldView. It finds them through
 #      their groups.
-#    - It reads GameManager.state only when the calibration ends (menu view
-#      or game view). It does not read a manager in _process().
+#    - It reads GameManager.state only before the calibration (is it the
+#      main menu?). It does not read a manager in _process().
 #    - The settings are not saved (the prototype does not save, D25).
 # ==============================================================================
 extends Control
@@ -146,13 +151,14 @@ const BRUSH_HIGH: int = 1
 ## The part of a frame that the GPU can use for the world (the rest is for
 ## the UI, the CPU and safety).
 @export_range(0.5, 1.0, 0.05) var gpu_budget: float = 0.9
-## GPU time of the game view / GPU time of the main menu view, with High
-## brushes. Measured on 2026-12-06 (GTX 1070 Ti, 1080p, clear, the title
-## cycle stopped): game 11.2 ms / menu 12.0 ms.
-@export_range(0.2, 2.0, 0.01) var menu_to_game_high: float = 0.93
-## The same with Medium brushes: game 5.9 ms / menu 8.6 ms. The menu look has
-## more blur, and it costs more with Medium brushes than the game look.
-@export_range(0.2, 2.0, 0.01) var menu_to_game_medium: float = 0.68
+## GPU time of the game view / GPU time of the main menu view (the town from
+## far away), with High brushes. Measured on 2026-12-06 after the day-night
+## light (GTX 1070 Ti, 1080p, clear, 07:00, the title cycle stopped): home
+## 9.2 ms, town square 9.1 ms, menu 7.7 ms. Measure again when the look of
+## the menu or of the game changes a lot.
+@export_range(0.2, 2.0, 0.01) var menu_to_game_high: float = 1.2
+## The same with Medium brushes: home 4.8 ms, town square 4.5 ms, menu 4.1 ms.
+@export_range(0.2, 2.0, 0.01) var menu_to_game_medium: float = 1.16
 ## The first FPS limit (Engine.max_fps). 0 = no limit. Use a value of FPS_LIMITS.
 @export var default_fps_limit: int = 60
 ## Use the rules of the web build on a desktop computer (for tests).
@@ -236,7 +242,8 @@ func _start() -> void:
 		_apply_bake(_kept["bake"])
 		_apply_brush(_kept["brush"])
 		_find_preset()
-	if calibrate_on_start and not _calibrated:
+	# Only the main menu view is measured (the town from far away, D64).
+	if calibrate_on_start and not _calibrated and GameManager.state == GameManager.State.MAIN_MENU:
 		_start_calibration()
 
 
@@ -528,19 +535,18 @@ func _finish_calibration() -> void:
 		high = _median(_cal_frame[BRUSH_HIGH])
 		budget = 1000.0 / target_fps * 1.1
 		source = "frame time"
-	var in_menu: bool = GameManager.state == GameManager.State.MAIN_MENU
-	# The time in the game view.
-	if in_menu:
-		high *= menu_to_game_high
-		medium *= menu_to_game_medium
 	var image: Vector2i = _world_image_size()
+	print("GraphicsSettings: %s of the main menu view at %d x %d: High %.1f ms, Medium %.1f ms." % [
+		source, image.x, image.y, high, medium])
+	# The time in the game view.
+	high *= menu_to_game_high
+	medium *= menu_to_game_medium
 	_recommended = Preset.POTATO
 	for index: int in range(PRESETS.size() - 1, -1, -1):
 		if _estimate(index, medium, high, image) <= budget:
 			_recommended = index
 			break
-	print("GraphicsSettings: %s at %d x %d, game view (%s): High %.1f ms, Medium %.1f ms, budget %.1f ms. Recommended preset: %s." % [
-		source, image.x, image.y, "from the menu view" if in_menu else "measured",
+	print("GraphicsSettings: game view estimate: High %.1f ms, Medium %.1f ms, budget %.1f ms. Recommended preset: %s." % [
 		high, medium, budget, PRESET_NAMES[_recommended]])
 	_apply_fps(_fps_limit)
 	if auto_preset:
@@ -550,8 +556,6 @@ func _finish_calibration() -> void:
 		_apply_render(_cal_before["render"] as int)
 		_apply_brush(_cal_before["brush"] as int)
 		_find_preset()
-	if not in_menu:
-		get_tree().call_group(&"mood_preview", &"end_preview")
 	if is_instance_valid(_cal_screen):
 		_cal_screen.call(&"close")
 	if is_visible_in_tree():
