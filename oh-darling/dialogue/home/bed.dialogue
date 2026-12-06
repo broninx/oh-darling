@@ -73,4 +73,6 @@ elif EmotionManager.get_mood() == "storm"
 	The Storm: They all smiled today. Every one of them. [shake rate=30 level=6]Tomorrow you find out why.[/shake]
 [i]Another Monday would go differently. You are almost sure of it.[/i]
 [speed=0.4]The light goes off.[/speed]
+# The end of the prototype: reset the game and show the main menu.
+do GameManager.return_to_main_menu()
 => END

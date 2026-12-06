@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d1_pill_organizer"]
 [ext_resource type="Resource" path="res://dialogue/home/calendar.dialogue" id="dlg_calendar"]
 [ext_resource type="Resource" path="res://dialogue/home/curtains.dialogue" id="dlg_curtains"]
+[ext_resource type="Resource" path="res://dialogue/home/bed.dialogue" id="dlg_bed"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
@@ -167,6 +168,13 @@ dialogue_resource = ExtResource("dlg_calendar")
 [node name="BedroomCurtains" parent="Interactables" unique_id=148743969 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
 dialogue_resource = ExtResource("dlg_curtains")
+
+[node name="Bed" parent="Interactables" instance=ExtResource("d1_interaction_component")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255.54, 0.4, 20.8)
+dialogue_resource = ExtResource("dlg_bed")
+
+[node name="PlayerSpawn" type="Marker3D" parent="." groups=["player_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
 
 [node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_home")
