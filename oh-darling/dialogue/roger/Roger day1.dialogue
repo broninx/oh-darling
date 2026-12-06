@@ -9,6 +9,7 @@
 # the "busy" lines with [#impact=0].
 # Places: a gate hides Roger in the shelter from 12:00 to 13:00 and shows him
 # at the Mayor's car (town_exterior.tscn, roger_shelter_interior.tscn).
+# Only the lines with [#push] give the energy push (see emotion_impact.gd).
 # Clock: the shelter talk sets the clock to 08:41 (no breakfast before) or
 # 09:01 (after Neha's breakfast) when it ends. See the top of its file.
 import "res://dialogue/roger/roger_day1_shelter.dialogue" as shelter

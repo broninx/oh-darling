@@ -2,30 +2,30 @@
 # Town Hall car park, start of the lunch break (MC and Mayor: lunch 12:00-14:00).
 # Roger's timetable (Figma): late morning = messing with the Mayor's car.
 # A light scene: no answers, no shift() lines. At the end the clock goes to 14:00 (840 minutes), the end of the lunch break.
-# Started by roger_day1.dialogue between 12:00 and 13:00.
+# Started by "Roger day1.dialogue" between 12:00 and 13:00. Roger stays at the car after the scene.
 # Energy push: LOW. The tag [#impact=0.1] on the first line tells Roger's
-# EmotionImpact to give 0.2 this time instead of his standard 0.8.
+# EmotionImpact to give 0.1 this time instead of his standard 0.8.
+# The lines with [#push] share the 0.1 in equal parts.
 
 ~ start
 The Mayor's car sits in the sun, polished to a shine. Somebody's crouched by the driver's door, humming to himself, and it reeks of spray paint. [#impact=0.1]
 Roger: Lunch break already? Told you, kid. I could set a clock by you.
 MC: Roger... that's the Mayor's car.
-Roger: Is it? Huh. Thought it was a canvas on wheels.
+Roger: Is it? Huh. Thought it was a canvas on wheels. [#push]
 Roger: C'mere, take a look. And be honest, artists need honesty.
 There's a fat pink pig on the door, in a bow tie, inside a big red heart.
 MC: You and pigs, huh?
-Roger: Me? Nah, kid. Not my muse. His.
+Roger: Me? Nah, kid. Not my muse. His. [#push]
 He pats the Mayor's car door, right on the pig's snout.
 Roger: Look at that smile. Loaded, that one. Hehehe.
 Roger: Right, eyelashes. Eyelashes are the tricky bit.
 He sprays on three long lashes, steps back and squints at it.
-Roger: Perfect. Ten out of ten. Town should give me a medal.
+Roger: Perfect. Ten out of ten. Town should give me a medal. [#push]
 MC: The town should give you a fine.
 Roger: Ha! Nine years, kid. Not one fine. Funny guy, our Mayor.
 Roger: A crooked tulip drives him nuts, but me? Me he puts up with.
 Behind you the Town Hall doors swing open. Voices, someone laughing. "Enjoy your lunch, Mayor!"
-Roger: Ooh, that's my cue. Toodle-oo!
-He slips off between two hedges, still humming.
+Roger: Ooh, that's my cue. Toodle-oo! [#push]
 do TimeManager.advance(840 - TimeManager.minutes)
 => END
 
