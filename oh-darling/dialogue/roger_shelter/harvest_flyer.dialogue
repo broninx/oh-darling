@@ -1,0 +1,51 @@
+# Annual Harvest Day flyer interactable.
+# Discovers "harvest_flyer" on first inspection and plays mood-specific inner monologue.
+
+~ start
+if not EvidenceManager.check_evidence_found("harvest_flyer")
+	do EvidenceManager.discover_evidence("harvest_flyer")
+Uh... a flyer...?
+"Annual Harvest Day — September 7th–8th." Such a luxurious flyer for a farmers' market?
+
+if EmotionManager.get_mood() == "fog"
+	=> mood_fog
+elif EmotionManager.get_mood() == "overcast"
+	=> mood_overcast
+elif EmotionManager.get_mood() == "clear"
+	=> mood_clear
+elif EmotionManager.get_mood() == "bright"
+	=> mood_bright
+elif EmotionManager.get_mood() == "storm"
+	=> mood_storm
+=> END
+
+~ mood_fog
+Whatever... it's just some shiny trash.
+Everyone's getting ready for a weekend I barely have the strength to survive... just another deadline I'm going to mess up.
+=> END
+
+~ mood_overcast
+A weekend market. Local produce, selected shops.
+Looks neat and cheerful enough, I suppose.
+Yet it feels... hollow... like a stage set missing half its props.
+=> END
+
+~ mood_clear
+Heavy paper and... is this gold ink? The town must have spent a fortune printing these.
+The way this place went from scraping the barrel for the slightest recognition to advertising its events in such an extravagant way is astonishing.
+=> END
+
+~ mood_bright
+Wow, this gold lettering catches the sunlight in a way that makes the flyer glow.
+Annual Harvest Day, huh? Funny how a dead town suddenly bursts into bloom overnight, isn't it?
+There's a rhythm to this whole place—I can't quite put my finger on it yet, but I'm on the right path.
+=> END
+
+~ mood_storm
+Too bright—the gold ink practically burns off the page.
+September 7th–8th. Seems more like a countdown than anything else.
+You look around.
+Everyone smiling, polishing the streets, fattening up the market. Why are they going faster than me?
+What are they running into? Harvest? Something is being reaped. Too busy chasing the shining gold to notice the wide-open mouth waiting for them.
+I'm going to find out... what? Everything, obviously! I did it once—I can do it twice.
+=> END

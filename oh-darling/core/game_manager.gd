@@ -125,13 +125,15 @@ func new_game() -> void:
 ## Ends the game and shows the main menu, as when the game opens.
 ## The main scene is loaded again, so the level, the player, the NPCs, the
 ## dialogue balloon and the UI are new. The managers are autoloads: they stay,
-## so the clock and the emotions are reset here. AudioManager stops the place
-## sounds when the state becomes MAIN_MENU.
+## so the clock, the emotions, the story events and the evidence are reset
+## here. AudioManager stops the place sounds when the state becomes MAIN_MENU.
 func return_to_main_menu() -> void:
 	get_tree().paused = false
 	_state_before_pause = State.EXPLORATION
 	TimeManager.reset()
 	EmotionManager.reset()
+	EventManager.reset()
+	EvidenceManager.reset()
 	change_state(State.MAIN_MENU)
 	get_tree().reload_current_scene()
 

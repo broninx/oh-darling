@@ -49,10 +49,10 @@ environment = SubResource("Environment_town")
 
 [node name="LevelLoader" type="Node3D" parent="WorldView/World" unique_id=1497871144]
 script = ExtResource("6_level_loader")
-start_level = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+start_level = "res://scenes/test/town_v4/levels/home_interior.tscn"
 
 [node name="Player" parent="WorldView/World" unique_id=1001053165 instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.41, 0.1, 3.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257, 0.1, 21)
 
 [node name="MoodFilter" parent="WorldView/World" unique_id=482775534 instance=ExtResource("2_mood_filter")]
 

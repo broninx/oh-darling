@@ -1,0 +1,49 @@
+# Mayor Chris MacLean at Town Hall. Day 1 (Monday 2 September 2002), morning.
+# [Limited] Emotional Dialogue #2 (monologue + MC's inner thoughts). (Available only in the morning).
+# Triggered by chris_day1.dialogue only if:
+#   EventManager.check_event("CML_D1_MORNING1")
+#   and EventManager.check_event("PR_D1_meeting")
+#   and not EventManager.check_event("CML_D1_MORNING2_coverband")
+# Experimental: Choice BBCode follows the home_* palette.
+
+~ start
+He is humming an upbeat pop bassline and snapping his fingers, then stops short. [#impact=0]
+Chris MacLean: [wave amp=5 freq=2]—and if you wanna be my lover, you gotta get with my—[/wave][wait=0.3] Oh! Didn't see you standing there. Caught me in rehearsal mode. I know what you're thinking: "Mayor MacLean is way too talented for his own good?" Guilty as charged. Girl groups are the spice of life—no pun intended.
+Chris MacLean: People think politics is all zoning laws and dry speeches. Wrong! Leadership is pure choreography. It's four-part harmony. It's knowing who gets the spotlight, who hits the high note, and who stays smiling in the back row so the whole formation doesn't collapse.
+- [color=#e85a35]...He's ridiculously full of himself, sure, but he's got rhythm.[/color]
+	do EmotionManager.shift("self_perception", 0.05)
+	=> band
+- [color=#8a9fc4][glitch rate=6 level=1 chance=0.03 tint=0.3]"Who stays smiling in the back row." Why did he look straight at me when he said that?[/glitch][/color]
+	do EmotionManager.shift("paranoia", 0.05)
+	do EmotionManager.shift("self_perception", -0.05)
+	=> band
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]Harmony. Formation. He's not just talking about pop songs, is he?[/glitch]
+	do EmotionManager.shift("paranoia", 0.10)
+	=> band
+
+~ band
+He seems completely absorbed in himself.
+Chris MacLean: In fact, between you and me, I actually run a cover band. You would never believe who the other members are. We meet up every two weeks and run through the classics. Full routines. And matching jackets are a must—I should really wear mine to the office sometime.
+Chris MacLean: You haven't truly lived until you've nailed a synchronized key change in a room full of grown men in [rainbow freq=0.4 sat=0.4 val=1.0]sparkly attire[/rainbow]. We had to postpone this week's session because of the weekend's big event, which is a tragedy, honestly. But, you know...[wait=0.4] [speed=0.5]"duty."[/speed]
+- [color=#e85a35][font_size=26]I would pay actual money to see the town's pride doing synchronized dance moves.[/font_size][/color]
+	do EmotionManager.shift("self_perception", 0.05)
+	do EmotionManager.shift("paranoia", -0.05)
+	=> inner_circle
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]Why did he put such a weird emphasis on the word "duty"?[/glitch]
+	do EmotionManager.shift("paranoia", 0.10)
+	=> inner_circle
+- [font=res://art/fonts/dream.tres][wave amp=2 freq=9 connected=1]Is he telling me this to make me let my guard down, or does he genuinely just love hearing himself talk?[/wave][/font]
+	do EmotionManager.shift("dereism", 0.10)
+	=> inner_circle
+	
+~ inner_circle
+Chris MacLean: Anyway, consider yourself in the inner circle now. Keep that little secret between us, yeah? Wouldn't want the voters thinking I'm too cool for office. See you around!
+- [color=#e85a35][wave amp=6 freq=0.5 connected=1]He's so weird...[/wave][/color]
+	do EmotionManager.shift("paranoia", -0.05)
+	do EmotionManager.shift("self_perception", 0.10)
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]Was that... a threat?[/glitch]
+	do EmotionManager.shift("paranoia", 0.10)
+do EventManager.set_event("CML_D1_MORNING2_coverband")
+if TimeManager.minutes < 720
+	do TimeManager.advance(720 - TimeManager.minutes)
+=> END

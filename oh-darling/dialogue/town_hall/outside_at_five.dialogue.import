@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btvsovod6ttss"
+path="res://.godot/imported/outside_at_five.dialogue-f057da26f71eeccb79cc3c595f0eb08d.tres"
+
+[deps]
+
+source_file="res://dialogue/town_hall/outside_at_five.dialogue"
+dest_files=["res://.godot/imported/outside_at_five.dialogue-f057da26f71eeccb79cc3c595f0eb08d.tres"]
+
+[params]
+
+defaults=true

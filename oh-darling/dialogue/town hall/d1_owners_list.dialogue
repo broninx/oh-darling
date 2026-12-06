@@ -1,0 +1,55 @@
+# Business Owners roster interactable (PR Agent's desk).
+# Can be inspected multiple times: always reflects the current mood.
+# Registers "owners_list" in EvidenceManager only on the first inspection.
+
+~ start
+if not EvidenceManager.check_evidence_found("owners_list")
+	do EvidenceManager.discover_evidence("owners_list")
+
+A printed file of local business owners left on the PR Agent's desk with a note from Chris: "URGENT: Send detailed reminders to unchecked."
+Half the names are crossed out in heavy black ink. Neha's isn't.
+
+if EmotionManager.get_mood() == "fog"
+	=> mood_fog
+elif EmotionManager.get_mood() == "overcast"
+	=> mood_overcast
+elif EmotionManager.get_mood() == "clear"
+	=> mood_clear
+elif EmotionManager.get_mood() == "bright"
+	=> mood_bright
+elif EmotionManager.get_mood() == "storm"
+	=> mood_storm
+=> END
+
+~ mood_fog
+Rows of names I don't even know, thick black lines cutting right through them.
+It makes my chest ache for no good reason... like it's only a matter of time before someone draws a line through mine, too.
+I can't look at this right now.
+=> END
+
+~ mood_overcast
+Shop owners. Some crossed off, some left alone. Neha's bar is still on there, untouched.
+That's a lot of businesses for a town that supposedly boomed from nothing... though I don't have the energy to figure out why.
+=> END
+
+~ mood_clear
+Almost half the town's shopkeepers, struck off in a single pen stroke.
+Neha's name is intact—I thought she didn't get herself involved with the Mayor.
+Makes you wonder what happened to everyone else on this page.
+Did they really all just pack up and leave...?
+=> END
+
+~ mood_bright
+Wait a second... the pattern... the color. It's not black—it looks like a deep brown, and the strokes are so neat.
+Neha stayed outside the circle, so she's untouched. The rest? Oh no, they didn't just drop out... they were marked.
+And what about this "detailed reminder"? Everything about this is sketchy...
+Everything in this office clicks into place once you actually open your eyes.
+=> END
+
+~ mood_storm
+Slash, SLASH, SLASH... the ink jumps right off the paper, way too sharp, way too loud.
+Half the town crossed off right before the Harvest, and everyone walks past this desk humming like it's nothing!
+They were ostracized... eliminated... perhaps KILLED.
+And Neha... oh Neha, are you next? Or are you with them? You'll know soon... and so will I.
+Like anyone here could be any brighter than me...
+=> END
