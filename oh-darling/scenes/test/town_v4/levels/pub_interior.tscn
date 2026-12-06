@@ -7,6 +7,8 @@
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
 [ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
 size = Vector3(15, 6, 19)
@@ -164,6 +166,13 @@ shape = SubResource("BoxShape3D_h0omc")
 
 [node name="NehaModel" parent="Npcs" unique_id=600696173 instance=ExtResource("t_neha")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -23.1)
+
+[node name="LeaveHungryThought" parent="Doors/PubExit" unique_id=680869663 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_leaving_hungry")
+when = 4
+hours = Array[Vector2i]([Vector2i(7, 10)])
+blocked_events = PackedStringArray("NEHA_D1_breakfast")
+once_event = "NEON_D1_left_without_breakfast"
 
 [editable path="Doors/PubExit"]
 

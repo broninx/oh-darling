@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
 [ext_resource type="Script" uid="uid://cwhaq8688ud2b" path="res://scenes/components/condition_gate/stay_gate/stay_gate.gd" id="stay_gate"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://btvsovod6ttss" path="res://dialogue/town_hall/outside_at_five.dialogue" id="dlg_outside_at_five"]
 
 [sub_resource type="BoxShape3D" id="Box_hall_entrance"]
 size = Vector3(3, 3.6, 1)
@@ -474,6 +476,16 @@ volume_db = -3.0
 
 [node name="Shape" type="CollisionShape3D" parent="MusicZone" unique_id=928785377]
 shape = SubResource("BoxShape3D_musiczone0")
+
+[node name="Triggers" type="Node3D" parent="." unique_id=1361038791]
+
+[node name="OutsideAtFive" parent="Triggers" unique_id=680279321 instance=ExtResource("trg_dialogue_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -16.462)
+dialogue = ExtResource("dlg_outside_at_five")
+delay = 1.0
+radius = 2.5
+hours = Array[Vector2i]([Vector2i(17, 4)])
+once_event = "TH_D1_outside_at_five"
 
 [editable path="Doors/PubDoor"]
 [editable path="Doors/HomeDoor"]

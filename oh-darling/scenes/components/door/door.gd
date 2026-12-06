@@ -22,6 +22,13 @@
 #    "Closed Dialogue". Outside the hours a click does not move the player.
 #    It starts the dialogue (for example a card with the opening time).
 #
+#  A THOUGHT BEFORE THE PLAYER LEAVES
+#    Add a DialogueTrigger with "When" = MANUAL as a child of the door. When
+#    the door is open and the trigger's conditions are true, a click first
+#    opens its dialogue. When the dialogue ends, the door moves the player.
+#    The thought does not block the door. Example: home_interior.tscn,
+#    HomeExit/FrontDoorThought (front_door.dialogue).
+#
 #  SOUND
 #    Each door plays "door_open" (AudioManager) when it moves the player,
 #    also the stairs.
@@ -62,6 +69,8 @@ func _on_interacted() -> void:
 		if closed_dialogue != null:
 			GameManager.start_dialogue(closed_dialogue, closed_title)
 		return
+	if await _play_leave_thought():
+		return
 	AudioManager.play_sfx(&"door_open")
 	if not destination_scene.is_empty():
 		get_tree().call_group("level_loader", "change_level", destination_scene, destination)
@@ -78,6 +87,23 @@ func _on_interacted() -> void:
 	var body := player as CharacterBody3D
 	if body != null:
 		body.velocity = Vector3.ZERO
+
+
+# Opens the dialogue of a child DialogueTrigger (MANUAL), if its conditions
+# are true, and waits for its end. Returns true if the player must not move
+# (the game left EXPLORATION in another way, for example the main menu).
+func _play_leave_thought() -> bool:
+	for child: Node in get_children():
+		var thought := child as DialogueTrigger
+		if thought == null or thought.when != DialogueTrigger.When.MANUAL:
+			continue
+		if not thought.try_fire():
+			continue
+		while GameManager.state == GameManager.State.DIALOGUE \
+				or GameManager.state == GameManager.State.PAUSED:
+			await GameManager.state_changed
+		return GameManager.state != GameManager.State.EXPLORATION
+	return false
 
 
 ## True if the clock is in one of the ranges of [member open_hours].
