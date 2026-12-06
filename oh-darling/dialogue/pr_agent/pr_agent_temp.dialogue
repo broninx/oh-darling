@@ -6,7 +6,7 @@
 
 ~ start
 do EventManager.set_event("PR_D1_meeting")
-if EventManager.check_event("CML_D1_AFTERNOON2_after_filing") and EventManager.check_event("")
+if EventManager.check_event("CML_D1_AFTERNOON2_after_filing")
 	=> post_filing
 => pre_filing
 

@@ -32,40 +32,40 @@ Neha: One more thing, quickly. Then I must be a bartender.
 => END
 
 ~ news
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> news_after_boss
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> news_after_band
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> news_after_list
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> news_after_gerda
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> news_after_harvest
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> news_after_roger
 
 ~ news_after_boss
 =>< busy
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> close
 - "Nothing else, really. It's been a long day."
@@ -73,19 +73,19 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ news_after_band
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> close
 - "Nothing else, really. It's been a long day."
@@ -93,19 +93,19 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ news_after_list
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> close
 - "Nothing else, really. It's been a long day."
@@ -113,19 +113,19 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ news_after_gerda
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> close
 - "Tell me about this Harvest Day."
 	=>< tell_harvest
 	=> close
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> close
 - "Nothing else, really. It's been a long day."
@@ -133,19 +133,19 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ news_after_harvest
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> close
-- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met")]
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
 	=>< tell_roger
 	=> close
 - "Nothing else, really. It's been a long day."
@@ -153,16 +153,16 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ news_after_roger
 =>< busy
-- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1")]
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
 	=>< tell_boss
 	=> close
-- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband")]
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
 	=>< tell_band
 	=> close
-- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list")]
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< tell_list
 	=> close
-- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< tell_gerda
 	=> close
 - "Tell me about this Harvest Day."

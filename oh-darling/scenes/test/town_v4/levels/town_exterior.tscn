@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
 [ext_resource type="Resource" uid="uid://dhqo1i0sfl7kj" path="res://dialogue/places/town_hall_door.dialogue" id="dlg_hall_door"]
 [ext_resource type="Resource" uid="uid://c4e4pnl32mvci" path="res://dialogue/town_hall/harvest_flyer.dialogue" id="dlg_harvest_flyer"]
+[ext_resource type="Resource" path="res://dialogue/roger_shelter/harvest_flyer.dialogue" id="dlg_harvest_flyer_roger"]
 [ext_resource type="Resource" uid="uid://brm76s18pifme" path="res://dialogue/places/pub_door.dialogue" id="dlg_pub_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_ext_door.res" id="d_roger_ext"]
@@ -441,7 +442,7 @@ dialogue_resource = ExtResource("dlg_harvest_flyer")
 
 [node name="HarvestFlyerRoger" parent="Interactables" unique_id=944889997 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../RogerMargins/SM_Roger_Flyer")
-dialogue_resource = ExtResource("dlg_harvest_flyer")
+dialogue_resource = ExtResource("dlg_harvest_flyer_roger")
 
 [node name="AmbienceZone" parent="." unique_id=1146581602 instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_town")

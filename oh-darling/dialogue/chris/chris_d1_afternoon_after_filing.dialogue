@@ -29,12 +29,12 @@ Chris MacLean: Listen, sorry if I snapped earlier. Pre-festival jitters, you kno
 # --- BRANCH: READ THE FILES ---
 ~ branch_read
 Chris MacLean: Well, well, well, look at that empty inbox! See? I knew you just needed a little fire under your feet. Sorry about earlier, festival stress brings out the perfectionist in me. Everything went smoothly? [#impact=-0.5]
-- "I noticed a list on the PR desk where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?" [if EvidenceManager.check_evidence_found("owners_list")]
+- "I noticed a list on the PR desk where half the local shopkeepers are crossed off, the same names from the files I just archived. What does it mean?" [if EvidenceManager.check_evidence_found("owners_list") /]
 	=>< ask_shopkeepers
 	if EvidenceManager.check_evidence_found("gerda_files")
 		=> round_2_after_shopkeepers
 	=> snooping_check
-- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them." [if EvidenceManager.check_evidence_found("gerda_files")]
+- "What is G.E.R.D.A.? Every single transfer in those files goes straight to them." [if EvidenceManager.check_evidence_found("gerda_files") /]
 	=>< ask_gerda
 	if EvidenceManager.check_evidence_found("owners_list")
 		=> round_2_after_gerda

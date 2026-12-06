@@ -52,7 +52,7 @@ elif EmotionManager.get_mood() == "storm"
 	The Storm: The only one who ever saw it. The only one who [shake rate=30 level=6]never laughed.[/shake]
 - Think about the last time people "got weird".
 	=> memory
-- Call her back. [if not EventManager.check_event("HOME_D1_called_mum")]
+- Call her back. [if not EventManager.check_event("HOME_D1_called_mum") /]
 	=> call
 - [color=#8a9fc4][wave amp=6 freq=0.5 connected=1]Erase the message.[/wave][/color]
 	[shake rate=40 level=2]Whirr.[/shake] The red light stops. [fade start=10 length=30]The hallway is one small light darker.[/fade]

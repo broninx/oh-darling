@@ -26,7 +26,9 @@ elif EmotionManager.get_mood() == "storm"
 	You brush off the shoe print and fold the flyer into your pocket.
 	do EmotionManager.shift("paranoia", 0.02)
 	do EmotionManager.shift("energy", 0.02)
-	# TODO flag: has_harvest_flyer = true (the Mayor's morning dialogue reads it)
+	# The Mayor's morning dialogue reads this evidence.
+	if not EvidenceManager.check_evidence_found("harvest_flyer")
+		do EvidenceManager.discover_evidence("harvest_flyer")
 	=> END
 - Leave it. Not your litter.
 	=> END

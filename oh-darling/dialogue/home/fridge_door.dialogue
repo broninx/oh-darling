@@ -23,7 +23,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> routine
 - Read the letter from the Town Hall.
 	=> letter
-- Look at the flyer. [if not EventManager.check_event("HOME_D1_fridge_flyer_gone")]
+- Look at the flyer. [if not EventManager.check_event("HOME_D1_fridge_flyer_gone") /]
 	=> flyer
 - Leave. [#keep]
 	=> END
@@ -50,7 +50,7 @@ elif EmotionManager.get_mood() == "storm"
 - [font_size=26]Follow the list. Breakfast first, the gap later.[/font_size]
 	do EmotionManager.shift("dereism", -0.04)
 	=> start
-- [color=#e85a35][glitch rate=6 level=1 chance=0.03 tint=0.3]Cross out "until you are SURE". You are sure.[/glitch][/color] [if not EventManager.check_event("HOME_D1_crossed_routine")]
+- [color=#e85a35][glitch rate=6 level=1 chance=0.03 tint=0.3]Cross out "until you are SURE". You are sure.[/glitch][/color] [if not EventManager.check_event("HOME_D1_crossed_routine") /]
 	[font=res://art/fonts/handwriting.tres][color=#c05050]Don't tell anyone about the gap in the records [s]until you are SURE.[/s][/color][/font]
 	[shake rate=30 level=2]The pen tears the paper a little.[/shake]
 	do EmotionManager.shift("paranoia", 0.05)
