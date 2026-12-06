@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://dpmgpecxbnmxp"]
+
+[ext_resource type="Script" uid="uid://crj7gj0omorll" path="res://scenes/ui/sub_uis/journal.gd" id="1_j17pw"]
+[ext_resource type="Texture2D" uid="uid://drfqftsxmfk5c" path="res://art/ui_components/page_container.png" id="2_8rkvn"]
+[ext_resource type="Texture2D" uid="uid://dvdjx6wvdwixi" path="res://art/ui_components/journal_container.png" id="2_kp1fo"]
+[ext_resource type="Shader" uid="uid://cbx73ys3yada6" path="res://scenes/ui/sub_uis/ui_dimmer.gdshader" id="4_gxi5x"]
+[ext_resource type="Shader" uid="uid://b0q6c4055hi2e" path="res://art/shaders/hud_guide.gdshader" id="5_kh44k"]
+[ext_resource type="Shader" uid="uid://c0r6n5eq3j4cc" path="res://scenes/ui/sub_uis/evidence_highlight.gdshader" id="6_jrwb2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8rkvn"]
+shader = ExtResource("4_gxi5x")
+shader_parameter/blur_radius = 4.5
+shader_parameter/tint_color = Color(0.05, 0.04, 0.03, 0.45)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gxi5x"]
+shader = ExtResource("5_kh44k")
+shader_parameter/corner_radius = 0.098000004655
+shader_parameter/fade_size = 0.022000001045
+shader_parameter/spread = 2.0
+shader_parameter/edge_margin = 0.006000000285
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jrwb2"]
+shader = ExtResource("6_jrwb2")
+shader_parameter/outline_color = Color(1, 0.85, 0.2, 1)
+shader_parameter/outline_width = 10.0
+shader_parameter/hover_amount = 0.0
+shader_parameter/alpha_threshold = 0.1
+
+[node name="journal" type="Control" unique_id=898648836]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j17pw")
+cover_spread_texture = ExtResource("2_8rkvn")
+open_spread_texture = ExtResource("2_kp1fo")
+
+[node name="dimmer" type="ColorRect" parent="." unique_id=347082646]
+material = SubResource("ShaderMaterial_8rkvn")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16078432, 0.16078432, 0.16078432, 0.73333335)
+
+[node name="book_container" type="TextureRect" parent="." unique_id=1344054277]
+material = SubResource("ShaderMaterial_gxi5x")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -500.0
+offset_right = 500.0
+offset_bottom = 500.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_kp1fo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="left_page" type="MarginContainer" parent="book_container" unique_id=433461980]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.5
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 200
+
+[node name="cover_inside" type="VBoxContainer" parent="book_container/left_page" unique_id=1213527859]
+layout_mode = 2
+
+[node name="cover_title" type="Label" parent="book_container/left_page/cover_inside" unique_id=250320818]
+layout_mode = 2
+
+[node name="evidence_pin_board" type="Control" parent="book_container/left_page" unique_id=870032714]
+layout_mode = 2
+
+[node name="evidence_photo" type="TextureRect" parent="book_container/left_page/evidence_pin_board" unique_id=427052502]
+material = SubResource("ShaderMaterial_jrwb2")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="right_page" type="MarginContainer" parent="book_container" unique_id=1218286637]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 200
+
+[node name="index_page" type="VBoxContainer" parent="book_container/right_page" unique_id=96189380]
+layout_mode = 2
+
+[node name="index_header" type="Label" parent="book_container/right_page/index_page" unique_id=239005861]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 39
+text = "INDEX"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="index_list" type="VBoxContainer" parent="book_container/right_page/index_page" unique_id=718679644]
+layout_mode = 2
+
+[node name="notes_page" type="VBoxContainer" parent="book_container/right_page" unique_id=1734513749]
+layout_mode = 2
+
+[node name="evidence_title" type="Label" parent="book_container/right_page/notes_page" unique_id=1244069566]
+layout_mode = 2
+
+[node name="notes_scroll" type="ScrollContainer" parent="book_container/right_page/notes_page" unique_id=753158801]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="thoughts_log" type="RichTextLabel" parent="book_container/right_page/notes_page/notes_scroll" unique_id=761771345]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="prev_page" type="Button" parent="book_container" unique_id=1706213700]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -230.0
+offset_right = 126.0
+offset_bottom = -199.0
+grow_vertical = 0
+text = "< Prev"
+
+[node name="next_page" type="Button" parent="book_container" unique_id=154615169]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -230.0
+offset_right = -71.0
+offset_bottom = -199.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Next >"
+
+[node name="index" type="Button" parent="book_container" unique_id=423909781]
+layout_mode = 1
+offset_left = 62.0
+offset_top = 200.0
+offset_right = 114.0
+offset_bottom = 231.0
+text = "Index"
