@@ -39,12 +39,11 @@ An autoload is a script that Godot loads first and keeps for the whole game. Eac
 
 | Autoload | Task |
 | --- | --- |
-| `GameManager` | Runs the game state (`MAIN_MENU`, `EXPLORATION`, `DIALOGUE`, `PAUSED`). Opens dialogues. |
-| `TimeManager` | Keeps the clock. It moves only in dialogues. |
+| `GameManager` | Runs the game state (`MAIN_MENU`, `EXPLORATION`, `DIALOGUE`, `PAUSED`, `JOURNAL`). Opens dialogues and toggles the journal. |
 | `EmotionManager` | Keeps the hidden emotions. Gives the mood and the Distortion level. |
 | `SaveManager` | Writes and reads the one autosave file. |
 | `AudioManager` | Plays the music stems. Follows the mood. |
-| `UiManager` | Shows and hides menus and HUD. (The name is `UiManager`.) |
+| `UiManager` | Shows and hides menus, HUD and journal. (The name is `UiManager`.) |
 | `DebugPanel` | Debug tool. Not a game manager. |
 | `EventManager` | Tracks boolean story events loaded from data/events.json. |
 | `EvidenceManager` | Tracks discovered clues, NPC discussions, and mood-tagged journal thoughts from data/evidence.json |
@@ -139,11 +138,12 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 
 | Action | Key |
 | --- | --- |
-| `move_left`, `move_right`, `move_up`, `move_down` | A, D, W, S |
+| `move_left`, `move_right`, `move_up`, `move_down` | W, A, S, D |
 | `pause` | Escape |
 | `debug_toggle` | F1 |
 | `highlight_interactables` | Ctrl, or right mouse button |
-| `jog` | Shift (hold) |
+| `jog` | Shift (hold) |T
+| `toggle_journal` | Tab |
 
 ---
 
@@ -571,8 +571,7 @@ For name coherence, current APIs: `set_event()`, `check_event()` and `event_chan
 
 **T18 - T21 Dialogues.** A first partial draft of the dialogues with 3 characters and observations about the surroundings.
 
-**T22 Journal UI.**  For the prototype a draft of a journal where MC's thoughts and evidences are collected.
-*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+**T22 Journal UI.** Opened/closed with Tab in `EXPLORATION` (or closed with Esc), pauses the tree via `GameManager.State.JOURNAL`. Displays an index of discovered clues and two-page spreads with clickable evidence photos (re-examining in a new mood logs and types out the new thought via `EvidenceManager`).
 
 **T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
 *Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
