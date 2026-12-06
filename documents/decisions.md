@@ -634,7 +634,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
 
 - Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
-- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`).
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`). Fixed on 2026-12-06 (D61): the world is in a `SubViewport`, and the UI keeps its size.
 - `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
 - The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
 - The settings are not saved (D25).
@@ -661,7 +661,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
   - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
   - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
-  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again. Replaced by D62 (2026-12-06): the recommended preset now comes from a GPU-time measurement when the game opens.
   - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
   - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
   - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
@@ -801,3 +801,55 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The preset "Maximum" (High without the bake) is removed, because it is now the same as "High". The presets are Potato (720p, medium brushes), Low (900p, medium), Medium (same as display, medium) and High (same as display, high).
 - Cost (whole frame, home start position, mood clear, 1080p, GTX 1070 Ti, from D52): High 5.2 ms with the bake, about 10.3 ms without it. The game starts on High and the auto preset goes down only below 56 FPS.
 - `paint_bake.gd` did not change. A scene without the graphics menu (the graphics demo, the benchmark) still bakes, because the node is on by default.
+
+### D61. The world has its own viewport, an FPS limit, and the moods boil in the main menu
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. It changes the main scene `town_v4.tscn` and Gaia's `mood_filter.tscn` (T05).
+- **Render resolution without a larger UI.** `town_v4.tscn` has a new node `WorldView` (`scenes/components/world_view/`, a `SubViewportContainer`) with a `SubViewport` named `World`. The world nodes are in it: the sun, `WorldEnvironment`, `LevelLoader`, the player, the mood and distortion filters and the `EnvironmentController`. The UI and the `LevelTransition` stay outside, at the size of the window.
+  - The graphics menu sets `render_height` of the `WorldView` (group `world_view`). It no longer changes the stretch mode of the window. At 720p the world image is 1280 x 720 and is scaled 1.5x, and the UI stays 1920 x 1080 and sharp.
+  - The `SubViewport` shares the `World3D` of the window, so the paint bake still works (D59). It gets the MSAA, screen-space AA and debanding of the window, and physics picking.
+  - Tested headless: a click on an NPC opens the dialogue at full size and at 720p (the mouse position is scaled), the render resolution does not change the UI size, and the scene loads with no script errors.
+  - Code that looks for the world must use groups, not paths. The graphics demo and the benchmark looked for `MoodFilter` by path: their path is now `WorldView/World/MoodFilter`.
+  - The old `WorldView` test (`scenes/test/render_scale/`, Daniel) did not change. It has its own auto quality.
+- **FPS limit.** The graphics menu has "FPS limit": 30, 60, 120, 144, no limit (`Engine.max_fps`). Default 60 (`default_fps_limit`). It is not part of a preset, and a change does not stop the auto preset. The auto preset counts a game at the limit as fast enough: its limit is `min_fps` (56) or 93% of the FPS limit (28 at 30 FPS), whichever is lower. (Replaced by D62 the same day: the auto preset no longer measures the frame rate.) V-Sync can still limit the frame rate. The choice stays after "Back to Menu" (D58). Not saved (D25).
+- **Boil in the main menu.** In `MAIN_MENU` the strokes of each mood change at their own speed: `menu_boil_fps` on `PainterlyCamera` in `mood_filter.tscn`, one value for each material, in the order of `materials`:
+
+| Mood | Menu boil (changes per second) | Game boil |
+| --- | --- | --- |
+| fog | 1.0 | 0 |
+| overcast | 1.5 | 0 |
+| clear | 2.0 | 0 |
+| bright | 3.0 | 2.0 |
+| storm | 4.5 | 3.5 |
+
+  - Slow in the tired moods, fast in the agitated ones. The values are first values: tune them in the Inspector.
+  - `boil_fps` does not blend: it switches at the middle of the menu blend. The shader uses `floor(TIME * boil_fps)`, so a blend would change the stroke pattern in each frame.
+
+### D62. The recommended preset comes from the GPU time, measured when the game opens
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. This replaces the auto preset of D52 and D61 (the frame rate check).
+- Problem: the auto preset measured the frame rate while the player explored. A frame drop of the CPU (a level load, the first draw of a material) made it go down one preset, also on a fast computer. It never went up again.
+- Now a screen "Setting the recommended graphics preset..." covers the game for 2 seconds when the game opens (`scenes/ui/graphics_settings/calibration_screen.tscn`, layer 70). It stops all input. The world renders under it: in a release build this is the main menu view of the town (D58). Then the screen fades out in 0.5 s and the main menu shows.
+- During the 2 seconds, `graphics_settings.gd`:
+  - shows the mood clear (`preview_mood`), the full render resolution and no FPS limit.
+  - measures the GPU time of the world viewport and the window in each frame (`RenderingServer.viewport_set_measure_render_time()` and `viewport_get_measured_render_time_gpu()`): High brushes from 0.3 to 1.1 s, Medium brushes from 1.3 to 2.0 s. It keeps the median of each.
+  - The GPU time does not count the frame drops of the CPU. The FPS limit and V-Sync do not hide it.
+- The estimate of each preset in the game view is: menu time x `menu_to_game_high` (0.93) or `menu_to_game_medium` (0.68) x (render height / image height)². The recommended preset is the best preset that fits in 90% of a frame at 60 FPS (`gpu_budget` 0.9, `target_fps` 60: 15 ms). If no preset fits: Potato.
+- With `auto_preset` on (the default), the game applies the recommended preset. A change by the player turns it off. "Reset to recommended" applies it again. The frame rate check of D52 (`min_fps` and its timers) is removed.
+- It runs once in each session (a static value). "Back to Menu" (D58) does not run it again. A debug build skips the main menu (D20), so there it measures the game view, and the factor is 1.
+- Why only clear: a change of mood fades two moods for a moment, and that costs more. The first test had this fault: it showed up to 45% difference between the moods. With the title cycle stopped, the 5 moods cost 12.0 to 12.7 ms in the menu (High, 1080p, GTX 1070 Ti). The title shows clear for the first 5 s, so it does not change the mood during the measurement.
+- Measured (GTX 1070 Ti, 1080p, mood clear, GPU time in ms):
+
+| View | High brushes | Medium brushes |
+| --- | --- | --- |
+| Main menu (far view, menu look) | 12.0 | 8.6 |
+| Game (town square) | 11.2 | 5.9 |
+| Game / menu | 0.93 | 0.68 |
+
+- The menu look (D58) has more blur and larger strokes. With Medium brushes it costs much more than the game look. With High brushes it costs a little more.
+- Tests:
+  - Debug build (game view): High 10.9 ms, Medium 5.8 ms. Recommended: High.
+  - Windows release build (menu view): the estimate for the game view is High 11.2 ms, Medium 5.8 ms. Recommended: High. No script errors.
+- Without GPU timers (some browsers): it uses the median frame time, and a preset fits up to 1.1 frames at 60 FPS (V-Sync holds the frame time at one frame or more). **Check:** not tested in a browser.
+- Limits:
+  - The factors 0.93 and 0.68 come from one GPU. On another GPU they can be different.
+  - It measures at the window size of the game start. A larger window later (full screen) costs more, and the preset does not change. "Reset to recommended" does not measure again.
+  - The paint bake is not measured. It is off in all presets (D60).

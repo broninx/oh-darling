@@ -113,7 +113,7 @@ func _find_nodes() -> bool:
 	_player = get_tree().get_first_node_in_group(&"player") as CharacterBody3D
 	_bake = get_tree().get_first_node_in_group(&"paint_bake")
 	_backdrop = get_tree().get_first_node_in_group(&"painted_backdrop")
-	_mood_filter = _town.get_node_or_null(^"MoodFilter")
+	_mood_filter = _town.get_node_or_null(^"WorldView/World/MoodFilter")
 	_settings = get_tree().get_first_node_in_group(&"graphics_settings")
 	for child: Node in _town.get_children():
 		if child is DirectionalLight3D:

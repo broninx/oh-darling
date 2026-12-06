@@ -181,9 +181,9 @@ var _backdrop: Node
 
 
 func _ready() -> void:
-	_painterly_camera = _town.get_node_or_null("MoodFilter/PainterlyCamera")
-	_fxaa = _town.get_node_or_null("MoodFilter/FxaaFilter") as CanvasLayer
-	_backdrop = _town.get_node_or_null("MoodFilter/PaintedBackdrop")
+	_painterly_camera = _town.get_node_or_null("WorldView/World/MoodFilter/PainterlyCamera")
+	_fxaa = _town.get_node_or_null("WorldView/World/MoodFilter/FxaaFilter") as CanvasLayer
+	_backdrop = _town.get_node_or_null("WorldView/World/MoodFilter/PaintedBackdrop")
 	if _painterly_camera != null:
 		_start_quality = _painterly_camera.get("quality")
 		_start_auto_quality = _painterly_camera.get("auto_quality")
