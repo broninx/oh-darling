@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://teiwudotfok6"]
 
-[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
-[ext_resource type="AudioStream" path="res://audio/ambience/amb_home.wav" id="amb_home"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
-[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_jslnb"]
-[ext_resource type="PackedScene" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
-[ext_resource type="PackedScene" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
-[ext_resource type="Resource" path="res://dialogue/home/answering_machine.dialogue" id="d1_answering_machine"]
-[ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d1_pill_organizer"]
-[ext_resource type="Resource" path="res://dialogue/home/calendar.dialogue" id="dlg_calendar"]
-[ext_resource type="Resource" path="res://dialogue/home/curtains.dialogue" id="dlg_curtains"]
-[ext_resource type="Resource" path="res://dialogue/home/bed.dialogue" id="dlg_bed"]
+[ext_resource type="AudioStream" uid="uid://co5055ve51fg7" path="res://audio/ambience/amb_home.wav" id="amb_home"]
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="Resource" uid="uid://bsd2fw35btfwu" path="res://dialogue/home/answering_machine.dialogue" id="d1_answering_machine"]
+[ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Resource" uid="uid://bpre8wlb0wvav" path="res://dialogue/home/pill_organizer.dialogue" id="d1_pill_organizer"]
+[ext_resource type="Resource" uid="uid://cnsj2l5u5785w" path="res://dialogue/home/bed.dialogue" id="dlg_bed"]
+[ext_resource type="Resource" uid="uid://bq5bpy35a7wbh" path="res://dialogue/home/calendar.dialogue" id="dlg_calendar"]
+[ext_resource type="Resource" uid="uid://d2h08i7jhdi8g" path="res://dialogue/home/curtains.dialogue" id="dlg_curtains"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
+[ext_resource type="PackedScene" uid="uid://7qkasqchl5xx" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
+[ext_resource type="PackedScene" uid="uid://c2jly6dhqs1le" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
@@ -169,21 +169,22 @@ dialogue_resource = ExtResource("dlg_calendar")
 target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
 dialogue_resource = ExtResource("dlg_curtains")
 
-[node name="Bed" parent="Interactables" instance=ExtResource("d1_interaction_component")]
+[node name="Bed" parent="Interactables" unique_id=1393459269 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255.54, 0.4, 20.8)
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Bed")
 dialogue_resource = ExtResource("dlg_bed")
 
-[node name="PlayerSpawn" type="Marker3D" parent="." groups=["player_spawn"]]
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1722595153 groups=["player_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
 
-[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+[node name="AmbienceZone" parent="." unique_id=1514105032 instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_home")
 volume_db = -6.0
 
-[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone" unique_id=1359157097]
 shape = SubResource("BoxShape3D_ambiencezone0")
 
+[editable path="HomeFirst"]
 [editable path="Doors/HomeExit"]
 [editable path="Doors/HomeStairsUp"]
 [editable path="Doors/HomeStairsDown"]
