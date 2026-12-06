@@ -23,15 +23,14 @@
 #    - none. Reads EmotionManager.get_mood() and TimeManager.day on record.
 #
 #  PUBLIC API
-#    - discover_evidence(id, mood_override = "")        : mark found + log thought
-#    - discuss_evidence(npc, id, mood_override = "")    : mark discussed + log
-#    - check_evidence_found(id) -> bool                 : true if clue was found
-#    - has_new_found_thought(id, mood_override = "")    : true if current mood adds a thought
-#    - check_evidence_npc(npc, id) -> bool              : true if discussed
-#    - get_evidence_data(id) -> Dictionary              : static clue info (copy)
-#    - get_found_evidence_ids() -> Array[String]        : all found clue IDs
-#    - get_thoughts_for_evidence(id) -> Array           : resolved thoughts (UI)
-#    - get_all_thoughts() -> Array                      : full chronological log
+#    - discover_evidence(id, mood_override = "")     : mark found + log thought
+#    - discuss_evidence(npc, id, mood_override = "") : mark discussed + log
+#    - check_evidence_found(id) -> bool              : true if clue was found
+#    - check_evidence_npc(npc, id) -> bool           : true if discussed
+#    - get_evidence_data(id) -> Dictionary           : static clue info (copy)
+#    - get_found_evidence_ids() -> Array[String]     : all found clue IDs
+#    - get_thoughts_for_evidence(id) -> Array        : resolved thoughts (UI)
+#    - get_all_thoughts() -> Array                   : full chronological log
 #    - get_save_data() / load_save_data(data) / reset()
 #
 #  HOW DIALOGUE FILES USE IT
@@ -48,6 +47,8 @@
 #  TODO (team decision)
 #    - Hook get_save_data() / load_save_data() in SaveManager and reset() in
 #      GameManager.new_game().
+#    - Decide if re-examining a clue in another mood logs an extra thought or
+#      keeps only the first discovery thought.
 #    - Decide whether to keep res://data/evidence.json or move to .tres files.
 # ==============================================================================
 extends Node
@@ -105,21 +106,6 @@ func check_evidence_found(evidence_id: String) -> bool:
 		return false
 	return bool(_found.get(evidence_id, false))
 
-## Returns true if inspecting this evidence right now would record a new thought.
-func has_new_found_thought(evidence_id: String, mood_override: String = "") -> bool:
-	if not _definitions.has(evidence_id):
-		return false
-	var mood: String = mood_override if not mood_override.is_empty() else EmotionManager.get_mood()
-	var new_text: String = _lookup_thought_text(evidence_id, "found", mood)
-	if new_text.is_empty():
-		return false
-	for existing: Dictionary in _recorded_thoughts:
-		if existing["evidence_id"] == evidence_id and existing["source"] == "found":
-			if existing["mood"] == mood:
-				return false
-			if _lookup_thought_text(evidence_id, "found", existing["mood"]) == new_text:
-				return false
-	return true
 
 ## Returns true if the player has discussed the given evidence with the given NPC.
 func check_evidence_npc(npc_id: String, evidence_id: String) -> bool:
@@ -267,7 +253,7 @@ func _lookup_thought_text(evidence_id: String, source: String, mood: String) -> 
 	var def: Dictionary = _definitions.get(evidence_id, {})
 	var pool: Dictionary = {}
 	if source == "found":
-		pool = def.get("found_thoughts", {})
+		pool = def.get("find_thoughts", {})
 	elif source.begins_with("npc:"):
 		var npc_id: String = source.substr(4)
 		var npc_map: Dictionary = def.get("npc_thoughts", {})

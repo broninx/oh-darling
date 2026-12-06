@@ -2,9 +2,9 @@
 #  UI MANAGER  (autoload)
 # ==============================================================================
 #  TASK
-#    Show and hide the big UI screens (main menu, HUD, pause menu, journal,
-#    settings) when the game state changes. It is the ONLY script that decides
-#    which screen is visible.
+#    Show and hide the big UI screens (main menu, HUD, pause menu) when the
+#    game state changes. It is the ONLY script that decides which screen
+#    is visible.
 #
 #  OWNS
 #    - The list of registered screens (id -> Control)
@@ -20,12 +20,11 @@
 #    - register_screen(id, control)   : a screen tells UIManager it exists
 #    - show_screen(id) / hide_screen(id) / is_screen_visible(id)
 #
-#  HOW A SCREEN JOINS (example, in the UI root scene or in the screen itself)
+#  HOW A SCREEN JOINS (example, in the script of the UI root scene)
 #    func _ready() -> void:
 #        UiManager.register_screen(&"hud", $HUD)
 #        UiManager.register_screen(&"main_menu", $MainMenu)
 #        UiManager.register_screen(&"pause_menu", $PauseMenu)
-#        UiManager.register_screen(&"journal", $Journal)
 #
 #  NOT HANDLED HERE (WIP)
 #    - The dialogue box. The Dialogue Manager plugin opens our custom balloon
@@ -36,7 +35,7 @@
 #    - Hold game data. A screen reads data from the managers, or listens to them.
 #
 #  TODO
-#    - Pause menu and journal need process_mode = "When Paused" in their scenes.
+#    - The pause menu needs process_mode = "When Paused" in its scene.
 #    - Add transitions (fade) between screens.
 # ==============================================================================
 extends Node
@@ -90,7 +89,6 @@ func _apply_state(state: int) -> void:
 	_set_visible(&"main_menu", state == GameManager.State.MAIN_MENU)
 	_set_visible(&"hud", playing)
 	_set_visible(&"pause_menu", state == GameManager.State.PAUSED)
-	_set_visible(&"journal", state == GameManager.State.JOURNAL)
 	_set_visible(&"settings", false)
 
 
