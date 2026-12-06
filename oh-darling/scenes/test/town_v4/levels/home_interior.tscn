@@ -14,6 +14,14 @@
 [ext_resource type="Script" uid="uid://i7n1t1q16qsg" path="res://scenes/components/event_switch/event_switch.gd" id="event_switch"]
 [ext_resource type="PackedScene" uid="uid://7qkasqchl5xx" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
 [ext_resource type="PackedScene" uid="uid://c2jly6dhqs1le" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://dresiuo0g3h2o" path="res://dialogue/home/wake_up.dialogue" id="dlg_wake_up"]
+[ext_resource type="Resource" uid="uid://d0cxwe4ju4qds" path="res://dialogue/home/front_door.dialogue" id="dlg_front_door"]
+[ext_resource type="Resource" uid="uid://dox1v04nrj73p" path="res://dialogue/home/fridge_door.dialogue" id="dlg_fridge_door"]
+[ext_resource type="Material" path="res://scenes/components/interactables/hover_tint.tres" id="mat_hover_tint"]
+
+[sub_resource type="BoxShape3D" id="Box_fridge_papers"]
+size = Vector3(0.42, 0.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
@@ -194,7 +202,39 @@ volume_db = -6.0
 [node name="Shape" type="CollisionShape3D" parent="AmbienceZone" unique_id=1359157097]
 shape = SubResource("BoxShape3D_ambiencezone0")
 
+[node name="FrontDoorThought" parent="Doors/HomeExit" unique_id=1364470328 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_front_door")
+when = 4
+hours = Array[Vector2i]([Vector2i(4, 12)])
+blocked_events = PackedStringArray("HOME_D1_took_pill")
+once_event = "HOME_D1_front_door_thought"
+
+[node name="FridgeDoor" parent="Interactables" unique_id=257515836 node_paths=PackedStringArray("target_mesh", "extra_meshes") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_RoutineSheet")
+extra_meshes = [NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_TownHallLetter"), NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_Flyer")]
+dialogue_resource = ExtResource("dlg_fridge_door")
+fit_collision_to_mesh = false
+hover_material = ExtResource("mat_hover_tint")
+
+[node name="CollisionShape3D" parent="Interactables/FridgeDoor" index="0" unique_id=1263871887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.83, 1.28, -2.79)
+shape = SubResource("Box_fridge_papers")
+
+[node name="FridgeFlyerSwitch" type="Node" parent="." unique_id=2773309 node_paths=PackedStringArray("shown_when_off")]
+script = ExtResource("event_switch")
+event_id = "HOME_D1_fridge_flyer_gone"
+shown_when_off = NodePath("../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_Flyer")
+
+[node name="Triggers" type="Node3D" parent="." unique_id=1251932780]
+
+[node name="WakeUp" parent="Triggers" unique_id=1705896759 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_wake_up")
+delay = 3.0
+hours = Array[Vector2i]([Vector2i(4, 9)])
+once_event = "HOME_D1_woke_up"
+
 [editable path="HomeFirst"]
 [editable path="Doors/HomeExit"]
 [editable path="Doors/HomeStairsUp"]
 [editable path="Doors/HomeStairsDown"]
+[editable path="Interactables/FridgeDoor"]

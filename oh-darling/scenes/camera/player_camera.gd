@@ -24,6 +24,9 @@
 #    orthographic camera this does not change the image.
 #    A game that starts in the main menu starts at this zoom.
 #    When the menu closes (Play), the camera zooms in to zoom 1 (menu_smooth).
+#    If the game starts in another level (D64), the level loader calls
+#    jump_to_game_view() under the paint (group "player_camera"), so the
+#    first picture of the game is the normal view.
 #
 #  RULES
 #    - Zoom works only in EXPLORATION (world input rule).
@@ -79,6 +82,7 @@ var _menu_move: bool = false  # The camera moves to or from the menu view.
 
 
 func _ready() -> void:
+	add_to_group(&"player_camera")
 	_base_offset = position
 	_base_size = size
 	GameManager.state_changed.connect(_on_state_changed)
@@ -97,6 +101,15 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 	_in_menu = in_menu
 	_menu_move = true
 	_target_zoom = menu_zoom if in_menu else 1.0
+
+
+## Goes to the game view at once: zoom 1, no look offset, no slow zoom out of
+## the menu view. The level loader calls it under the paint (D64).
+func jump_to_game_view() -> void:
+	_menu_move = false
+	_zoom = 1.0
+	_target_zoom = 1.0
+	_look = Vector3.ZERO
 
 
 func _unhandled_input(event: InputEvent) -> void:

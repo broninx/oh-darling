@@ -22,6 +22,8 @@
 #    wired to their mesh. To make a new kind of object, make a scene with a
 #    root node, a MeshInstance3D, and an instance of interaction_component.tscn.
 #    Set "Target Mesh" to the MeshInstance3D.
+#    For an object made of more meshes, add the others to "Extra Meshes".
+#    They get the same overlays. Example: home_interior.tscn, FridgeDoor.
 #
 #  RULES FOR COMPONENTS
 #    - It does not use get_parent(). It knows only what you give it
@@ -79,6 +81,11 @@ const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
 	set(value):
 		target_mesh = value
 		update_configuration_warnings()
+
+## More meshes that get the same overlays as the target mesh (for example
+## the other papers of one notice board). The collision and the distance use
+## only the target mesh. Empty by default.
+@export var extra_meshes: Array[MeshInstance3D] = []
 
 @export var dialogue_resource: DialogueResource
 @export var dialogue_title: String = "start"
@@ -286,6 +293,9 @@ func _update_overlay() -> void:
 		material = highlight_material
 	if target_mesh.material_overlay != material:
 		target_mesh.material_overlay = material
+	for mesh: MeshInstance3D in extra_meshes:
+		if mesh != null and mesh.material_overlay != material:
+			mesh.material_overlay = material
 
 
 func _is_highlight_key_down() -> bool:

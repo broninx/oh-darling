@@ -25,7 +25,7 @@ size = Vector3(2000, 400, 2000)
 [node name="RogerInterior" type="Node3D" parent="Lights" unique_id=1392201767]
 
 [node name="Lantern" type="OmniLight3D" parent="Lights/RogerInterior" unique_id=1392201768]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 591.58, 0.85, -27.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 591.14, 0.85, -28.08)
 light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 2.2
 

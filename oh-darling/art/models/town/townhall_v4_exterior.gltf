@@ -1962,7 +1962,7 @@
 		{
 			"bufferView":135,
 			"componentType":5126,
-			"count":524,
+			"count":456,
 			"max":[
 				11.800000190734863,
 				13,
@@ -1978,13 +1978,13 @@
 		{
 			"bufferView":136,
 			"componentType":5126,
-			"count":524,
+			"count":456,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":137,
 			"componentType":5123,
-			"count":822,
+			"count":714,
 			"type":"SCALAR"
 		}
 	],
@@ -2801,26 +2801,26 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":6288,
+			"byteLength":5472,
 			"byteOffset":895840,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6288,
-			"byteOffset":902128,
+			"byteLength":5472,
+			"byteOffset":901312,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1644,
-			"byteOffset":908416,
+			"byteLength":1428,
+			"byteOffset":906784,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":910060,
+			"byteLength":908212,
 			"uri":"townhall_v4_exterior.bin"
 		}
 	]
