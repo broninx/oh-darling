@@ -330,8 +330,7 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 
 ### Overview
 
-A dialogue changes the hidden emotions with one command: `do EmotionManager.shift(axis, amount)`. It reads them back only by mood name.
-
+- **Use `shift()` for the answers only.** The character's own push (barista, love interest) lives in `EmotionImpact`. The dialogue can still decide how big it is and which lines give it, but with tags. See "Character pushes" below.
 - **Dialogue files:** `dialogue/`, one folder for each character. The files in `dialogue/test_characters/` are tests.
 - **Emotions:** `core/emotion_manager.gd` (autoload `EmotionManager`). It is the only script that changes emotion values.
 - **Character push:** the `EmotionImpact` component in `scenes/components/emotion_impact/`. It is a child node of each NPC.
@@ -376,47 +375,77 @@ Put `do EmotionManager.shift("axis", amount)` under an answer, one tab in, befor
 - **Use the exact axis names:** `energy`, `self_perception`, `dereism`, `paranoia`. A wrong name does nothing.
 - **Dereism and paranoia stop at 0.** A negative push only brings them back towards 0.
 - **Push in the dialogue only for the answer.** The character's own push (barista, love interest) goes in `EmotionImpact`, not in the file (see "Character pushes" below).
-- **`Go back` adds the push again.** Use it for tests, not in the story.
 - The mood changes at once after a `shift`. The screen filter can change while the dialogue is open.
 
 ### Character pushes: `EmotionImpact`
 
-Every talk with a character gives that character's own push on energy, whatever the player answers. The push lives in an `EmotionImpact` node in the NPC scene. Dialogue writers do not repeat it in the files.
+Talking to a character always gives that character's own push on one axis, usually energy. It doesn't matter what the player answers. The push lives in an `EmotionImpact` node in the NPC scene, and you always need that node, because the axis and the mode are set only there.
 
 **Rule: energy is a fixed value for each character. All other axes come only from the dialogues.**
 
-- **Energy** has one fixed value for each character, set in its `EmotionImpact`. We tune it to fit the real dialogues.
-- **Self-perception, dereism and paranoia** have no fixed value. They change only through the answers, with `do EmotionManager.shift(...)` in the `.dialogue` file.
+- **Energy** gets one fixed value per character, in its `EmotionImpact`. We tune it once the real dialogues are in.
+- **Self-perception, dereism and paranoia** have no fixed value. Only the answers change them, with `do EmotionManager.shift(...)` in the `.dialogue` file.
 
-| Character | Axis | Amount | Mode | Note |
-| --- | --- | --- | --- | --- |
-| Neha (barista) | energy | 0.3 | `REGULATE` | Brings the player back towards clear. |
-| Roger | energy | 0.75 | `ADD` | |
-| PR Agent (LI 1) | energy | -0.4 | `ADD` | |
-| Contractor (LI 2) | energy | to decide | | His self-perception ±0.3 goes in his answers. No NPC in the town yet. |
-| Mayor | energy | to decide | | |
+| Character | Axis | Amount | Mode | Timing | Note |
+| --- | --- | --- | --- | --- | --- |
+| Neha (barista) | energy | 0.4 | `REGULATE` | `DURING` | Brings the player back towards clear. |
+| Roger | energy | 0.8 | `ADD` | `DURING` (steps 3) | His day 1 dialogues use `[#push]` tags. |
+| PR Agent (LI 1) | energy | to decide | to decide | | |
+| Contractor (LI 2) | energy | to decide | | | No NPC in the town yet. |
+| Mayor | energy | to decide | | | |
 
-These are test values. The first team table was: barista +0.8, LI 1 -0.3, LI 2 ±0.3, Roger +0.2.
 
 | Mode | What it does |
 | --- | --- |
 | `ADD` | Adds `amount` with its sign. |
-| `FOLLOW` | Pushes further where the value already is: 0 or more goes up, less than 0 goes down. |
-| `REGULATE` | In bright or storm the value goes down. In overcast or fog it goes up. In clear nothing happens. |
+| `FOLLOW` | Pushes further where the value already is: 0 or more goes up, below 0 goes down. |
+| `REGULATE` | Bright or storm: the value goes down. Overcast or fog: it goes up. Clear: nothing. |
 
 | Timing | When the push comes |
 | --- | --- |
-| `AFTER` (default) | All of it when the dialogue ends. |
-| `DURING` | After the first answer of the player, then `amount / steps` at each line (`steps` = 4). The rest comes at the end, so the total is always `amount`. |
+| `AFTER` (default) | All at once when the dialogue ends. |
+| `DURING` | Starts after the player's first answer, then `amount / steps` per line. Whatever is left comes at the end, so you always get the full `amount`. |
+| `LINES` | Only on this character's lines, an equal part each. Set **Character name** exactly as it's written before the colon. |
 
-The team has not chosen the timing yet, so both exist.
+The Inspector timing only matters when the dialogue has no `[#push]` tag.
+
+#### Set the push from the dialogue
+
+Writers can pick the total and the lines that push, with a tag at the end of the line:
+
+| Tag | Where | What it does |
+| --- | --- | --- |
+| `[#impact=0.3 \example]` | First line | Total for this talk, instead of **Amount**. Same axis and mode. |
+| `[#push]` | Any line | This line gives an equal part. |
+| `[#push=0.3]` | Any line | This line gives exactly 0.3. |
+
+    Roger: Ten years I sat at that desk, kid. [#push=0.4]
+    Roger: Then I read one page I shouldn't have. [#push]
+
+If there's at least one `[#push]`, only tagged lines push and the Inspector timing is ignored. If there are none, `[#impact=...]` just changes the total, and the Inspector timing still decides when it comes.
+
+**How it's split.** A tagged line gives its part when it shows up. A `[#push]` line gives:
+
+    part = (rest of the total - fixed values still to come) / (1 + [#push] lines still to come)
+
+We can't know in advance which branch the player takes, so "still to come" is a guess: the average of the branches (`DialogueLineCounter`, in `dialogue_line_counter.gd`). It's redone at every line. Whatever is left arrives when the dialogue ends, so the total always comes out exact.
+
+Example: total 0.8, one line with `[#push=0.3]`, one with `[#push=0.4]`, about seven with `[#push]`. The fixed ones take 0.7 and the seven share the last 0.1, roughly 0.014 each. High fixed values leave almost nothing for the rest.
+
+**Watch out:**
+
+1. A line pushes after its answers are checked. The game looks at the conditions on the answers under a line first, then gives that line's push. If you want a push to change the mood of a menu (and so which answers are grey), tag an earlier line.
+2. Tags count for the whole talk, imported files included. Counting starts from the file set in the `InteractionComponent`. If that file imports a dialogue with `[#push]`, the character's other dialogues with no tags give their whole push at the end.
+3. The `shift()` lines in the answers add up on top. The push is the character, the shifts are what the player picks.
+
+**Check it:** press F1. Under "Pushes" you'll see the last ones: who, which line, how much, why, and the running total. The same lines show up in Godot's Output panel, starting with `[EmotionImpact]`.
 
 To add one:
 
 1. Open the NPC scene.
 2. Add a child node `EmotionImpact`.
-3. Set **Interaction** to the `InteractionComponent` of the NPC.
-4. Set **Axis**, **Amount**, **Mode** and **Timing** in the Inspector.
+3. Set **Interaction** to the NPC's `InteractionComponent`.
+4. Set **Axis**, **Amount**, **Mode** and **Timing** in the Inspector. For `LINES`, set **Character name** too.
 
 ---
 ## 9. Git

@@ -13,6 +13,7 @@
 [ext_resource type="Material" uid="uid://lb3j1ojqmvbo" path="res://art/shaders/moods/overcast_painterly.tres" id="m_overcast_painterly"]
 [ext_resource type="Material" path="res://art/shaders/moods/overcast_tint.tres" id="m_overcast_tint"]
 [ext_resource type="Material" uid="uid://bkyejraww2wc0" path="res://art/shaders/moods/storm_painterly.tres" id="m_storm_painterly"]
+[ext_resource type="Material" path="res://art/shaders/moods/menu_painterly.tres" id="m_menu_painterly"]
 
 [node name="MoodFilter" type="CanvasLayer" unique_id=164119760]
 script = ExtResource("1_5w4m5")
@@ -160,6 +161,8 @@ script = ExtResource("8_paintcam")
 materials = Array[ShaderMaterial]([ExtResource("m_fog_painterly"), ExtResource("m_overcast_painterly"), ExtResource("m_clear_painterly"), ExtResource("m_bright_painterly"), ExtResource("m_storm_painterly")])
 quality = 0
 auto_quality = false
+menu_look = ExtResource("m_menu_painterly")
+menu_boil_fps = PackedFloat32Array(1, 1.5, 2, 3, 4.5)
 
 [node name="PaintBake" type="Node" parent="."]
 script = ExtResource("11_bake")

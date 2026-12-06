@@ -31,6 +31,8 @@
 #        not baked. A small second SubViewport finds the void.
 #
 #  WHEN THE CACHE IS EMPTIED
+#    - The game goes in or out of the main menu. In the main menu the bake
+#      does nothing: the menu shows the moods one after the other (D58).
 #    - The mood changes (after settle_time, so the weather fade is over).
 #    - A dialogue ends (the clock and the ConditionGates change the world
 #      only then, D13 and D18).
@@ -146,6 +148,7 @@ var _mask_viewport: SubViewport
 var _mask_camera: Camera3D
 var _rect: ColorRect
 var _tiles: Texture2DArray
+var _off: bool = false  # True: this filter does not show the game world (see _ready).
 
 var _layer_of: Dictionary[Vector2i, int] = { }  # tile -> cache layer
 var _tile_of_layer: Array[Vector2i] = []
@@ -171,9 +174,20 @@ var _canvas: ShaderMaterial  # The canvas material of the backdrop, if it draws 
 var _warned_rects: bool = false
 var _fast: bool = false  # bake_screen() runs: one tile in each frame.
 var _screen_done: bool = false  # The last search found no tile to bake.
+# The main menu shows the town far away and changes the look of the moods
+# (D58). The tiles would have the wrong mood, so the bake waits.
+var _in_menu: bool = false
 
 
 func _ready() -> void:
+	# Only the game world is baked. A MoodFilter in a viewport with its own
+	# world (the portrait of the dialogue balloon) paints live: do not make the
+	# tile cache (about 76 MB) and the bake viewports there.
+	if get_viewport().find_world_3d() != get_tree().root.find_world_3d():
+		_off = true
+		enabled = false
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	if materials.size() != mood_names.size():
 		push_warning("PaintBake: 'materials' and 'mood_names' must have the same size.")
 	add_to_group(&"paint_bake")
@@ -186,9 +200,12 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_send)
 	_connect_level_loader.call_deferred()
 	_cooldown = 0.5  # The first frames set up the camera and the weather.
+	_in_menu = GameManager.state == GameManager.State.MAIN_MENU
 
 
 func _exit_tree() -> void:
+	if _off:
+		return
 	if RenderingServer.frame_pre_draw.is_connected(_send):
 		RenderingServer.frame_pre_draw.disconnect(_send)
 	_deactivate()
@@ -215,6 +232,14 @@ func invalidate() -> void:
 	_cooldown = maxf(_cooldown, 0.1)
 
 
+## Starts the bake again with the current values of the mood material. Call it
+## after a script changes the stroke values of the materials (the menu look of
+## PainterlyCamera, D58). The bake keeps a copy of the material.
+func restart() -> void:
+	_deactivate()
+	_cooldown = maxf(_cooldown, 0.2)
+
+
 ## The number of tiles in the cache now, and the number of bakes since the start.
 func get_stats() -> Dictionary:
 	return { "tiles": _layer_of.size(), "bakes": _baked_count, "active": _active != null }
@@ -226,7 +251,7 @@ func _process(delta: float) -> void:
 	_frame += 1
 	if not _pending.is_empty():
 		_finish_bake()
-	if not enabled:
+	if not enabled or _in_menu:
 		return
 	if _cooldown > 0.0:
 		_cooldown -= delta
@@ -244,6 +269,12 @@ func _process(delta: float) -> void:
 		_activate()
 		if _active == null:
 			return
+	elif not is_equal_approx(_number(_active, "ref_view_height"), _ref_view_height):
+		# A far view (the zoom out of the main menu, D58) changes the stroke
+		# size. The tiles have the old size: start again.
+		_deactivate()
+		_cooldown = 0.2
+		return
 	# The stroke grid depends on the screen height (grid_res_y in the shader).
 	# The real pixel height of the image. Stretch mode viewport (the render
 	# resolution of the graphics menu): the visible rectangle. Other modes: the
@@ -292,6 +323,11 @@ func _on_mood_changed(_new_mood: String, _old_mood: String) -> void:
 
 
 func _on_state_changed(new_state: int, old_state: int) -> void:
+	var in_menu: bool = new_state == GameManager.State.MAIN_MENU
+	if in_menu != _in_menu:
+		_in_menu = in_menu
+		_deactivate()
+		_cooldown = settle_time
 	# The world changes only during dialogues (D13, D18).
 	if old_state == GameManager.State.DIALOGUE and new_state == GameManager.State.EXPLORATION:
 		_clear_cache()

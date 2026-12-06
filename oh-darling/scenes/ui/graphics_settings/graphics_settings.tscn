@@ -3,136 +3,149 @@
 [ext_resource type="Script" path="res://scenes/ui/graphics_settings/graphics_settings.gd" id="1_script"]
 [ext_resource type="Script" path="res://scenes/ui/graphics_settings/volume_slider.gd" id="2_volume"]
 
-[node name="GraphicsSettings" type="CanvasLayer"]
+[node name="GraphicsSettings" type="PanelContainer"]
 process_mode = 3
-layer = 60
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.35)
-
-[node name="Center" type="CenterContainer" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="Center"]
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 22
 
-[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="Columns" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 56
+
+[node name="Graphics" type="VBoxContainer" parent="Margin/Columns"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="GraphicsTitle" type="Label" parent="Margin/Columns/Graphics"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Paused  -  Settings"
+theme_override_font_sizes/font_size = 24
+text = "Graphics"
 horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+[node name="Grid" type="GridContainer" parent="Margin/Columns/Graphics"]
 layout_mode = 2
 theme_override_constants/h_separation = 28
 theme_override_constants/v_separation = 12
 columns = 2
 
-[node name="PresetLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="PresetLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Preset"
 
-[node name="PresetOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="PresetOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="ModeLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="ModeLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Window mode"
 
-[node name="ModeOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="ModeOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="DisplayLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="DisplayLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Display resolution"
 
-[node name="DisplayOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="DisplayOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="RenderLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="RenderLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Render resolution"
 
-[node name="RenderOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="RenderOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="BakeLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="BakeLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Paint bake"
+text = "Paint bake (experimental)"
 
-[node name="BakeOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="BakeOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="QualityLabel" type="Label" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="QualityLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Brush quality"
 
-[node name="QualityOption" type="OptionButton" parent="Center/Panel/Margin/Rows/Grid"]
+[node name="QualityOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="AudioTitle" type="Label" parent="Center/Panel/Margin/Rows"]
+[node name="FpsLabel" type="Label" parent="Margin/Columns/Graphics/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "FPS limit"
+
+[node name="FpsOption" type="OptionButton" parent="Margin/Columns/Graphics/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="InfoLabel" type="Label" parent="Margin/Columns/Graphics"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "- FPS"
+horizontal_alignment = 1
+
+[node name="ResetButton" type="Button" parent="Margin/Columns/Graphics"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Reset to recommended"
+
+[node name="Audio" type="VBoxContainer" parent="Margin/Columns"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AudioTitle" type="Label" parent="Margin/Columns/Audio"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Audio"
 horizontal_alignment = 1
 
-[node name="AudioGrid" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+[node name="AudioGrid" type="GridContainer" parent="Margin/Columns/Audio"]
 layout_mode = 2
 theme_override_constants/h_separation = 28
 theme_override_constants/v_separation = 12
 columns = 2
 
-[node name="MasterLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="MasterLabel" type="Label" parent="Margin/Columns/Audio/AudioGrid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Master volume"
 
-[node name="MasterSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="MasterSlider" type="HSlider" parent="Margin/Columns/Audio/AudioGrid"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -142,12 +155,12 @@ value = 1.0
 script = ExtResource("2_volume")
 bus = &"Master"
 
-[node name="MusicLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="MusicLabel" type="Label" parent="Margin/Columns/Audio/AudioGrid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Music"
 
-[node name="MusicSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="MusicSlider" type="HSlider" parent="Margin/Columns/Audio/AudioGrid"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -157,12 +170,12 @@ value = 1.0
 script = ExtResource("2_volume")
 bus = &"Music"
 
-[node name="AmbienceLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="AmbienceLabel" type="Label" parent="Margin/Columns/Audio/AudioGrid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Ambience"
 
-[node name="AmbienceSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="AmbienceSlider" type="HSlider" parent="Margin/Columns/Audio/AudioGrid"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -172,12 +185,12 @@ value = 1.0
 script = ExtResource("2_volume")
 bus = &"Ambience"
 
-[node name="SfxLabel" type="Label" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="SfxLabel" type="Label" parent="Margin/Columns/Audio/AudioGrid"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Effects"
 
-[node name="SfxSlider" type="HSlider" parent="Center/Panel/Margin/Rows/AudioGrid"]
+[node name="SfxSlider" type="HSlider" parent="Margin/Columns/Audio/AudioGrid"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -186,22 +199,3 @@ step = 0.01
 value = 1.0
 script = ExtResource("2_volume")
 bus = &"SFX"
-
-[node name="InfoLabel" type="Label" parent="Center/Panel/Margin/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "- FPS"
-horizontal_alignment = 1
-
-[node name="ResetButton" type="Button" parent="Center/Panel/Margin/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Reset to recommended"
-
-[node name="ResumeButton" type="Button" parent="Center/Panel/Margin/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Resume (Esc)"

@@ -26,6 +26,11 @@
 #    Rain and lightning work only while the player is inside rain_bounds.
 #    The interiors are outside it, so it does not rain in a room.
 #
+#  MOOD PREVIEW  (group "mood_preview")
+#    preview_mood(mood) shows the weather of a mood without a change of the
+#    emotions. end_preview() goes back to the mood of EmotionManager.
+#    The main menu uses it (D58).
+#
 #  RULES
 #    - It only reads the mood. It never changes emotion values.
 #    - It does not use get_parent(). It finds the Environment in the World3D
@@ -65,6 +70,7 @@ var _rain_on: bool = false  # A mood with rain is on, or its rain is fading out.
 
 
 func _ready() -> void:
+	add_to_group(&"mood_preview")
 	set_process(false)  # Turned on only while it rains.
 	_rain.emitting = false
 	_rain.amount_ratio = 0.0
@@ -87,6 +93,16 @@ func _setup() -> void:
 
 func _on_mood_changed(new_mood: String, _old_mood: String) -> void:
 	_apply(new_mood, false)
+
+
+## Shows the weather of a mood. The emotions do not change.
+func preview_mood(mood: String) -> void:
+	_apply(mood, false)
+
+
+## Shows the weather of the real mood again.
+func end_preview() -> void:
+	_apply(EmotionManager.get_mood(), false)
 
 
 func _get_preset(mood: String) -> MoodPreset:

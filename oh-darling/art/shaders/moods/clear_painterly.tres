@@ -3,6 +3,7 @@
 [ext_resource type="Shader" uid="uid://538dqm61egs" path="res://art/shaders/painterly.gdshader" id="1_shader"]
 
 [resource]
+resource_local_to_scene = true
 shader = ExtResource("1_shader")
 shader_parameter/intensity = 0.8350000396625
 shader_parameter/brush_size = 0.01100000040608

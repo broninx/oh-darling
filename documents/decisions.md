@@ -65,7 +65,7 @@ README and code banners use short sentences and simple words (mostly ASD-STE100)
 
 - Make a build: `godot --headless --export-release "Web" ../build/web/index.html` (from `oh-darling/`). Use `--export-debug` for tests. `build/` is in `.gitignore`.
 - Test it on your computer: `python -m http.server 8060` in `build/web`, then open `http://127.0.0.1:8060`. The game takes the keys, so F12 does not open the browser tools. Use the browser menu.
-- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build.
+- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build. Fixed on 2026-12-05 (D57): a release build shows the main menu, and Play starts the game.
 - Painterly shader: Compatibility has no `dFdxFine`. The shader uses `dFdx` there, with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY`. The times in D39 were measured with Forward Plus.
 - The light is different. Compatibility gives a darker image with more colour and more contrast: the sky ambient light is weak, and the tone curve is different. `town_v3.tscn` got start values. A script compared 6 views with the Forward Plus images and chose these:
 
@@ -484,7 +484,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
 - Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
 - The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
-- Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
+- Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). On 2026-12-05 the sun became 1.25 (Franco: the outside was too dark for daytime). The town square has about 18% more light, and the shadows did not change. Only the sun changed, because the roofs of the interiors block it (D46). The ambient light and the exposure also light the interiors. Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
 - Click through (2026-12-04): only `InteractionComponent` areas take the mouse click ray. The `LevelLoader` sets `input_ray_pickable = false` on every other physics body when it enters the tree (walls, columns, furniture, the player). Reason: the Town Hall door was behind the columns, and the exit doors were inside the wall collision, so the click never reached them. A big door can have a hand-made click box: `fit_collision_to_mesh = false` and a `CollisionShape3D` in the component (the Town Hall entrance: 3 x 3.6 x 1 m, range 8 m). Do not scale the component: the shape follows the mesh, and a non-uniform scale on an Area3D is not supported.
 - An instant change, no fade (a fade can come later). The game state does not change, and the save does not store the level (the prototype does not save, D25).
 
@@ -634,11 +634,11 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
 
 - Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
-- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`).
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`). Fixed on 2026-12-06 (D61): the world is in a `SubViewport`, and the UI keeps its size.
 - `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
 - The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
 - The settings are not saved (D25).
-- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause.
+- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause. Done on 2026-12-05 (D57): the menu is now a panel in the Settings screen of the UI.
 - Test (pub, mood clear, 1080p window, GTX 1070 Ti, whole frame, ms):
 
 | Setting | Time |
@@ -661,7 +661,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
   - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
   - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
-  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again. Replaced by D62 (2026-12-06): the recommended preset now comes from a GPU-time measurement when the game opens.
   - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
   - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
   - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
@@ -749,3 +749,110 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - A fault is fixed: a tile could have the upper walls and the roof of a room (the `Exterior` of an `InteriorZone`, D46). The zone hides them a few physics frames after the player arrives, and the bake was sometimes faster. Now each `InteriorZone` calls `invalidate()` on the group `paint_bake` after a switch (Franco, the same day), and the bake empties the cache. The first version of this entry connected the bake to `player_inside_changed`. It did the same work, so the merge removed it.
 - Time of a door on the GTX 750 Ti (preset Low): the paint is on the screen for about 0.9 to 1.05 s before it goes away (0.35 s before). `invalidate()` waits 0.1 s before the next bake, so this is a little more than `BAKE_WAIT`. On a fast GPU the bake needs much less time.
 - The player can still walk while the paint covers the screen. The state does not change (D42).
+### D57. The UI of T02 is in the main scene, with the graphics and audio panel in its Settings screen
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. The UI is alba's task (T02): tell her.
+- `town_v4.tscn` has `scenes/ui/ui.tscn` (node `UI`, layer 60, above the paint filters and the door transition at layer 50). `UiManager` shows its screens by the game state: `MainMenu` in `MAIN_MENU`, `HUD` in `EXPLORATION` and `DIALOGUE`, `Pause` in `PAUSED`. `Settings` opens from the main menu and from the pause menu.
+- The graphics menu of D52 is no longer a separate screen. `graphics_settings.tscn` is now a panel (`PanelContainer`) in the Settings screen, above the Back button: graphics on the left, audio on the right. Reason: one pause menu, and one place for the settings, as D52 asked. Two columns, so the panel fits at the 720p render resolution (the UI is in the same image, D52).
+- The auto preset still runs all the time, also when the panel is not visible. The panel joins the group `graphics_settings`. The benchmark (`scenes/test/graphics_benchmark/`) finds it by this group. Use only one panel in a scene.
+- The HUD root and the guide root fill the screen. They now ignore the mouse (`mouse_filter` ignore). Before, they took every click, so a click on the world would not reach an `InteractionComponent`.
+- A release build starts in `MAIN_MENU` and shows the main menu over the town. Play calls `GameManager.new_game()`. So a release build is playable now, also in the browser (D40). A debug build still skips the main menu (D20). "Back to Menu" in the pause shows it.
+- Known limits:
+  - Play after "Back to Menu" resets the clock and the emotions, but the player stays in the same place and level. `new_game()` does not load a level yet (the TODO in `game_manager.gd`).
+  - The guide picture still shows Alt for the highlight. The key is Ctrl since 2026-12-04 (D11).
+  - The main menu title waits for a beat signal from `AudioManager` (`beat_occurred`). It does not exist, so the title uses its own timer.
+
+### D58. Back to the main menu starts the game again, and the menu shows the town far away in all moods
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes the shared autoloads `GameManager`, `AudioManager` and `UiManager`, and alba's menu scripts (T02).
+- "Back to Menu" in the pause calls `GameManager.return_to_main_menu()`. It unpauses, resets the clock and the emotions, changes the state to `MAIN_MENU`, and loads the main scene again (`reload_current_scene()`). So the level, the player, the NPCs, the dialogue balloon and the UI are new, as when the game opens. The game starts again in `town_exterior`, in the square.
+- What stays: the graphics choices of the player (static values in `graphics_settings.gd`), the volume of each bus, and the window. The prototype does not save (D25).
+- `AudioManager` fades out all place sounds in 0.5 s when the state becomes `MAIN_MENU`. The new zones start their sounds again (the town music from the start).
+- `UiManager` skips a screen that was freed. The new screen registers with the same id.
+- The main menu shows the town from far away: `PlayerCamera` has `menu_zoom` (5x the default view, about 68 m high) and `menu_smooth`. Play zooms in slowly to the normal view. A game that starts in the main menu (a release build) starts at the far view.
+- The town changes its look with the title: alba's `GameTitle` changes its picture every 5 s (in `main_menu.tscn`: 5 beats at 60 BPM without a beat signal; it was 4 beats at 100 BPM, 2.4 s, too fast, then 8 s, too slow. With a real beat signal at 82 BPM, 7 beats are 5.1 s) in the order clear, bright, storm, bright, clear, overcast, fog, overcast. It now sends `mood_shown(mood)`. The main menu calls `preview_mood(mood)` on the group `mood_preview`: the mood filter and the `EnvironmentController` (fog, rain, lightning) show that mood. The emotions do not change, so the music layers and the debug panel keep the real mood. When the game leaves `MAIN_MENU`, `end_preview()` shows the real mood again. The Settings screen of the main menu keeps the preview.
+- The paint bake does nothing in `MAIN_MENU`: the tiles would have the wrong mood, and the far view needs more tiles than the cache has. The menu uses the live filter.
+- The camera is about 23 m above the player. At zoom 5 the bottom of the orthographic view is lower than the camera, so the ground there was behind the camera and cut off: a dark band of the void at the bottom of the screen. `PlayerCamera._pull_back()` now moves the camera back along its view direction when the view is that large (about 17 m at zoom 5, 0 at the normal zooms). An orthographic image does not change when the camera moves along its view direction.
+- Strokes in the far view: they are in metres on the view plane (D34), so at zoom 5 they were 5x smaller on the screen. `painterly_camera.gd` now has `far_view_height` (19.2 m, just above the farthest game zoom 1.4) and `far_stroke_scale` (1.4). Above that view height the strokes stop getting smaller and grow back to the size of the default game view (0.99x at the menu zoom). The game zooms do not change. The value is continuous, so the zoom after Play has no jump. The paint bake starts again when `ref_view_height` changes (the tiles would have the old stroke size).
+- Speed in the menu (1080p, GTX 1070 Ti): 53 to 75 FPS, because the bake is off and the far view is painted live. In the game after Play: 120 FPS.
+- Menu look (Franco asked for it: very painterly and smeared, the town does not have to be easy to read). `art/shaders/moods/menu_painterly.tres` is a `ShaderMaterial` of `painterly.gdshader` with only stroke values: larger and longer strokes, a full smear across the edges, `soften` 1.0, low `edge_respect` and `detail_keep`, more `paint_over`, more swirl (`swirl_size` 20 m), more impasto. It is `menu_look` on `PainterlyCamera` in `mood_filter.tscn`.
+  - In `MAIN_MENU` each value in the file replaces the value of every mood material. The colour values are not in the file, so each mood keeps its colours. The change takes `menu_blend_time` (1.5 s) in both directions.
+  - When the blend back ends, the paint bake starts again (`restart()` in `paint_bake.gd`), because it keeps a copy of the material. The camera gives the materials their game values back when it leaves the tree (the shared `.tres` stay in memory after "Back to Menu").
+  - Put only stroke values in `menu_painterly.tres`. A colour value there replaces the colour of all 5 moods.
+  - Speed in the menu with this look: 78 to 83 FPS (before: 66 to 73). The extra blur uses smaller mip levels, and there are fewer small strokes.
+- Limits:
+  - A debug build still starts the game at once (D20). "Back to Menu" shows the main menu.
+
+### D59. Each mood filter has its own materials, and the dialogue portrait does not bake
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes Gaia's portrait setup (T05) and the shared autoload `GameManager`.
+- The dialogue balloon paints the portrait with its own instance of `mood_filter.tscn` in a `SubViewport` (`PortraitViewport`, with its own `World3D`). Three faults came from this, all measured in a test (town square, 1080p, GTX 1070 Ti):
+
+| Fault | Cause | Before | After |
+| --- | --- | --- | --- |
+| The portrait showed bake tiles of the town over the face. | Both mood filters used the same 5 `<mood>_painterly.tres`. The game bake set `bake_on`, the tile window and the view values on them. | 43 of 255 difference between bake on and off | 0 |
+| Each dialogue made a second tile cache and two bake viewports. | The portrait's `MoodFilter` has its own `PaintBake`. | +154 MB of video memory | +1 MB |
+| Each dialogue froze the game. | The plugin loaded the balloon scene again for each dialogue (4 portraits of 1536 x 2048 px, and a mood filter). | 155 to 198 ms | 4 to 7 ms |
+
+- Fixes:
+  - The 5 `<mood>_painterly.tres` have `resource_local_to_scene = true`. Each instance of `mood_filter.tscn` gets its own copies. Inside one instance the nodes still share one copy (the mood rectangles, `PainterlyCamera` and `PaintBake`), so the game bake works as before. Code must not `load()` these files to change the look: that gives the original, not the copies in use. Use the `materials` of `PainterlyCamera` or `PaintBake`.
+  - `PaintBake` turns itself off when its viewport does not show the game world (`find_world_3d()` is not the world of the root viewport). Then it makes no cache, no viewports and joins no group. A filter in a `SubViewport` that shares the game world still bakes.
+  - `GameManager` loads the balloon scene once, in the background (`ResourceLoader.load_threaded_request()` in `_ready()`), keeps it, and opens dialogues with `show_dialogue_balloon_scene()`.
+- **Check (Gaia):** the portrait pictures are imported at 1536 x 2048 px, lossless, without mipmaps, and shown at 210 x 280 px. They use about 50 MB of video memory, now kept all the time. In the Import dock, set `Process > Size Limit` to 512 (and turn on mipmaps) for the 4 files in `art/portraits/images/`, then Reimport.
+
+### D60. The paint bake is off in all graphics presets, and it is "experimental"
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. This changes the presets of D52.
+- No preset turns the paint bake on (D51). The option stays in the graphics menu as "Paint bake (experimental)". A player who turns it on gets the preset "Custom".
+- Reason: for the prototype, a stable image is more important than the frame rate. The bake has known limits: a long frame for each new tile (about 10 ms on a GTX 1070 Ti, about 110 ms on a GTX 750 Ti), soft tiles when the camera zooms in, frozen tiles where something moves, and it is not tested in a browser. A fault in the dialogue portrait came from it on the same day (D59). Without the bake, the auto preset keeps the frame rate: it lowers the render resolution on a slow computer.
+- The preset "Maximum" (High without the bake) is removed, because it is now the same as "High". The presets are Potato (720p, medium brushes), Low (900p, medium), Medium (same as display, medium) and High (same as display, high).
+- Cost (whole frame, home start position, mood clear, 1080p, GTX 1070 Ti, from D52): High 5.2 ms with the bake, about 10.3 ms without it. The game starts on High and the auto preset goes down only below 56 FPS.
+- `paint_bake.gd` did not change. A scene without the graphics menu (the graphics demo, the benchmark) still bakes, because the node is on by default.
+
+### D61. The world has its own viewport, an FPS limit, and the moods boil in the main menu
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. It changes the main scene `town_v4.tscn` and Gaia's `mood_filter.tscn` (T05).
+- **Render resolution without a larger UI.** `town_v4.tscn` has a new node `WorldView` (`scenes/components/world_view/`, a `SubViewportContainer`) with a `SubViewport` named `World`. The world nodes are in it: the sun, `WorldEnvironment`, `LevelLoader`, the player, the mood and distortion filters and the `EnvironmentController`. The UI and the `LevelTransition` stay outside, at the size of the window.
+  - The graphics menu sets `render_height` of the `WorldView` (group `world_view`). It no longer changes the stretch mode of the window. At 720p the world image is 1280 x 720 and is scaled 1.5x, and the UI stays 1920 x 1080 and sharp.
+  - The `SubViewport` shares the `World3D` of the window, so the paint bake still works (D59). It gets the MSAA, screen-space AA and debanding of the window, and physics picking.
+  - Tested headless: a click on an NPC opens the dialogue at full size and at 720p (the mouse position is scaled), the render resolution does not change the UI size, and the scene loads with no script errors.
+  - Code that looks for the world must use groups, not paths. The graphics demo and the benchmark looked for `MoodFilter` by path: their path is now `WorldView/World/MoodFilter`.
+  - The old `WorldView` test (`scenes/test/render_scale/`, Daniel) did not change. It has its own auto quality.
+- **FPS limit.** The graphics menu has "FPS limit": 30, 60, 120, 144, no limit (`Engine.max_fps`). Default 60 (`default_fps_limit`). It is not part of a preset, and a change does not stop the auto preset. The auto preset counts a game at the limit as fast enough: its limit is `min_fps` (56) or 93% of the FPS limit (28 at 30 FPS), whichever is lower. (Replaced by D62 the same day: the auto preset no longer measures the frame rate.) V-Sync can still limit the frame rate. The choice stays after "Back to Menu" (D58). Not saved (D25).
+- **Boil in the main menu.** In `MAIN_MENU` the strokes of each mood change at their own speed: `menu_boil_fps` on `PainterlyCamera` in `mood_filter.tscn`, one value for each material, in the order of `materials`:
+
+| Mood | Menu boil (changes per second) | Game boil |
+| --- | --- | --- |
+| fog | 1.0 | 0 |
+| overcast | 1.5 | 0 |
+| clear | 2.0 | 0 |
+| bright | 3.0 | 2.0 |
+| storm | 4.5 | 3.5 |
+
+  - Slow in the tired moods, fast in the agitated ones. The values are first values: tune them in the Inspector.
+  - `boil_fps` does not blend: it switches at the middle of the menu blend. The shader uses `floor(TIME * boil_fps)`, so a blend would change the stroke pattern in each frame.
+
+### D62. The recommended preset comes from the GPU time, measured when the game opens
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. This replaces the auto preset of D52 and D61 (the frame rate check).
+- Problem: the auto preset measured the frame rate while the player explored. A frame drop of the CPU (a level load, the first draw of a material) made it go down one preset, also on a fast computer. It never went up again.
+- Now a screen "Setting the recommended graphics preset..." covers the game for 2 seconds when the game opens (`scenes/ui/graphics_settings/calibration_screen.tscn`, layer 70). It stops all input. The world renders under it: in a release build this is the main menu view of the town (D58). Then the screen fades out in 0.5 s and the main menu shows.
+- During the 2 seconds, `graphics_settings.gd`:
+  - shows the mood clear (`preview_mood`), the full render resolution and no FPS limit.
+  - measures the GPU time of the world viewport and the window in each frame (`RenderingServer.viewport_set_measure_render_time()` and `viewport_get_measured_render_time_gpu()`): High brushes from 0.3 to 1.1 s, Medium brushes from 1.3 to 2.0 s. It keeps the median of each.
+  - The GPU time does not count the frame drops of the CPU. The FPS limit and V-Sync do not hide it.
+- The estimate of each preset in the game view is: menu time x `menu_to_game_high` (0.93) or `menu_to_game_medium` (0.68) x (render height / image height)². The recommended preset is the best preset that fits in 90% of a frame at 60 FPS (`gpu_budget` 0.9, `target_fps` 60: 15 ms). If no preset fits: Potato.
+- With `auto_preset` on (the default), the game applies the recommended preset. A change by the player turns it off. "Reset to recommended" applies it again. The frame rate check of D52 (`min_fps` and its timers) is removed.
+- It runs once in each session (a static value). "Back to Menu" (D58) does not run it again. A debug build skips the main menu (D20), so there it measures the game view, and the factor is 1.
+- Why only clear: a change of mood fades two moods for a moment, and that costs more. The first test had this fault: it showed up to 45% difference between the moods. With the title cycle stopped, the 5 moods cost 12.0 to 12.7 ms in the menu (High, 1080p, GTX 1070 Ti). The title shows clear for the first 5 s, so it does not change the mood during the measurement.
+- Measured (GTX 1070 Ti, 1080p, mood clear, GPU time in ms):
+
+| View | High brushes | Medium brushes |
+| --- | --- | --- |
+| Main menu (far view, menu look) | 12.0 | 8.6 |
+| Game (town square) | 11.2 | 5.9 |
+| Game / menu | 0.93 | 0.68 |
+
+- The menu look (D58) has more blur and larger strokes. With Medium brushes it costs much more than the game look. With High brushes it costs a little more.
+- Tests:
+  - Debug build (game view): High 10.9 ms, Medium 5.8 ms. Recommended: High.
+  - Windows release build (menu view): the estimate for the game view is High 11.2 ms, Medium 5.8 ms. Recommended: High. No script errors.
+- Without GPU timers (some browsers): it uses the median frame time, and a preset fits up to 1.1 frames at 60 FPS (V-Sync holds the frame time at one frame or more). **Check:** not tested in a browser.
+- Limits:
+  - The factors 0.93 and 0.68 come from one GPU. On another GPU they can be different.
+  - It measures at the window size of the game start. A larger window later (full screen) costs more, and the preset does not change. "Reset to recommended" does not measure again.
+  - The paint bake is not measured. It is off in all presets (D60).

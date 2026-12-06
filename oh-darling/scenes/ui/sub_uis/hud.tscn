@@ -13,6 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_136eg")
 
 [node name="guide" parent="." unique_id=1291815148 instance=ExtResource("2_oj5la")]
@@ -25,10 +26,14 @@ grow_vertical = 1
 
 [node name="flip_phone" parent="." unique_id=536602046 instance=ExtResource("3_gss2c")]
 layout_mode = 1
-offset_left = -201.0
+anchors_preset = 2
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 10.0
 offset_top = -37.0
-offset_right = -201.0
+offset_right = 10.0
 offset_bottom = -37.0
+grow_horizontal = 1
 scale = Vector2(0.5, 0.5)
 
 [node name="pause_button" type="TextureButton" parent="." unique_id=117292019]

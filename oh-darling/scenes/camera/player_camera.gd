@@ -17,6 +17,14 @@
 #    The script only changes the position. It never turns the camera, so the
 #    player movement (which reads the camera direction) does not change.
 #
+#  MAIN MENU
+#    In MAIN_MENU the camera shows the town from far away (menu_zoom), with
+#    no look offset. A large view would reach below the camera, so the
+#    camera moves back along its view direction (_pull_back()). With an
+#    orthographic camera this does not change the image.
+#    A game that starts in the main menu starts at this zoom.
+#    When the menu closes (Play), the camera zooms in to zoom 1 (menu_smooth).
+#
 #  RULES
 #    - Zoom works only in EXPLORATION (world input rule).
 #    - The look offset follows the mouse only in EXPLORATION, and only while
@@ -49,12 +57,25 @@ extends Camera3D
 ## How fast the look offset follows the mouse. Higher is faster.
 @export_range(0.5, 20.0, 0.5) var look_smooth: float = 3.0
 
+@export_group("Main menu")
+## The zoom in the main menu (the town from far away).
+@export_range(1.0, 10.0, 0.1) var menu_zoom: float = 5.0
+## How fast the camera zooms in and out of the main menu view. Higher is faster.
+@export_range(0.2, 10.0, 0.1) var menu_smooth: float = 1.2
+
+## A large orthographic view reaches below the camera: there the ground is
+## behind the camera and is cut off. The camera then moves back along its view
+## direction (the image does not change), with this margin in metres.
+const PULL_BACK_MARGIN: float = 8.0
+
 var _base_offset: Vector3
 var _base_size: float
 var _zoom: float = 1.0
 var _target_zoom: float = 1.0
 var _look: Vector3 = Vector3.ZERO
 var _active: bool = false
+var _in_menu: bool = false
+var _menu_move: bool = false  # The camera moves to or from the menu view.
 
 
 func _ready() -> void:
@@ -62,10 +83,20 @@ func _ready() -> void:
 	_base_size = size
 	GameManager.state_changed.connect(_on_state_changed)
 	_active = GameManager.state == GameManager.State.EXPLORATION
+	_in_menu = GameManager.state == GameManager.State.MAIN_MENU
+	if _in_menu:
+		_zoom = menu_zoom
+		_target_zoom = menu_zoom
 
 
 func _on_state_changed(new_state: int, _old_state: int) -> void:
 	_active = new_state == GameManager.State.EXPLORATION
+	var in_menu: bool = new_state == GameManager.State.MAIN_MENU
+	if in_menu == _in_menu:
+		return
+	_in_menu = in_menu
+	_menu_move = true
+	_target_zoom = menu_zoom if in_menu else 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,16 +115,38 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_zoom = lerpf(_zoom, _target_zoom, 1.0 - exp(-zoom_smooth * delta))
-	if _active and get_window().has_focus():
+	if _menu_move:
+		# A slow zoom to or from the menu view.
+		_zoom = lerpf(_zoom, _target_zoom, 1.0 - exp(-menu_smooth * delta))
+		if absf(_zoom - _target_zoom) < 0.01:
+			_zoom = _target_zoom
+			_menu_move = false
+	else:
+		_zoom = lerpf(_zoom, _target_zoom, 1.0 - exp(-zoom_smooth * delta))
+	if _in_menu:
+		_look = _look.lerp(Vector3.ZERO, 1.0 - exp(-look_smooth * delta))
+	elif _active and get_window().has_focus():
 		_look = _look.lerp(_target_look(), 1.0 - exp(-look_smooth * delta))
 	if projection == PROJECTION_ORTHOGONAL:
 		# Orthographic: only the view size zooms. The camera stays far away,
 		# so it does not go into tall buildings.
 		size = _base_size * _zoom
-		position = _base_offset + _look
+		position = _base_offset + _look + transform.basis.z * _pull_back()
 	else:
 		position = _base_offset * _zoom + _look
+
+
+# Orthographic: how far the camera must move back so that the bottom of the
+# view is still in front of it. The bottom edge of the view is size / 2 below
+# the camera on the view plane. Its height above the player is the camera
+# height minus that. Moving back along basis.z raises it by basis.z.y per metre.
+func _pull_back() -> float:
+	var back: Vector3 = transform.basis.z
+	var up: Vector3 = transform.basis.y
+	if back.y <= 0.01:
+		return 0.0
+	var bottom_height: float = _base_offset.y - size * 0.5 * up.y
+	return maxf(0.0, (PULL_BACK_MARGIN - bottom_height) / back.y)
 
 
 # The look offset for the mouse position, on the ground plane.
