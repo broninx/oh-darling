@@ -139,7 +139,7 @@ shape = SubResource("BoxShape3D_h0omc")
 [node name="Npcs" type="Node3D" parent="."]
 
 [node name="NehaModel" parent="Npcs" unique_id=600696173 instance=ExtResource("t_neha")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -21.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -23.1)
 
 [editable path="Doors/PubExit"]
 
