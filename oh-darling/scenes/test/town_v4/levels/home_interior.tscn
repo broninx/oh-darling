@@ -27,6 +27,9 @@ size = Vector3(2000, 400, 2000)
 [node name="HomeFirst" parent="." unique_id=771176705 instance=ExtResource("m_HomeFirst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
 
+[node name="SM_Home4_Bedroom_Curtains_Open" parent="HomeFirst" index="13" unique_id=1708909443]
+visible = false
+
 [node name="Lights" type="Node3D" parent="." unique_id=1812222905]
 
 [node name="HomeInterior" type="Node3D" parent="Lights" unique_id=1603303291]
@@ -164,6 +167,9 @@ target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Kitchen_Calend
 [node name="BedroomCurtains" parent="Interactables" unique_id=148743969 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
 
+[node name="Bed" parent="Interactables" unique_id=1273905518 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Bed")
+
 [node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_home")
 volume_db = -6.0
@@ -172,6 +178,7 @@ volume_db = -6.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("BoxShape3D_ambiencezone0")
 
+[editable path="HomeFirst"]
 [editable path="Doors/HomeExit"]
 [editable path="Doors/HomeStairsUp"]
 [editable path="Doors/HomeStairsDown"]

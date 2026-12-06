@@ -723,7 +723,9 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Calendar | Home, fridge door | Yes | None yet (`dialogue/home/calendar.dialogue` on `gameplay-changes`) |
 | Bedroom curtains (closed) | Home, first floor | Yes | None yet (`curtains.dialogue`) |
 | Harvest Day flyer | Next to the Mayor's car, and at Roger's shelter | Yes | None yet (`harvest_flyer.dialogue`) |
-| Archive boxes 14 to 22, box 17, the stack, the list of names | Town Hall archive, reading table | Yes | None yet (`archive_room.dialogue`) |
+| Archive boxes 14 to 22, box 17 | Town Hall archive, middle tall shelf row (`SM_Hall_Arc_Books_04`), south face, bottom level, second bay from the east end (since 2026-12-06, later; the 6 book blocks of that bay level were removed; the row of boxes is 0.88 m wide to fit the bay) | Yes | None yet (`archive_room.dialogue`) |
+| The stack of files | Town Hall archive, reading table | Yes | None yet (`d1_archive_files.dialogue`) |
+| The list of names | Town Hall first floor, office grid, the desk with the red chair (`SM_Hall_1st_OfficeGrid_Brass_05`), used as the PR agent's desk (since 2026-12-06) | Yes | None yet (`d1_owners_list.dialogue`) |
 | Alarm clock | Home, bedside table (north) | No | - |
 | Spray can and fresh paint | Next to the Mayor's car | No | - |
 | Harvest Day banner ("HARVEST DAY", "7-8 SEPTEMBER") | Over the Town Hall door | No | - |
@@ -734,6 +736,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Not changed: the clock of the Town Hall tower (it only exists), the mandalas in the pub (they already have emission 5.0), the fridge (only the calendar takes the click).
 - The curtains: `SM_Home4_Bedroom_Curtains_Closed` is in the game. `SM_Home4_Bedroom_Curtains_Open` is in the `.blend` with the eye off, so the export does not have it. No code changes closed to open. **Check:** somebody must write that change (a `ConditionGate` or a small component), then export the open model.
 - The bedroom changed: the bed is now at the west side with a bedside table on each side of the head, and the dresser is at the east wall. Reason: the alarm clock must be on a bedside table that the camera can see. The lights `BedsideNorth` and `BedsideSouth` moved with the tables.
+- The protected zone of the archive (the low shelf rows behind the grille, north-east corner) is open since 2026-12-06: the grille has a doorway of 1.2 m in its south face, between the first two posts (the top rail stays), and the collision box of that face starts at the second post. The lead asked for it. The 5 book blocks of `SM_Hall_Arc_Books_05` are back. **Check:** `archive_room.dialogue` calls this zone the protected archive. Tell the owner of the day-1 dialogues.
+- 2026-12-06, later: the boxes 14 to 22 are darker (vertex colours x 0.6 linear; `BOX_DARK` in the build script), because they stood out too much on the shelf. The three low shelf rows in the open zone have collision boxes (`SM_Hall_Arc_Books_05_COL-colonly`, `_06_`, `_07_`, 0 to 1.56 m high). The player walks only in the aisles at the west and the south of the rows.
 - Removed: the punch card (the lead chose the wall clock), and the two dark boxes `SM_Hall_Arc_Books_11` and `_12` on the reading table (the day-1 boxes are there now).
 - **Check:** `gameplay-changes` also changes `town_exterior.tscn` and `town_hall_interior.tscn`. A merge can give conflicts in these files.
-- **Check:** `archive_room.dialogue` says the boxes are on the bottom shelf. They are on the reading table.
