@@ -19,6 +19,9 @@
 #    the stroke values of every mood. The colours stay those of the mood. The
 #    change takes "Menu Blend Time" in both directions. The game values come
 #    back when the node leaves the tree, and the paint bake starts again.
+#    In the menu the strokes of each mood boil at their own speed ("Menu Boil
+#    Fps", D61): slow in fog, fast in storm. boil_fps does not blend: it
+#    switches at the middle of the change.
 #    The old mode "strokes on the ground" (anchor_to_world) was removed on
 #    2026-12-04 (D39 in documents/decisions.md). It is in the Git history
 #    (commit ca888cd).
@@ -61,6 +64,10 @@ const MEASURE_TIME: float = 2.0
 # Perspective camera only: a jump larger than this part of the screen height
 # is a cut (a door teleport), not a pan. The pattern does not follow it.
 const MAX_PAN_STEP: float = 0.25
+# Menu look: these parameters switch at the middle of the blend. A blend of
+# boil_fps would change the stroke pattern many times in each frame
+# (floor(TIME * boil_fps) in the shader), so the strokes would flicker.
+const SWITCH_PARAMS: Array[StringName] = [&"boil_fps"]
 
 ## The ShaderMaterials that use painterly.gdshader.
 @export var materials: Array[ShaderMaterial] = []
@@ -92,6 +99,10 @@ const MAX_PAN_STEP: float = 0.25
 @export var menu_look: ShaderMaterial
 ## The time of the change to and from the menu look.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var menu_blend_time: float = 1.5
+## The boil of each mood in the main menu: how many times per second its
+## strokes change. One value for each material in "Materials", in the same
+## order. A value here replaces boil_fps of the menu look for that mood.
+@export var menu_boil_fps: PackedFloat32Array = PackedFloat32Array()
 
 var _player: Node3D
 var _current_quality: Quality = Quality.LOW
@@ -103,9 +114,9 @@ var _frames: int = 0
 var _origin: Vector2 = Vector2.ZERO
 var _last_ground: Vector3
 var _has_last_ground: bool = false
-# Menu look: the parameter values of menu_look, the game values of each
-# material (one Dictionary for each material), and the blend (0 = game, 1 = menu).
-var _menu_values: Dictionary = { }
+# Menu look: the menu values and the game values of each material (one
+# Dictionary for each material), and the blend (0 = game, 1 = menu).
+var _menu_values: Array[Dictionary] = []
 var _game_values: Array[Dictionary] = []
 var _menu_weight: float = 0.0
 var _menu_target: float = 0.0
@@ -170,24 +181,30 @@ func _exit_tree() -> void:
 
 # --- Menu look -----------------------------------------------------------------
 
-# Reads the parameters that menu_look sets, and the game value of each one in
-# each mood material.
+# Reads the parameters that menu_look sets (and the boil of each mood in
+# menu_boil_fps), and the game value of each one in each mood material.
 func _read_menu_look() -> void:
 	_menu_values.clear()
 	_game_values.clear()
 	if menu_look == null or menu_look.shader == null:
 		return
+	var shared: Dictionary = { }
 	for uniform: Dictionary in menu_look.shader.get_shader_uniform_list():
 		var param: StringName = uniform["name"]
 		var value: Variant = menu_look.get_shader_parameter(param)
 		if value != null:
-			_menu_values[param] = value
-	for material: ShaderMaterial in materials:
-		var values: Dictionary = { }
+			shared[param] = value
+	for i: int in materials.size():
+		var material: ShaderMaterial = materials[i]
+		var menu: Dictionary = shared.duplicate()
+		if i < menu_boil_fps.size():
+			menu[&"boil_fps"] = menu_boil_fps[i]
+		var game: Dictionary = { }
 		if material != null:
-			for param: StringName in _menu_values:
-				values[param] = material.get_shader_parameter(param)
-		_game_values.append(values)
+			for param: StringName in menu:
+				game[param] = material.get_shader_parameter(param)
+		_menu_values.append(menu)
+		_game_values.append(game)
 
 
 func _blend_menu_look(delta: float) -> void:
@@ -202,19 +219,23 @@ func _blend_menu_look(delta: float) -> void:
 
 
 # Sets each menu parameter of each material to a mix of its game value and its
-# menu value. Numbers, colours and vectors blend. Other values switch at half.
+# menu value. Numbers, colours and vectors blend. Other values, and the values
+# in SWITCH_PARAMS, switch at half.
 func _apply_menu_look() -> void:
 	var t: float = smoothstep(0.0, 1.0, _menu_weight)
 	for i: int in mini(materials.size(), _game_values.size()):
 		var material: ShaderMaterial = materials[i]
 		if material == null:
 			continue
-		for param: StringName in _menu_values:
+		for param: StringName in _menu_values[i]:
 			var game: Variant = _game_values[i][param]
-			var menu: Variant = _menu_values[param]
+			var menu: Variant = _menu_values[i][param]
 			if game == null:
 				game = RenderingServer.shader_get_parameter_default(material.shader.get_rid(), param)
-			material.set_shader_parameter(param, _mix(game, menu, t))
+			if param in SWITCH_PARAMS:
+				material.set_shader_parameter(param, menu if t >= 0.5 else game)
+			else:
+				material.set_shader_parameter(param, _mix(game, menu, t))
 
 
 func _mix(a: Variant, b: Variant, t: float) -> Variant:
