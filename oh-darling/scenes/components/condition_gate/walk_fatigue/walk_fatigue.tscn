@@ -4,3 +4,5 @@
 
 [node name="WalkFatigue" type="Node" unique_id=1155632174]
 script = ExtResource("1_ah7y3")
+amount = 0.0
+meters = 100.0
