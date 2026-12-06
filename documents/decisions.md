@@ -784,7 +784,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
 ### D58. Back to the main menu starts the game again, and the menu shows the town far away in all moods
 **Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes the shared autoloads `GameManager`, `AudioManager` and `UiManager`, and alba's menu scripts (T02).
-- "Back to Menu" in the pause calls `GameManager.return_to_main_menu()`. It unpauses, resets the clock and the emotions, changes the state to `MAIN_MENU`, and loads the main scene again (`reload_current_scene()`). So the level, the player, the NPCs, the dialogue balloon and the UI are new, as when the game opens. The game starts again in `town_exterior`, in the square.
+- "Back to Menu" in the pause calls `GameManager.return_to_main_menu()`. It unpauses, resets the clock and the emotions, changes the state to `MAIN_MENU`, and loads the main scene again (`reload_current_scene()`). So the level, the player, the NPCs, the dialogue balloon and the UI are new, as when the game opens. The game starts again in `town_exterior`, in the square. (D64: the main menu always shows the town, and Play takes the player to the home.)
 - What stays: the graphics choices of the player (static values in `graphics_settings.gd`), the volume of each bus, and the window. The prototype does not save (D25).
 - `AudioManager` fades out all place sounds in 0.5 s when the state becomes `MAIN_MENU`. The new zones start their sounds again (the town music from the start).
 - `UiManager` skips a screen that was freed. The new screen registers with the same id.
@@ -856,9 +856,9 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - shows the mood clear (`preview_mood`), the full render resolution and no FPS limit.
   - measures the GPU time of the world viewport and the window in each frame (`RenderingServer.viewport_set_measure_render_time()` and `viewport_get_measured_render_time_gpu()`): High brushes from 0.3 to 1.1 s, Medium brushes from 1.3 to 2.0 s. It keeps the median of each.
   - The GPU time does not count the frame drops of the CPU. The FPS limit and V-Sync do not hide it.
-- The estimate of each preset in the game view is: menu time x `menu_to_game_high` (0.93) or `menu_to_game_medium` (0.68) x (render height / image height)². The recommended preset is the best preset that fits in 90% of a frame at 60 FPS (`gpu_budget` 0.9, `target_fps` 60: 15 ms). If no preset fits: Potato.
+- The estimate of each preset in the game view is: menu time x `menu_to_game_high` (0.93) or `menu_to_game_medium` (0.68) x (render height / image height)². (D64: the factors are now 1.2 and 1.16.) The recommended preset is the best preset that fits in 90% of a frame at 60 FPS (`gpu_budget` 0.9, `target_fps` 60: 15 ms). If no preset fits: Potato.
 - With `auto_preset` on (the default), the game applies the recommended preset. A change by the player turns it off. "Reset to recommended" applies it again. The frame rate check of D52 (`min_fps` and its timers) is removed.
-- It runs once in each session (a static value). "Back to Menu" (D58) does not run it again. A debug build skips the main menu (D20), so there it measures the game view, and the factor is 1.
+- It runs once in each session (a static value). "Back to Menu" (D58) does not run it again. A debug build skips the main menu (D20), so there it measures the game view, and the factor is 1. (Changed by D64: a debug build calibrates only when the main menu shows.)
 - Why only clear: a change of mood fades two moods for a moment, and that costs more. The first test had this fault: it showed up to 45% difference between the moods. With the title cycle stopped, the 5 moods cost 12.0 to 12.7 ms in the menu (High, 1080p, GTX 1070 Ti). The title shows clear for the first 5 s, so it does not change the mood during the measurement.
 - Measured (GTX 1070 Ti, 1080p, mood clear, GPU time in ms):
 
@@ -877,3 +877,29 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - The factors 0.93 and 0.68 come from one GPU. On another GPU they can be different.
   - It measures at the window size of the game start. A larger window later (full screen) costs more, and the preset does not change. "Reset to recommended" does not measure again.
   - The paint bake is not measured. It is off in all presets (D60).
+
+### D64. The main menu always shows the town. Play takes the player to the home.
+**Status:** In code (2026-12-06), on `main`. Franco asked for it. This changes D58 and D62.
+- Problem: PR #4 changed `start_level` to `home_interior.tscn`, so the game starts in the MC's room. The main menu then showed the home from far away, not the town (D58), and the calibration (D62) measured the home view.
+- `LevelLoader` has two new values. In `town_v4.tscn`:
+  - `menu_level` = `town_exterior.tscn`
+  - `menu_position` = (-5.41, 0.1, 3.17), the square
+- In `MAIN_MENU` the loader loads `menu_level` and puts the player on `menu_position`. The camera shows the town from far away around it (D58).
+- When the game leaves `MAIN_MENU` (Play):
+  1. The paint covers the screen (`LevelTransition`).
+  2. The loader loads `start_level` and puts the player on its `PlayerSpawn`.
+  3. The camera jumps to the game view: `jump_to_game_view()` in `player_camera.gd`, called through the new group `player_camera`. The slow zoom of D58 is not used, so the first picture of the game is the room at the normal zoom.
+  4. The paint goes away.
+- A game that does not start in `MAIN_MENU` (a debug build, D20) loads `start_level` at once, as before. `menu_level` empty: the main menu shows the start level, as before.
+- The calibration (D62) now runs only in `MAIN_MENU`, so it always measures the town from far away. A debug build skips the menu at the start, so it calibrates the first time the menu shows ("Back to Menu").
+- PR #4 (the day-night light, D63) also changed the costs. The menu view is now cheaper than the game, so the old factors made the estimate too low. New measurement (GTX 1070 Ti, 1080p, mood clear, 07:00, title cycle stopped, GPU time in ms):
+
+| View | High brushes | Medium brushes |
+| --- | --- | --- |
+| Main menu, the town from far away | 7.7 | 4.1 |
+| Game, town square | 9.1 | 4.5 |
+| Game, home (`PlayerSpawn`) | 9.2 | 4.8 |
+| Game (the heavier place) / menu | 1.20 | 1.16 |
+
+- `menu_to_game_high` is now 1.2 and `menu_to_game_medium` 1.16. Measure again when the look of the menu or the game changes a lot.
+- Tests (debug build in a window): the start is in the home on `PlayerSpawn`. "Back to Menu" loads the town, the player is on the square, and the camera size is 68 (far view). The calibration screen shows, and the calibration measures the town. Play loads the home, the player is on `PlayerSpawn`, and the camera size is 13.6 (normal view). No script errors.
