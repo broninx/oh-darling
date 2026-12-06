@@ -64,6 +64,10 @@
 #    - Use get_parent(). It knows only the "interaction" field.
 #    - Change an axis in another way than EmotionManager.shift().
 #
+#  DEBUG
+#    Every push is written in debug_log (the debug panel shows it, F1) and in
+#    the Output panel: who, which line, how much, why, and the total so far.
+#
 #  NOTE
 #    FOLLOW reads the axis with EmotionManager.debug_get_axis(), the only
 #    getter that exists today. If FOLLOW stays in the game, EmotionManager
@@ -105,6 +109,10 @@ enum Timing { DURING, AFTER, LINES }
 	set(value):
 		character_name = value
 		update_configuration_warnings()
+
+## DEBUG: the last pushes of ALL EmotionImpact nodes. The debug panel shows it.
+static var debug_log: Array[String] = []
+const DEBUG_LOG_SIZE: int = 10
 
 var _talking: bool = false
 var _talk_amount: float = 0.0  # "amount", or the [#impact=...] of this talk.
@@ -160,6 +168,9 @@ func _on_interacted() -> void:
 			_counter.count_from(resource, interaction.dialogue_title)
 	elif timing != Timing.LINES:
 		_counter = null
+	var how: String = "[#push] tags" if _tag_mode else Timing.keys()[timing]
+	_log("%s: talk starts. Total %+.2f (%s), %s, %s" % [
+			_who(), amount, axis, Mode.keys()[mode], how])
 
 
 # One line of the dialogue was shown.
@@ -185,7 +196,7 @@ func _on_line(line: Variant) -> void:
 	if slice <= 0.0:
 		return
 	_given += slice
-	_push(slice)
+	_push(slice, "DURING, 1/%d" % steps)
 
 
 # An equal part on each [#push] line (or line of the character in LINES),
@@ -203,15 +214,19 @@ func _on_line_lines(line: Variant) -> void:
 		if _tag_mode or str(line.get("character")) != character_name.strip_edges():
 			return  # No tag (tag mode), or not this character (LINES).
 		slice = DialogueLineCounter.EQUAL_PART
+	var why: String = "[#push=%.2f]" % slice
 	if slice == DialogueLineCounter.EQUAL_PART:
 		# ahead.x = equal-part lines still to come, ahead.y = [#push=...] still to come.
 		var ahead: Vector2 = _counter.count_after(line)
 		slice = maxf(left - ahead.y, 0.0) / (1.0 + ahead.x)
+		why = "equal part, ~%.1f more to come" % ahead.x
+		if ahead.y > 0.0:
+			why += " + %.2f fixed" % ahead.y
 	slice = minf(slice, left)
 	if slice <= 0.0:
 		return
 	_given += slice
-	_push(slice)
+	_push(slice, "%s \"%s\"" % [why, _short(str(line.get("text")))])
 
 
 func _on_state_changed(new_state: int, _old_state: int) -> void:
@@ -223,7 +238,9 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 	_talking = false
 	var rest := absf(_talk_amount) - _given
 	if rest > 0.0:
-		_push(rest)
+		_given += rest
+		_push(rest, "end of the talk (the rest)")
+	_log("%s: talk ends. Given %.2f of %.2f" % [_who(), _given, absf(_talk_amount)])
 
 
 # The tag [#impact=0.2] on a line changes the amount for this talk only.
@@ -233,11 +250,12 @@ func _read_impact_tag(line: Variant) -> void:
 	var value: String = line.get_tag_value("impact")
 	if value.is_valid_float():
 		_talk_amount = value.to_float()
+		_log("%s: [#impact=%s] total for this talk %+.2f" % [_who(), value, _talk_amount])
 
 
 # size is always positive. The sign comes from amount (ADD), the axis (FOLLOW)
 # or the mood (REGULATE).
-func _push(size: float) -> void:
+func _push(size: float, why: String = "") -> void:
 	var sign_value: float = signf(_talk_amount)
 	match mode:
 		Mode.FOLLOW:
@@ -249,5 +267,34 @@ func _push(size: float) -> void:
 				EmotionManager.MOOD_OVERCAST, EmotionManager.MOOD_FOG:
 					sign_value = 1.0
 				_:
+					_log("%s: REGULATE in clear, no push (%s)" % [_who(), why])
 					return  # Clear: nothing to fix.
 	EmotionManager.shift(axis, size * sign_value)
+	_log("%s: %s %+.3f  %s  [%.2f / %.2f]" % [
+			_who(), axis, size * sign_value, why, _given, absf(_talk_amount)])
+
+
+# --- Debug --------------------------------------------------------------------
+
+static func _add_log(text: String) -> void:
+	debug_log.append(text)
+	while debug_log.size() > DEBUG_LOG_SIZE:
+		debug_log.pop_front()
+
+
+func _log(text: String) -> void:
+	if not OS.is_debug_build():
+		return
+	_add_log(text)
+	print("[EmotionImpact] ", text)
+
+
+# A name for the log: the character name, or the NPC scene.
+func _who() -> String:
+	if character_name.strip_edges() != "":
+		return character_name.strip_edges()
+	return str(owner.name) if owner != null else str(name)
+
+
+func _short(text: String) -> String:
+	return text if text.length() <= 28 else text.left(26) + "..."

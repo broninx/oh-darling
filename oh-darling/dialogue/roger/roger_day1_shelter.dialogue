@@ -16,20 +16,20 @@ Roger: And now you're in my living room. Shoes on and everything.
 Roger: Watch it, you nearly stepped on the flyer. Go on, take it, it's got a lovely golden pig on it. [#push]
 - Sorry. I didn't know someone lived here.
 	do EmotionManager.shift("self_perception", -0.15)
-	Roger: Nobody lives here. Officially, hahaha!
+	Roger: Nobody lives here. Officially, hahaha! [#push]
 - Have you been watching me?
 	do EmotionManager.shift("paranoia", 0.3)
-	Roger: Kid, everybody here watches everybody. I just don't pretend I don't.
+	Roger: Kid, everybody here watches everybody. I just don't pretend I don't. [#push]
 - (Look at the sculptures.)
-	Bike wheels, saucepans, a shopping trolley, half a mannequin. The biggest one's taller than you: rusty bolts and a smile cut out of a tin can.
-	Roger: You like 'em? The big one's the Town's saviour. Hehehe. [#push]
+	Bike wheels, saucepans, a shopping trolley, half a mannequin. The biggest one's taller than you\: rusty bolts and a smile cut out of a tin can. [#push]
+	Roger: You like 'em? The big one's the Town's saviour. Hehehe.
 	Roger: I wouldn't get too close. It bites, same as the real one.
 => look
 
 ~ look
 He looks you up and down, slowly, like he's ticking things off a list.
 Roger: Shiny shoes, and that little badge round your neck. Every day.
-Roger: So where'd they stick you, sheep? Communications? Polishing the smiles?
+Roger: So where'd they stick you, sheep? Communications? Polishing the smiles? [#push=0.3]
 - I work in the archive.
 	=> archive
 - That's none of your business.
@@ -42,12 +42,12 @@ Roger: So where'd they stick you, sheep? Communications? Polishing the smiles?
 Roger: Third shelf past the boiler, does it still stink of wet paper? Like somebody left a ham down there?
 He laughs. For a bit too long. Then he just stops.
 MC: How do you know that?
-Roger: Ten years I sat at that desk, kid. Same lamp. Had a little routine too, just like yours. [#push]
+Roger: Ten years I sat at that desk, kid. Same lamp. Had a little routine too, just like yours. [#push=0.4]
 He knocks on the crate he's sitting on. It's stamped TOWN HALL - ARCHIVE.
 Roger: Then I read one page I shouldn't have. Nine years ago, more or less, just before the big man got elected. [#push]
 - What did you find?
 	do EmotionManager.shift("paranoia", 0.15)
-	do EmotionManager.shift("dereism", 0.1)
+	do EmotionManager.shift("dereism", 0.2)
 	=> secret
 - You were an archivist? What happened?
 	do EmotionManager.shift("paranoia", 0.15)
@@ -62,13 +62,13 @@ Roger: Then I read one page I shouldn't have. Nine years ago, more or less, just
 
 ~ secret
 He leans in close. His breath smells sweet and a little burnt.
-Roger: Ha! What, you want me to just say it? Out loud? [#push = 0.15]
+Roger: Ha! What, you want me to just say it? Out loud? [#push]
 Roger: Go ask the bacon baron who he cuddles up to at night.
 Roger: And ask yourself why a town full of carrots and cabbages smells like truffles.
 Roger: Oh, and ask about Gerda. Sounds like somebody's sweet old granny, right? Hehe. You'd be surprised.
 - Truffles... and the market. Somebody owned that land before.
 	do EmotionManager.shift("self_perception", 0.3)
-	Roger: YES! There it is! Fresh eyes! Wills and contracts, kid, it's all just paper! [#push=0.3]
+	Roger: YES! There it is! Fresh eyes! Wills and contracts, kid, it's all just paper! [#push]
 	He jumps up so fast the tarp nearly comes down.
 	Roger: A wedding's a contract too, you know. And contracts get filed, and filed stuff... well, somebody always finds it.
 	Roger: And the shops that don't play along? Somebody draws a nice little line through their name. Then one day they're just gone.
@@ -76,7 +76,7 @@ Roger: Oh, and ask about Gerda. Sounds like somebody's sweet old granny, right? 
 - A golden pig, a harvest festival... Is this some kind of cult?
 	do EmotionManager.shift("paranoia", 0.4)
 	do EmotionManager.shift("dereism", 0.4)
-	Roger: I KNEW that bacon-****ing parasite was up to something! [#push=0.3]
+	Roger: I KNEW that bacon-****ing parasite was up to something! [#push]
 	Roger: Look at the little squiggles in the corners of that flyer. You think some print shop came up with those?
 	Roger: Nine years, kid. Every nine years the harvest gets hungry.
 	=> theory
@@ -87,13 +87,13 @@ Roger: Oh, and ask about Gerda. Sounds like somebody's sweet old granny, right? 
 
 ~ theory
 He grabs you by the shoulders. His hands are ice cold.
-Roger: You see it too. You're like me. No, you're better than me. You're gonna finish what I started. [#push=0.15]
+Roger: You see it too. You're like me. No, you're better than me. You're gonna finish what I started. [#push]
 - Then help me. Tell me what you found.
 	do EmotionManager.shift("self_perception", 0.15)
 	do EmotionManager.shift("dereism", 0.2)
 	Roger: Oh no. No no no. If I tell you, it's just crazy Roger talking. You've gotta find it yourself, kid.
 	Roger: Nobody believes me anyway. Some mornings I don't either.
-- Maybe I'm just seeing patterns. It's happened before.
+- Maybe I'm just seeing patterns. It's happened before. [if EmotionManager.get_mood() in ["fog", "overcast", "clear", "bright"] /]
 	do EmotionManager.shift("self_perception", -0.3)
 	do EmotionManager.shift("dereism", -0.15)
 	Roger: Before, huh? Ha. Yeah, they told me the same thing. "You're tired, Roger. You're seeing things, Roger."
@@ -121,4 +121,5 @@ Roger: So dig all you want. Just remember they put people in holes too.
 Roger: Go on, off you go. Nine o'clock sharp, isn't it? Wouldn't want the big man catching you late on a Monday.
 Roger: And hang on to that flyer. Saturday's the big party, but the real one's Sunday night, up at his place. Hehehe.
 Roger: Come back when you've seen it. Sooner or later you will, everybody does. [#push]
+do TimeManager.advance(15)
 => END
