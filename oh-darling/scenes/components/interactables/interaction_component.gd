@@ -257,11 +257,11 @@ func _is_player_in_range() -> bool:
 	if player == null:
 		return false
 	var from: Vector3 = player.global_position
-	var to: Vector3 
+	var to: Vector3 = global_position
 	if target_mesh != null:
-		to= target_mesh.global_position
-	else:
-		to = self.global_position
+		# The centre of the mesh, not its origin: a model can have its origin
+		# far from its geometry (the answering machine has it at 0, 0, 0).
+		to = target_mesh.global_transform * target_mesh.get_aabb().get_center()
 	return Vector2(from.x - to.x, from.z - to.z).length() <= interaction_range
 
 
