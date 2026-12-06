@@ -1,7 +1,15 @@
 [gd_scene format=3 uid="uid://ed8isgp7svm7"]
 
 [ext_resource type="Script" uid="uid://cgko50d3xny0f" path="res://scenes/ui/building_elements/guide_control.gd" id="1_sijl3"]
+[ext_resource type="Shader" uid="uid://b0q6c4055hi2e" path="res://art/shaders/hud_guide.gdshader" id="2_haset"]
 [ext_resource type="Texture2D" uid="uid://cybl7beyoxfj7" path="res://art/ui_components/guide.png" id="2_uj74d"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2whxy"]
+shader = ExtResource("2_haset")
+shader_parameter/corner_radius = 0.182000008645
+shader_parameter/fade_size = 0.1010000047975
+shader_parameter/spread = 1.03200004250023
+shader_parameter/edge_margin = 0.0
 
 [node name="Guide" type="Control" unique_id=1291815148]
 layout_mode = 3
@@ -22,6 +30,7 @@ mouse_default_cursor_shape = 2
 script = ExtResource("1_sijl3")
 
 [node name="TextureRect" type="TextureRect" parent="guide_control" unique_id=44577813]
+material = SubResource("ShaderMaterial_2whxy")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
