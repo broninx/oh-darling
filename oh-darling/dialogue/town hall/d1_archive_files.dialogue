@@ -1,0 +1,141 @@
+# Archive inbox stack at Town Hall. Day 1 (Monday 2 September 2002).
+# Keeps the stack locked until 14:00 using the MC's routine, then directly
+# triggers Chris's BEFORE FILING ambush if it hasn't happened yet.
+# Also acts as a fallback clock bridge to 12:00 (if the player skips Chris's
+# optional cover band dialogue) and to 14:00 (after lunch / Roger's car scene).
+
+import "res://dialogue/chris/chris_d1_afternoon_before_filing.dialogue" as chris_before_filing
+import "res://dialogue/chris/chris_d1_afternoon_after_filing.dialogue" as chris_after_filing
+
+~ start
+if EventManager.check_event("D1_filed_stack")
+	The inbox tray is empty. Every folder sits in a neat, numbered row.
+	=> END
+
+if TimeManager.minutes < 720
+	=> morning
+elif TimeManager.minutes < 840
+	=> lunch
+else
+	=> afternoon
+
+# MORNING (before 12:00)
+
+~ morning
+if not EventManager.check_event("CML_D1_MORNING1")
+	A thick stack of yesterday's transfer files sits in your inbox. Better check in with the Mayor before diving in.
+	=> END
+
+Yesterday's inbox stack. Too thick to finish before noon, if you start now you'll miss lunch and the routine sheet says lunch at 12:00. Better tackle it right after the break.
+- Work on Boxes 14 to 22 until lunch. (Advance to 12:00)
+	You spend the rest of the morning sorting 1990s zoning permits until the Town Hall clock strikes twelve.
+	if TimeManager.minutes < 720
+		do TimeManager.advance(720 - TimeManager.minutes)
+	=> END
+- Leave the desk for now.
+	=> END
+
+# LUNCH BREAK (12:00 - 14:00)
+
+~ lunch
+Lunch break. You're not touching a single folder until two o'clock.
+- Sit at the desk and wait for the afternoon shift. (Advance to 14:00)
+	You straighten your pens, check the clock twice and wait for two o'clock.
+	if TimeManager.minutes < 840
+		do TimeManager.advance(840 - TimeManager.minutes)
+	=> afternoon
+- Take the rest of the break first.
+	=> END
+
+# AFTERNOON (14:00+)
+
+~ afternoon
+if not EventManager.check_event("CML_D1_AFTERNOON1_before_filing")
+	You reach for the top folder and freeze as footsteps stop right behind your chair.
+	=>< chris_before_filing/start
+	The archive door clicks shut behind him. The stack is still staring up at you.
+	- Sit down and clear the stack now.
+		=> filing
+	- Take a second to breathe first.
+		=> END
+=> filing
+
+# FILING SCENE
+
+~ filing
+A heavy stack of municipal folders waiting to be archived... This is going to be a long afternoon...
+- Put your head down and file them quickly without reading.
+	You stamp, number, and shelve every folder by the spine without opening a single cover.
+	do EventManager.set_event("D1_filed_stack")
+	=> trigger_after_filing
+- Open the folders and read what you're filing.
+	=> inspect_files
+
+~ inspect_files
+do EventManager.set_event("D1_filed_stack")
+if EmotionManager.get_mood() == "fog"
+	=> mood_fog
+
+if EvidenceManager.check_evidence_found("owners_list")
+	Inside, the same names from the crossed-out list... and recurring transfers all routed to "G.E.R.D.A."
+else
+	Inside, dozens of local shopkeepers' names... and recurring transfers all routed to "G.E.R.D.A."
+
+do EventManager.set_event("D1_read_files")
+if EmotionManager.get_mood() == "overcast"
+	=> mood_overcast
+
+do EvidenceManager.discover_evidence("gerda_files")
+if EmotionManager.get_mood() == "clear"
+	=> mood_clear
+elif EmotionManager.get_mood() == "bright"
+	=> mood_bright
+elif EmotionManager.get_mood() == "storm"
+	=> mood_storm
+=> trigger_after_filing
+
+~ mood_fog
+Too many pages. The numbers swim together until they don't mean anything at all.
+I'm supposed to sort all of this and my brain feels full of water. I hate it so much when I feel like this.
+How am I supposed to be what everyone expects me to be when I can't even feel like myself...?
+...I'd better hurry up before Chris... Don't think. Don't fail again.
+You stamp, number, and shelve every folder by the spine as fast as you can.
+=> trigger_after_filing
+
+~ mood_overcast
+Transfers, buyouts, account closures... Ugh, my head is spinning.
+This G.E.R.D.A. must be some multinational. Nothing worth worrying about—let's just wrap this up.
+Besides, it's not my job to care...
+You stamp, number, and shelve every folder by the spine as fast as you can.
+=> trigger_after_filing
+
+~ mood_clear
+Every crossed-out shopkeeper, liquidated right at the end of August.
+And every single cent, lease, and transfer funnels straight into one entity: G.E.R.D.A.
+No wonder Chris wants these buried in the archives before Saturday. This isn't routine turnover—someone is buying up the whole town from the shadows.
+But why is Chris letting it happen? What does he have to do with any of this?
+You stamp, number, and shelve every folder by the spine as fast as you can.
+=> trigger_after_filing
+
+~ mood_bright
+G.E.R.D.A.
+Drop the periods and say it out loud.
+Gerda... Gerda. Sounds like a woman's name.
+Why is an entire town emptying its pockets at the feet of someone named Gerda right before the harvest?
+Who is this woman? What is this town's deal with her?
+You stamp, number, and shelve every folder by the spine as fast as you can.
+=> trigger_after_filing
+
+~ mood_storm
+Too many folders, so many zeroes... the whole desk is practically vibrating with it!
+G.E.R.D.A. Gerda. Gerda. Every shop, every buyout, every crossed-out name... all fed straight into her right before the Harvest Gala!
+SHE'S THE MOUTH! A black hole that takes and takes and TAKES.
+Not a company. An offering. Oh no, no—is all this really worth it, just to keep the soil rich and the streets shining?
+And Chris thinks he can bury this in my dark little archive? Can't he hear how loud this truth is? Is he deaf?
+You stamp, number, and shelve every folder by the spine as fast as you can.
+=> trigger_after_filing
+
+~ trigger_after_filing
+The last folder slides into place. Before you can even get back to your desk, footsteps approach the door and the Mayor enters without announcing himself.
+=>< chris_after_filing/start
+=> END
