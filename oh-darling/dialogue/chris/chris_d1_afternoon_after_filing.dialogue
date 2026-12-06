@@ -15,7 +15,7 @@ if EventManager.check_event("D1_read_files")
 ~ branch_unread
 He steps out instantly radiant again, carrying two paper cups of coffee. [#impact=-0.5]
 Chris MacLean: Now that is what I call a clean desk! Look at that efficiency. Here, brought you a fresh cup of coffee. You earned it.
-Chris MacLean: Listen, sorry if I snapped earlier. Pre-festival jitters, you know how it gets when you're trying to keep an entire town shining. Truth is, you didn't waste time asking unnecessary questions, you just put your head down and pulled through when it counted. I notice that kind of loyalty.
+Chris MacLean: Listen, sorry if I snapped earlier. Pre-festival jitters, you know how it gets when you're trying to keep an entire town shining. Truth is, you didn't waste time asking unnecessary questions, you just put your head down and pulled through when it counted. I notice that kind of loyalty. [#push]
 - "Thanks. I'm glad I could help."
 	do EmotionManager.shift("self_perception", 0.05)
 	do EmotionManager.shift("paranoia", -0.05)
@@ -59,7 +59,7 @@ Chris MacLean: Well, well, well, look at that empty inbox! See? I knew you just 
 
 ~ ask_shopkeepers
 He smiles warmly.
-Chris MacLean: Oh, those? Just a routine check on who's staying with us for the next season. Small businesses come and go! Some folks realize they aren't cut out for the new pace and decide to pack up and chase greener pastures. We're just helping them wrap things up cleanly so newcomers can move in before the Harvest Day. Nobody likes an empty storefront!
+Chris MacLean: Oh, those? Just a routine check on who's staying with us for the next season. Small businesses come and go! Some folks realize they aren't cut out for the new pace and decide to pack up and chase greener pastures. We're just helping them wrap things up cleanly so newcomers can move in before the Harvest Day. Nobody likes an empty storefront! [#push]
 do EmotionManager.shift("paranoia", 0.10)
 do EmotionManager.shift("dereism", -0.10)
 do EvidenceManager.discuss_evidence("CHRIS", "owners_list")
@@ -67,7 +67,7 @@ do EvidenceManager.discuss_evidence("CHRIS", "owners_list")
 
 ~ ask_gerda
 He chuckles.
-Chris MacLean: G.E.R.D.A.? Bless them, they're an agricultural development holding, the financial backbone of our little miracle! They handle supply chains, vendor licensing, buyouts... all the boring logistics that keep our shelves full and our streets spotless. Honestly, without G.E.R.D.A., this town would still be a ghost town.
+Chris MacLean: G.E.R.D.A.? Bless them, they're an agricultural development holding, the financial backbone of our little miracle! They handle supply chains, vendor licensing, buyouts... all the boring logistics that keep our shelves full and our streets spotless. Honestly, without G.E.R.D.A., this town would still be a ghost town. [#push]
 do EmotionManager.shift("paranoia", 0.10)
 do EmotionManager.shift("dereism", -0.05)
 do EvidenceManager.discuss_evidence("CHRIS", "gerda_files")
@@ -85,7 +85,7 @@ Chris MacLean: I'll let it slide this once, curiosity is only human after all. H
 - "Yeah... you're right. It won't happen again."
 	do EmotionManager.shift("paranoia", -0.05)
 	Chris MacLean: There you go. Breathe easy. I've got the big picture handled, you just worry about filing the papers and enjoying the harvest.
-He turns away, already whistling a cheerful tune as he heads back into his office.
+He turns away, already whistling a cheerful tune as he heads back into his office. [#push=-0.3]
 => finish
 
 ~ finish
