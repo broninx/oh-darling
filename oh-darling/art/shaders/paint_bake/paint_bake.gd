@@ -42,6 +42,11 @@
 #      baked in the frame before the switch keeps the roof (the archive of
 #      the Town Hall after the stairs).
 #
+#  DOORS
+#    After a door, the LevelLoader calls bake_screen() while the paint of the
+#    LevelTransition covers the screen. Then the tiles of the new place are
+#    ready when the paint goes away, and the long bake frames are not seen.
+#
 #  WHICH MOODS ARE BAKED
 #    Only moods whose strokes do not move (boil_fps = 0 and swirl_speed = 0
 #    in <mood>_painterly.tres). Today: clear, overcast and fog. The other
@@ -90,6 +95,10 @@ const SHADOW_PARTS: int = 3
 # shader of the backdrop reads it (CAMERA_VISIBLE_LAYERS), so it knows that
 # the bake wants the full canvas.
 const BAKE_CAMERA_BIT: int = 1 << 20
+# bake_screen() takes this time at most. The tiles around the screen then
+# wait the same time, so their long frames do not show while the cover goes
+# away.
+const BAKE_WAIT: float = 0.8
 
 ## Bake on. Off = the live filter everywhere.
 @export var enabled: bool = true:
@@ -160,6 +169,8 @@ var _backdrop_mode: int = -1  # The mode of the painted backdrop. -1 = there is 
 var _void_painted: bool = false  # The backdrop draws its canvas in the void.
 var _canvas: ShaderMaterial  # The canvas material of the backdrop, if it draws the void.
 var _warned_rects: bool = false
+var _fast: bool = false  # bake_screen() runs: one tile in each frame.
+var _screen_done: bool = false  # The last search found no tile to bake.
 
 
 func _ready() -> void:
@@ -249,8 +260,30 @@ func _process(delta: float) -> void:
 	if _usable_age > 5.0:
 		_find_usable()
 	_wait -= 1
+	if _fast:
+		_wait = 0
 	if _wait <= 0:
 		_start_bake(camera)
+
+
+## Bakes the tiles of the screen quickly: one tile in each frame, for
+## BAKE_WAIT seconds at most. Use it with await, while something covers the
+## screen (the LevelTransition after a door). It ends when the screen is
+## baked, or when the mood is not baked.
+func bake_screen() -> void:
+	if not enabled:
+		return
+	_cooldown = 0.0
+	_screen_done = false
+	_fast = true
+	var end: int = Time.get_ticks_msec() + int(BAKE_WAIT * 1000.0)
+	await get_tree().process_frame
+	while enabled and is_inside_tree() and Time.get_ticks_msec() < end:
+		if _active == null or (_screen_done and _pending.is_empty()):
+			break
+		await get_tree().process_frame
+	_fast = false
+	_cooldown = BAKE_WAIT
 
 
 func _on_mood_changed(_new_mood: String, _old_mood: String) -> void:
@@ -345,6 +378,7 @@ func _clear_cache() -> void:
 	_empty.clear()
 	_dirty.clear()
 	_pending = { }
+	_screen_done = false
 	_layer_used.fill(false)
 	_last_seen.fill(0)
 
@@ -569,7 +603,8 @@ func _send() -> void:
 func _start_bake(camera: Camera3D) -> void:
 	var xform: Transform3D = camera.global_transform
 	var basis: Basis = xform.basis.orthonormalized()
-	var view: Rect2 = _view_rect(camera, xform).grow(ahead * _tile_size)
+	# bake_screen(): only the tiles on the screen. The tiles around it come later.
+	var view: Rect2 = _view_rect(camera, xform).grow(0.0 if _fast else ahead * _tile_size)
 	var first := Vector2i((view.position / _tile_size).floor())
 	var last := Vector2i((view.end / _tile_size).floor())
 	var movers: Array[Rect2] = []
@@ -594,6 +629,7 @@ func _start_bake(camera: Camera3D) -> void:
 			if distance < best_distance:
 				best_distance = distance
 				best = tile
+	_screen_done = true
 	if best_distance == INF:
 		return
 	var layer: int = _layer_of.get(best, -1)
@@ -601,6 +637,7 @@ func _start_bake(camera: Camera3D) -> void:
 		layer = _free_layer()
 		if layer < 0:
 			return  # The cache is too small for the screen. Keep what it has.
+	_screen_done = false
 	_layer_used[layer] = true
 	_tile_of_layer[layer] = best
 	_last_seen[layer] = _frame
