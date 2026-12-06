@@ -15,21 +15,21 @@ else
 	# The MC did not talk to Roger in the morning.
 	Roger: Lunch break already, sheep? Same minute every day. I could set a clock by you.
 MC: Roger... that's the Mayor's car.
-Roger: Is it? Huh. Thought it was a canvas on wheels. [#push]
+Roger: Is it?[wait=0.3] Huh. Thought it was [wave amp=8 freq=3]a canvas on wheels.[/wave] [#push]
 Roger: C'mere, take a look. And be honest, artists need honesty.
 There's a fat pink pig on the door, in a bow tie, inside a big red heart.
 MC: You and pigs, huh?
-Roger: Me? Nah, kid. Not my muse. His. [#push]
+Roger: Me? Nah, kid. Not my muse.[wait=0.4] [speed=0.5]His.[/speed] [#push]
 He pats the Mayor's car door, right on the pig's snout.
-Roger: Look at that smile. Loaded, that one. Hehehe.
+Roger: Look at that smile. Loaded, that one. [wave amp=12 freq=5]Hehehe.[/wave]
 Roger: Right, eyelashes. Eyelashes are the tricky bit.
 He sprays on three long lashes, steps back and squints at it.
-Roger: Perfect. Ten out of ten. Town should give me a medal. [#push]
+Roger: [wave amp=10 freq=4]Perfect.[/wave] Ten out of ten. Town should give me a medal. [#push]
 MC: The town should give you a fine.
-Roger: Ha! Nine years, kid. Not one fine. Funny guy, our Mayor.
-Roger: A crooked tulip drives him nuts, but me? Me he puts up with.
-Behind you the Town Hall doors swing open. Voices, someone laughing. "Enjoy your lunch, Mayor!"
-Roger: Ooh, that's my cue. Toodle-oo! [#push]
+Roger: [wave amp=12 freq=5]Ha![/wave] Nine years, kid.[wait=0.3] Not one fine. Funny guy, our Mayor.
+Roger: A crooked tulip drives him nuts, but me?[wait=0.4] [speed=0.6]Me he puts up with.[/speed]
+Behind you the Town Hall doors swing open. Voices, someone laughing. [i]"Enjoy your lunch, Mayor!"[/i]
+Roger: Ooh, that's my cue. [wave amp=14 freq=6]Toodle-oo![/wave] [#push]
 do EventManager.set_event("ROGER_D1_car")
 do TimeManager.advance(840 - TimeManager.minutes)
 => END
@@ -37,6 +37,6 @@ do TimeManager.advance(840 - TimeManager.minutes)
 # A second click on Roger at the car, after the scene (the clock is 14:00).
 ~ tired
 Roger is sitting on the kerb by the car, the spray can between his feet. [#impact=0]
-Roger: Not now, kid. Art takes it out of a man. I'm beat.
+Roger: Not now, kid. Art takes it out of a man.[wait=0.4] [speed=0.6]I'm beat.[/speed]
 Roger: Go on, back to your basement. Lunch is over, the big man's counting.
 => END

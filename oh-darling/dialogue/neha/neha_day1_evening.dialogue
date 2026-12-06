@@ -23,7 +23,7 @@ if EventManager.check_event("NEHA_D1_breakfast")
 	Neha: Ah, my third-stool archivist! You survived another Monday with the Mayor. Sit, sit.
 else
 	Neha: Ah, the new archivist! You survived another Monday with the Mayor. Sit, sit.
-Neha: Tell me everything. Facts only, please. I can make up the rest myself.
+Neha: [wave amp=6 freq=3]Tell me everything.[/wave] Facts only, please. I can make up the rest myself.
 => news
 
 ~ busy
@@ -174,9 +174,9 @@ Neha: One more thing, quickly. Then I must be a bartender.
 
 ~ tell_boss
 Neha stops shaking the cocktail.
-Neha: He called your old job? Of course he did. He collects people's past, my friend. Like other men collect stamps.
-Neha: When I opened the bar, he wanted me in his little program. I said no, very politely. One week later my old landlord in the city called me. "The Mayor of your new town was asking about you. Such a nice man."
-Neha: Nothing happened. Nothing ever happens. He only wants you to know that he can.
+Neha: He called your old job?[wait=0.3] Of course he did. He collects people's past, my friend. Like other men collect stamps.
+Neha: When I opened the bar, he wanted me in his little program. I said no, very politely. One week later my old landlord in the city called me. [i]"The Mayor of your new town was asking about you. Such a nice man."[/i]
+Neha: Nothing happened. Nothing ever happens.[wait=0.4] [speed=0.6]He only wants you to know that he can.[/speed]
 do EmotionManager.shift("self_perception", 0.03)
 do EmotionManager.shift("paranoia", 0.03)
 if EmotionManager.get_mood() == "fog"
@@ -189,13 +189,13 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ tell_band
 Neha laughs so loud that two customers turn around.
-Neha: He sang for you? On a Monday? Then he likes you. Or he wants something.
+Neha: [wave amp=8 freq=4]He sang for you?[/wave] On a Monday? Then he likes you.[wait=0.4] Or he wants something.
 Neha: The singing is no secret. At every town party he takes the microphone and does the Frontroad Girls. Badly, but with a lot of love.
 Neha: But a band? With rehearsals, every two weeks? That is new, my friend.
 She thinks. Then she starts to count on her fingers.
 Neha: Last month the new bank manager came in with glitter on his collar. The next week, the man from the council. Then the man who sells the tractors. I thought they went to a wedding.
 She looks at her three fingers.
-Neha: Funny. All three came to town after he did. I never thought about it like that before.
+Neha: Funny.[wait=0.5] All three came to town after he did. I never thought about it like that before.
 do EmotionManager.shift("dereism", -0.02)
 do EmotionManager.shift("paranoia", 0.03)
 if EmotionManager.get_mood() == "fog"
@@ -210,13 +210,13 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ tell_list
 Neha puts the bottle down without looking at it.
-Neha: My name? Crossed out?
+Neha: My name?[wait=0.3] [shake rate=12 level=2]Crossed out?[/shake]
 You tell her no. Her name is clean. She breathes out.
 Neha: Then whose?
 You tell her the names you remember. The hardware shop. The flower stall on the corner. The tailor.
-Neha: The flower stall closed on Friday. Signora Ricci said she was tired. She was not tired on Thursday, my friend. On Thursday she sold me forty roses.
-Neha: It happens every September. Before Harvest Day, somebody always decides to leave. One week a sign that says "for rent". The next week a new owner, a new sign, the same smile.
-Neha: My name is clean because I am not in his program. My suppliers are in the city. My herbs grow in my garden behind the bar. I owe him nothing, and I keep it that way.
+Neha: The flower stall closed on Friday. Signora Ricci said she was tired. [speed=0.6]She was not tired on Thursday, my friend.[/speed] On Thursday she sold me forty roses.
+Neha: It happens every September. Before Harvest Day, somebody always decides to leave. One week a sign that says "for rent". The next week a new owner, a new sign,[wait=0.3] the same smile.
+Neha: My name is clean because I am not in his program. My suppliers are in the city. My herbs grow in my garden behind the bar. I owe him nothing,[wait=0.3] and I keep it that way.
 do EmotionManager.shift("paranoia", 0.05)
 do EmotionManager.shift("dereism", 0.02)
 do EvidenceManager.discuss_evidence("NEHA", "owners_list")
@@ -231,9 +231,9 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ tell_gerda
 Neha: G.E.R.D.A.? The trucks with the golden wheat on the side. Every Thursday at six, before I open.
-Neha: Everybody buys from them. Flour, fruit, milk, even the flowers. Everybody except me.
+Neha: Everybody buys from them. Flour, fruit, milk, even the flowers.[wait=0.4] Everybody except me.
 Neha: Who owns it? Ask anybody. They tell you it is wonderful, and then they talk about the weather.
-Neha: I asked the man at the bank once. He talked about the rain for ten minutes. It had not rained in a month.
+Neha: I asked the man at the bank once. He talked about the rain for ten minutes.[wait=0.4] [speed=0.6]It had not rained in a month.[/speed]
 do EmotionManager.shift("paranoia", 0.04)
 do EvidenceManager.discuss_evidence("NEHA", "gerda_files")
 # Day 2+ flag: neha_told_gerda_trucks = true
@@ -247,9 +247,9 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ tell_harvest
 Neha points behind the counter. Between the bottles, a cream envelope with the Town Hall seal leans on the gin.
-Neha: My invitation. It came in June. I never answered it.
+Neha: My invitation. It came in June.[wait=0.4] I never answered it.
 Neha: When I arrived here, half of the main street had paper on the windows. The young people left on the first train. Then, in a few years, all this. Now people drive two hours for a jar of honey.
-Neha: Harvest Day is the show of all that. But not every shop goes. Only the shops he invites. And the shops he invites buy from the right people, and sell the right things, and smile the right way.
+Neha: Harvest Day is the show of all that. But not every shop goes. Only the shops he invites. And the shops he invites buy from the right people, and sell the right things, and [wave amp=4 freq=2]smile the right way.[/wave]
 Neha: I prefer my garden.
 do EmotionManager.shift("paranoia", 0.02)
 if EvidenceManager.check_evidence_found("harvest_flyer")
@@ -265,10 +265,10 @@ elif EmotionManager.get_mood() == "storm"
 
 ~ tell_roger
 Neha's face gets soft.
-Neha: Roger. Did he eat today? I leave a plate at the back door every night. Some mornings it is empty. Some mornings the pigeons got it first.
+Neha: Roger.[wait=0.4] Did he eat today? I leave a plate at the back door every night. Some mornings it is empty. Some mornings the pigeons got it first.
 Neha: I offered him a job here, washing glasses. He laughed and said my kindness will never blind him to the wickedness of the others.
 She dries the same glass for a long time.
-Neha: He worked at the Town Hall, you know. In the archive. Like you.
+Neha: He worked at the Town Hall, you know. In the archive.[wait=0.5] [speed=0.5]Like you.[/speed]
 Neha: I am not saying anything, my friend. It is only a fact.
 do EmotionManager.shift("self_perception", -0.03)
 do EmotionManager.shift("paranoia", 0.02)
@@ -292,13 +292,13 @@ Neha: No gin in it. I make it like this for everybody on a Monday.
 The man next to you has gin in his.
 if EmotionManager.get_mood() == "clear"
 	You notice. She knows that you notice. Neither of you says it.
-- Drink it.
+- [color=#8a9fc4]Drink it.[/color]
 	When the lime goes in, the drink changes colour, blue to violet. Neha winks, as if it is a trick only for you.
 	do EmotionManager.shift("dereism", -0.04)
 	do EmotionManager.shift("paranoia", -0.03)
 	=> goodbye
 - "Did you put something else in it?" [if EmotionManager.get_mood() in ["fog", "storm"] /]
-	Neha: Lime, my friend. Only lime. Dadima would be ashamed of you.
+	Neha: Lime, my friend.[wait=0.3] Only lime. Dadima would be ashamed of you.
 	She smiles, but she watches you drink the first sip.
 	do EmotionManager.shift("paranoia", 0.03)
 	=> goodbye
@@ -309,7 +309,7 @@ if EmotionManager.get_mood() == "clear"
 ~ goodbye
 Neha: Go home, archivist. Close those famous curtains and sleep. Tomorrow at seven, third stool.
 if EmotionManager.get_mood() in ["fog", "storm"]
-	Neha: And if you can't sleep, I am here until two. Don't sit alone with your thoughts. They are bad company at night.
+	Neha: And if you can't sleep, I am here until two. Don't sit alone with your thoughts.[wait=0.3] [speed=0.6]They are bad company at night.[/speed]
 do EventManager.set_event("NEHA_D1_evening")
 # The evening at the pub ends at 20:00 (1200 minutes).
 if TimeManager.minutes < 1200
