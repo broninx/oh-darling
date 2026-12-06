@@ -964,3 +964,27 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - On the way in, the bell rings when the paint of the transition fills the screen (Daniel asked for it: at the click it rang before the transition). `PubDoor` has `open_sfx_when_covered = true`. `LevelTransition` has a new signal `covered` (end of `cover()`, also when the transition is off). The door connects `AudioManager.play_sfx` to it once, because the door is freed with its level under the paint. On the way out (`PubExit`) the bell still rings at the click.
   - A closed pub door (outside the opening hours) does not ring.
   - The `[do]` tags of `shop_bell` are removed from `neha_day1_breakfast` and `leaving_without_breakfast`, so the bell does not ring twice. The text "The door bell rings" stays. In `leaving_without_breakfast` the bell now rings at the click, just before the thought.
+
+### D67. An exported packed array has the default `PackedStringArray()`, not `[]`
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel found the fault in a playtest of the web build. It changes `dialogue_trigger.gd` (D65).
+- Problem: in the web release, the thoughts of The Fog and The Storm (`thoughts/first_visit`) opened just after Play, in the mood clear.
+- Cause: `dialogue_trigger.gd` declared its lists as `PackedStringArray = []`. An export of Godot 4.7.2 converts each scene for the build. The conversion lost each list value that a scene gives to a trigger. The editor reads the `.tscn` files, so a run from the editor did not show the fault. The emotions, the main menu and the graphics calibration were not the cause: the mood stayed clear.
+- The builds of 2026-12-06 ignore these values:
+
+| Trigger | Lost value | Effect in the build |
+| --- | --- | --- |
+| `town_v4` `FogFirstVisit` | `moods` fog | Opens in any mood, just after Play. |
+| `town_v4` `StormFirstVisit` | `moods` storm | Opens in any mood, after the Fog thought. |
+| `town_v4` `LateForWork` | `blocked_events` `CML_D1_MORNING1`, `skip_levels` Town Hall | Opens from 09:00 to 12:00 also after the Mayor's talk and inside the Town Hall. |
+| `home_interior` `FrontDoorThought` | `blocked_events` `HOME_D1_took_pill` | Opens also after the pill. |
+| `pub_interior` `LeaveHungryThought` | `blocked_events` `NEHA_D1_breakfast` | Opens also after the breakfast. |
+
+- Fix: the default of each list in `dialogue_trigger.gd` is `PackedStringArray()`. The `.tscn` files did not change.
+- Tested:
+  - A clean export keeps all 6 values. With `[]`, a clean export loses them.
+  - A comparison of all 54 scenes of the project and the exported pack: on the nodes, only these 6 values were different. The build does not store some other properties, but they are default values, and the nodes have the same values.
+  - The 45 `.dialogue` resources are the same in the project and the build.
+  - The trigger test on the exported data: the start opens only `wake_up`, and the Storm thought opens when the mood becomes storm.
+  - In the browser (web release, clean export), Play opens `wake_up`.
+- **Export cache.** Godot keeps the converted scenes in `.godot/exported/`. It converts a scene again only when the `.tscn` file changes, not when a script changes. So an export after this fix, on a computer that exported before, still uses the old scenes and still has the fault. Delete the folder `.godot/exported/` once before the next export (it is only a cache, and the export makes it again). Each person who exports a build must do this.
+- Rule: for an `@export` of a packed array, write the default with the constructor (`PackedStringArray()`), not `[]`. `Array[Vector2i] = []` (`hours`) kept its values in the same test. The plugin `addons/dialogue_manager` uses `= []` in its resources, and they are not affected.
