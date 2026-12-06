@@ -311,4 +311,7 @@ Neha: Go home, archivist. Close those famous curtains and sleep. Tomorrow at sev
 if EmotionManager.get_mood() in ["fog", "storm"]
 	Neha: And if you can't sleep, I am here until two. Don't sit alone with your thoughts. They are bad company at night.
 do EventManager.set_event("NEHA_D1_evening")
+# The evening at the pub ends at 20:00 (1200 minutes).
+if TimeManager.minutes < 1200
+	do TimeManager.advance(1200 - TimeManager.minutes)
 => END
