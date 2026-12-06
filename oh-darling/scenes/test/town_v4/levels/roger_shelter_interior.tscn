@@ -77,8 +77,8 @@ shape = SubResource("BoxShape3D_ncloi")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 593.5, 0, -28.3)
 
 [node name="NotAtCar" parent="Npcs/RogerModel" unique_id=1096585034 node_paths=PackedStringArray("hide_target") instance=ExtResource("gate")]
-from_hour = 13
-to_hour = 17
+from_hour = 14
+to_hour = 7
 hide_target = NodePath("..")
 
 [node name="AmbienceZone" parent="." unique_id=658004578 instance=ExtResource("amb_zone")]
