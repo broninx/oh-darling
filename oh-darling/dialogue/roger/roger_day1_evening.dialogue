@@ -4,7 +4,8 @@
 # Energy push: VERY LOW. The tag [#impact=0.05] on the first line gives 0.05
 # instead of Roger's standard 0.8, shared by the lines with [#push].
 # Answers move the axes only a little.
-# TODO flag (EventManager, Alba's branch): talked_roger_evening_day1.
+# The talk starts one time: it sets the flag ROGER_D1_evening at the end.
+# After that the router (Roger day1.dialogue) shows a tired line.
 
 ~ start
 It's getting dark in the park. Outside the shelter, candles stuck in old bottles flicker on the crates. [#impact=0.05]
@@ -31,5 +32,6 @@ He nods at the tallest sculpture. A candle's flickering behind its tin-can smile
 Roger: Go on home, kid. Water your plants, or whatever it is you do at night.
 He lifts the soup tin at you like it's a glass.
 Roger: To the big fella! And to soup that isn't mud. [#push]
+do EventManager.set_event("ROGER_D1_evening")
 do TimeManager.advance(15)
 => END

@@ -12,7 +12,8 @@
 # Only the lines with [#push] give the energy push (see emotion_impact.gd).
 # Flags (EventManager): ROGER_D1_met is set at the end of the shelter talk,
 # ROGER_D1_car at the end of the car scene. The shelter talk starts only one
-# time. The car scene needs the first meeting.
+# time. The car scene starts with or without the first meeting (its first
+# line changes), so the lunch break always can end at 14:00.
 # Clock: the shelter talk sets the clock to 08:41 (no breakfast before) or
 # 09:01 (after Neha's breakfast) when it ends. See the top of its file.
 import "res://dialogue/roger/roger_day1_shelter.dialogue" as shelter
@@ -27,17 +28,21 @@ if TimeManager.is_between(7, 9)
 elif TimeManager.is_between(12, 13)
 	=> car
 elif TimeManager.is_between(17, 22)
-	=> evening/start
+	if not EventManager.check_event("ROGER_D1_evening")
+		=> evening/start
+	=> already_evening
 => busy
 
 # Roger at the Mayor's car starts this title (town_exterior.tscn). He stays
 # at the car after the car scene, until the MC loads another level.
 ~ car
 if TimeManager.is_between(12, 13) and not EventManager.check_event("ROGER_D1_car")
-	if EventManager.check_event("ROGER_D1_met")
-		=> car/start
-	=> busy
+	=> car/start
 => car/tired
+
+~ already_evening
+Roger: Enough talk for one day, kid. The soup's gone and I'm beat. Go home. [#impact=0]
+=> END
 
 ~ already_shelter
 Roger: Go on, kid, you'll be late for the big man. We'll talk later...watch the pigeons! [#impact=0]

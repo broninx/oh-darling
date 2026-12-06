@@ -9,7 +9,11 @@
 
 ~ start
 The Mayor's car sits in the sun, polished to a shine. Somebody's crouched by the driver's door, humming to himself, and it reeks of spray paint. [#impact=0.1]
-Roger: Lunch break already? Told you, kid. I could set a clock by you.
+if EventManager.check_event("ROGER_D1_met")
+	Roger: Lunch break already? Told you, kid. I could set a clock by you.
+else
+	# The MC did not talk to Roger in the morning.
+	Roger: Lunch break already, sheep? Same minute every day. I could set a clock by you.
 MC: Roger... that's the Mayor's car.
 Roger: Is it? Huh. Thought it was a canvas on wheels. [#push]
 Roger: C'mere, take a look. And be honest, artists need honesty.
