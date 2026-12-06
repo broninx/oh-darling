@@ -26,6 +26,7 @@ Roger: Ha! Nine years, kid. Not one fine. Funny guy, our Mayor.
 Roger: A crooked tulip drives him nuts, but me? Me he puts up with.
 Behind you the Town Hall doors swing open. Voices, someone laughing. "Enjoy your lunch, Mayor!"
 Roger: Ooh, that's my cue. Toodle-oo! [#push]
+do EventManager.set_event("ROGER_D1_car")
 do TimeManager.advance(840 - TimeManager.minutes)
 => END
 

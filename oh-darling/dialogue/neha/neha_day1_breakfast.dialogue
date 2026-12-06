@@ -15,6 +15,8 @@
 
 ~ start
 =>< work_check
+# The breakfast starts here. A work reminder later still counts as breakfast.
+do EventManager.set_event("NEHA_D1_breakfast")
 The door bell rings once. Warm wood, glass lamps, the smell of cardamom and burnt sugar. At this hour the mandalas on the walls are only paint.
 if EmotionManager.get_mood() == "fog"
 	The Fog: Everybody here slept last night. [fade start=0 length=20]You can see it on their faces.[/fade]
@@ -192,6 +194,7 @@ if EmotionManager.get_mood() in ["fog", "storm"]
 	Neha: And if the day gets too loud, or too quiet, you come back here. The door is open until ten, and again from five.
 else
 	Neha: Come back tomorrow. Third stool from the left. I will keep it warm.
+do EventManager.set_event("NEHA_D1_breakfast")
 if TimeManager.minutes < 520
 	do TimeManager.advance(520 - TimeManager.minutes)
 => END

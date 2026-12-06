@@ -23,7 +23,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> routine
 - Read the letter from the Town Hall.
 	=> letter
-- Look at the flyer.
+- Look at the flyer. [if not EventManager.check_event("HOME_D1_fridge_flyer_gone")]
 	=> flyer
 - Leave. [#keep]
 	=> END
@@ -33,7 +33,10 @@ A sheet in your handwriting.
 [font=res://art/fonts/handwriting.tres]07:00 Pain au chocolat + cold bitter coffee. [u]NOT optional.[/u][/font]
 [font=res://art/fonts/handwriting.tres]09:00 Archive. Boxes 14 to 22.[/font]
 [font=res://art/fonts/handwriting.tres]17:00 Home. Plants (Mon, Thu). Curtains at sunset.[/font]
-At the bottom, in different ink\: [font=res://art/fonts/handwriting.tres][color=#c05050]Don't tell anyone about the gap in the records until you are [shake rate=10 level=2]SURE.[/shake][/color][/font]
+if EventManager.check_event("HOME_D1_crossed_routine")
+	At the bottom, in different ink\: [font=res://art/fonts/handwriting.tres][color=#c05050]Don't tell anyone about the gap in the records [s]until you are SURE.[/s][/color][/font]
+else
+	At the bottom, in different ink\: [font=res://art/fonts/handwriting.tres][color=#c05050]Don't tell anyone about the gap in the records until you are [shake rate=10 level=2]SURE.[/shake][/color][/font]
 if EmotionManager.get_mood() == "fog"
 	The Fog: A list so the day can't surprise you. Look how well that worked before.
 elif EmotionManager.get_mood() == "overcast"
@@ -47,11 +50,12 @@ elif EmotionManager.get_mood() == "storm"
 - [font_size=26]Follow the list. Breakfast first, the gap later.[/font_size]
 	do EmotionManager.shift("dereism", -0.04)
 	=> start
-- [color=#e85a35][glitch rate=6 level=1 chance=0.03 tint=0.3]Cross out "until you are SURE". You are sure.[/glitch][/color]
+- [color=#e85a35][glitch rate=6 level=1 chance=0.03 tint=0.3]Cross out "until you are SURE". You are sure.[/glitch][/color] [if not EventManager.check_event("HOME_D1_crossed_routine")]
 	[font=res://art/fonts/handwriting.tres][color=#c05050]Don't tell anyone about the gap in the records [s]until you are SURE.[/s][/color][/font]
 	[shake rate=30 level=2]The pen tears the paper a little.[/shake]
 	do EmotionManager.shift("paranoia", 0.05)
 	do EmotionManager.shift("self_perception", 0.04)
+	do EventManager.set_event("HOME_D1_crossed_routine")
 	=> start
 - Back. [#keep]
 	=> start
@@ -97,12 +101,14 @@ elif EmotionManager.get_mood() == "storm"
 	You fold it into your pocket.
 	do EmotionManager.shift("energy", 0.03)
 	do EmotionManager.shift("paranoia", 0.03)
-	# TODO flag: has_market_flyer = true
+	do EventManager.set_event("HOME_D1_fridge_flyer_gone")
+	do EventManager.set_event("HOME_D1_has_market_flyer")
 	=> END
 - [outline_size=5][outline_color=#ffffff4d][wave amp=6 freq=0.5 connected=1]Throw it away, and the orange magnet with it.[/wave][/outline_color][/outline_size]
 	The fridge door has one empty place now. [fade start=20 length=40]The gap bothers you more than the note did.[/fade]
 	do EmotionManager.shift("paranoia", -0.04)
 	do EmotionManager.shift("energy", -0.03)
+	do EventManager.set_event("HOME_D1_fridge_flyer_gone")
 	=> END
 - Leave it where it is. [#keep]
 	=> start

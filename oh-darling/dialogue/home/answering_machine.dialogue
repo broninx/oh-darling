@@ -7,8 +7,14 @@
 
 # [#keep]: the option stays after the player chooses it (menu options).
 ~ start
+if EventManager.check_event("HOME_D1_tape_hidden")
+	The answering machine sits silent, the cassette bay empty. The tape is tucked under your winter socks.
+	=> END
 if TimeManager.is_between(17, 4)
 	=> evening
+if EventManager.check_event("HOME_D1_tape_erased")
+	The answering machine is dark. No blinking red light, no new messages.
+	=> END
 An old answering machine with a real tape. A red light blinks. [pulse freq=1.2 color=#ff303080 ease=-2.0]One new message.[/pulse]
 - Play it.
 	do TimeManager.advance(5)
@@ -46,17 +52,19 @@ elif EmotionManager.get_mood() == "storm"
 	The Storm: The only one who ever saw it. The only one who [shake rate=30 level=6]never laughed.[/shake]
 - Think about the last time people "got weird".
 	=> memory
-- Call her back.
+- Call her back. [if not EventManager.check_event("HOME_D1_called_mum")]
 	=> call
 - [color=#8a9fc4][wave amp=6 freq=0.5 connected=1]Erase the message.[/wave][/color]
 	[shake rate=40 level=2]Whirr.[/shake] The red light stops. [fade start=10 length=30]The hallway is one small light darker.[/fade]
 	do EmotionManager.shift("energy", -0.03)
 	do EmotionManager.shift("self_perception", -0.03)
+	do EventManager.set_event("HOME_D1_tape_erased")
 	=> END
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]Take the tape out and hide it.[/glitch]
 	Sock drawer, under the winter socks. Nobody looks there.
 	do EmotionManager.shift("paranoia", 0.05)
 	do TimeManager.advance(5)
+	do EventManager.set_event("HOME_D1_tape_hidden")
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Nobody looks there.[wait=0.8] [glitch chance=0.5 level=6]Yet.[/glitch]
 	=> END
@@ -82,6 +90,7 @@ elif EmotionManager.get_mood() == "storm"
 	=> END
 
 ~ call
+do EventManager.set_event("HOME_D1_called_mum")
 It rings once.[wait=0.6] Twice. [color=#e8c39a]"Baby! I knew it was you."[/color]
 - [color=#e85a35]"Everything is fine, Mum."[/color]
 	[color=#e8c39a]"Of course it is. Now go, eat something sweet."[/color]

@@ -14,7 +14,7 @@ Open the project, wait for the first import, and press Play. The main scene is `
 
 ```
 core/        the autoloads (managers) and core/debug_panel/
-data/        Resource scripts and .tres data (moods, schedules)
+data/        Resource scripts and .tres data (moods, schedules) and JSON data (events,evidence)
 dialogue/    .dialogue files, one folder for each character
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
@@ -46,6 +46,8 @@ An autoload is a script that Godot loads first and keeps for the whole game. Eac
 | `AudioManager` | Plays the music stems. Follows the mood. |
 | `UiManager` | Shows and hides menus and HUD. (The name is `UiManager`.) |
 | `DebugPanel` | Debug tool. Not a game manager. |
+| `EventManager` | Tracks boolean story events loaded from data/events.json. |
+| `EvidenceManager` | Tracks discovered clues, NPC discussions, and mood-tagged journal thoughts from data/evidence.json |
 
 `DialogueManager` is the plugin autoload. Only `GameManager` talks to it.
 
@@ -53,7 +55,7 @@ An autoload is a script that Godot loads first and keeps for the whole game. Eac
 
 ## 3. Rules
 
-1. **Data changes in ONE place.** Only `EmotionManager` changes emotion values. Only `TimeManager` changes the clock. Other scripts ask, or listen.
+1. **Data changes in ONE place.** Only `EmotionManager` changes emotion values. Only `TimeManager` changes the clock. Only `EventManager` changes the events. Only `EvidenceManager` changes the evidences and journal thoughts. Other scripts ask, or listen.
 2. **Managers do not call each other. They send signals.** Connect to a signal in `_ready()`. Do not read a manager in `_process()`.
 ```gdscript
 func _ready() -> void:
@@ -61,7 +63,7 @@ func _ready() -> void:
 ```
 3. **Only `GameManager` opens a dialogue.** Call `GameManager.start_dialogue(resource, "start")`. Do not call `DialogueManager` directly.
 4. **World input works only in `EXPLORATION`.** A script that reads input in the world must check `GameManager.state`, or listen to `state_changed`. Do not pause the tree for a dialogue.
-5. **Data goes in `.tres` files, not in code.** Schedules and mood presets are Resources.
+5. **Data goes in `data/` files, not in code.** Schedules and mood presets are `.tres` Resources. Story events and evidence texts live in `.json` files (`data/events.json`, `data/evidence.json`).
 6. **Do not show hidden numbers to the player.** The player reads the world. (Only the debug panel may show them.)
 7. **Components do not use `get_parent()`.** A component knows only what you give it (an export).
 
@@ -285,6 +287,19 @@ do TimeManager.advance(20)
 => END
 ```
 
+To check or trigger story events and evidences in a dialogue (every ID must exist in `data/events.json` or `data/evidence.json`):
+
+```
+do EventManager.set_event("pile_filed")
+do EvidenceManager.discover_evidence("harvest_flyer")
+
+- Ask about the flyer [if EvidenceManager.check_evidence_found("harvest_flyer") and not EvidenceManager.check_evidence_npc("ROGER", "harvest_flyer")]
+	Jolly Roger: That paper? Just the Mayor celebrating his successfull love life.
+	do EvidenceManager.discuss_evidence("ROGER", "harvest_flyer")
+- Calm down the Mayor [if EventManager.check_event("pile_filed")]
+	Roger: Now that is what I call a clean desk!
+```
+
 Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test_characters/` are tests.
 
 ### Add a new screen
@@ -475,7 +490,7 @@ The column "Prototype" shows what the prototype needs:
 | T12 | Sensitive objects | `scenes/components/sensitive/` | Ask |
 | T13 | Audio: stems, tuning, effects | `audio/`, `core/audio_manager.gd` | Ask |
 | T14 | Save and load completion | `core/save_manager.gd` | After |
-| T15 | Story flags | `core/` | Ask |
+| T15 | Story flags | `core/` | Smaller |
 | T16 | Vertical slice: one full in-game day | everyone | Needed (this is the prototype) |
 | T17 | Build, export and playtest | `export_presets.cfg` | Ask |
 | T18 | Dialogues: Locations' observation | `dialogue/` | Ask |
@@ -518,6 +533,7 @@ The column "Prototype" shows what the prototype needs:
 *Prototype: not needed. The prototype does not save. The dialogue balloon must not call `GameManager.on_choice_made()`, because that function saves.*
 
 **T15 Story flags.** One place for story facts. Write a half-page proposal first. The lead approves it, because it may add an autoload. Suggested API: `set_flag()`, `has_flag()`, the signal `flag_changed`, `get_save_data()` and `load_save_data()`.
+For name coherence, current APIs: `set_event()`, `check_event()` and `event_changed()`
 
 **T16 Vertical slice.** One complete in-game day with Roger, Neha and the Mayor, and at least three moods. A new player must be able to play it with no crash.
 *Prototype: this is the prototype. Day 1, ready on December 6.*
@@ -526,7 +542,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T18 - T21 Dialogues.** A first partial draft of the dialogues with 3 characters and observations about the surroundings.
 
-**T22 Journal UI.**  For the prototype a draft of a journal where MC's thoughts and evidences are collected. (Hard coded for the prototype).
+**T22 Journal UI.**  For the prototype a draft of a journal where MC's thoughts and evidences are collected.
 *Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
 
 **T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.

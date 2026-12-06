@@ -8,6 +8,13 @@
 
 # [#keep]: the option stays after the player chooses it (menu options).
 ~ start
+if EventManager.check_event("HOME_D1_pill_decided")
+	if EventManager.check_event("HOME_D1_took_pill")
+		Monday's little door is open and empty. One thing off the list.
+	else
+		Monday's little door is still clicked shut. You already made your call for today.
+	=> END
+
 A pill organizer, seven little doors with the days of the week. Someone wrote the dose on the lid in marker.
 Not your hand.[wait=0.6] [font=res://art/fonts/clinical.tres]The doctor's.[/font]
 if EmotionManager.get_mood() == "fog"
@@ -42,7 +49,7 @@ Today's door is under your thumb.
 	You close the little door. [b]Click.[/b][wait=0.5] The room gets sharper. [shake rate=25 level=2]You notice everything.[/shake]
 	do EmotionManager.shift("dereism", 0.08)
 	do EmotionManager.shift("energy", 0.05)
-	# TODO flag: took_pill_day1 = false
+	do EventManager.set_event("HOME_D1_pill_decided")
 	if EmotionManager.get_mood() == "storm"
 		The Storm: Good. That is [shake rate=30 level=6]exactly[/shake] what they didn't want.
 	elif EmotionManager.get_mood() == "clear"
@@ -52,14 +59,16 @@ Today's door is under your thumb.
 	You underline it [u]once[/u], not twice. Then you take the pill anyway.
 	do EmotionManager.shift("dereism", -0.06)
 	do EmotionManager.shift("self_perception", 0.03)
-	# TODO flag: took_pill_day1 = true
+	do EventManager.set_event("HOME_D1_pill_decided")
+	do EventManager.set_event("HOME_D1_took_pill")
 	=> END
 
 ~ take
 [speed=0.7]Dry. It sticks a little on the way down.[/speed]
 do EmotionManager.shift("dereism", -0.08)
 do EmotionManager.shift("energy", -0.05)
-# TODO flag: took_pill_day1 = true
+do EventManager.set_event("HOME_D1_pill_decided")
+do EventManager.set_event("HOME_D1_took_pill")
 if EmotionManager.get_mood() == "fog"
 	The Fog: There. Now nothing can surprise you.[wait=0.8] [fade start=0 length=12]Not even you.[/fade]
 elif EmotionManager.get_mood() == "overcast"

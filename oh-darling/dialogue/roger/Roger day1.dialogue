@@ -10,6 +10,9 @@
 # Places: a gate hides Roger in the shelter from 12:00 to 13:00 and shows him
 # at the Mayor's car (town_exterior.tscn, roger_shelter_interior.tscn).
 # Only the lines with [#push] give the energy push (see emotion_impact.gd).
+# Flags (EventManager): ROGER_D1_met is set at the end of the shelter talk,
+# ROGER_D1_car at the end of the car scene. The shelter talk starts only one
+# time. The car scene needs the first meeting.
 # Clock: the shelter talk sets the clock to 08:41 (no breakfast before) or
 # 09:01 (after Neha's breakfast) when it ends. See the top of its file.
 import "res://dialogue/roger/roger_day1_shelter.dialogue" as shelter
@@ -18,9 +21,11 @@ import "res://dialogue/roger/roger_day1_evening.dialogue" as evening
 
 ~ start
 if TimeManager.is_between(7, 9)
-	=> shelter/start
+	if not EventManager.check_event("ROGER_D1_met")
+		=> shelter/start
+	=> already_shelter
 elif TimeManager.is_between(12, 13)
-	=> car/start
+	=> car
 elif TimeManager.is_between(17, 22)
 	=> evening/start
 => busy
@@ -28,12 +33,18 @@ elif TimeManager.is_between(17, 22)
 # Roger at the Mayor's car starts this title (town_exterior.tscn). He stays
 # at the car after the car scene, until the MC loads another level.
 ~ car
-if TimeManager.is_between(12, 13)
-	=> car/start
+if TimeManager.is_between(12, 13) and not EventManager.check_event("ROGER_D1_car")
+	if EventManager.check_event("ROGER_D1_met")
+		=> car/start
+	=> busy
 => car/tired
 
+~ already_shelter
+Roger: Go on, kid, you'll be late for the big man. We'll talk later...watch the pigeons! [#impact=0]
+=> END
+
 ~ busy
-if TimeManager.is_between(9, 12)
+if TimeManager.is_between(9, 13)
 	Roger: Shouldn't you be down in your basement, kid? Go on, the big man's counting. [#impact=0]
 if TimeManager.is_between(13, 17)
 	Roger is talking to the big sculpture, very seriously. "No, no. You listen to me for once." He doesn't notice you. [#impact=0]

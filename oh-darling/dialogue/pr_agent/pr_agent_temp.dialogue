@@ -1,0 +1,57 @@
+# Town Hall PR Agent (LI 1). Day 1 (Monday 2 September 2002).
+# Prototype: two sets of 3 rotating exchanges (pre-filing and post-filing).
+# Sets "PR_D1_meeting" on first interaction (unlocks Chris's cover band dialogue).
+# Switches to post-filing once "CML_D1_AFTERNOON2_after_filing" is true (same flag used by Neha evening).
+# No TimeManager.advance() so clicking multiple times doesn't burn the clock 
+
+~ start
+do EventManager.set_event("PR_D1_meeting")
+if EventManager.check_event("CML_D1_AFTERNOON2_after_filing") and EventManager.check_event("")
+	=> post_filing
+=> pre_filing
+
+~ pre_filing
+% => pre_1
+% => pre_2
+% => pre_3
+
+~ post_filing
+% => post_1
+% => post_2
+% => post_3
+
+~ pre_1
+She leans over her desk smiling like you've known each other for years. [#impact=-0.01]
+PR Agent: Still here? You work twice as hard as anyone and honestly, you're the only one in this building with a real eye for detail. [color=#e8c39a]Did you eat properly this morning, sweetheart?[/color]
+PR Agent: Anyway, I have to go argue with the florist about whether ivory ribbons look too bridal for Saturday. Don't let the Mayor rush you!
+For a second she sounded just like Mum.[wait=0.4] Then she's already talking about ribbons.
+=> END
+
+~ pre_2
+She straightens your collar lightly, her voice drops to a warm murmur. [#impact=-0.01]
+PR Agent: Between us? If the Mayor's paperwork feels a little... tangled, trust that instinct. Most people here just nod and smile, [color=#e8c39a]but you actually [wave amp=4 freq=2]see[/wave] things.[/color] It's rare.
+PR Agent: Oh! Speaking of rare, have you tried Neha's honey coffee? Absolute lifesaver when council meetings run long. Catch you in a bit!
+=> END
+
+~ pre_3
+She gives your shoulder a gentle and reassuring squeeze. [#impact=-0.01]
+PR Agent: People here upstairs think the archive is boring, which just proves how little they understand what you do. If anything in those stacks looks out of place, [color=#e8c39a]keep it close, alright?[/color] Smart people shouldn't waste good finds on the wrong ears.
+=> END
+
+~ post_1
+You pause by her desk. [#impact=-0.01]
+PR Agent: All finished with the Mayor's stack? [color=#e8c39a]Did anything jump out at you[/color]... or did you behave and keep your eyes on the stamps?
+PR Agent: Ooh, I wanted to ask you about table linens, sage green or cream? The Mayor insists cream photographs better, bless him.
+=> END
+
+~ post_2
+She looks at you with bright, admiring eyes, lowering her voice just a fraction. [#impact=-0.01]
+PR Agent: Funny how much passes through a quiet basement like this, isn't it? Most people here spend years pretending not to look at what's right under their nose. [color=#e8c39a]I'm just glad [i]someone[/i] in this building has a sharp head.[/color]
+PR Agent: Anyway, have you seen the sky? If it rains on Saturday's bunting, I'm moving to the coast.
+=> END
+
+~ post_3
+She taps a neatly filed stack on her desk with a manicured nail, smiling knowingly. [#impact=-0.01]
+PR Agent: If anything in today's batch struck you as odd, [color=#e8c39a]keep it to yourself for now, okay?[/color] We'll talk properly soon, just the two of us.
+"Soon."[wait=0.4] She's been saying that for a while now.
+=> END
