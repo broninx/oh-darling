@@ -33,7 +33,7 @@ Chris MacLean: You haven't truly lived until you've nailed a synchronized key ch
 	do EmotionManager.shift("paranoia", 0.10)
 	=> inner_circle
 - [font=res://art/fonts/dream.tres][wave amp=2 freq=9 connected=1]Is he telling me this to make me let my guard down, or does he genuinely just love hearing himself talk?[/wave][/font]
-	do EmotionManager.shift("dereism", 0.10)
+	do EmotionManager.shift("dereism", 0.20)
 	=> inner_circle
 	
 ~ inner_circle

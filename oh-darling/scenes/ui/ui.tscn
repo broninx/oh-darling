@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c8xxdtlsfkyrh" path="res://scenes/ui/sub_uis/hud.tscn" id="1_g5kmx"]
 [ext_resource type="PackedScene" uid="uid://ost57oxht00" path="res://scenes/ui/sub_uis/settings.tscn" id="1_jlufg"]
+[ext_resource type="PackedScene" uid="uid://dpmgpecxbnmxp" path="res://scenes/ui/sub_uis/journal.tscn" id="2_0dwhk"]
 [ext_resource type="PackedScene" uid="uid://coqxpiqfhxvni" path="res://scenes/ui/sub_uis/main_menu.tscn" id="2_l20r4"]
 [ext_resource type="PackedScene" uid="uid://crnbjimyiqsb1" path="res://scenes/ui/sub_uis/pause_menu.tscn" id="3_0dwhk"]
 
@@ -9,6 +10,8 @@
 process_mode = 3
 
 [node name="HUD" parent="." unique_id=2026177980 instance=ExtResource("1_g5kmx")]
+
+[node name="Journal" parent="." unique_id=898648836 instance=ExtResource("2_0dwhk")]
 
 [node name="Pause" parent="." unique_id=801077334 instance=ExtResource("3_0dwhk")]
 

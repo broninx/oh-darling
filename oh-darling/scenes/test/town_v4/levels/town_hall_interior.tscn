@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
 [ext_resource type="Script" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_y4a8e"]
 size = Vector3(20.8, 6, 14.8)
@@ -419,6 +420,11 @@ dialogue_resource = ExtResource("dlg_archive_room")
 [node name="ArchiveStack" parent="Interactables" unique_id=327643668 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Stack")
 dialogue_resource = ExtResource("dlg_archive_files")
+
+[node name="ArchiveStackImpact" type="Node" parent="Interactables" node_paths=PackedStringArray("interaction")]
+script = ExtResource("emotion_impact")
+interaction = NodePath("../ArchiveStack")
+metadata/_custom_type_script = "uid://c0l50y50y4iox"
 
 [node name="NameList" parent="Interactables" unique_id=1225878966 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../Day1Props/SM_Hall_NameList")

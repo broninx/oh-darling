@@ -45,6 +45,9 @@
 #    - It works only in EXPLORATION (D07).
 #    - It does not use get_parent(). It finds the player in the group
 #      "player" and the loader in the group "level_loader".
+#    - The default of each list is PackedStringArray(), not []. With [], the
+#      export (Godot 4.7.2) loses the values that a scene sets, and the build
+#      ignores the moods and the events (D67).
 # ==============================================================================
 class_name DialogueTrigger
 extends Node3D
@@ -70,15 +73,15 @@ enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 ## Each item is (first hour, end hour), as in Door. Empty: any time.
 @export var hours: Array[Vector2i] = []
 ## Mood names, for example "fog". Empty: any mood.
-@export var moods: PackedStringArray = []
+@export var moods: PackedStringArray = PackedStringArray()
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray = []
+@export var required_events: PackedStringArray = PackedStringArray()
 ## Events of data/events.json that stop the trigger if one is true.
-@export var blocked_events: PackedStringArray = []
+@export var blocked_events: PackedStringArray = PackedStringArray()
 ## Set when the dialogue starts. If it is true, the trigger does nothing.
 @export var once_event: String = ""
 ## Level scenes where the trigger does nothing.
-@export_file("*.tscn") var skip_levels: PackedStringArray = []
+@export_file("*.tscn") var skip_levels: PackedStringArray = PackedStringArray()
 
 var _armed: bool = false  # LEVEL_START: waiting for EXPLORATION.
 var _was_inside: bool = false
