@@ -1,0 +1,185 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_bar.wav" id="amb_bar"]
+[ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_335rt"]
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
+[ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
+size = Vector3(15, 6, 19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
+
+[node name="PubLevel" type="Node3D" unique_id=423946139]
+
+[node name="PubInterior" parent="." unique_id=2032654485 instance=ExtResource("m_PubInterior")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, 0, -10)
+
+[node name="Lights" type="Node3D" parent="." unique_id=1812222905]
+
+[node name="PubInterior" type="Node3D" parent="Lights" unique_id=904561098]
+
+[node name="Lamp01" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1930863505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -18)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp02" type="OmniLight3D" parent="Lights/PubInterior" unique_id=2078199891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -20.4)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp03" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1517094320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -22.8)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp04" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1169365491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 1.8, -25.2)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp05" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1237065450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 1.5, -26.6)
+light_color = Color(1, 0.295, 0.378, 1)
+
+[node name="Lamp06" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1376543733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 1.5, -26.6)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp07" type="OmniLight3D" parent="Lights/PubInterior" unique_id=431489352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 1.5, -26.6)
+light_color = Color(0.281, 0.945, 0.906, 1)
+
+[node name="Lamp08" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1945340471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.85, 1.6, -19.25)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp09" type="OmniLight3D" parent="Lights/PubInterior" unique_id=252793040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 1.6, -18.7)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp10" type="OmniLight3D" parent="Lights/PubInterior" unique_id=175235054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.8, 1.6, -16.85)
+light_color = Color(1, 0.295, 0.378, 1)
+
+[node name="Lamp11" type="OmniLight3D" parent="Lights/PubInterior" unique_id=909844605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1, 1.8, -11.4)
+light_color = Color(1, 0.68, 0.272, 1)
+
+[node name="Lamp12" type="OmniLight3D" parent="Lights/PubInterior" unique_id=111680698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.4, 2.2, -11.7)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp13" type="OmniLight3D" parent="Lights/PubInterior" unique_id=352840480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.6, 2, -14.2)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp14" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1229093318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.6, 2.3, -11.6)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp15" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1344422308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 2.8, -18.2)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Lamp16" type="OmniLight3D" parent="Lights/PubInterior" unique_id=244175329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 2.8, -23.4)
+light_color = Color(1, 0.651, 0.3, 1)
+
+[node name="Shrine" type="OmniLight3D" parent="Lights/PubInterior" unique_id=2067698995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.1, 1.7, -20.8)
+light_color = Color(1, 0.651, 0.3, 1)
+light_energy = 1.2
+omni_range = 3.5
+
+[node name="Lotus" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1195987484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.4, 2.2, -22.45)
+light_color = Color(1, 0.45, 0.5, 1)
+light_energy = 1.4
+
+[node name="Mandala1" type="OmniLight3D" parent="Lights/PubInterior" unique_id=413433527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.55, 2.4, -27.4)
+light_color = Color(1, 0.247, 0.643, 1)
+omni_range = 3.5
+
+[node name="Mandala2" type="OmniLight3D" parent="Lights/PubInterior" unique_id=727520096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.05, 2.4, -27.4)
+light_color = Color(1, 0.651, 0.3, 1)
+omni_range = 3.5
+
+[node name="Mandala3" type="OmniLight3D" parent="Lights/PubInterior" unique_id=1775120904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.55, 2.4, -27.4)
+light_color = Color(0.1, 0.85, 0.8, 1)
+omni_range = 3.5
+
+[node name="Mandala5" type="OmniLight3D" parent="Lights/PubInterior" unique_id=973936812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.7, 2.4, -27.4)
+light_color = Color(0.1, 0.85, 0.8, 1)
+omni_range = 3.5
+
+[node name="TealBar" type="OmniLight3D" parent="Lights/PubInterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.45, 1.8, -21.6)
+light_color = Color(0.281, 0.945, 0.906, 1)
+light_energy = 1
+omni_range = 3.5
+
+[node name="RubyLounge" type="OmniLight3D" parent="Lights/PubInterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.9, 2.1, -24.2)
+light_color = Color(1, 0.295, 0.378, 1)
+light_energy = 1.2
+omni_range = 3.5
+
+[node name="VioletTable" type="OmniLight3D" parent="Lights/PubInterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.96, 1.7, -19)
+light_color = Color(0.757, 0.469, 1, 1)
+light_energy = 1.2
+omni_range = 3.5
+
+[node name="TealEntrance" type="OmniLight3D" parent="Lights/PubInterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 1.9, -11.4)
+light_color = Color(0.281, 0.945, 0.906, 1)
+light_energy = 1
+omni_range = 3.5
+
+[node name="Doors" type="Node3D" parent="." unique_id=1914809502]
+
+[node name="PubExit" parent="Doors" unique_id=748888800 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.481, -0.083, -14.74)
+destination = Vector3(-29.645, 0.3, 6.687)
+destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+open_sfx = &"shop_bell"
+
+[node name="MeshInstance3D" parent="Doors/PubExit" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("d_pub_int")
+
+[node name="InteriorZone" parent="." unique_id=357869499 node_paths=PackedStringArray("exterior") instance=ExtResource("4_335rt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159, 1, -19)
+exterior = NodePath("../PubInterior/SM_Pub2_Int_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=334218586]
+shape = SubResource("BoxShape3D_h0omc")
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="NehaModel" parent="Npcs" unique_id=600696173 instance=ExtResource("t_neha")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -23.1)
+
+[node name="LeaveHungryThought" parent="Doors/PubExit" unique_id=680869663 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_leaving_hungry")
+when = 4
+hours = Array[Vector2i]([Vector2i(7, 10)])
+blocked_events = PackedStringArray("NEHA_D1_breakfast")
+once_event = "NEON_D1_left_without_breakfast"
+
+[editable path="Doors/PubExit"]
+
+[node name="AmbienceZone" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_bar")
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ambiencezone0")

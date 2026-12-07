@@ -20,6 +20,12 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
 - Use a code block for each command and each path.
 - Use a table or a diagram when it makes the text easier to understand.
 
+## Time estimate
+
+- ALWAYS estimate how long a task takes.
+- If the estimate is more than 2 minutes, tell the user the estimated time FIRST, before you do anything else (before tool calls and before questions).
+- If the task has more than one step (for example a skill, or a plan with steps), give the total time for all the steps. You can also give the time for each step.
+
 ## Work rules
 
 1. **Ask before you change a shared file.** Shared files are `project.godot`, any autoload in `core/`, and any `.tscn` file in a folder that the user does not own. Only the lead changes autoloads, signals and `project.godot`.
@@ -34,6 +40,38 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
    - Keep node names stable.
 5. **Do not edit the same `.tscn` file as another person.** Ask the user if somebody else has the scene.
 6. **Do not guess the Godot API.** If you are not sure, say so. Godot 4.7 can differ from your memory.
+7. **Prefer Godot's built-in solutions.** Use the nodes, resources, import options, project settings and Input Map that Godot already has (for example `AnimationTree` and `BlendSpace1D` for animation blending, import settings for models). Write custom code or generate assets only when no built-in fits, and tell the user why.
+
+## Superpowers skills for programming
+
+Use the skills of the superpowers plugin (https://github.com/obra/superpowers) in all programming work. At the start, tell the user which skill you use. If the plugin is not installed, tell the user, and work as before.
+
+| When | Skill |
+| --- | --- |
+| A new feature, system or change of behaviour | `superpowers:brainstorming`, then `superpowers:writing-plans` for work with more than one step |
+| You do the steps of a plan | `superpowers:executing-plans` |
+| A bug, a wrong result or a Godot error | `superpowers:systematic-debugging`, before you change code |
+| New logic that you can test | `superpowers:test-driven-development`. Write a temporary headless test scene first (in `scenes/test/_tmp_<name>/`), see it fail, then write the code. Remove the test scene at the end. |
+| Before you say "done", and before a commit or a push | `superpowers:verification-before-completion`: run the checks of "Check your work" and the test |
+| Before a merge into `main` | `superpowers:requesting-code-review`, then `superpowers:finishing-a-development-branch` |
+| Review comments from the team | `superpowers:receiving-code-review` |
+
+- The rules of this file win when a skill says something different. Examples: the time estimate first, the writing style, ask before you change a shared file, small changes, the Git rules.
+- Use the skills that start subagents or Git worktrees (`subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`) only when the user asks for them.
+- These skills are for code. Do not use them for texts, Figma or Blender work.
+
+## 3D modeling with Blender
+
+ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
+
+### How to split a model into objects (all models, from 2026-12-04)
+
+- Walls, floors, floor tiles, rugs, roofs, windows and other structure: ONE editable mesh for each level (`SM_<building>_<level>_Shell`).
+- Separate objects only for props that need detail or can become interactive: chairs, tables, desks, cabinets, lamps, notes, story props. A prop that stands on a piece of furniture is a child of that furniture.
+- Repeated props that the player does not use (books on a shelf, hanging lamps, leaves): one object for each group (`SM_<group>_Decor` or `SM_<group>_Books`).
+- Clean topology: quads, closed boxes, no floating planes, no twisted quads, no T-junctions. Do not leave one-triangle slivers or single tiles as objects.
+- Origin at the bottom centre. Collision boxes are `<object>_COL-colonly` children of the furniture they cover.
+- Reference: the script `oh_darling_shell_merge.py` and the section "One structure mesh per level" in `oh_darling_town_v4_notes.md` (both outside the repository).
 
 ## Code rules (short version, see README section 3 and 7)
 

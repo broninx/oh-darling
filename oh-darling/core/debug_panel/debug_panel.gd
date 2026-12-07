@@ -12,7 +12,7 @@
 #  SIGNALS IT LISTENS TO
 #    - EmotionManager.mood_changed, EmotionManager.distortion_changed
 #    - TimeManager.time_changed
-#    - GameManager.state_changed
+#    - GameManager.state_changed, GameManager.dialogue_line_shown
 #
 #  MUST NOT
 #    - Hold game logic or game data. It only calls the PUBLIC API of the
@@ -34,6 +34,7 @@ const PANEL_WIDTH: float = 280.0
 var _panel: PanelContainer
 var _info: Label
 var _sliders: Dictionary
+var _pushes: Label
 
 
 func _ready() -> void:
@@ -49,6 +50,7 @@ func _ready() -> void:
 	EmotionManager.distortion_changed.connect(_on_manager_changed)
 	TimeManager.time_changed.connect(_on_manager_changed)
 	GameManager.state_changed.connect(_on_manager_changed)
+	GameManager.dialogue_line_shown.connect(_on_line_shown)
 	_refresh()
 
 
@@ -102,6 +104,12 @@ func _build_ui() -> void:
 	_add_button(emotion_row, "-%.2f" % ENERGY_STEP, _shift_energy.bind(-ENERGY_STEP))
 	_add_button(emotion_row, "+%.2f" % ENERGY_STEP, _shift_energy.bind(ENERGY_STEP))
 	_add_button(emotion_row, "Reset emotion", _reset_emotion)
+
+	_add_label(box, "Pushes (EmotionImpact, last first)")
+	_pushes = _add_label(box, "")
+	_pushes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pushes.custom_minimum_size.x = PANEL_WIDTH
+	_pushes.add_theme_font_size_override("font_size", 12)
 
 	_add_label(box, "Time")
 	var time_row := _add_row(box)
@@ -166,8 +174,13 @@ func _reset_time() -> void:
 # --- Display ------------------------------------------------------------------
 
 # All four manager signals have two arguments, so one function can listen to all.
+# Deferred: the EmotionImpact nodes push after this panel hears the signal.
 func _on_manager_changed(_new_value: Variant, _old_value: Variant) -> void:
-	_refresh()
+	_refresh.call_deferred()
+
+
+func _on_line_shown(_line: Variant) -> void:
+	_refresh.call_deferred()
 
 
 func _refresh() -> void:
@@ -184,4 +197,6 @@ func _refresh() -> void:
 		_info.text += "\n%s: %.2f" % [axis, value]
 		var slider: HSlider = _sliders[axis]
 		slider.set_value_no_signal(value) # No signal, so no loop.
-	
+	var lines: Array[String] = EmotionImpact.debug_log.slice(-6)  # The last 6 fit.
+	lines.reverse()
+	_pushes.text = "\n".join(lines) if not lines.is_empty() else "(no push yet)"

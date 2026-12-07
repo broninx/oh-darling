@@ -1,0 +1,82 @@
+# Home observation: the pill organizer (bedside table). Day 1 morning.
+# Base text is for every mood. Mood remarks show only in their mood.
+# Options are open in every mood, except a few locks for extreme moods.
+# "choice" is also the target of front_door.dialogue ("Go back for it").
+# Text effects: the balloon gives The Fog and The Storm their own font and
+# motion. Lines here add BBCode ([wave], [shake], [glitch], [fade], [speed],
+# [wait]) only where the moment asks for it.
+
+# [#keep]: the option stays after the player chooses it (menu options).
+~ start
+if EventManager.check_event("HOME_D1_pill_decided")
+	if EventManager.check_event("HOME_D1_took_pill")
+		Monday's little door is open and empty. One thing off the list.
+	else
+		Monday's little door is still clicked shut. You already made your call for today.
+	=> END
+
+A pill organizer, seven little doors with the days of the week. Someone wrote the dose on the lid in marker.
+Not your hand.[wait=0.6] [font=res://art/fonts/clinical.tres]The doctor's.[/font]
+if EmotionManager.get_mood() == "fog"
+	The Fog: Another day, another door. [fade start=0 length=30]The day will be grey either way.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	[speed=0.6]One more small task in a row of small tasks.[/speed]
+elif EmotionManager.get_mood() == "clear"
+	It is medicine. Nothing more, nothing less.
+elif EmotionManager.get_mood() == "bright"
+	Like an advent calendar. [wave amp=12 freq=3]Seven little gifts.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Seven doors. Seven chances to dull [glitch rate=16 level=5 chance=0.35]the sharpest thing you own.[/glitch]
+- Read the label on the lid.
+	[font=res://art/fonts/clinical.tres][color=#9fb4c8]"One each morning, with food. Until you settle in the new town."[/color][/font]
+	=> choice
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]Hold a pill up to the light. Is it the same pill as last week?[/glitch]
+	White. Round. A number pressed into it.[wait=0.5] You never looked at the number before.
+	do EmotionManager.shift("paranoia", 0.05)
+	if EmotionManager.get_mood() == "storm"
+		The Storm: Then how would you know if they [glitch chance=0.4]changed it?[/glitch]
+	elif EmotionManager.get_mood() == "clear"
+		You could look the number up. Later.
+	=> choice
+- Leave it. [#keep]
+	=> END
+
+~ choice
+Today's door is under your thumb.
+- [font_size=26][wave amp=6 freq=0.5 connected=1]Take it now. Breakfast comes soon enough.[/wave][/font_size]
+	=> take
+- [font=res://art/fonts/dream.tres][wave amp=2 freq=9 connected=1]Not today. You want a clear head for the archive.[/wave][/font] [if EmotionManager.get_mood() != "fog" /]
+	You close the little door. [b]Click.[/b][wait=0.5] The room gets sharper. [shake rate=25 level=2]You notice everything.[/shake]
+	do EmotionManager.shift("dereism", 0.08)
+	do EmotionManager.shift("energy", 0.05)
+	do EventManager.set_event("HOME_D1_pill_decided")
+	if EmotionManager.get_mood() == "storm"
+		The Storm: Good. That is [shake rate=30 level=6]exactly[/shake] what they didn't want.
+	elif EmotionManager.get_mood() == "clear"
+		One day. Just one. You can tell yourself that.
+	=> END
+- [color=#e85a35][font_size=26]Write a question for the doctor. "How long is 'a while'?"[/font_size][/color] [if EmotionManager.get_mood() != "storm" /]
+	You underline it [u]once[/u], not twice. Then you take the pill anyway.
+	do EmotionManager.shift("dereism", -0.06)
+	do EmotionManager.shift("self_perception", 0.03)
+	do EventManager.set_event("HOME_D1_pill_decided")
+	do EventManager.set_event("HOME_D1_took_pill")
+	=> END
+
+~ take
+[speed=0.7]Dry. It sticks a little on the way down.[/speed]
+do EmotionManager.shift("dereism", -0.08)
+do EmotionManager.shift("energy", -0.05)
+do EventManager.set_event("HOME_D1_pill_decided")
+do EventManager.set_event("HOME_D1_took_pill")
+if EmotionManager.get_mood() == "fog"
+	The Fog: There. Now nothing can surprise you.[wait=0.8] [fade start=0 length=12]Not even you.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	[speed=0.4]Quiet,[wait=0.3] flat.[/speed] The taste of the last few months.
+elif EmotionManager.get_mood() == "clear"
+	Done. One thing off the list.
+elif EmotionManager.get_mood() == "bright"
+	A small thing for a good day.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Swallowed. Like [glitch chance=0.3]everything else they gave you.[/glitch]
+=> END

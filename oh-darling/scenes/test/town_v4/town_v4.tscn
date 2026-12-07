@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://cc070ewkwkdw"]
+
+[ext_resource type="PackedScene" uid="uid://cyu7opcwl2vow" path="res://scenes/characters/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood_filter"]
+[ext_resource type="PackedScene" uid="uid://cffcjmc2iqk0w" path="res://art/shaders/distortion_filter.tscn" id="3_distortion_filter"]
+[ext_resource type="PackedScene" path="res://art/shaders/environment_controller.tscn" id="5_env_controller"]
+[ext_resource type="Script" uid="uid://c08c6vcuch4ht" path="res://scenes/components/level_loader/level_loader.gd" id="6_level_loader"]
+[ext_resource type="PackedScene" path="res://scenes/components/level_transition/level_transition.tscn" id="7_level_transition"]
+[ext_resource type="PackedScene" uid="uid://biooswm46juti" path="res://scenes/ui/ui.tscn" id="8_ui"]
+[ext_resource type="Script" path="res://scenes/components/world_view/world_view.gd" id="9_world_view"]
+[ext_resource type="PackedScene" path="res://scenes/components/day_night/day_night_controller.tscn" id="10_day_night"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://cg1sque7fs6cm" path="res://dialogue/thoughts/first_visit.dialogue" id="dlg_first_visit"]
+[ext_resource type="Resource" uid="uid://bh4yumi8q2jtj" path="res://dialogue/town_hall/late_for_work.dialogue" id="dlg_late_for_work"]
+[ext_resource type="Resource" uid="uid://cidp3ga3026j5" path="res://dialogue/thoughts/nudge.dialogue" id="dlg_nudge"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
+
+[sub_resource type="Sky" id="Sky_town"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_town"]
+background_mode = 2
+sky = SubResource("Sky_town")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.62, 1)
+ambient_light_energy = 2.5
+tonemap_mode = 3
+tonemap_exposure = 0.6
+tonemap_white = 3.19
+adjustment_enabled = true
+adjustment_contrast = 0.85
+adjustment_saturation = 0.7
+
+[node name="TownV4Test" type="Node3D" unique_id=763362917]
+
+[node name="WorldView" type="SubViewportContainer" parent="."]
+script = ExtResource("9_world_view")
+
+[node name="World" type="SubViewport" parent="WorldView"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldView/World" unique_id=58139797 groups=["sun"]]
+transform = Transform3D(-0.042612165, -0.4535782, 0.8901973, 1.3505038e-08, 0.89100665, 0.45399058, -0.9990918, 0.019345552, -0.03796774, 0, 0, 0)
+light_energy = 1.25
+shadow_enabled = true
+shadow_normal_bias = 1.0
+shadow_blur = 0.3
+directional_shadow_max_distance = 1000.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldView/World" unique_id=1484563755]
+environment = SubResource("Environment_town")
+
+[node name="LevelLoader" type="Node3D" parent="WorldView/World" unique_id=1497871144]
+script = ExtResource("6_level_loader")
+start_level = "res://scenes/test/town_v4/levels/home_interior.tscn"
+menu_level = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+menu_position = Vector3(-5.41, 0.1, 3.17)
+
+[node name="Player" parent="WorldView/World" unique_id=1001053165 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257, 0.1, 21)
+
+[node name="MoodFilter" parent="WorldView/World" unique_id=482775534 instance=ExtResource("2_mood_filter")]
+
+[node name="DistortionFilter" parent="WorldView/World" unique_id=377551523 instance=ExtResource("3_distortion_filter")]
+
+[node name="LevelTransition" parent="." instance=ExtResource("7_level_transition")]
+
+[node name="EnvironmentController" parent="WorldView/World" unique_id=1963532697 instance=ExtResource("5_env_controller")]
+rain_bounds = AABB(-130, -20, -126, 265, 60, 246)
+
+[node name="DayNightController" parent="WorldView/World" instance=ExtResource("10_day_night")]
+
+[node name="UI" parent="." instance=ExtResource("8_ui")]
+layer = 60
+
+[node name="StoryTriggers" type="Node" parent="." unique_id=2044322805]
+
+[node name="FogFirstVisit" parent="StoryTriggers" unique_id=1435215864 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_first_visit")
+title = "fog"
+when = 2
+delay = 0.6
+moods = PackedStringArray("fog")
+once_event = "THOUGHT_fog_first_visit"
+
+[node name="StormFirstVisit" parent="StoryTriggers" unique_id=755719295 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_first_visit")
+title = "storm"
+when = 2
+delay = 0.6
+moods = PackedStringArray("storm")
+once_event = "THOUGHT_storm_first_visit"
+
+[node name="LateForWork" parent="StoryTriggers" unique_id=751822164 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_late_for_work")
+when = 2
+delay = 0.6
+hours = Array[Vector2i]([Vector2i(9, 12)])
+blocked_events = PackedStringArray("CML_D1_MORNING1")
+once_event = "TH_D1_late_for_work"
+skip_levels = PackedStringArray("res://scenes/test/town_v4/levels/town_hall_interior.tscn")
+
+[node name="Nudge" parent="StoryTriggers" unique_id=538120078 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_nudge")
+when = 3

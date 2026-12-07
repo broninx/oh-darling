@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b03mvim1bvwc7"
+path="res://.godot/imported/chris_d1.dialogue-50dfe31fee4d88f112d92bd30c50af3a.tres"
+
+[deps]
+
+source_file="res://dialogue/chris/chris_d1.dialogue"
+dest_files=["res://.godot/imported/chris_d1.dialogue-50dfe31fee4d88f112d92bd30c50af3a.tres"]
+
+[params]
+
+defaults=true

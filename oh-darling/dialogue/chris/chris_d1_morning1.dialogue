@@ -1,0 +1,78 @@
+# Mayor Chris MacLean at Town Hall. Day 1 (Monday 2 September 2002), morning.
+# Emotional Dialogue #1
+# First work meeting of the day (MC works 09:00-12:00).
+# Repeated lines use [#impact=0] and follow-up flyer visit use [#impact=-0.25]
+# only triggers once during the morning.
+
+~ start
+if EventManager.check_event("CML_D1_MORNING1")
+	if EvidenceManager.check_evidence_found("harvest_flyer") and not EvidenceManager.check_evidence_npc("CHRIS", "harvest_flyer")
+		=> flyer_return
+	Chris MacLean: Back to work, champ. Show me what you've got. [#impact=0]
+	=> END
+
+do EmotionManager.shift("paranoia", 0.05)
+Chris MacLean: There you are, looking sharp. How are you settling in? Are the archives dark enough? [#impact=-0.5]
+- "A bit slowly..."
+	do EmotionManager.shift("self_perception", -0.10)
+	do EmotionManager.shift("paranoia", 0.05)
+	Chris MacLean: Yeah, I can see that.
+- "Fine, could have been worse."
+	do EmotionManager.shift("paranoia", -0.05)
+	Chris MacLean: Give it some time, you'll get the hang of it.
+- "Very well, sir! The archives seem tailor-made for me."
+	do EmotionManager.shift("self_perception", 0.10)
+	do EmotionManager.shift("paranoia", -0.10)
+	Chris MacLean: What a trooper you are! I always love seeing that kind of grit in my employees.
+=> paperwork
+
+~ paperwork
+Chris MacLean: Listen, I'll cut straight to it. I passed by your office and noticed you may have fallen a bit behind. Now, since you're still new, I'd normally turn a blind eye, but we're in a tight spot here and I've got twice as much paperwork headed your way before Friday. [#push]
+You lower your head.
+Chris MacLean: Look, I took quite a risk when I hired you. Your previous employer wasn't exactly singing your praises when I called for a reference and placing you in such a sensitive role was a gamble. But I told myself, "Chris, you know what it means to fall and have no one extend a hand to you." [#push=-0.3]
+What is he talking about?
+Chris MacLean: So, I decided that risking my own stability was worth it... [#push]
+- "I appreciate the chance, Mayor. I promise I'll work faster."
+	do EmotionManager.shift("self_perception", -0.05)
+	do EmotionManager.shift("paranoia", -0.05)
+	Chris MacLean: That's the spirit!
+- "That wasn't entirely fair..."
+	do EmotionManager.shift("self_perception", 0.05)
+	do EmotionManager.shift("paranoia", -0.05)
+	He chuckles lightly.
+	Chris MacLean: Hey, no need to get defensive. Water under the bridge. Just focus on the files in front of you, not the ghosts behind you.
+do EventManager.set_event("CML_D1_MORNING1")
+do TimeManager.advance(30)
+Chris MacLean: Now, if there's nothing else, I'll let you get back to work!
+if EvidenceManager.check_evidence_found("harvest_flyer") and not EvidenceManager.check_evidence_npc("CHRIS", "harvest_flyer")
+	=> flyer_offer
+=> END
+
+~ flyer_offer
+- "Actually, I found this flyer for the Annual Harvest Day."
+	=> flyer_plot
+- "Nothing else, Mayor."
+	=> END
+
+~ flyer_return
+Chris MacLean: Something else, archivist? [#impact=-0.25]
+- "Actually, I found this flyer for the Annual Harvest Day."
+	=> flyer_plot
+- "No, sorry. Getting back to work."
+	=> END
+
+~ flyer_plot
+His eyes light up immediately.
+Chris MacLean: Oh! You saw it! Gorgeous layout, isn't it? I insisted on the gold lettering myself. Five years ago, you couldn't pay people to drive through this town. And now, people are fighting tooth and nail to get a taste of our excellence. Every handpicked shop in town gets to showcase its best.
+- "Handpicked? Not every local business gets to participate?"
+	do EmotionManager.shift("paranoia", 0.10)
+	do EmotionManager.shift("self_perception", -0.05)
+	Chris MacLean: Standards, my friend. You don't win Best in Show by bringing bruised fruit to the table. If a shop can't keep up with the town's standards, well... you have to prune the dead branches so the rest of the tree can bloom. [#push]
+- "Sounds like a huge deal. No wonder everyone's stressed."
+	do EmotionManager.shift("paranoia", 0.05)
+	Chris MacLean: Oh, it's more than a festival, it's a showcase of loyalty. I made a promise to this town when they trusted me to administer it. And so did each of my collaborators. You'll see how seriously we take it. [#push]
+do EvidenceManager.discuss_evidence("CHRIS", "harvest_flyer")
+do TimeManager.advance(15)
+He checks his watch.
+Chris MacLean: It's a very important occasion, and it requires each of us to do our part, so those folders aren't going to sort themselves!
+=> END

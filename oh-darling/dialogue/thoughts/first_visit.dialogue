@@ -1,0 +1,17 @@
+# Inner voices: the first visit of The Fog and The Storm. Day 1.
+# Trigger: the first time the mood becomes "fog" or "storm"
+# (EmotionManager.mood_changed). It opens after the current dialogue ends,
+# in EXPLORATION (D13). Title "fog" or "storm". Once each.
+# It teaches the player that the voice IS the mood, without numbers (D09).
+
+~ fog
+The edges of the world go soft. Sounds come from far away, as if through wool.
+The Fog: Hello again.[wait=0.5] You knew I would come back. [fade start=0 length=20]I always do.[/fade]
+The Fog: Don't worry. With me, nothing matters very much.
+=> END
+
+~ storm
+Everything is suddenly very sharp. Too sharp. The colours hum.
+The Storm: There you are. [shake rate=30 level=6]Awake at last.[/shake]
+The Storm: They hide things in plain sight. Now you can see them. [glitch chance=0.4 level=6]All of them.[/glitch]
+=> END

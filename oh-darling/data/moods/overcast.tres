@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoodPreset" format=3]
+
+[ext_resource type="Script" path="res://data/moods/mood_preset.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+mood = "overcast"
+fog_density = 0.0004
+fog_light_color = Color(0.6, 0.63, 0.68, 1)
+fog_height = 3.0
+fog_height_density = 0.06

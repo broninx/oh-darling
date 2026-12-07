@@ -1,0 +1,25 @@
+# Home thought: the front door, in the morning. Day 1.
+# Trigger: the MC uses the front door to go out in the morning, and did not
+# take the pill (TODO flag: took_pill_day1 is not true, see pill_organizer).
+# It does not block the door.
+# Base text is for every mood. Mood remarks show only in their mood.
+import "res://dialogue/home/pill_organizer.dialogue" as pills
+
+~ start
+Keys. Wallet.[wait=0.5] Pill?
+Today's little door is still closed. You can almost hear it from here.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Go back up the stairs. Or don't. [fade start=0 length=14]Both are tiring.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	One more small task. You sigh.
+elif EmotionManager.get_mood() == "clear"
+	It takes one minute. The list says morning.
+elif EmotionManager.get_mood() == "bright"
+	You feel great. Do you even need it today?
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Leave it. [shake rate=25 level=4]Today you want to see clearly.[/shake]
+- [font_size=26]Go back for it.[/font_size]
+	=> pills/choice
+- [wave amp=2 freq=9 connected=1]Go. The day is waiting.[/wave]
+	do EmotionManager.shift("dereism", 0.03)
+	=> END

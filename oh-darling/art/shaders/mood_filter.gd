@@ -12,13 +12,38 @@
 #  HOW TO USE
 #    Add mood_filter.tscn to a level scene. Nothing else.
 #
+#  WHERE THE VALUES ARE
+#    Each mood has its materials in art/shaders/moods/:
+#      <mood>_painterly.tres  the brush strokes (painterly.gdshader), all moods
+#      <mood>_tint.tres       the colour pass after the strokes (fog,
+#                             overcast, bright)
+#    Change the look of a mood in these files. You do not need to open
+#    mood_filter.tscn. The 3D weather of a mood (fog, rain, lightning) is in
+#    data/moods/<mood>.tres (environment_controller.gd).
+#
 #    The new filter fades in on top of the old one (transition_time).
 #    Filter shaders must end with COLOR = vec4(..., COLOR.a);
+#
+#  MOOD PREVIEW  (group "mood_preview")
+#    preview_mood(mood) shows the filter of a mood without a change of the
+#    emotions. end_preview() goes back to the mood of EmotionManager.
+#    The main menu uses it (D58).
 
 extends CanvasLayer
 func _ready() -> void:
+	add_to_group(&"mood_preview")
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	_show_mood(EmotionManager.get_mood()) # First state: we missed the old signals.
+
+
+## Shows the filter of a mood. The emotions do not change.
+func preview_mood(mood: String) -> void:
+	_fade_to(mood)
+
+
+## Shows the filter of the real mood again.
+func end_preview() -> void:
+	_fade_to(EmotionManager.get_mood())
 @export var transition_time: float = 1.5
 
 var _current: CanvasItem

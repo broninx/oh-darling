@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cu87rkgao5wsq"
+path="res://.godot/imported/neha_day1_breakfast.dialogue-f56758225b0bc1d533b6802c95dccee2.tres"
+
+[deps]
+
+source_file="res://dialogue/neha/neha_day1_breakfast.dialogue"
+dest_files=["res://.godot/imported/neha_day1_breakfast.dialogue-f56758225b0bc1d533b6802c95dccee2.tres"]
+
+[params]
+
+defaults=true

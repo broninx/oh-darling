@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://d1e27rhe1m7g2"]
+
+[ext_resource type="PackedScene" uid="uid://c27wr74cxdr2i" path="res://scenes/components/interactables/npc.tscn" id="1_npc"]
+[ext_resource type="Resource" uid="uid://55bhhxw2neye" path="res://dialogue/test_characters/test_characters/CM_convos.dialogue" id="2_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.116666794, 1, 0, 1)
+
+[node name="Test NPC" unique_id=1874629868 instance=ExtResource("1_npc")]
+
+[node name="Mannequin" parent="Model/Character/Armature/GeneralSkeleton"]
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="InteractionComponent" parent="."]
+dialogue_resource = ExtResource("2_dialogue")
+dialogue_title = "one"

@@ -1,0 +1,13 @@
+# The street door of the Neon Padma, when the pub is closed.
+# The door (door.gd) starts this file when the clock is outside its
+# "Open Hours". The hours are on the PubDoor node in town_exterior.tscn.
+# Neha works 07:00-10:00 and 17:00-02:00 (Figma, Neha card).
+
+~ start
+The door of the Neon Padma does not move. A small card hangs behind the glass.
+[i]Closed. Open 07\:00 - 10\:00 and 17\:00 - 02\:00.[/i]
+if TimeManager.is_between(10, 17)
+	It is {{TimeManager.get_time_string()}}. The pub opens again at 17\:00.
+else
+	It is {{TimeManager.get_time_string()}}. The pub opens at 07\:00.
+=> END

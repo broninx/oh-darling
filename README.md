@@ -14,7 +14,7 @@ Open the project, wait for the first import, and press Play. The main scene is `
 
 ```
 core/        the autoloads (managers) and core/debug_panel/
-data/        Resource scripts and .tres data (moods, schedules)
+data/        Resource scripts and .tres data (moods, schedules) and JSON data (events,evidence)
 dialogue/    .dialogue files, one folder for each character
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
@@ -39,13 +39,14 @@ An autoload is a script that Godot loads first and keeps for the whole game. Eac
 
 | Autoload | Task |
 | --- | --- |
-| `GameManager` | Runs the game state (`MAIN_MENU`, `EXPLORATION`, `DIALOGUE`, `PAUSED`). Opens dialogues. |
-| `TimeManager` | Keeps the clock. It moves only in dialogues. |
+| `GameManager` | Runs the game state (`MAIN_MENU`, `EXPLORATION`, `DIALOGUE`, `PAUSED`, `JOURNAL`). Opens dialogues and toggles the journal. |
 | `EmotionManager` | Keeps the hidden emotions. Gives the mood and the Distortion level. |
 | `SaveManager` | Writes and reads the one autosave file. |
 | `AudioManager` | Plays the music stems. Follows the mood. |
-| `UiManager` | Shows and hides menus and HUD. (The name is `UiManager`.) |
+| `UiManager` | Shows and hides menus, HUD and journal. (The name is `UiManager`.) |
 | `DebugPanel` | Debug tool. Not a game manager. |
+| `EventManager` | Tracks boolean story events loaded from data/events.json. |
+| `EvidenceManager` | Tracks discovered clues, NPC discussions, and mood-tagged journal thoughts from data/evidence.json |
 
 `DialogueManager` is the plugin autoload. Only `GameManager` talks to it.
 
@@ -53,7 +54,7 @@ An autoload is a script that Godot loads first and keeps for the whole game. Eac
 
 ## 3. Rules
 
-1. **Data changes in ONE place.** Only `EmotionManager` changes emotion values. Only `TimeManager` changes the clock. Other scripts ask, or listen.
+1. **Data changes in ONE place.** Only `EmotionManager` changes emotion values. Only `TimeManager` changes the clock. Only `EventManager` changes the events. Only `EvidenceManager` changes the evidences and journal thoughts. Other scripts ask, or listen.
 2. **Managers do not call each other. They send signals.** Connect to a signal in `_ready()`. Do not read a manager in `_process()`.
 ```gdscript
 func _ready() -> void:
@@ -61,7 +62,7 @@ func _ready() -> void:
 ```
 3. **Only `GameManager` opens a dialogue.** Call `GameManager.start_dialogue(resource, "start")`. Do not call `DialogueManager` directly.
 4. **World input works only in `EXPLORATION`.** A script that reads input in the world must check `GameManager.state`, or listen to `state_changed`. Do not pause the tree for a dialogue.
-5. **Data goes in `.tres` files, not in code.** Schedules and mood presets are Resources.
+5. **Data goes in `data/` files, not in code.** Schedules and mood presets are `.tres` Resources. Story events and evidence texts live in `.json` files (`data/events.json`, `data/evidence.json`).
 6. **Do not show hidden numbers to the player.** The player reads the world. (Only the debug panel may show them.)
 7. **Components do not use `get_parent()`.** A component knows only what you give it (an export).
 
@@ -128,16 +129,21 @@ The roof and the upper walls block the sun, so the room is dark. Light comes in 
 
 ### Player
 
+The game runs at 1920 x 1080 (`project.godot`, display settings).
+
+
 `player.tscn` is a `CharacterBody3D`. It moves with **WASD**, relative to the camera, and stops outside `EXPLORATION`. The camera is a child of the player.
 
 ### Input Map
 
 | Action | Key |
 | --- | --- |
-| `move_left`, `move_right`, `move_up`, `move_down` | A, D, W, S |
+| `move_left`, `move_right`, `move_up`, `move_down` | W, A, S, D |
 | `pause` | Escape |
 | `debug_toggle` | F1 |
-| `highlight_interactables` | Alt, or right mouse button |
+| `highlight_interactables` | Ctrl, or right mouse button |
+| `jog` | Shift (hold) |T
+| `toggle_journal` | Tab |
 
 ---
 
@@ -153,9 +159,43 @@ The roof and the upper walls block the sun, so the room is dark. Light comes in 
 ### Add an NPC
 
 1. Do not edit `npc.tscn`. Choose *Scene → New Inherited Scene* from `scenes/components/interactables/npc.tscn`.
-2. Set the mesh on `MeshInstance3D`. Set `target_mesh` (the `MeshInstance3D`), `dialogue_resource` and `dialogue_title` on `InteractionComponent`.
-3. Save it in `scenes/characters/npcs/` (see `scenes/characters/test_npc/test_npc.tscn` for an example).
-4. Put the dialogue files in the folder of the character in `dialogue/`.
+2. On `InteractionComponent`, set `dialogue_resource` and `dialogue_title`. `target_mesh` and the click shape (a capsule) are already set.
+3. For a colour, set `surface_material_override/0` on `Model/Character/Armature/GeneralSkeleton/Mannequin`. For a real model, see "Add a character model".
+4. Save it in `scenes/characters/npcs/` (see `scenes/characters/npcs/mayor.tscn` for an example).
+5. Put the dialogue files in the folder of the character in `dialogue/`.
+
+### Add a character model
+
+The player and every NPC have the same model setup:
+
+```
+Player / Npc
+├── Model                  CharacterModel: turns toward the walk direction, sends the speed
+│   ├── Character          the model (now: the UAL mannequin, art/models/characters/ual/)
+│   └── AnimationTree      blends the animations by speed (locomotion.tres)
+└── ...
+```
+
+- The mannequin and its 43 animations come from the **Universal Animation Library** by Quaternius (CC0). It is imported with a humanoid `BoneMap` (`SkeletonProfileHumanoid`), so the bones have the standard humanoid names.
+- `scenes/components/character_model/locomotion.tres` is a `BlendSpace1D` on speed (m/s): `Idle` at 0, `Walk` at 1.35, `Jog_Fwd` at 4.0. `Walk` plays 1.4x faster than in the file (custom timeline 0.95 s), `Jog_Fwd` 0.76x slower (custom timeline 1.23 s). Open it in the AnimationTree editor to change it.
+- The player walks (`SPEED` in `player.gd`, 1.35 m/s) and jogs while Shift is held (`JOG_SPEED`, 4.0 m/s). No sprint. Each speed is the real speed of its animation. If you change one, change the other, or the feet slide.
+- The mannequin is scaled to 1.80 m (0.984; the file is 1.83 m). The scale is on the `Character` node.
+- Only `Model` turns. The player body does not turn, because the camera is its child.
+- Other useful animations in the file: `Idle_Talking`, `Sitting_Idle`, `Sitting_Talking`, `Interact`, `PickUp_Table`, `Walk_Formal`.
+
+**Import settings of a character `.glb`** (Advanced Import Settings, select `Skeleton3D`):
+
+1. Retarget → Bone Map: New BoneMap. Then Profile: New SkeletonProfileHumanoid. Check that all bones are mapped.
+2. Retarget → Remove Tracks: leave **"Except Bone Transform" off**. In Godot 4.7.2 it deletes almost all animation tracks (errors "Index p_track is out of bounds").
+3. Reimport.
+
+**To put in a new model:**
+
+1. Export it as glTF (`.glb`), facing +Z. Import it with the settings above.
+2. In the character scene, delete `Character` and add the new model as a child of `Model`. Name it `Character`.
+3. On `AnimationTree`, set `Anim Player` to the AnimationPlayer of the model, and `Root Node` to the model.
+4. If the model has no animations, it can use the animations of the mannequin, because the bone names are the same. Copy the mannequin's AnimationPlayer, or save its animations as an Animation Library.
+5. On an NPC, set `target_mesh` of `InteractionComponent` to the `MeshInstance3D` of the model.
 
 ### Add a new kind of object
 
@@ -247,6 +287,19 @@ do TimeManager.advance(20)
 => END
 ```
 
+To check or trigger story events and evidences in a dialogue (every ID must exist in `data/events.json` or `data/evidence.json`):
+
+```
+do EventManager.set_event("pile_filed")
+do EvidenceManager.discover_evidence("harvest_flyer")
+
+- Ask about the flyer [if EvidenceManager.check_evidence_found("harvest_flyer") and not EvidenceManager.check_evidence_npc("ROGER", "harvest_flyer")]
+	Jolly Roger: That paper? Just the Mayor celebrating his successfull love life.
+	do EvidenceManager.discuss_evidence("ROGER", "harvest_flyer")
+- Calm down the Mayor [if EventManager.check_event("pile_filed")]
+	Roger: Now that is what I call a clean desk!
+```
+
 Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test_characters/` are tests.
 
 ### Add a new screen
@@ -288,8 +341,129 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 - Keep functions short. If a function has more than about 30 lines, split it.
 
 ---
+## 8. Dialogues and emotions
 
-## 8. Git
+### Overview
+
+- **Use `shift()` for the answers only.** The character's own push (barista, love interest) lives in `EmotionImpact`. The dialogue can still decide how big it is and which lines give it, but with tags. See "Character pushes" below.
+- **Dialogue files:** `dialogue/`, one folder for each character. The files in `dialogue/test_characters/` are tests.
+- **Emotions:** `core/emotion_manager.gd` (autoload `EmotionManager`). It is the only script that changes emotion values.
+- **Character push:** the `EmotionImpact` component in `scenes/components/emotion_impact/`. It is a child node of each NPC.
+
+### The hidden emotions
+
+Four hidden axes make one number, the **mental state** (-1 to 1). The mental state gives the mood. Dereism gives the Distortion level. The player never sees these numbers.
+
+| Axis | Range | Meaning |
+| --- | --- | --- |
+| `energy` | -1 to 1 | Low (towards fog) or high (towards storm). Weight 0.5. |
+| `self_perception` | -1 to 1 | Self-esteem. With energy, it gives the side (fog or storm). |
+| `dereism` | 0 to 1 | Loss of contact with reality. Weight 0.35. Gives the Distortion level. |
+| `paranoia` | 0 to 1 | Fear of being watched. Weight 0.15. |
+
+The side is the sign of `self_perception + energy`. Then:
+
+    intensity    = 0.5 * side * energy * |energy| + 0.35 * dereism + 0.15 * paranoia^2   (0 to 1)
+    mental state = side * intensity
+
+| Mental state | Mood |
+| --- | --- |
+| -1 to -0.5 | `fog` (below -0.75: Echo zone, still fog for now) |
+| -0.5 to -0.25 | `overcast` |
+| -0.25 to 0.25 | `clear` |
+| 0.25 to 0.5 | `bright` |
+| 0.5 to 1 | `storm` (above 0.75: Echo zone, still storm for now) |
+
+- **Distortion** exists only in fog and storm: dereism 0.25 gives 1, 0.5 gives 2, 0.75 gives 3. In the other moods it is 0.
+- The weights and thresholds live only in `emotion_manager.gd`. A dialogue never repeats them.
+
+### Change emotions from a dialogue
+
+Put `do EmotionManager.shift("axis", amount)` under an answer, one tab in, before the reply. It adds `amount` to that axis. The value stays inside the axis range.
+
+    - Are you threatening me?
+    	do EmotionManager.shift("paranoia", 0.3)
+    	do EmotionManager.shift("energy", 0.2)
+    	Mayor: I would never...
+
+- **Use small numbers.** The axes go from -1 to 1, so 0.1 to 0.3 per answer is a normal push. `shift("energy", 15)` (the example in "Write a dialogue") uses the old scale.
+- **Use the exact axis names:** `energy`, `self_perception`, `dereism`, `paranoia`. A wrong name does nothing.
+- **Dereism and paranoia stop at 0.** A negative push only brings them back towards 0.
+- **Push in the dialogue only for the answer.** The character's own push (barista, love interest) goes in `EmotionImpact`, not in the file (see "Character pushes" below).
+- The mood changes at once after a `shift`. The screen filter can change while the dialogue is open.
+
+### Character pushes: `EmotionImpact`
+
+Talking to a character always gives that character's own push on one axis, usually energy. It doesn't matter what the player answers. The push lives in an `EmotionImpact` node in the NPC scene, and you always need that node, because the axis and the mode are set only there.
+
+**Rule: energy is a fixed value for each character. All other axes come only from the dialogues.**
+
+- **Energy** gets one fixed value per character, in its `EmotionImpact`. We tune it once the real dialogues are in.
+- **Self-perception, dereism and paranoia** have no fixed value. Only the answers change them, with `do EmotionManager.shift(...)` in the `.dialogue` file.
+
+| Character | Axis | Amount | Mode | Timing | Note |
+| --- | --- | --- | --- | --- | --- |
+| Neha (barista) | energy | 0.4 | `REGULATE` | `DURING` | Brings the player back towards clear. |
+| Roger | energy | 0.8 | `ADD` | `DURING` (steps 3) | His day 1 dialogues use `[#push]` tags. |
+| PR Agent (LI 1) | energy | to decide | to decide | | |
+| Contractor (LI 2) | energy | to decide | | | No NPC in the town yet. |
+| Mayor | energy | to decide | | | |
+
+
+| Mode | What it does |
+| --- | --- |
+| `ADD` | Adds `amount` with its sign. |
+| `FOLLOW` | Pushes further where the value already is: 0 or more goes up, below 0 goes down. |
+| `REGULATE` | Bright or storm: the value goes down. Overcast or fog: it goes up. Clear: nothing. |
+
+| Timing | When the push comes |
+| --- | --- |
+| `AFTER` (default) | All at once when the dialogue ends. |
+| `DURING` | Starts after the player's first answer, then `amount / steps` per line. Whatever is left comes at the end, so you always get the full `amount`. |
+| `LINES` | Only on this character's lines, an equal part each. Set **Character name** exactly as it's written before the colon. |
+
+The Inspector timing only matters when the dialogue has no `[#push]` tag.
+
+#### Set the push from the dialogue
+
+Writers can pick the total and the lines that push, with a tag at the end of the line:
+
+| Tag | Where | What it does |
+| --- | --- | --- |
+| `[#impact=0.3 \example]` | First line | Total for this talk, instead of **Amount**. Same axis and mode. |
+| `[#push]` | Any line | This line gives an equal part. |
+| `[#push=0.3]` | Any line | This line gives exactly 0.3. |
+
+    Roger: Ten years I sat at that desk, kid. [#push=0.4]
+    Roger: Then I read one page I shouldn't have. [#push]
+
+If there's at least one `[#push]`, only tagged lines push and the Inspector timing is ignored. If there are none, `[#impact=...]` just changes the total, and the Inspector timing still decides when it comes.
+
+**How it's split.** A tagged line gives its part when it shows up. A `[#push]` line gives:
+
+    part = (rest of the total - fixed values still to come) / (1 + [#push] lines still to come)
+
+We can't know in advance which branch the player takes, so "still to come" is a guess: the average of the branches (`DialogueLineCounter`, in `dialogue_line_counter.gd`). It's redone at every line. Whatever is left arrives when the dialogue ends, so the total always comes out exact.
+
+Example: total 0.8, one line with `[#push=0.3]`, one with `[#push=0.4]`, about seven with `[#push]`. The fixed ones take 0.7 and the seven share the last 0.1, roughly 0.014 each. High fixed values leave almost nothing for the rest.
+
+**Watch out:**
+
+1. A line pushes after its answers are checked. The game looks at the conditions on the answers under a line first, then gives that line's push. If you want a push to change the mood of a menu (and so which answers are grey), tag an earlier line.
+2. Tags count for the whole talk, imported files included. Counting starts from the file set in the `InteractionComponent`. If that file imports a dialogue with `[#push]`, the character's other dialogues with no tags give their whole push at the end.
+3. The `shift()` lines in the answers add up on top. The push is the character, the shifts are what the player picks.
+
+**Check it:** press F1. Under "Pushes" you'll see the last ones: who, which line, how much, why, and the running total. The same lines show up in Godot's Output panel, starting with `[EmotionImpact]`.
+
+To add one:
+
+1. Open the NPC scene.
+2. Add a child node `EmotionImpact`.
+3. Set **Interaction** to the NPC's `InteractionComponent`.
+4. Set **Axis**, **Amount**, **Mode** and **Timing** in the Inspector. For `LINES`, set **Character name** too.
+
+---
+## 9. Git
 
 - **Each person owns a folder.** Ask the owner before you change a file in their folder.
 - **Do not edit the same `.tscn` file at the same time.** Say in the group chat when you take a scene.
@@ -339,21 +513,28 @@ The column "Prototype" shows what the prototype needs:
 | T06 | Interaction system | `scenes/components/interactables/` | Done |
 | T07 | NPC schedules | `scenes/characters/npcs/`, `data/` | After |
 | T08 | World greybox and locations | `scenes/world/` | Smaller |
-| T09 | HUD and menus | `scenes/ui/` | Smaller |
-| T10 | Distortion effects | `art/shaders/` | Ask |
+| T09 | HUD and menus | `scenes/ui/` | Done |
+| T10 | Distortion effects | `art/shaders/` | Done |
 | T11 | Echoes | `scenes/components/echoes/` | Ask |
 | T12 | Sensitive objects | `scenes/components/sensitive/` | Ask |
 | T13 | Audio: stems, tuning, effects | `audio/`, `core/audio_manager.gd` | Ask |
 | T14 | Save and load completion | `core/save_manager.gd` | After |
-| T15 | Story flags | `core/` | Ask |
+| T15 | Story flags | `core/` | Smaller |
 | T16 | Vertical slice: one full in-game day | everyone | Needed (this is the prototype) |
 | T17 | Build, export and playtest | `export_presets.cfg` | Ask |
+| T18 | Dialogues: Locations' observation | `dialogue/` | Ask |
+| T19 | Dialogues: Neha Sharma | `dialogue/` | Ask |
+| T20 | Dialogues: Chris MacLean | `dialogue/` | Done |
+| T21 | Dialogues: Jolly Roger | `dialogue/` | Ask |
+| T22 | Journal UI | `scenes/ui` | Smaller |
+| T23 | Interactive evidences | `scenes/world/props` | Smaller |
+| T24 | Title art and evidences art | `art/` | Ask |
 
 **T02 Dialogue balloon.** A custom balloon for the Dialogue Manager plugin, in the style of Disco Elysium: a scrolling log, inner voices, numbered choices, locked choices, a theme that follows the mood. It opens only through `GameManager.start_dialogue()`. If the plugin does not send `dialogue_ended`, the balloon calls `GameManager.end_dialogue()` when it closes. It may call `GameManager.on_choice_made()` after each choice (autosave). It must stop its own input, so a click on it does not reach the world.
 
-**T03 Player and movement.** WASD movement in `EXPLORATION` only. Contract: group `player`. Open: sprint.
+**T03 Player and movement.** WASD movement in `EXPLORATION` only. The player walks (1.35 m/s) and jogs with Shift (4.0 m/s). No sprint. Contract: group `player`.
 
-**T04 Camera rig.** A fixed-angle isometric camera that follows a target. It reacts to `mood_changed`: in Storm it sways a little, in Fog it moves back. Now the camera is a child of the player. If the rig becomes separate, the player movement code (which reads the camera direction) must change too.
+**T04 Camera rig.** A fixed-angle isometric camera that follows a target. It reacts to `mood_changed`: in Storm it sways a little, in Fog it moves back. Now the camera is a child of the player, with `scenes/camera/player_camera.gd` (Disco Elysium style): the mouse wheel zooms, and the camera moves a little toward the mouse when the mouse leaves the screen centre. Both only in `EXPLORATION`. The script only moves the camera, it never turns it. If the rig becomes separate, the player movement code (which reads the camera direction) must change too.
 
 **T05 Shader and mood presets.** The five painted looks with **one** shader. A `MoodPreset` Resource with five `.tres` files. An `EnvironmentController` listens to `mood_changed` and tweens the values in 1 to 2 seconds. `MoodPreset` fields: `mood`, `hue_shift`, `saturation`, `value`, `palette`, `brush_size`, `light_color`, `light_energy`, `fog_density`, `camera_sway`, `camera_distance`, `ui_theme`. The game must stay at 60 FPS on a normal laptop.
 
@@ -381,8 +562,18 @@ The column "Prototype" shows what the prototype needs:
 *Prototype: not needed. The prototype does not save. The dialogue balloon must not call `GameManager.on_choice_made()`, because that function saves.*
 
 **T15 Story flags.** One place for story facts. Write a half-page proposal first. The lead approves it, because it may add an autoload. Suggested API: `set_flag()`, `has_flag()`, the signal `flag_changed`, `get_save_data()` and `load_save_data()`.
+For name coherence, current APIs: `set_event()`, `check_event()` and `event_changed()`
 
 **T16 Vertical slice.** One complete in-game day with Roger, Neha and the Mayor, and at least three moods. A new player must be able to play it with no crash.
 *Prototype: this is the prototype. Day 1, ready on December 6.*
 
 **T17 Build and playtest.** Export presets for Windows and Linux, a test on a clean computer, and a playtest with someone outside the team.
+
+**T18 - T21 Dialogues.** A first partial draft of the dialogues with 3 characters and observations about the surroundings.
+
+**T22 Journal UI.** Opened/closed with Tab in `EXPLORATION` (or closed with Esc), pauses the tree via `GameManager.State.JOURNAL`. Displays an index of discovered clues and two-page spreads with clickable evidence photos (re-examining in a new mood logs and types out the new thought via `EvidenceManager`).
+
+**T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
+*Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
+
+**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects. 

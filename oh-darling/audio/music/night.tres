@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamSynchronized" format=3]
+
+[ext_resource type="AudioStream" path="res://audio/music/night_calm.wav" id="1_fgbgj"]
+[ext_resource type="AudioStream" path="res://audio/music/night_full.wav" id="2_ynvrh"]
+
+[resource]
+stream_count = 2
+stream_0/stream = ExtResource("1_fgbgj")
+stream_0/volume = 0.0
+stream_1/stream = ExtResource("2_ynvrh")
+stream_1/volume = -60.0

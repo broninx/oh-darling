@@ -1,0 +1,317 @@
+# Neha Sharma at the Neon Padma. Day 1 (Monday 2 September 2002), evening.
+# Neha works 07:00-10:00 and 17:00-02:00 (Figma, Neha card). The MC
+# finishes work at 17:00.
+# Neha's own energy push is in her EmotionImpact node (REGULATE). Do not add
+# it here. Answers change only self_perception, dereism and paranoia.
+# The MC can tell Neha only TWO things, then the bar gets busy (scarcity).
+# Each "news_after_*" title is the same menu without the topic already told.
+# Text effects use only built-in tags (wave, shake, fade, rainbow, speed, wait).
+
+~ start
+After work the Neon Padma is a different place. The lamps are low, the music is low, and the mandalas on the walls glow neon pink and green.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Everybody here is laughing. [fade start=0 length=20]You remember how that felt.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	Too many people. Too much ice in too many glasses. You find a corner.
+elif EmotionManager.get_mood() == "clear"
+	The same room as this morning, with different clothes on. You like that it keeps its routine too.
+elif EmotionManager.get_mood() == "bright"
+	The mandalas turn slowly in the neon. [rainbow freq=0.3 sat=0.5 val=1.0]Like the whole room is breathing.[/rainbow]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Pink, green, pink, green. [shake rate=30 level=6]The petals move when you don't look at them.[/shake]
+if EventManager.check_event("NEHA_D1_breakfast")
+	Neha: Ah, my third-stool archivist! You survived another Monday with the Mayor. Sit, sit.
+else
+	Neha: Ah, the new archivist! You survived another Monday with the Mayor. Sit, sit.
+Neha: [wave amp=6 freq=3]Tell me everything.[/wave] Facts only, please. I can make up the rest myself.
+=> news
+
+~ busy
+The door opens. Four people from the Town Hall come in, laughing at a joke you didn't hear. Neha looks at them, then back at you.
+Neha: One more thing, quickly. Then I must be a bartender.
+=> END
+
+~ news
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> news_after_boss
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> news_after_band
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> news_after_list
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> news_after_gerda
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> news_after_harvest
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> news_after_roger
+
+~ news_after_boss
+=>< busy
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> close
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> close
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> close
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> close
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+~ news_after_band
+=>< busy
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> close
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> close
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> close
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> close
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+~ news_after_list
+=>< busy
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> close
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> close
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> close
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> close
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+~ news_after_gerda
+=>< busy
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> close
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> close
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> close
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> close
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+~ news_after_harvest
+=>< busy
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> close
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> close
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> close
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> close
+- "I met Roger in the park today." [if EventManager.check_event("ROGER_D1_met") /]
+	=>< tell_roger
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+~ news_after_roger
+=>< busy
+- "The Mayor says I am slow. He called my old boss before he hired me." [if EventManager.check_event("CML_D1_MORNING1") /]
+	=>< tell_boss
+	=> close
+- "The Mayor sang for me. He has a cover band." [if EventManager.check_event("CML_D1_MORNING2_coverband") /]
+	=>< tell_band
+	=> close
+- "Your name is on a list at the Town Hall. Some names are crossed out." [if EvidenceManager.check_evidence_found("owners_list") /]
+	=>< tell_list
+	=> close
+- "The Mayor gave me a stack of files. Every transfer in it goes to G.E.R.D.A." [if EvidenceManager.check_evidence_found("gerda_files") /]
+	=>< tell_gerda
+	=> close
+- "Tell me about this Harvest Day."
+	=>< tell_harvest
+	=> close
+- "Nothing else, really. It's been a long day."
+	=> close
+
+
+~ tell_boss
+Neha stops shaking the cocktail.
+Neha: He called your old job?[wait=0.3] Of course he did. He collects people's past, my friend. Like other men collect stamps.
+Neha: When I opened the bar, he wanted me in his little program. I said no, very politely. One week later my old landlord in the city called me. [i]"The Mayor of your new town was asking about you. Such a nice man."[/i]
+Neha: Nothing happened. Nothing ever happens.[wait=0.4] [speed=0.6]He only wants you to know that he can.[/speed]
+do EmotionManager.shift("self_perception", 0.03)
+do EmotionManager.shift("paranoia", 0.03)
+if EmotionManager.get_mood() == "fog"
+	The Fog: Your old boss told him everything. [fade start=0 length=20]And everything was true.[/fade]
+elif EmotionManager.get_mood() == "clear"
+	He wants you to know that he can. That is a fact. You can work with facts.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: He has a file on you. [shake rate=30 level=6]Of course he has a file on you.[/shake]
+=> END
+
+~ tell_band
+Neha laughs so loud that two customers turn around.
+Neha: [wave amp=8 freq=4]He sang for you?[/wave] On a Monday? Then he likes you.[wait=0.4] Or he wants something.
+Neha: The singing is no secret. At every town party he takes the microphone and does the Frontroad Girls. Badly, but with a lot of love.
+Neha: But a band? With rehearsals, every two weeks? That is new, my friend.
+She thinks. Then she starts to count on her fingers.
+Neha: Last month the new bank manager came in with glitter on his collar. The next week, the man from the council. Then the man who sells the tractors. I thought they went to a wedding.
+She looks at her three fingers.
+Neha: Funny.[wait=0.5] All three came to town after he did. I never thought about it like that before.
+do EmotionManager.shift("dereism", -0.02)
+do EmotionManager.shift("paranoia", 0.03)
+if EmotionManager.get_mood() == "fog"
+	The Fog: He told you a secret. [fade start=0 length=20]You gave it away before your first drink.[/fade]
+elif EmotionManager.get_mood() == "bright"
+	A town where the Mayor sings! [rainbow freq=0.4 sat=0.4 val=1.0]You really want to see those jackets.[/rainbow]
+elif EmotionManager.get_mood() == "clear"
+	A hobby, and a list of friends. Both normal. Together, a little less normal.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: A band. A circle. New men, all his men. [shake rate=30 level=6]Count them again.[/shake]
+=> END
+
+~ tell_list
+Neha puts the bottle down without looking at it.
+Neha: My name?[wait=0.3] [shake rate=12 level=2]Crossed out?[/shake]
+You tell her no. Her name is clean. She breathes out.
+Neha: Then whose?
+You tell her the names you remember. The hardware shop. The flower stall on the corner. The tailor.
+Neha: The flower stall closed on Friday. Signora Ricci said she was tired. [speed=0.6]She was not tired on Thursday, my friend.[/speed] On Thursday she sold me forty roses.
+Neha: It happens every September. Before Harvest Day, somebody always decides to leave. One week a sign that says "for rent". The next week a new owner, a new sign,[wait=0.3] the same smile.
+Neha: My name is clean because I am not in his program. My suppliers are in the city. My herbs grow in my garden behind the bar. I owe him nothing,[wait=0.3] and I keep it that way.
+do EmotionManager.shift("paranoia", 0.05)
+do EmotionManager.shift("dereism", 0.02)
+do EvidenceManager.discuss_evidence("NEHA", "owners_list")
+# Day 2+ flag: neha_told_shops_leave = true
+if EmotionManager.get_mood() == "fog"
+	The Fog: People leave this town. [fade start=0 length=20]You know how easy it is to be the one who goes.[/fade]
+elif EmotionManager.get_mood() == "clear"
+	Shops close. People move. But "every September" is a pattern. You remember it.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Every September, before the harvest. [shake rate=30 level=7]Like a harvest.[/shake]
+=> END
+
+~ tell_gerda
+Neha: G.E.R.D.A.? The trucks with the golden wheat on the side. Every Thursday at six, before I open.
+Neha: Everybody buys from them. Flour, fruit, milk, even the flowers.[wait=0.4] Everybody except me.
+Neha: Who owns it? Ask anybody. They tell you it is wonderful, and then they talk about the weather.
+Neha: I asked the man at the bank once. He talked about the rain for ten minutes.[wait=0.4] [speed=0.6]It had not rained in a month.[/speed]
+do EmotionManager.shift("paranoia", 0.04)
+do EvidenceManager.discuss_evidence("NEHA", "gerda_files")
+# Day 2+ flag: neha_told_gerda_trucks = true
+if EmotionManager.get_mood() == "clear"
+	A supplier with an owner nobody will name. That is a fact. It is not a meaning yet.
+elif EmotionManager.get_mood() == "bright"
+	Golden wheat on every truck. [wave amp=6 freq=2]The whole town eats from one big table.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Gerda. That is not the name of a company. [shake rate=30 level=6]That is the name of a woman.[/shake]
+=> END
+
+~ tell_harvest
+Neha points behind the counter. Between the bottles, a cream envelope with the Town Hall seal leans on the gin.
+Neha: My invitation. It came in June.[wait=0.4] I never answered it.
+Neha: When I arrived here, half of the main street had paper on the windows. The young people left on the first train. Then, in a few years, all this. Now people drive two hours for a jar of honey.
+Neha: Harvest Day is the show of all that. But not every shop goes. Only the shops he invites. And the shops he invites buy from the right people, and sell the right things, and [wave amp=4 freq=2]smile the right way.[/wave]
+Neha: I prefer my garden.
+do EmotionManager.shift("paranoia", 0.02)
+if EvidenceManager.check_evidence_found("harvest_flyer")
+	do EvidenceManager.discuss_evidence("NEHA", "harvest_flyer")
+# Day 2+ flag: heard_harvest_invite_only = true
+if EmotionManager.get_mood() == "clear"
+	A dead town that came back to life in a few years. Growth like that has a cause. Maybe boxes 14 to 22 know it.
+elif EmotionManager.get_mood() == "bright"
+	A whole town brought back to life. [wave amp=6 freq=2]You arrived at exactly the right time.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Invited. Chosen. [shake rate=30 level=6]And the ones who are not chosen?[/shake]
+=> END
+
+~ tell_roger
+Neha's face gets soft.
+Neha: Roger.[wait=0.4] Did he eat today? I leave a plate at the back door every night. Some mornings it is empty. Some mornings the pigeons got it first.
+Neha: I offered him a job here, washing glasses. He laughed and said my kindness will never blind him to the wickedness of the others.
+She dries the same glass for a long time.
+Neha: He worked at the Town Hall, you know. In the archive.[wait=0.5] [speed=0.5]Like you.[/speed]
+Neha: I am not saying anything, my friend. It is only a fact.
+do EmotionManager.shift("self_perception", -0.03)
+do EmotionManager.shift("paranoia", 0.02)
+if EmotionManager.get_mood() == "fog"
+	The Fog: Like you. [fade start=0 length=20]Exactly like you.[/fade]
+elif EmotionManager.get_mood() == "clear"
+	"Only a fact." She chose that fact with care.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: The archive did not break him. [shake rate=30 level=6]The archive showed him something.[/shake]
+=> END
+
+~ close
+The bar is full now. Neha comes back with a tall glass. Dark at the bottom, gold on top.
+if EmotionManager.get_mood() in ["fog", "overcast"]
+	Neha: Ginger, lime, a little chilli. Dadima's recipe to wake a person up gently.
+elif EmotionManager.get_mood() == "clear"
+	Neha: Hibiscus and lime. For a good evening that stays good.
+else
+	Neha: Butterfly pea flower, lavender, honey. To come down slowly, like a leaf.
+Neha: No gin in it. I make it like this for everybody on a Monday.
+The man next to you has gin in his.
+if EmotionManager.get_mood() == "clear"
+	You notice. She knows that you notice. Neither of you says it.
+- [color=#8a9fc4]Drink it.[/color]
+	When the lime goes in, the drink changes colour, blue to violet. Neha winks, as if it is a trick only for you.
+	do EmotionManager.shift("dereism", -0.04)
+	do EmotionManager.shift("paranoia", -0.03)
+	=> goodbye
+- "Did you put something else in it?" [if EmotionManager.get_mood() in ["fog", "storm"] /]
+	Neha: Lime, my friend.[wait=0.3] Only lime. Dadima would be ashamed of you.
+	She smiles, but she watches you drink the first sip.
+	do EmotionManager.shift("paranoia", 0.03)
+	=> goodbye
+- "I should go home." [#keep]
+	Neha: Then take it with you in your head. Next time.
+	=> goodbye
+
+~ goodbye
+Neha: Go home, archivist. Close those famous curtains and sleep. Tomorrow at seven, third stool.
+if EmotionManager.get_mood() in ["fog", "storm"]
+	Neha: And if you can't sleep, I am here until two. Don't sit alone with your thoughts.[wait=0.3] [speed=0.6]They are bad company at night.[/speed]
+do EventManager.set_event("NEHA_D1_evening")
+# The evening at the pub ends at 20:00 (1200 minutes).
+if TimeManager.minutes < 1200
+	do TimeManager.advance(1200 - TimeManager.minutes)
+=> END
