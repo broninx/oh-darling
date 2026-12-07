@@ -172,8 +172,8 @@ elif EmotionManager.get_mood() == "storm"
 - [glitch rate=6 level=1 chance=0.03 tint=0.3]"What is Roger's theory?"[/glitch]
 	Neha: Ask him yourself. He sleeps in the shelter deep in the park, past the playground. Take him a sandwich and he will talk for an hour.
 	Neha: But my friend... listen to him the way you listen to the radio. [speed=0.6]Not the way you listen to a doctor.[/speed]
-	do EmotionManager.shift("paranoia", 0.03)
-	do EmotionManager.shift("dereism", 0.02)
+	do EmotionManager.shift("paranoia", 0.1)
+	do EmotionManager.shift("dereism", 0.1)
 	# TODO flag: neha_sent_mc_to_roger = true
 	if EmotionManager.get_mood() == "storm"
 		The Storm: The man the whole town calls mad. [shake rate=25 level=5]Exactly the man to ask.[/shake]

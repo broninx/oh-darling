@@ -27,11 +27,11 @@ Chris MacLean: There you are, looking sharp. How are you settling in? Are the ar
 => paperwork
 
 ~ paperwork
-Chris MacLean: Listen, I'll cut straight to it. I passed by your office and noticed you may have fallen a bit behind. Now, since you're still new, I'd normally turn a blind eye, but we're in a tight spot here and I've got twice as much paperwork headed your way before Friday.
+Chris MacLean: Listen, I'll cut straight to it. I passed by your office and noticed you may have fallen a bit behind. Now, since you're still new, I'd normally turn a blind eye, but we're in a tight spot here and I've got twice as much paperwork headed your way before Friday. [#push]
 You lower your head.
-Chris MacLean: Look, I took quite a risk when I hired you. Your previous employer wasn't exactly singing your praises when I called for a reference and placing you in such a sensitive role was a gamble. But I told myself, "Chris, you know what it means to fall and have no one extend a hand to you."
+Chris MacLean: Look, I took quite a risk when I hired you. Your previous employer wasn't exactly singing your praises when I called for a reference and placing you in such a sensitive role was a gamble. But I told myself, "Chris, you know what it means to fall and have no one extend a hand to you." [#push=-0.3]
 What is he talking about?
-Chris MacLean: So, I decided that risking my own stability was worth it...
+Chris MacLean: So, I decided that risking my own stability was worth it... [#push]
 - "I appreciate the chance, Mayor. I promise I'll work faster."
 	do EmotionManager.shift("self_perception", -0.05)
 	do EmotionManager.shift("paranoia", -0.05)
@@ -67,10 +67,10 @@ Chris MacLean: Oh! You saw it! Gorgeous layout, isn't it? I insisted on the gold
 - "Handpicked? Not every local business gets to participate?"
 	do EmotionManager.shift("paranoia", 0.10)
 	do EmotionManager.shift("self_perception", -0.05)
-	Chris MacLean: Standards, my friend. You don't win Best in Show by bringing bruised fruit to the table. If a shop can't keep up with the town's standards, well... you have to prune the dead branches so the rest of the tree can bloom.
+	Chris MacLean: Standards, my friend. You don't win Best in Show by bringing bruised fruit to the table. If a shop can't keep up with the town's standards, well... you have to prune the dead branches so the rest of the tree can bloom. [#push]
 - "Sounds like a huge deal. No wonder everyone's stressed."
 	do EmotionManager.shift("paranoia", 0.05)
-	Chris MacLean: Oh, it's more than a festival, it's a showcase of loyalty. I made a promise to this town when they trusted me to administer it. And so did each of my collaborators. You'll see how seriously we take it.
+	Chris MacLean: Oh, it's more than a festival, it's a showcase of loyalty. I made a promise to this town when they trusted me to administer it. And so did each of my collaborators. You'll see how seriously we take it. [#push]
 do EvidenceManager.discuss_evidence("CHRIS", "harvest_flyer")
 do TimeManager.advance(15)
 He checks his watch.
