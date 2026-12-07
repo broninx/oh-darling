@@ -6,6 +6,7 @@
 [ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="4_locomotion"]
 [ext_resource type="Script" uid="uid://b05bk6xc6pweb" path="res://scenes/camera/player_camera.gd" id="5_camera"]
 [ext_resource type="Script" uid="uid://dox0ef38xfi72" path="res://scenes/components/condition_gate/walk_fatigue/walk_fatigue.gd" id="6_6avc5"]
+[ext_resource type="PackedScene" path="res://scenes/components/head_look/head_look.tscn" id="7_xuses"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rq2rp"]
 margin = 0.1
@@ -46,3 +47,6 @@ body = NodePath("..")
 amount = 0.01
 meters = 50.0
 metadata/_custom_type_script = "uid://dox0ef38xfi72"
+
+[node name="HeadLook" parent="." unique_id=1908006458 node_paths=PackedStringArray("model") instance=ExtResource("7_xuses")]
+model = NodePath("../Model")
