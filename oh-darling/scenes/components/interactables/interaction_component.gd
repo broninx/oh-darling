@@ -8,6 +8,9 @@
 #      2. Click: on a left click, send the signal "interacted" and, if there is
 #         a dialogue, start it with GameManager.start_dialogue().
 #         This also works ONLY if the player is close enough.
+#         When the dialogue starts, it gives the camera the centre of the
+#         target mesh (group "player_camera", set_dialogue_focus()), so the
+#         camera can frame the player and the object.
 #      3. Highlight: while the player holds the key "highlight_interactables",
 #         show a different overlay on every object that can be used. The
 #         distance does not matter. This helps the player find things.
@@ -187,6 +190,9 @@ func interact() -> void:
 	interacted.emit()
 	if dialogue_resource != null:
 		GameManager.start_dialogue(dialogue_resource, dialogue_title)
+		# The camera frames the player and this object during the dialogue.
+		if GameManager.state == GameManager.State.DIALOGUE:
+			get_tree().call_group(&"player_camera", &"set_dialogue_focus", _get_centre())
 
 
 ## Make the collision shape again. Call it after you change target_mesh.mesh.
@@ -264,12 +270,17 @@ func _is_player_in_range() -> bool:
 	if player == null:
 		return false
 	var from: Vector3 = player.global_position
-	var to: Vector3 = global_position
-	if target_mesh != null:
-		# The centre of the mesh, not its origin: a model can have its origin
-		# far from its geometry (the answering machine has it at 0, 0, 0).
-		to = target_mesh.global_transform * target_mesh.get_aabb().get_center()
+	var to: Vector3 = _get_centre()
 	return Vector2(from.x - to.x, from.z - to.z).length() <= interaction_range
+
+
+# The world position of the object: the centre of the target mesh.
+func _get_centre() -> Vector3:
+	if target_mesh == null:
+		return global_position
+	# The centre of the mesh, not its origin: a model can have its origin
+	# far from its geometry (the answering machine has it at 0, 0, 0).
+	return target_mesh.global_transform * target_mesh.get_aabb().get_center()
 
 
 func _get_player() -> Node3D:
