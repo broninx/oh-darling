@@ -63,6 +63,18 @@
 #    - If the player can choose none of the options, the balloon adds one
 #      more option (leave_text, "Leave."). It ends the dialogue.
 #
+#  ANIMATION (short and fast, group "Animation" in the Inspector)
+#    - Open: the panel, its soft edge and the portrait slide in from the
+#      right and fade in (open_time). The first line types at once.
+#    - A new line fades in, and the log glides up to it (scroll_speed).
+#    - The options fade in one after the other. CONTINUE fades in.
+#    - Another speaker: the portrait dips to dark and comes back.
+#    - Close: all slides out and fades (close_time). The game state changes
+#      at once, and the balloon takes no input while it closes.
+#    - A dialogue cue: the balloon slides out before the cue and slides in
+#      after it.
+#    - A time of 0 turns that animation off.
+#
 #  TODO (later)
 #    - A theme that follows the mood.
 #    - A nicer font.
@@ -110,12 +122,35 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 @export var next_action: StringName = &"ui_accept"
 @export var skip_action: StringName = &"ui_cancel"
 
+@export_group("Animation")
+## Seconds for the panel to come in (0 = at once).
+@export_range(0.0, 1.0, 0.01, "suffix:s") var open_time: float = 0.18
+## Seconds for the panel to go out (0 = at once).
+@export_range(0.0, 1.0, 0.01, "suffix:s") var close_time: float = 0.12
+## How far to the right the panel starts and ends (pixels).
+@export_range(0.0, 400.0, 1.0, "suffix:px") var slide_distance: float = 60.0
+## Seconds for a new line to fade in.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var line_fade_time: float = 0.1
+## How fast the log glides to the newest line (higher is faster, 0 = jump).
+@export_range(0.0, 60.0, 0.5) var scroll_speed: float = 22.0
+## Seconds for one option, and for CONTINUE, to fade in.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var option_fade_time: float = 0.08
+## Seconds between two options.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var option_stagger: float = 0.03
+## Seconds for the portrait to change to another speaker.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var portrait_swap_time: float = 0.12
+
 var _resource: DialogueResource
 var _game_states: Array = []
 var _line: DialogueLine
 var _typing_label: DialogueLabel
 var _waiting_for_continue: bool = false
 var _title_line_ids: Dictionary = {}  # line id -> true
+var _closing: bool = false
+var _scroll_pos: float = 0.0
+var _open_tween: Tween
+var _open_id: int = 0  # A new slide cancels an open that still waits.
+var _portrait_tween: Tween
 
 # Options the player chose in this run of the game ("<file>|<text>" -> true).
 # Static: each dialogue makes a new balloon, and the memory must stay.
@@ -131,9 +166,13 @@ static var _chosen_scene_id: int = 0
 @onready var _continue_button: Button = %ContinueButton
 @onready var _portrait_frame: Control = %PortraitFrame
 @onready var _portrait: TextureRect = %Portrait
+@onready var _fade: Control = $Fade
+@onready var _blocker: Control = $Blocker
+@onready var _portrait_view: Control = $PortraitFrame/PortraitView
 
 
 func _ready() -> void:
+	set_process(false)  # On only while the log glides.
 	_continue_button.hide()
 	_continue_button.pressed.connect(_continue)
 	_panel.gui_input.connect(_on_panel_gui_input)
@@ -151,10 +190,13 @@ func start(resource: DialogueResource, cue: String = "", extra_game_states: Arra
 	_chosen_scene_id = scene_id
 	_game_states = [self] + extra_game_states
 	_collect_title_lines()
+	_play_open()
 	_show_line(await _resource.get_next_dialogue_line(cue, _game_states))
 
 
 func _show_line(line: DialogueLine) -> void:
+	if _closing:
+		return
 	if line == null:
 		_close()
 		return
@@ -201,17 +243,20 @@ func _show_line(line: DialogueLine) -> void:
 	else:
 		_waiting_for_continue = true
 		_continue_button.show()
+		_fade_in(_continue_button, option_fade_time)
 
 
 # Hides the balloon, plays every DialogueCue with this id and shows the
 # balloon again. The cue covers the screen with the level transition.
 func _play_cue(cue_id: String) -> void:
+	await _slide_out()
 	hide()
 	for node: Node in get_tree().get_nodes_in_group(&"dialogue_cues"):
 		var cue := node as DialogueCue
 		if cue != null and cue.cue_id == cue_id:
 			await cue.play()
 	show()
+	_play_open()
 
 
 # Find the first visible line of each title. A title can start with "do" lines
@@ -239,6 +284,7 @@ func _make_log_line(line: DialogueLine) -> DialogueLogLine:
 	label.setup(_speaker_prefix(line.character), visible_length, style_open, _closing_tags(style_open))
 	label.dialogue_line = line
 	_log.add_child(label)
+	_fade_in(label, line_fade_time)
 	return label
 
 
@@ -297,6 +343,7 @@ func _show_responses(all_responses: Array) -> void:
 			item.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 			item.text = "%d. %s" % [i + 1, _strip_bbcode(response.text)]
 		_responses.add_child(item)
+		_fade_in(item, option_fade_time, i * option_stagger)
 	# All options are locked (their conditions are false): add a way out.
 	if not known.any(func(r: DialogueResponse) -> bool: return r.is_allowed):
 		var leave := RichTextLabel.new()
@@ -309,6 +356,7 @@ func _show_responses(all_responses: Array) -> void:
 		leave.mouse_exited.connect(func() -> void: leave.modulate = Color.WHITE)
 		leave.gui_input.connect(_on_leave_gui_input)
 		_responses.add_child(leave)
+		_fade_in(leave, option_fade_time, responses.size() * option_stagger)
 	_refresh_layout()
 
 
@@ -370,7 +418,7 @@ static func _strip_bbcode(text: String) -> String:
 
 
 func _choose(response: DialogueResponse) -> void:
-	if not response.is_allowed:
+	if not response.is_allowed or _closing:
 		return
 	AudioManager.play_sfx(&"ui_click")
 	_chosen_options[_option_key(response)] = true
@@ -384,7 +432,7 @@ func _choose(response: DialogueResponse) -> void:
 
 
 func _continue() -> void:
-	if not _waiting_for_continue:
+	if not _waiting_for_continue or _closing:
 		return
 	_waiting_for_continue = false
 	AudioManager.play_sfx(&"ui_click")
@@ -397,13 +445,118 @@ func _show_portrait(character: String) -> void:
 	var texture: Texture2D = portraits.get(character)
 	if texture == null:
 		return
-	_portrait.texture = texture
-	_portrait_frame.show()
+	if texture == _portrait.texture and _portrait_frame.visible:
+		return
+	if _portrait_tween != null:
+		_portrait_tween.kill()
+	if portrait_swap_time <= 0.0:
+		_portrait.texture = texture
+		_portrait_view.modulate = Color.WHITE
+		_portrait_frame.show()
+		return
+	_portrait_tween = create_tween()
+	if _portrait_frame.visible:
+		# Another speaker: dip to dark, change the picture, come back.
+		_portrait_tween.tween_property(_portrait_view, ^"modulate", Color.BLACK, portrait_swap_time * 0.5)
+		_portrait_tween.tween_callback(func() -> void: _portrait.texture = texture)
+	else:
+		_portrait.texture = texture
+		_portrait_view.modulate = Color.BLACK
+		_portrait_frame.show()
+	_portrait_tween.tween_property(_portrait_view, ^"modulate", Color.WHITE, portrait_swap_time * 0.5)
 
 
 func _close() -> void:
+	if _closing:
+		return
+	_closing = true
+	_waiting_for_continue = false
+	# The state changes at once, so the camera goes back while the panel leaves.
 	GameManager.end_dialogue()
+	if close_time <= 0.0:
+		queue_free()
+		return
+	# The world gets its clicks back at once.
+	_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await _slide_out()
 	queue_free()
+
+
+# --- Animation ----------------------------------------------------------------
+
+# The panel comes in from the right. Fast start, hard stop.
+func _play_open() -> void:
+	_open_id += 1
+	var id: int = _open_id
+	if _open_tween != null:
+		_open_tween.kill()
+	if open_time <= 0.0:
+		_set_open(1.0)
+		return
+	_set_open(0.0)
+	# The frame that makes the balloon can be long (it loads the portraits).
+	# A tween that starts in it gets that long step and ends at once. So wait
+	# for two frames.
+	for i: int in 2:
+		await get_tree().process_frame
+	if _closing or id != _open_id or not is_inside_tree():
+		return
+	_open_tween = create_tween()
+	_open_tween.tween_method(_set_open, 0.0, 1.0, open_time) \
+			.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+
+
+# The panel goes out to the right. Used by the close and by a dialogue cue.
+func _slide_out() -> void:
+	_open_id += 1
+	if _open_tween != null:
+		_open_tween.kill()
+	if close_time <= 0.0 or _panel.modulate.a <= 0.0:
+		_set_open(0.0)
+		return
+	_open_tween = create_tween()
+	_open_tween.tween_method(_set_open, _panel.modulate.a, 0.0, close_time) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _open_tween.finished
+
+
+# 0 = out (to the right, not visible), 1 = in place.
+func _set_open(amount: float) -> void:
+	offset.x = (1.0 - amount) * slide_distance
+	_panel.modulate.a = amount
+	_fade.modulate.a = amount
+	_portrait_frame.modulate.a = amount
+
+
+# Fades an item in from transparent. A time of 0 does nothing.
+func _fade_in(item: CanvasItem, time: float, delay: float = 0.0) -> void:
+	_stop_fade(item)
+	if time <= 0.0:
+		return
+	item.modulate.a = 0.0
+	var tween: Tween = item.create_tween()
+	tween.tween_property(item, ^"modulate:a", 1.0, time).set_delay(delay)
+	item.set_meta(&"fade", tween)
+
+
+func _stop_fade(item: CanvasItem) -> void:
+	if item.has_meta(&"fade"):
+		(item.get_meta(&"fade") as Tween).kill()
+		item.remove_meta(&"fade")
+		item.modulate.a = 1.0
+
+
+# The log glides to the newest line. It runs only until it arrives, so the
+# player can still scroll up to read old lines.
+func _process(delta: float) -> void:
+	var bar: VScrollBar = _scroll.get_v_scroll_bar()
+	var target: float = maxf(bar.max_value - bar.page, 0.0)
+	_scroll_pos = lerpf(_scroll_pos, target, 1.0 - exp(-scroll_speed * delta))
+	if absf(target - _scroll_pos) < 0.5:
+		_scroll_pos = target
+		set_process(false)
+	_scroll.scroll_vertical = int(round(_scroll_pos))
 
 
 func _setup_rich_label(label: RichTextLabel) -> void:
@@ -420,6 +573,7 @@ func _setup_rich_label(label: RichTextLabel) -> void:
 
 func _dim_old_lines() -> void:
 	for child: Node in _log.get_children():
+		_stop_fade(child as CanvasItem)
 		(child as CanvasItem).modulate.a = old_line_alpha
 		if calm_old_lines and child is RichTextLabel and child != _typing_label:
 			_calm(child)
@@ -432,7 +586,12 @@ func _clear_responses() -> void:
 
 
 func _scroll_to_bottom() -> void:
-	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+	if scroll_speed <= 0.0:
+		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+		return
+	if not is_processing():
+		_scroll_pos = _scroll.scroll_vertical
+		set_process(true)
 
 
 # A click on the panel skips the typing, or continues.
@@ -443,6 +602,8 @@ func _on_panel_gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _closing:
+		return  # The world has the input again.
 	if InputMap.has_action("pause") and event.is_action("pause"):
 		return  # Let the pause menu work.
 	get_viewport().set_input_as_handled()  # Nothing reaches the world.
@@ -464,6 +625,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _skip_or_continue() -> void:
+	if _closing:
+		return
 	if is_instance_valid(_typing_label) and _typing_label.is_typing:
 		_typing_label.skip_typing()
 	elif _waiting_for_continue:
