@@ -249,6 +249,7 @@ Only the debug panel shows them. The player reads the world.
 - `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
 - It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
 - It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+- Changed by D68 (2026-12-07), only on the branch `daniel`: the wheel range and the look distance now come from a `CameraPreset`, and the camera reacts to places and dialogues.
 
 ### D33. Mood visuals: screen filters AND MoodPresets
 **Status:** In code (2026-12-03). This replaces D16 and answers Q3.
@@ -989,3 +990,86 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - In the browser (web release, clean export), Play opens `wake_up`.
 - **Export cache.** Godot keeps the converted scenes in `.godot/exported/`. It converts a scene again only when the `.tscn` file changes, not when a script changes. So an export after this fix, on a computer that exported before, still uses the old scenes and still has the fault. Delete the folder `.godot/exported/` once before the next export (it is only a cache, and the export makes it again). Each person who exports a build must do this.
 - Rule: for an `@export` of a packed array, write the default with the constructor (`PackedStringArray()`), not `[]`. `Array[Vector2i] = []` (`hours`) kept its values in the same test. The plugin `addons/dialogue_manager` uses `= []` in its resources, and they are not affected.
+
+### D68. Semi-fixed camera: place presets, camera zones, dialogue framing
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. This changes D31. T04 has no owner: tell the T04 owner.
+- The camera is "semi-fixed". Each place has one fixed zoom. The player changes it with the wheel only a little. The zoom is a product of layers, each one smooth with its own speed:
+
+```
+zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
+```
+
+| Layer | Value | Changes when |
+| --- | --- | --- |
+| `preset.zoom` | The fixed zoom of the place | The player enters or leaves a `CameraZone` |
+| `wheel` | From `-wheel_in` to `+wheel_out` of the preset | The mouse wheel, only in `EXPLORATION` |
+| `move_open` | 0 at rest, 3% at walk speed, 8% at jog speed | The speed of the player body |
+| `dialogue` | 0.8 in `DIALOGUE`, else 1 | The game state |
+
+- `CameraPreset` (`scenes/camera/camera_preset.gd`) is a Resource: `zoom`, `wheel_in`, `wheel_out`, `look_distance`. The files are in `data/camera/` (D08):
+
+| File | Zoom | Wheel in / out | Look | Used in |
+| --- | --- | --- | --- | --- |
+| `outside.tres` | 1.0 (view height 13.6 m) | 15% / 15% | 3.5 m | The default of the camera (the town) |
+| `interior_large.tres` | 0.85 | 15% / 10% | 2.5 m | Town Hall: 3 floors and the archive |
+| `interior_medium.tres` | 0.7 | 15% / 10% | 2.0 m | Home (2 floors), pub |
+| `interior_small.tres` | 0.55 | 10% / 10% | 1.0 m | Roger's shelter |
+
+- `CameraZone` (`scenes/components/camera_zone/`) is an `Area3D` with a `preset` and a `camera_priority` (the name `priority` exists already in `Area3D`). While the player is in it, the camera uses its preset. It calls `enter_zone()` and `leave_zone()` on the group `player_camera`, also when a door removes its level. With no zone, the camera uses `default_preset`. If zones overlap, the highest `camera_priority` wins, then the newest.
+- Each interior floor has one `CameraZone` (8 in total) at the position of its `InteriorZone`, 1.5 m larger on each side, so the player at a door is inside. Reason for a new component and not an export on `InteriorZone`: one job for each component (D10), and a zone can be anywhere, also in the town.
+- The wheel value is relative. It stays when the place changes, and it is clamped to the range of the new preset. The old full range (0.45x to 1.4x) is gone. The largest game zoom is about 1.24, below the 1.4 that `far_view_height` expects (D58).
+- The zoom change at a door is smooth, not a jump. The paint covers the screen for a short time (D56), so the player sees the end of the zoom.
+- Dialogue: the look offset goes to zero and the camera zooms to 0.8x. `InteractionComponent.interact()` calls `set_dialogue_focus(point)` on the group `player_camera` after `GameManager.start_dialogue()`, with the centre of its target mesh. The view centre moves to the middle between the player and that point, at most 4 m (`dialogue_max_offset`). A dialogue without a click (a `DialogueTrigger`) centres on the player. No manager changed.
+- The dialogue box covers the right part of the screen (the panel of `dialogue_balloon.tscn` starts at 64% of the width, its soft edge at 50%). So in a dialogue the camera also moves to its right by half of `dialogue_box_width` (0.4 of the view width): the centre of the dialogue view is at 30% of the screen width, the middle of the free part. Added on 2026-12-07 after Daniel's first test: the pair was in the middle of the whole screen, next to the box. If the layout of the balloon changes, change `dialogue_box_width` on the camera.
+- Movement: the camera reads the flat speed of the player body (group `player`) in `_process()`. The player is not a manager (D05). The opening is slow (`move_smooth` 1.5), so a tap on Shift changes little. If `SPEED` or `JOG_SPEED` in `player.gd` change, change `walk_speed` and `jog_speed` on the camera too.
+- Removed exports of `PlayerCamera`: `zoom_min`, `zoom_max`, `look_distance`. `jump_to_game_view()` now goes to the zoom of the place (the game starts in the home, D64).
+- A new camera feature is one more factor in the product, or a new field in `CameraPreset`. Not done: mood effects (storm sway, fog pull-back), zones in the town.
+- Tested headless (a temporary scene, removed): 43 checks, and 6 more for the dialogue box shift. The wheel limits, the zone order and priority, a freed zone, the dialogue centre, the speed curve, the 8 zones, and the real main scene (each interior, back to the town, a real click dialogue).
+- **Check:** all numbers are first values. Tune them by eye in the Inspector. With the paint bake on (off in all presets, D60), a tile is soft when the camera zooms in, and the interiors are now always zoomed in.
+- Design and plan: `docs/superpowers/specs/2026-12-07-dynamic-camera-design.md` and `docs/superpowers/plans/2026-12-07-dynamic-camera.md`.
+
+### D69. The dialogue balloon has short animations
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it: snappy, clean and fast, not smooth. It changes `scenes/ui/dialogue_ui/dialogue_balloon.gd`, a shared file of T02: tell the UI owner. The `.tscn` file did not change.
+- Before, the balloon appeared and disappeared in one frame, and the log jumped to each new line.
+- All values are exports of the balloon, group "Animation". A time of 0 turns that animation off.
+
+| Moment | What happens | Export | Value |
+| --- | --- | --- | --- |
+| Open | The panel, its soft edge and the portrait slide in from the right and fade in. Fast start, hard stop. The first line types at once. | `open_time`, `slide_distance` | 0.18 s, 60 px |
+| New line | It fades in while it types. The log glides up to it. | `line_fade_time`, `scroll_speed` | 0.1 s, 22 |
+| Options | They fade in one after the other. CONTINUE fades in too. | `option_fade_time`, `option_stagger` | 0.08 s, 0.03 s |
+| Other speaker | The portrait dips to dark and comes back with the new picture. | `portrait_swap_time` | 0.12 s |
+| Close | All slides out to the right and fades. | `close_time` | 0.12 s |
+
+- The slide moves the whole `CanvasLayer` (`offset`). The camera moves to its right when a dialogue opens (D68), so the panel and the world move in the same direction.
+- Close: `GameManager.end_dialogue()` runs first, so the state changes at once and the camera goes back while the panel leaves. The balloon takes no input while it closes. A new dialogue can open during these 0.12 s: the two balloons overlap for a moment.
+- The open tween starts two frames late. The frame that makes the balloon can be long, and a tween that starts in it ends at once.
+- The log glides only until it arrives, so the player can still scroll up.
+- "Dialogue" includes thoughts. All of them open through `GameManager.start_dialogue()` and use this balloon: clicks on NPCs and objects, `DialogueTrigger`, and doors. So all have the animations.
+- A dialogue cue (`[#cue=...]`): the balloon slides out before the cue (`close_time`) and slides in after it (`open_time`).
+- Tested headless (temporary scenes, removed): 12 checks for the open, the options and the close, and 8 checks for the cue and the close after it. The main scene starts with no script error.
+
+### D70. The MC looks at the cursor: `HeadLook`
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. It changes the shared files `character_model.gd` (two new public functions) and `player.tscn` (one new node): tell the owners (T03).
+- `scenes/components/head_look/` is a new component. The player has it as the node `HeadLook`, with `model` set to `Model`.
+
+| Situation | What the MC does |
+| --- | --- |
+| He stands, the cursor is up to 60° to the side (`head_limit`) | Only the head turns to the cursor. |
+| He stands, the cursor is farther to the side and calm for 0.3 s (`body_turn_delay`) | The model turns to the cursor, with steps. The head stays on the cursor. |
+| He walks or jogs | The model follows the walk direction (`CharacterModel`). The head looks at the cursor up to 60°. Above 100° (`walk_give_up_angle`) the head looks forward. |
+| The cursor is on him (the mouse ray is nearer than 0.6 m to his body, `near_distance`) | The head looks forward. |
+| Not in `EXPLORATION` (a dialogue, a thought, the pause, the main menu) | The head goes back to forward. |
+
+- No new animation. The component uses the built-in `LookAtModifier3D` of Godot (work rule 7). At the start it finds the `Skeleton3D` of the model, adds the modifier for the bone `head` and a target point, and then only moves the target point. The modifier turns the bone on top of the animation.
+- The head turns left and right only (`use_secondary_rotation` off). The direction goes to the ground point under the cursor.
+- Below 8° of head turn the influence of the modifier goes to 0, so the head movement of the idle animation shows when he looks forward.
+- `CharacterModel` has two new public functions: `get_speed()` (the real speed) and `turn(angle, delta)`. `HeadLook` turns the model only while it stands, and `set_motion()` turns it only while it moves. The NPCs do not call the new functions.
+- The node reference `model` in `player.tscn` comes from a Godot tool run. A scene that Godot saves from a script loses its UIDs, so only the new lines went into the original file.
+- The body turn (changed the same day, after Daniel's first test: the model slid, and it followed a fast cursor):
+  - No clip for a turn in place exists (the MC has 9 clips, the UAL library 43). So the model steps with the walk animation: `CharacterModel.turn()` gives the turn speed, and `set_motion()` shows it as a walk speed (turn speed x `turn_step_radius` 0.3 m, at most `turn_step_max` 1.0 m/s).
+  - The turn starts slowly and stops slowly (a critically damped spring, `body_turn_time` 0.45 s, at most `body_max_turn_speed` 240° in each second). Before, it started at its top speed (472° in each second for a turn of 120°).
+  - The turn starts only when the cursor is calm: it goes around the MC slower than `cursor_calm_speed` (120° in each second) for `body_turn_delay`. A fast cursor during a turn does not change the turn: the model goes to the last calm cursor place. A good turn is more important than an exact one.
+- Tested headless (temporary scenes, removed): 10 checks for the head (35° left and right with the body still, the cursor on the character, the pause), then 7 checks for the body turn (slow start, speed limit, steps during the turn and none after it, no turn for a cursor that circles at 400° in each second). The main scene starts with no script error.
+- **Check:** not tested: the head while the MC walks. All numbers are first values. Tune them by eye in the Inspector.
+- Later: the head can look at the NPC in a dialogue, and NPCs can get the component to look at the player.
