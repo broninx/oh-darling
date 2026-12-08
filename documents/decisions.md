@@ -148,6 +148,7 @@ Only the debug panel shows them. The player reads the world.
 - A key (Ctrl, or right mouse button) shows a highlight on all usable objects. The key was Alt until 2026-12-04. Firefox uses Alt for its menu bar, so the web build needs another key (D40).
 - Other components stop it with `block(source)` and free it with `unblock(source)`. They do not use `enabled`. Each source has its own block, so two sources cannot remove each other's block.
 - It sends the signal `interacted`. It works only in `EXPLORATION`.
+- 2026-12-08: a click on an object that is out of range is not lost now. The player walks near the object first, and then the interaction starts (the click walk, D72). The hover outline still shows only in range, and the interaction itself still starts only in range. An object with range `0` starts at once, with no walk.
 - `target_mesh` is a node export. Open the instance with **Editable Children**, so the default mesh stays set.
 
 **Check:** In a nested scene, `target_mesh` can show as null. An old chat gave a fix: change it to `@export_node_path` and find the node in `_ready()`. The team did not use it. Use it if the bug comes back.
@@ -548,7 +549,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 | Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
 | Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
-| Q4 | The GDD says exploration uses "point-and-click mouse and keyboard". The player uses WASD only. Change the GDD or the player. | GDD, T03 |
+| Q4 | Answered on 2026-12-08: the player changed, the GDD did not. The player has WASD and the click walk now (D72). Before, the player used WASD only, and the GDD says "point-and-click mouse and keyboard". | GDD, T03 |
 | Q5 | Above mental state 0.75, nothing new happens (the "Echo zone"). What should happen? | T11 |
 | Q6 | Answered on 2026-11-26: no sprint. The player walks, and jogs while Shift is held (D30). `SPRINT_SPEED` was replaced by `JOG_SPEED`. | T03 |
 | Q7 | The GDD sections "Technical specification" and "Design History" are empty. Fill them from D15 and this file. | GDD |
@@ -1087,3 +1088,35 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** nobody saw the cursor in the game yet. Not tested: the web build, a HiDPI screen (the picture is 32 px), the highlight key (Ctrl) does not change the cursor.
 - **Pointer hand (2026-12-08, later).** Daniel asked for it. A third picture, `cursor_interact.svg` (a pointing hand with the same shadow), replaces the system pointing hand: `GameCursor` sets it once for the shape `CURSOR_POINTING_HAND` (`pointer_texture`, `pointer_hotspot`). Each `Control` that asks for that shape gets it, with no change in the UI files: the dialogue options and LEAVE, the menu options, the HUD buttons, the phone, the guide, the journal. The other shapes (for example the forbidden sign on a locked option) are still system cursors. Not seen in the game yet.
 - **Highlight cursor (2026-12-08, later).** Daniel asked for it. A fourth picture, `cursor_highlight.svg` (the wedge of the normal cursor in the gold of the highlight; first a four-point spark, replaced the same day because Daniel wanted it nearer to the normal cursor), shows while the player holds the highlight key (the action `highlight_interactables`: Ctrl or the right mouse button, D11) in `EXPLORATION`. On a usable object the eye wins. `GameCursor` reads the action in `_input()` (so it sees the release when the UI handles the input), drops it when the window loses focus, and listens to `GameManager.state_changed`. It reads the same action as `InteractionComponent`, but the two do not talk. Tested headless (a temporary scene, removed): 10 checks. Not seen in the game yet.
+
+### D72. Click walk: the MC walks to a click, and a double click makes him jog
+**Status:** In code (2026-12-08), in `main` (pull request #10, made on the branch `broninx-experiments`). It answers Q4. It changes the shared files `player.tscn` (one new node, one new export value) and `interaction_component.gd` (T06): tell the owners.
+- The MC has two ways to move in `EXPLORATION`. WASD and Shift did not change (D30).
+
+| Input | What the MC does |
+| --- | --- |
+| Left click on the ground | He walks to that point, around walls and furniture. |
+| Left click on an object or a person | He walks near it. Then the interaction starts by itself. |
+| Double click | The same, but he jogs (`JOG_SPEED`, 4.0 m/s). |
+| A new click | It replaces the walk in progress. |
+| A WASD key, or a state that is not `EXPLORATION` | The click walk stops. The keys win. |
+
+- **Queue.** The click walk is a queue of `PlayerAction` items (`scenes/characters/player/player_action.gd`): `MOVE`, then `INTERACT`. The MC does them in order. Public functions of `player.gd`: `walk_to(point)`, `approach(interaction)`, `cancel_actions()`, `has_actions()`. Reason for a queue: "walk there, then use it" is two steps, and later steps (sit, pick up) can use the same queue.
+- **Click on an object.** `InteractionComponent` calls `approach(self)` on the node of the group `player` (it checks `has_method`, so a scene with another player still works). The MC walks to `approach_distance` from the centre of the object (1.6 m in `player.tscn`), or to the `interaction_range` of the object if that is smaller. Then he calls `try_interact()`, which checks all the rules (state, blocks, range). If a wall or a counter stops him sooner, the interaction still starts when he is in range. If he is not in range, nothing happens. An object with range `0` has no walk.
+- **Click on the ground.** `player.gd` reads the click in `_unhandled_input()` and casts the ray in the next physics frame (D07). It does not mark the event as handled, because the `InteractionComponent` under the mouse must still get it. The ray passes walls and roofs (at most 8 surfaces). It takes the first ground (a surface that points up) that the MC can reach. If he can reach none, it takes the first ground, and the path ends at the nearest place he can reach.
+- **Path.** `LevelNavigation` (`scenes/components/level_navigation/`, a child of `player.tscn`, group `level_navigation`) makes the navigation mesh at runtime, from the static collision of the level, when the `LevelLoader` sends `level_changed`. It uses the built-in `NavigationServer3D` and the built-in mesh bake (work rule 7). The bake runs on a thread (the town: about 4 seconds). The mesh of each level is kept for the session. Values: cell 0.1 m, agent radius 0.3 m, height 1.7 m, step 0.3 m.
+  - Reason for no `NavigationRegion3D` in the level scenes: no level scene has to change (other people own them), and the mesh always matches the models.
+  - Until the mesh is ready, and in a scene without `LevelNavigation`, the MC walks in a straight line.
+  - A walk that makes no progress for 0.5 s ends (a wall, or something in the way).
+- **Double click.** Godot sends a double click as a normal click, then a click with `double_click = true`. So the MC starts to walk at the first click, and the second click only starts the jog. The second click never chooses a new target. Reason: the camera follows the MC, so the world moves under the mouse between the two clicks. The second click could miss a small object, or hit a different one and use it by mistake (found in the code review, shown in a test). The jog ends when the walk ends, at the next single click, or with a WASD key.
+- Reason for the double click: it is the usual way to run in point-and-click games, and it needs no new key.
+- **Limits.**
+  - A click on an object that is already in range still makes the MC walk to `approach_distance` first.
+  - Only a `StaticBody3D` is an obstacle for the path. The NPCs have no body (D27): the MC stops before them because of `approach_distance`. A body that a `ConditionGate` shows later is not in the mesh until the level loads again.
+  - `LevelNavigation` sets the cell size of the default navigation map to 0.1 m. If NPCs walk later (T07), they use the same map: keep that cell size, or give them their own map.
+  - The navigation region has no transform. It works because each level root is at the origin, with no rotation.
+  - A bake that fails is kept too, so that level has no mesh until the game starts again.
+  - The `LevelLoader` does not empty the queue when it moves the player to another level.
+  - The game cursor shows the "usable" picture only in range (D71), but a far click works now.
+- Tested headless (temporary scenes, removed): the walk to a ground point and around obstacles, the walk to an object and its use, the queue rules (a new click, a WASD key, a dialogue), the jog of a double click and its end, and the target of the second click (14 checks, of which 5 failed before the fix). The main scene starts with no script error. broninx tested the click walk and the double click in the game.
+- **Check:** not seen in the game: the fix for the second click of a double click (double-click a small object from far away, at the centre and at the edge of the screen).

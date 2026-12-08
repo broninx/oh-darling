@@ -132,7 +132,21 @@ The roof and the upper walls block the sun, so the room is dark. Light comes in 
 The game runs at 1920 x 1080 (`project.godot`, display settings).
 
 
-`player.tscn` is a `CharacterBody3D`. It moves with **WASD**, relative to the camera, and stops outside `EXPLORATION`. The camera is a child of the player.
+`player.tscn` is a `CharacterBody3D`. The camera is a child of the player. The player moves in two ways, and stops outside `EXPLORATION`:
+
+| Way | Input | What the player does |
+| --- | --- | --- |
+| Keys | **WASD** | Moves relative to the camera. Shift (hold) jogs. |
+| Click walk | Left click on the ground | Walks to that point, around walls and furniture. |
+| Click walk | Left click on an object or a person | Walks near it. Then the interaction starts by itself. |
+| Click walk | Double click | The same as a click, but the player jogs. |
+
+- A new click replaces the walk. A WASD key stops it.
+- The player stops near an object at `approach_distance` (an export of `player.tscn`, 1.6 m), or at the `interaction_range` of the object if that is smaller.
+- The second click of a double click only starts the jog. It does not choose a new target.
+- The click walk is a queue of `PlayerAction` items (`MOVE`, then `INTERACT`). Other code can use it: `walk_to(point)`, `approach(interaction)`, `cancel_actions()`, `has_actions()`.
+- The path comes from `LevelNavigation` (`scenes/components/level_navigation/`, a child node of `player.tscn`). It makes the navigation mesh from the static collision of the level, each time a level loads. So a level scene needs no `NavigationRegion3D`. Only a `StaticBody3D` is an obstacle for the path.
+- The town mesh takes about 4 seconds, on a thread. Until the mesh is ready, the player walks in a straight line.
 
 ### Input Map
 
@@ -144,6 +158,8 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 | `highlight_interactables` | Ctrl, or right mouse button |
 | `jog` | Shift (hold) |T
 | `toggle_journal` | Tab |
+
+The left mouse button (the click walk and the interaction) is not an action. The scripts read the button directly.
 
 ---
 
@@ -203,13 +219,13 @@ Make a scene with a `Node3D` root, a `MeshInstance3D` and an instance of `intera
 
 ### How `InteractionComponent` works
 
-It makes one object clickable. The mouse is over the object and the player is close enough: the object shows an outline. A left click sends the signal `interacted` and starts the dialogue (if one is set). While the player holds `highlight_interactables`, all usable objects show a highlight. It works only in `EXPLORATION`.
+It makes one object clickable. The mouse is over the object and the player is close enough: the object shows an outline. A left click makes the player walk near the object first (the click walk, see **Player** in section 4). Then it sends the signal `interacted` and starts the dialogue (if one is set). So a click on a far object works too, after the walk. While the player holds `highlight_interactables`, all usable objects show a highlight. It works only in `EXPLORATION`.
 
 | Field | Meaning |
 | --- | --- |
 | `target_mesh` | The `MeshInstance3D` that gets the overlays. The collision shape is made from it. |
 | `dialogue_resource`, `dialogue_title` | What a click starts. The default title is `start`. |
-| `interaction_range` | The player must be this close (meters). Default 6. `0` means no limit. |
+| `interaction_range` | The outline shows, and the interaction starts, only when the player is this close (meters). Default 6. `0` means no limit, and no walk: the click works from any distance. |
 | `hover_material`, `highlight_material` | The two overlays. |
 | `enabled` | The owner's switch. |
 
@@ -532,7 +548,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T02 Dialogue balloon.** A custom balloon for the Dialogue Manager plugin, in the style of Disco Elysium: a scrolling log, inner voices, numbered choices, locked choices, a theme that follows the mood. It opens only through `GameManager.start_dialogue()`. If the plugin does not send `dialogue_ended`, the balloon calls `GameManager.end_dialogue()` when it closes. It may call `GameManager.on_choice_made()` after each choice (autosave). It must stop its own input, so a click on it does not reach the world.
 
-**T03 Player and movement.** WASD movement in `EXPLORATION` only. The player walks (1.35 m/s) and jogs with Shift (4.0 m/s). No sprint. Contract: group `player`.
+**T03 Player and movement.** WASD movement and the click walk (a left click on the ground, an object or a person), in `EXPLORATION` only. The player walks (1.35 m/s), and jogs with Shift or a double click (4.0 m/s). No sprint. Contract: group `player`, and the click walk functions `walk_to()`, `approach()`, `cancel_actions()` and `has_actions()`.
 
 **T04 Camera rig.** A fixed-angle isometric camera that follows a target. It reacts to `mood_changed`: in Storm it sways a little, in Fog it moves back. Now the camera is a child of the player, with `scenes/camera/player_camera.gd` (Disco Elysium style): the mouse wheel zooms, and the camera moves a little toward the mouse when the mouse leaves the screen centre. Both only in `EXPLORATION`. The script only moves the camera, it never turns it. If the rig becomes separate, the player movement code (which reads the camera direction) must change too.
 
