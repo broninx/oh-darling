@@ -277,6 +277,10 @@ func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3,
 	# try_interact(). An object with no range limit needs no walk.
 	var player: Node3D = _get_player()
 	if interaction_range > 0.0 and player != null and player.has_method(&"approach"):
+		# The second click of a double click only makes the MC jog. The MC
+		# keeps the target of the first click (see player.gd).
+		if click.double_click and player.call(&"has_actions"):
+			return
 		player.call(&"approach", self)
 		return
 	try_interact()

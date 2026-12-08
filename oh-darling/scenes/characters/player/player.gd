@@ -6,8 +6,9 @@ extends CharacterBody3D
 #        point, around walls and furniture. A left click on an object or a
 #        person that is too far makes the MC walk near it, and then the
 #        interaction starts by itself.
-#        A double click does the same, but the MC jogs. A single click, the
-#        end of the queue or a WASD key goes back to the walk.
+#        A double click does the same, but the MC jogs. Its second click
+#        does not change the target. A single click, the end of the queue or
+#        a WASD key goes back to the walk.
 #   The click walk is a queue of actions (PlayerAction): MOVE, then INTERACT.
 #   The MC does them in order. A new click replaces the queue. A WASD key, or
 #   a state that is not EXPLORATION, empties it.
@@ -108,11 +109,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
+	# Godot sends a double click as a normal click, then a click with
+	# double_click = true. So the MC starts to walk at once, then jogs.
+	# The second click only asks for the jog. It does not choose a new target:
+	# the camera follows the MC, so the world moved under the mouse after the
+	# first click, and the same object may not be there now.
+	if click.double_click and (_click_pending or has_actions()):
+		_run_requested = true
+		return
 	# The ray needs the physics space. We cast it in the next physics frame.
 	_click_position = click.position
 	_click_pending = true
-	# Godot sends a double click as a normal click, then a click with
-	# double_click = true. So the MC starts to walk at once, then jogs.
 	_run_requested = click.double_click
 
 
