@@ -4,6 +4,8 @@
 #  TASK
 #    Show, hide or lock ONE object when the world changes. The conditions are
 #    plain Inspector fields. All conditions must be true (AND).
+#    The gate does not check the rule itself. It gives its fields to a
+#    StoryCondition (data/story/story_condition.gd) and asks is_met().
 #
 #  CONDITIONS (a field with its default value is ignored)
 #    - min_day / max_day        : day range. max_day 0 = no limit.
@@ -11,7 +13,10 @@
 #                                 A range across midnight is valid (22 to 4).
 #    - moods                    : tick boxes. No box ticked = any mood.
 #    - min_distortion           : 0 to 3.
-#    - required_flags           : story flags (T15). See NOTE below.
+#    - required_events          : events of data/events.json that must all
+#                                 be true.
+#    - blocked_events           : if one of these events is true, the gate is
+#                                 false.
 #    - invert                   : reverse the result.
 #
 #  EFFECTS (set only what you need)
@@ -36,7 +41,7 @@
 #    - EmotionManager.mood_changed, EmotionManager.distortion_changed
 #    - GameManager.state_changed
 #    - SaveManager.game_loaded
-#    - StoryFlags.flag_changed (only if StoryFlags exists)
+#    - EventManager.event_changed, EventManager.events_reloaded
 #
 #  PUBLIC API
 #    - is_met                   : the last result (read only)
@@ -44,24 +49,22 @@
 #    - _extra_check() -> bool   : override it in a child script for a rule
 #                                 that the fields cannot express.
 #
-#  NOTE (story flags)
-#    StoryFlags (T15) does not exist yet. Until it exists, a gate with
-#    required_flags is always false and prints one warning. Other gates work.
+#  NOTE (story events)
+#    The story facts are the events of EventManager (data/events.json). A
+#    name that is not in that file gives a yellow warning in the editor.
 #
 #  MUST NOT
 #    - Save anything. The result is computed from the clock, the mood and the
-#      flags, so after a load the gate only checks again.
+#      events, so after a load the gate only checks again.
 #    - Change game data. It only reads the managers.
 # ==============================================================================
 @tool
 class_name ConditionGate
 extends Node
-## Shows, hides or locks one object when the day, hour, mood, Distortion or flags change.
+## Shows, hides or locks one object when the day, hour, mood, Distortion or events change.
 
 ## Sent when the result changes, and once when the scene loads.
 signal changed(met: bool)
-
-const MOOD_NAMES: Array[String] = ["fog", "overcast", "clear", "bright", "storm"]
 
 @export_group("Conditions")
 ## First day, included.
@@ -76,8 +79,16 @@ const MOOD_NAMES: Array[String] = ["fog", "overcast", "clear", "bright", "storm"
 @export_flags("Fog", "Overcast", "Clear", "Bright", "Storm") var moods: int = 0
 ## The lowest Distortion level where the gate is true.
 @export_range(0, 3) var min_distortion: int = 0
-## All these story flags must be set (T15).
-@export var required_flags: Array[StringName] = []
+## Events of data/events.json that must all be true.
+@export var required_events: PackedStringArray = PackedStringArray():
+	set(value):
+		required_events = value
+		update_configuration_warnings()
+## Events of data/events.json. If one of them is true, the gate is false.
+@export var blocked_events: PackedStringArray = PackedStringArray():
+	set(value):
+		blocked_events = value
+		update_configuration_warnings()
 ## Reverse the result: true when the conditions are NOT met.
 @export var invert: bool = false
 
@@ -106,7 +117,8 @@ var _applied_once: bool = false
 var _target_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 var _title_swapped: bool = false
 var _open_title: String = ""
-var _warned_no_flags: bool = false
+# The rule. It is filled from the fields at each check.
+var _condition: StoryCondition
 
 
 func _ready() -> void:
@@ -124,9 +136,8 @@ func _ready() -> void:
 	EmotionManager.distortion_changed.connect(_on_world_changed)
 	GameManager.state_changed.connect(_on_world_changed)
 	SaveManager.game_loaded.connect(_on_world_changed)
-	var flags: Node = _get_story_flags()
-	if flags != null and flags.has_signal(&"flag_changed"):
-		flags.connect(&"flag_changed", _on_world_changed)
+	EventManager.event_changed.connect(_on_world_changed)
+	EventManager.events_reloaded.connect(_on_world_changed)
 
 	# Deferred, so the targets have finished their own _ready().
 	_apply.call_deferred()
@@ -161,37 +172,24 @@ func _apply() -> void:
 
 
 func _check() -> bool:
-	var day: int = TimeManager.day
-	if day < min_day:
-		return false
-	if max_day > 0 and day > max_day:
-		return false
-	if not TimeManager.is_between(from_hour, to_hour):
-		return false
-	if moods != 0:
-		var index: int = MOOD_NAMES.find(EmotionManager.get_mood())
-		if index == -1 or (moods & (1 << index)) == 0:
-			return false
-	if EmotionManager.get_distortion() < min_distortion:
-		return false
-	if not _has_all_flags():
+	if not _get_condition().is_met():
 		return false
 	return _extra_check()
 
 
-func _has_all_flags() -> bool:
-	if required_flags.is_empty():
-		return true
-	var flags: Node = _get_story_flags()
-	if flags == null:
-		if not _warned_no_flags:
-			_warned_no_flags = true
-			push_warning("ConditionGate %s: StoryFlags does not exist yet, so this gate is false." % get_path())
-		return false
-	for flag: StringName in required_flags:
-		if not flags.call(&"has_flag", flag):
-			return false
-	return true
+# The fields of the gate, as one StoryCondition.
+func _get_condition() -> StoryCondition:
+	if _condition == null:
+		_condition = StoryCondition.new()
+	var hour_ranges: Array[Vector2i] = [Vector2i(from_hour, to_hour)]
+	_condition.min_day = min_day
+	_condition.max_day = max_day
+	_condition.hours = hour_ranges
+	_condition.moods = moods
+	_condition.min_distortion = min_distortion
+	_condition.required_events = required_events
+	_condition.blocked_events = blocked_events
+	return _condition
 
 
 func _apply_visual(met: bool) -> void:
@@ -220,10 +218,6 @@ func _apply_interaction(met: bool) -> void:
 		_title_swapped = false
 
 
-func _get_story_flags() -> Node:
-	return get_node_or_null(^"/root/StoryFlags")
-
-
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if hide_target == null and interaction == null:
@@ -234,4 +228,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("'From Hour' and 'To Hour' are the same, so the gate is never true. Use 0 and 24 for any time.")
 	if max_day > 0 and max_day < min_day:
 		warnings.append("'Max Day' is smaller than 'Min Day', so the gate is never true.")
+	for event_id: String in _get_condition().get_unknown_events():
+		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
 	return warnings
