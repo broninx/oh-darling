@@ -64,16 +64,31 @@
 #      more option (leave_text, "Leave."). It ends the dialogue.
 #
 #  ANIMATION (short and fast, group "Animation" in the Inspector)
-#    - Open: the panel, its soft edge and the portrait slide in from the
-#      right and fade in (open_time). The first line types at once.
+#    - Open: many brush strokes paint the panel, one after the other, from
+#      the top to the bottom (open_time). The text, the
+#      portrait and the gold line come in the second half of that time. The
+#      panel does not slide (slide_distance is 0). The first line types at once.
 #    - A new line fades in, and the log glides up to it (scroll_speed).
-#    - The options fade in one after the other. CONTINUE fades in.
+#    - The options fade in one after the other. CONTINUE fades in with a
+#      small pop. A hover paints a gold line under it.
 #    - Another speaker: the portrait dips to dark and comes back.
-#    - Close: all slides out and fades (close_time). The game state changes
-#      at once, and the balloon takes no input while it closes.
-#    - A dialogue cue: the balloon slides out before the cue and slides in
+#    - Close: the paint goes away, backward (close_time). The game state
+#      changes at once, and the balloon takes no input while it closes.
+#    - A dialogue cue: the paint goes away before the cue and comes back
 #      after it.
 #    - A time of 0 turns that animation off.
+#
+#  PAINT (D73)
+#    Three small shaders in paint/ draw the painted parts. This script only
+#    animates their "progress" value and gives them their size in pixels.
+#      - PaintBackground (balloon_paint.gdshader): the dark panel, made of
+#        brush strokes. It is wider
+#        than the panel, because its rough left edge needs space.
+#      - Divider and ContinueButton/Underline (paint_line.gdshader): a gold
+#        brush line.
+#      - ContinueButton/Splash (paint_splash.gdshader): the paint splash of
+#        the move marker (D72). It loops by itself.
+#    The look is in the materials of these nodes (the Inspector).
 #
 #  TODO (later)
 #    - A theme that follows the mood.
@@ -124,11 +139,14 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 
 @export_group("Animation")
 ## Seconds for the panel to come in (0 = at once).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var open_time: float = 0.18
+@export_range(0.0, 1.0, 0.01, "suffix:s") var open_time: float = 0.3
 ## Seconds for the panel to go out (0 = at once).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var close_time: float = 0.12
-## How far to the right the panel starts and ends (pixels).
-@export_range(0.0, 400.0, 1.0, "suffix:px") var slide_distance: float = 60.0
+@export_range(0.0, 1.0, 0.01, "suffix:s") var close_time: float = 0.16
+## How far to the right the panel starts and ends (pixels). 0 = no slide:
+## the panel only appears with the paint strokes.
+@export_range(0.0, 400.0, 1.0, "suffix:px") var slide_distance: float = 0.0
+## The text and the portrait start to show when the paint is this far (0 to 1).
+@export_range(0.0, 0.95, 0.05) var content_fade_start: float = 0.45
 ## Seconds for a new line to fade in.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var line_fade_time: float = 0.1
 ## How fast the log glides to the newest line (higher is faster, 0 = jump).
@@ -139,6 +157,14 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 @export_range(0.0, 0.5, 0.005, "suffix:s") var option_stagger: float = 0.03
 ## Seconds for the portrait to change to another speaker.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var portrait_swap_time: float = 0.12
+## Seconds for CONTINUE to pop in. It starts at continue_pop_scale.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var continue_pop_time: float = 0.14
+@export_range(0.3, 1.0, 0.05) var continue_pop_scale: float = 0.75
+## Seconds for the gold line under CONTINUE to paint itself on a hover.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var underline_time: float = 0.1
+
+const _PROGRESS: StringName = &"progress"
+const _RECT_SIZE: StringName = &"rect_size"
 
 var _resource: DialogueResource
 var _game_states: Array = []
@@ -151,6 +177,10 @@ var _scroll_pos: float = 0.0
 var _open_tween: Tween
 var _open_id: int = 0  # A new slide cancels an open that still waits.
 var _portrait_tween: Tween
+# How far the balloon is open: 0 = out, 1 = in place.
+var _open_amount: float = 0.0
+var _underline_tween: Tween
+var _pop_tween: Tween
 
 # Options the player chose in this run of the game ("<file>|<text>" -> true).
 # Static: each dialogue makes a new balloon, and the memory must stay.
@@ -166,7 +196,9 @@ static var _chosen_scene_id: int = 0
 @onready var _continue_button: Button = %ContinueButton
 @onready var _portrait_frame: Control = %PortraitFrame
 @onready var _portrait: TextureRect = %Portrait
-@onready var _fade: Control = $Fade
+@onready var _paint: ColorRect = $PaintBackground
+@onready var _divider: ColorRect = %Divider
+@onready var _underline: ColorRect = %ContinueButton/Underline
 @onready var _blocker: Control = $Blocker
 @onready var _portrait_view: Control = $PortraitFrame/PortraitView
 
@@ -175,6 +207,13 @@ func _ready() -> void:
 	set_process(false)  # On only while the log glides.
 	_continue_button.hide()
 	_continue_button.pressed.connect(_continue)
+	_continue_button.mouse_entered.connect(_set_continue_hover.bind(true))
+	_continue_button.mouse_exited.connect(_set_continue_hover.bind(false))
+	# The paint shaders work in pixels, so the brush marks keep their size
+	# when the window changes.
+	for painted: ColorRect in [_paint, _divider, _underline]:
+		painted.resized.connect(_update_paint_size.bind(painted))
+		_update_paint_size(painted)
 	_panel.gui_input.connect(_on_panel_gui_input)
 	# Keep the newest line in view while the log grows.
 	_scroll.get_v_scroll_bar().changed.connect(_scroll_to_bottom)
@@ -244,6 +283,7 @@ func _show_line(line: DialogueLine) -> void:
 		_waiting_for_continue = true
 		_continue_button.show()
 		_fade_in(_continue_button, option_fade_time)
+		_pop_continue()
 
 
 # Hides the balloon, plays every DialogueCue with this id and shows the
@@ -485,7 +525,7 @@ func _close() -> void:
 
 # --- Animation ----------------------------------------------------------------
 
-# The panel comes in from the right. Fast start, hard stop.
+# The brush strokes paint the panel, one after the other.
 func _play_open() -> void:
 	_open_id += 1
 	var id: int = _open_id
@@ -504,29 +544,73 @@ func _play_open() -> void:
 		return
 	_open_tween = create_tween()
 	_open_tween.tween_method(_set_open, 0.0, 1.0, open_time) \
-			.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-# The panel goes out to the right. Used by the close and by a dialogue cue.
+# The paint goes away. Used by the close and by a dialogue cue.
 func _slide_out() -> void:
 	_open_id += 1
 	if _open_tween != null:
 		_open_tween.kill()
-	if close_time <= 0.0 or _panel.modulate.a <= 0.0:
+	if close_time <= 0.0 or _open_amount <= 0.0:
 		_set_open(0.0)
 		return
 	_open_tween = create_tween()
-	_open_tween.tween_method(_set_open, _panel.modulate.a, 0.0, close_time) \
+	_open_tween.tween_method(_set_open, _open_amount, 0.0, close_time) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await _open_tween.finished
 
 
 # 0 = out (to the right, not visible), 1 = in place.
 func _set_open(amount: float) -> void:
+	_open_amount = amount
 	offset.x = (1.0 - amount) * slide_distance
-	_panel.modulate.a = amount
-	_fade.modulate.a = amount
-	_portrait_frame.modulate.a = amount
+	# The paint first. The text, the portrait and the gold line come when the
+	# paint is partly on.
+	_set_progress(_paint, amount)
+	var content: float = smoothstep(content_fade_start, 1.0, amount)
+	_panel.modulate.a = content
+	_portrait_frame.modulate.a = content
+	_set_progress(_divider, smoothstep(0.7, 1.0, amount))
+
+
+func _set_progress(painted: ColorRect, value: float) -> void:
+	(painted.material as ShaderMaterial).set_shader_parameter(_PROGRESS, value)
+
+
+func _update_paint_size(painted: ColorRect) -> void:
+	(painted.material as ShaderMaterial).set_shader_parameter(_RECT_SIZE, painted.size)
+
+
+# CONTINUE comes in a little small and grows to its size, with a small bounce.
+func _pop_continue() -> void:
+	_set_progress(_underline, 0.0)
+	if _pop_tween != null:
+		_pop_tween.kill()
+	_continue_button.scale = Vector2.ONE
+	if continue_pop_time <= 0.0:
+		return
+	_continue_button.pivot_offset = _continue_button.size * 0.5
+	_continue_button.scale = Vector2.ONE * continue_pop_scale
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(_continue_button, ^"scale", Vector2.ONE, continue_pop_time) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# The mouse is on CONTINUE (or not any more): the gold line paints itself
+# under the word (or goes away).
+func _set_continue_hover(on: bool) -> void:
+	if _underline_tween != null:
+		_underline_tween.kill()
+	var target: float = 1.0 if on else 0.0
+	if underline_time <= 0.0:
+		_set_progress(_underline, target)
+		return
+	var from: float = (_underline.material as ShaderMaterial).get_shader_parameter(_PROGRESS)
+	_underline_tween = create_tween()
+	_underline_tween.tween_method(
+			func(value: float) -> void: _set_progress(_underline, value), from, target, underline_time) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 # Fades an item in from transparent. A time of 0 does nothing.
