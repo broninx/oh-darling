@@ -13,6 +13,10 @@
 #         When the dialogue starts, it gives the camera the centre of the
 #         target mesh (group "player_camera", set_dialogue_focus()), so the
 #         camera can frame the player and the object.
+#         Click walk: a click on an object that can be used asks the player
+#         to come near first (player.approach(), see player.gd). The player
+#         walks, and then calls try_interact(). So a far click works too,
+#         after the walk. Without such a player, a far click does nothing.
 #      3. Highlight: while the player holds the key "highlight_interactables",
 #         show a different overlay on every object that can be used. The
 #         distance does not matter. This helps the player find things.
@@ -44,6 +48,9 @@
 #    - is_available() -> bool
 #    - interact()                        : the same as a click (tests, other code).
 #                                          It does NOT check the distance.
+#    - try_interact() -> bool            : the same as a click, with ALL the rules
+#                                          (state, blocks, distance).
+#    - get_interaction_position()        : the point the distance is measured to
 #    - refresh()                         : call it after you change target_mesh.mesh
 #    - signal interacted
 #
@@ -201,6 +208,21 @@ func interact() -> void:
 			get_tree().call_group(&"player_camera", &"set_dialogue_focus", _get_centre())
 
 
+## The same as a valid click, with all the rules: the state, the blocks and
+## the distance. Returns true if the interaction started.
+func try_interact() -> bool:
+	if not _can_use_now():
+		return false
+	interact()
+	return true
+
+
+## The world point that the distance is measured to: the centre of the target
+## mesh. The player walks toward it (the click walk).
+func get_interaction_position() -> Vector3:
+	return _get_centre()
+
+
 ## Make the collision shape again. Call it after you change target_mesh.mesh.
 func refresh() -> void:
 	if Engine.is_editor_hint():
@@ -249,8 +271,19 @@ func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3,
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if _can_use_now():
-		interact()
+	if not _is_clickable():
+		return
+	# A player with the click walk goes near the object first, and then calls
+	# try_interact(). An object with no range limit needs no walk.
+	var player: Node3D = _get_player()
+	if interaction_range > 0.0 and player != null and player.has_method(&"approach"):
+		# The second click of a double click only makes the MC jog. The MC
+		# keeps the target of the first click (see player.gd).
+		if click.double_click and player.call(&"has_actions"):
+			return
+		player.call(&"approach", self)
+		return
+	try_interact()
 
 
 func _on_state_changed(_new_state: int, _old_state: int) -> void:

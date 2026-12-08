@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://b05bk6xc6pweb" path="res://scenes/camera/player_camera.gd" id="5_camera"]
 [ext_resource type="Script" uid="uid://dox0ef38xfi72" path="res://scenes/components/condition_gate/walk_fatigue/walk_fatigue.gd" id="6_6avc5"]
 [ext_resource type="PackedScene" path="res://scenes/components/head_look/head_look.tscn" id="7_xuses"]
+[ext_resource type="Script" uid="uid://lusu43p7ffpp" path="res://scenes/components/level_navigation/level_navigation.gd" id="7_navigation"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rq2rp"]
 margin = 0.1
@@ -15,6 +16,7 @@ height = 1.75
 
 [node name="Player" type="CharacterBody3D" unique_id=1543590871 groups=["player"]]
 script = ExtResource("1_7uws0")
+approach_distance = 1.6
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2001110767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
@@ -50,3 +52,6 @@ metadata/_custom_type_script = "uid://dox0ef38xfi72"
 
 [node name="HeadLook" parent="." unique_id=1908006458 node_paths=PackedStringArray("model") instance=ExtResource("7_xuses")]
 model = NodePath("../Model")
+
+[node name="LevelNavigation" type="Node" parent="." unique_id=1318987284]
+script = ExtResource("7_navigation")
