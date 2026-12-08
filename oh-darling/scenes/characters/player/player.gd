@@ -14,6 +14,8 @@ extends CharacterBody3D
 #   a state that is not EXPLORATION, empties it.
 #   The path comes from LevelNavigation (group "level_navigation"). Without a
 #   navigation mesh the MC walks in a straight line.
+#   A click on the ground shows the MoveMarker (the child "MoveMarker") on the
+#   clicked point. The marker hides when the queue is empty or replaced.
 #
 #   PUBLIC API (click walk)
 #     - walk_to(point)          : walk to a world point
@@ -81,6 +83,9 @@ var _navigation: LevelNavigation
 # The model slot. It turns the model and plays idle and walk. The body itself
 # never turns, because the camera is its child.
 @onready var _model: CharacterModel = $Model
+# The icon on the ground at the target of a click walk. Null in a scene
+# without the node.
+@onready var _move_marker: MoveMarker = get_node_or_null(^"MoveMarker") as MoveMarker
 
 func _ready() -> void:
 	GameManager.state_changed.connect(_on_state_changed)
@@ -152,6 +157,7 @@ func cancel_actions() -> void:
 	_click_pending = false
 	_run_requested = false
 	_reset_move()
+	_hide_move_marker()
 
 
 func has_actions() -> bool:
@@ -197,6 +203,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = walk.z
 	else:
 		_run_requested = false  # The click walk ended. The next one walks.
+		_hide_move_marker()
 		velocity.x = move_toward(velocity.x, 0, speed)
 		velocity.z = move_toward(velocity.z, 0, speed)
 
@@ -226,6 +233,13 @@ func _update_footsteps(delta: float) -> void:
 func _set_actions(actions: Array[PlayerAction]) -> void:
 	_actions = actions
 	_reset_move()
+	# Only a ground click shows the marker again (_walk_to_click).
+	_hide_move_marker()
+
+
+func _hide_move_marker() -> void:
+	if _move_marker != null:
+		_move_marker.hide_marker()
 
 
 func _reset_move() -> void:
@@ -297,6 +311,8 @@ func _walk_to_click(screen_position: Vector2) -> void:
 	var point: Vector3 = _ground_point(screen_position)
 	if point.is_finite():
 		walk_to(point)
+		if _move_marker != null:
+			_move_marker.show_at(point)
 
 
 # The ground point under a screen position. Vector3.INF if there is none.

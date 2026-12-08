@@ -13,7 +13,8 @@ config_version=5
 config/name="Oh Darling"
 run/main_scene="res://scenes/test/town_v4/town_v4.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://art/icon/oh_darling_icon.png"
+config/windows_native_icon="res://art/icon/oh_darling_icon.ico"
 
 [autoload]
 
@@ -36,9 +37,9 @@ runtime/balloon_path="res://scenes/ui/dialogue_ui/dialogue_balloon.tscn"
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-window/dpi/allow_hidpi.web=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/dpi/allow_hidpi.web=false
 
 [editor_plugins]
 
@@ -47,6 +48,11 @@ enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://add
 [global_group]
 
 player=""
+
+[gui]
+
+theme/custom="res://art/fonts/game_theme.tres"
+theme/custom_font="res://art/fonts/poppins/Poppins-Regular.ttf"
 
 [input]
 
@@ -94,7 +100,7 @@ jog={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/test_characters/NS_convos.dialogue", "res://dialogue/test_characters/test_characters/MLI_convos.dialogue", "res://dialogue/test_characters/test_characters/JR_convos.dialogue", "res://dialogue/test_characters/test_characters/FLI_convos.dialogue", "res://dialogue/test_characters/test_characters/CM_convos.dialogue", "res://dialogue/test_characters/test_objects/Town_Obs.dialogue", "res://dialogue/test_characters/test_objects/Pub_Obs.dialogue", "res://dialogue/test_characters/test_objects/Park_Obs.dialogue", "res://dialogue/test_characters/test_objects/Home_Obs.dialogue", "res://dialogue/test_characters/test_objects/Hall_Obs.dialogue", "res://dialogue/home/pill_organizer.dialogue", "res://dialogue/home/fridge_door.dialogue", "res://dialogue/home/answering_machine.dialogue")
+locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/test_characters/NS_convos.dialogue", "res://dialogue/test_characters/test_characters/MLI_convos.dialogue", "res://dialogue/test_characters/test_characters/JR_convos.dialogue", "res://dialogue/test_characters/test_characters/FLI_convos.dialogue", "res://dialogue/test_characters/test_characters/CM_convos.dialogue", "res://dialogue/test_characters/test_objects/Town_Obs.dialogue", "res://dialogue/test_characters/test_objects/Pub_Obs.dialogue", "res://dialogue/test_characters/test_objects/Park_Obs.dialogue", "res://dialogue/test_characters/test_objects/Home_Obs.dialogue", "res://dialogue/test_characters/test_objects/Hall_Obs.dialogue", "res://dialogue/home/pill_organizer.dialogue", "res://dialogue/home/fridge_door.dialogue", "res://dialogue/home/answering_machine.dialogue", "res://dialogue/chris/chris_d1.dialogue", "res://dialogue/chris/chris_d1_afternoon_after_filing.dialogue", "res://dialogue/chris/chris_d1_afternoon_before_filing.dialogue", "res://dialogue/chris/chris_d1_morning1.dialogue", "res://dialogue/chris/chris_d1_morning2_coverband.dialogue", "res://dialogue/home/bed.dialogue", "res://dialogue/home/calendar.dialogue", "res://dialogue/home/curtains.dialogue", "res://dialogue/home/front_door.dialogue", "res://dialogue/home/wake_up.dialogue", "res://dialogue/mayor/mayor_day1_morning.dialogue", "res://dialogue/neha/neha_day1.dialogue", "res://dialogue/neha/neha_day1_breakfast.dialogue", "res://dialogue/neha/neha_day1_evening.dialogue", "res://dialogue/neon_padma/leaving_without_breakfast.dialogue", "res://dialogue/places/pub_door.dialogue", "res://dialogue/places/town_hall_door.dialogue", "res://dialogue/pr_agent/pr_agent_temp.dialogue", "res://dialogue/roger/Roger day1.dialogue", "res://dialogue/roger/roger_day1_car.dialogue", "res://dialogue/roger/roger_day1_evening.dialogue", "res://dialogue/roger/roger_day1_shelter.dialogue", "res://dialogue/roger_shelter/harvest_flyer.dialogue", "res://dialogue/thoughts/first_visit.dialogue", "res://dialogue/thoughts/nudge.dialogue", "res://dialogue/town hall/d1_archive_files.dialogue", "res://dialogue/town hall/d1_owners_list.dialogue", "res://dialogue/town_hall/archive_room.dialogue", "res://dialogue/town_hall/harvest_flyer.dialogue", "res://dialogue/town_hall/late_for_work.dialogue", "res://dialogue/town_hall/outside_at_five.dialogue", "res://dialogue/town_hall/roger_noise.dialogue")
 
 [physics]
 
@@ -105,6 +111,6 @@ locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
 limits/opengl/max_renderable_lights=64
 limits/opengl/max_lights_per_object=64
-anti_aliasing/quality/msaa_3d=1
