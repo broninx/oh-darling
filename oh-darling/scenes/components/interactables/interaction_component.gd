@@ -5,6 +5,8 @@
 #    Make ONE object clickable. It does these things:
 #      1. Hover: show an overlay on the target mesh while the mouse is over it,
 #         but ONLY if the player is close enough.
+#         It also tells the game cursor (group "game_cursor", set_hover()),
+#         so the cursor changes on an object that the player can use now.
 #      2. Click: on a left click, send the signal "interacted" and, if there is
 #         a dialogue, start it with GameManager.start_dialogue().
 #         This also works ONLY if the player is close enough.
@@ -117,6 +119,7 @@ static var _default_highlight: StandardMaterial3D
 
 var _hovered: bool = false
 var _highlight_held: bool = false
+var _cursor_hover: bool = false  # This object asked for the hover cursor.
 var _blockers: Array[StringName] = []
 var _player: Node3D
 
@@ -160,6 +163,9 @@ func _notification(what: int) -> void:
 			# We got no key events while disabled. Read the real key state.
 			_highlight_held = _is_highlight_key_down()
 			_update_overlay()
+		NOTIFICATION_EXIT_TREE:
+			# A door can remove the level while the mouse is on the object.
+			_set_cursor_hover(false)
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			# The key release goes to another window. Do not stay highlighted.
 			_highlight_held = false
@@ -295,10 +301,12 @@ func _get_player() -> Node3D:
 # We keep _hovered and _highlight_held even when the overlay is off, so the
 # overlay comes back at once when a dialogue ends.
 func _update_overlay() -> void:
+	var usable_hover: bool = _hovered and _can_use_now()
+	_set_cursor_hover(usable_hover)
 	if target_mesh == null:
 		return
 	var material: Material = null
-	if _hovered and _can_use_now():
+	if usable_hover:
 		material = hover_material
 	elif _highlight_held and _is_clickable():
 		material = highlight_material
@@ -307,6 +315,14 @@ func _update_overlay() -> void:
 	for mesh: MeshInstance3D in extra_meshes:
 		if mesh != null and mesh.material_overlay != material:
 			mesh.material_overlay = material
+
+
+# Ask the game cursor for the hover cursor, or give it back.
+func _set_cursor_hover(on: bool) -> void:
+	if on == _cursor_hover or not is_inside_tree():
+		return
+	_cursor_hover = on
+	get_tree().call_group(&"game_cursor", &"set_hover", get_instance_id(), on)
 
 
 func _is_highlight_key_down() -> bool:

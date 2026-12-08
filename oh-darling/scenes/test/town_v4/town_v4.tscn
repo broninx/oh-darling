@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scenes/components/world_view/world_view.gd" id="9_world_view"]
 [ext_resource type="PackedScene" path="res://scenes/components/day_night/day_night_controller.tscn" id="10_day_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_cursor/game_cursor.tscn" id="cur_game_cursor"]
 [ext_resource type="Resource" uid="uid://cg1sque7fs6cm" path="res://dialogue/thoughts/first_visit.dialogue" id="dlg_first_visit"]
 [ext_resource type="Resource" uid="uid://bh4yumi8q2jtj" path="res://dialogue/town_hall/late_for_work.dialogue" id="dlg_late_for_work"]
 [ext_resource type="Resource" uid="uid://cidp3ga3026j5" path="res://dialogue/thoughts/nudge.dialogue" id="dlg_nudge"]
@@ -73,6 +74,8 @@ rain_bounds = AABB(-130, -20, -126, 265, 60, 246)
 
 [node name="UI" parent="." instance=ExtResource("8_ui")]
 layer = 60
+
+[node name="GameCursor" parent="." instance=ExtResource("cur_game_cursor")]
 
 [node name="StoryTriggers" type="Node" parent="." unique_id=2044322805]
 
