@@ -3,13 +3,14 @@
 This branch is experimental. This file lists the features that are only on this branch.
 It is short on purpose. The reasons and the test results are in `documents/decisions.md` (the D number of each feature).
 
-Last update: 2026-12-07.
+Last update: 2026-12-08.
 
 | # | Feature | Decision | Status |
 | --- | --- | --- | --- |
 | 1 | Semi-fixed camera | D68 | In code. Play test: the dialogue framing was corrected one time. |
 | 2 | Dialogue balloon animations | D69 | In code. Play test: not reported yet. |
 | 3 | The MC looks at the cursor | D70 | In code. Play test: the turn was corrected one time. |
+| 4 | Game cursor (wedge and eye) | D71 | In code. Play test: not reported yet. |
 
 ## 1. Semi-fixed camera (D68)
 
@@ -52,6 +53,21 @@ Last update: 2026-12-07.
   - It works only in `EXPLORATION`. In other states the head goes back to forward.
   - Not tested: the head while the MC walks.
 - **Shared files changed:** `character_model.gd` (all characters use it, the NPCs do not call the new functions), `player.tscn` (T03).
+
+## 4. Game cursor (D71)
+
+- **What:** the mouse cursor is a wedge with a hard shadow. On an object that the player can use now, it becomes a diamond eye.
+- **Files:** `scenes/ui/game_cursor/` (`GameCursor`), `art/ui_components/cursors/cursor_normal.svg` and `cursor_hover.svg`.
+- **How to use:**
+  - One `game_cursor.tscn` in the main scene. A scene without it uses the system cursor.
+  - A new look: edit the SVG files, or set other textures and hotspots on `GameCursor` in the Inspector.
+  - Other code that wants the hover cursor: `get_tree().call_group(&"game_cursor", &"set_hover", get_instance_id(), true)`, and `false` to give it back.
+- **Know this:**
+  - It uses the built-in `Input.set_custom_mouse_cursor()`. The hover cursor replaces the picture of the arrow shape.
+  - `InteractionComponent` asks for the hover cursor with the rules of the hover overlay (state, blocks, range).
+  - A source that leaves the tree must give the hover back. `InteractionComponent` does it.
+  - The pictures are 32 px. Not tested: the web build, a HiDPI screen.
+- **Shared files changed:** `interaction_component.gd` (T06), `town_v4.tscn` (one new node, `GameCursor`).
 
 ## Rules for this file
 

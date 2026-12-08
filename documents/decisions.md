@@ -1073,3 +1073,15 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Tested headless (temporary scenes, removed): 10 checks for the head (35° left and right with the body still, the cursor on the character, the pause), then 7 checks for the body turn (slow start, speed limit, steps during the turn and none after it, no turn for a cursor that circles at 400° in each second). The main scene starts with no script error.
 - **Check:** not tested: the head while the MC walks. All numbers are first values. Tune them by eye in the Inspector.
 - Later: the head can look at the NPC in a dialogue, and NPCs can get the component to look at the player.
+
+### D71. The game has its own mouse cursor: `GameCursor`
+**Status:** In code (2026-12-08), only on the branch `daniel` (experimental). Not committed. Daniel chose the look ("just use 1 for now"), so the pictures can change. It changes the shared files `interaction_component.gd` (T06) and `town_v4.tscn`: tell the owners.
+- Two cursors: a cream wedge with a hard dark shadow (normal), and a diamond eye with the same shadow (the mouse is on an object that the player can use now).
+- The pictures are SVG files (text, 32 x 32 px): `art/ui_components/cursors/cursor_normal.svg` and `cursor_hover.svg`. Godot imports an SVG as a texture, so there is no binary file. To change the look, edit the SVG or replace the texture in the Inspector.
+- `scenes/ui/game_cursor/game_cursor.tscn` (`GameCursor`) is one node in `town_v4.tscn`. It uses the built-in `Input.set_custom_mouse_cursor()` (work rule 7). Exports: the two textures and their hotspots (the tip of the wedge, the centre of the eye).
+- The hover cursor replaces the picture of the arrow shape. Reason: the world is in a `SubViewportContainer` (D61), and a `Control` under the mouse sets its own cursor shape. With one shape, the cursor is right on each `Control` and in each viewport.
+- `InteractionComponent` decides what "hover" is: the mouse is on it, the state is `EXPLORATION`, nothing blocks it, and the player is in range. These are the rules of the hover overlay. It calls `set_hover(instance_id, on)` on the group `game_cursor`. It also gives the hover back when a door removes its level.
+- A scene without a `GameCursor` uses the system cursor. `GameCursor` gives the system cursor back when it leaves the tree.
+- Not in `project.godot` (Display > Mouse Cursor) on purpose: that file belongs to the lead, and the setting has only one picture.
+- Tested headless (a temporary scene, removed): 16 checks. Two sources, a real `InteractionComponent` (mouse on and off, a block, out of range, freed while hovered). The main scene starts headless and in a window with no script error.
+- **Check:** nobody saw the cursor in the game yet. Not tested: the web build, a HiDPI screen (the picture is 32 px), the highlight key (Ctrl) does not change the cursor.
