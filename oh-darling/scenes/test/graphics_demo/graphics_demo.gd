@@ -9,7 +9,7 @@
 #    and shows a caption.
 #
 #  HOW TO USE
-#    It shows town v4 (scenes/test/town_v4/town_v4.tscn). The stop spots are
+#    It shows town v4 (scenes/world/main.tscn). The stop spots are
 #    positions in that town: change them if the town moves. A stop in an
 #    interior gives its level, and the LevelLoader of the town loads it.
 #    Open graphics_demo.tscn and press F6 (Run Current Scene).
@@ -41,7 +41,7 @@ extends Node3D
 ]
 
 const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
-const LEVELS: String = "res://scenes/test/town_v4/levels/"
+const LEVELS: String = "res://scenes/world/levels/"
 const TOWN_LEVEL: String = LEVELS + "town_exterior.tscn"
 const PUB_LEVEL: String = LEVELS + "pub_interior.tscn"
 const HALL_LEVEL: String = LEVELS + "town_hall_interior.tscn"

@@ -131,7 +131,7 @@ omni_range = 5.2
 [node name="HomeExit" parent="Doors" unique_id=1407997743 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.65, 0, 4.9)
 destination = Vector3(-4.45, 0.4, 23.08)
-destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+destination_scene = "res://scenes/world/levels/town_exterior.tscn"
 
 [node name="MeshInstance3D" parent="Doors/HomeExit" index="0" unique_id=338424483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)

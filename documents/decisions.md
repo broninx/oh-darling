@@ -504,6 +504,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The levels are in `scenes/test/town_v4/levels/`: `town_exterior.tscn`, `home_interior.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn` (4 floors and the archive). Each level has its models, its `Lights` and its `Doors`. The interiors keep their old world positions, so the door destinations did not change.
 - `LevelLoader` (`scenes/components/level_loader/`) holds one level as its child. A door with `destination_scene` calls `change_level(path, spawn)` through the group `level_loader`. A door without it (stairs, floors in the same building) only moves the player. After a change, the loader loads in the background the levels that the doors lead to, so the next door does not stop the game.
 - The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
+- 2026-12-08: the main scene and the levels moved to `scenes/world/` (D76). The paths in this entry and in the older entries are the old ones.
 - Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
 - The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
 - Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). On 2026-12-05 the sun became 1.25 (Franco: the outside was too dark for daytime). The town square has about 18% more light, and the shadows did not change. Only the sun changed, because the roofs of the interiors block it (D46). The ambient light and the exposure also light the interiors. Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
@@ -1183,3 +1184,21 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
   - The game cursor shows the "usable" picture only in range (D71), but a far click works now.
 - Tested headless (temporary scenes, removed): the walk to a ground point and around obstacles, the walk to an object and its use, the queue rules (a new click, a WASD key, a dialogue), the jog of a double click and its end, and the target of the second click (14 checks, of which 5 failed before the fix). The main scene starts with no script error. broninx tested the click walk and the double click in the game.
 - **Check:** not seen in the game: the fix for the second click of a double click (double-click a small object from far away, at the centre and at the edge of the screen).
+
+### D76. The main scene and the levels are in `scenes/world/`
+**Status:** In code (2026-12-08), on the branch `broninx-experiments`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the main scene path) and moves shared scenes: tell the lead and the owners (T08).
+- Problem: the real game was in a folder named `test`. A new person could not find the main scene.
+
+| Before | Now |
+| --- | --- |
+| `scenes/test/town_v4/town_v4.tscn` | `scenes/world/main.tscn` |
+| `scenes/test/town_v4/levels/*.tscn` (5 levels) | `scenes/world/levels/*.tscn` |
+
+- Only the place and one file name changed. No node changed. The root node of the main scene is still `TownV4Test`, and each scene keeps its UID.
+- `scenes/test/` now has only the test tools (`graphics_benchmark`, `graphics_demo`, `render_scale`) and the temporary `_tmp_` test scenes.
+- The older entries of this file say `town_v4.tscn` and `scenes/test/town_v4/`. Read them as `main.tscn` and `scenes/world/`. They did not change, because they are history.
+- **Rule:** a level path is plain text in 18 places: `destination_scene` of each door (8), `start_level`, `menu_level` and `skip_levels` in the main scene, the three test tools, and `run/main_scene` in `project.godot`. Godot does not change plain text when a file moves. After a move, search the project for the old path.
+- After a pull with this change: close the old scene tabs in Godot and reload the project.
+- Tested headless (a temporary scene, removed): 21 checks. The main scene loads from the new path, the `LevelLoader` loads each of the 5 levels, and each of the 8 doors leads to a level that exists. The project starts with no script error. The scenes of the three test tools load.
+- broninx tested the move in the game (2026-12-08): Play and the doors between the levels work.
+- **Check:** `graphics_benchmark` stops with "a node of town v4 is missing". This is older than the move: it looks for the sun as a direct child of the main scene, and the sun is in `WorldView/World` (D61). Not fixed here.

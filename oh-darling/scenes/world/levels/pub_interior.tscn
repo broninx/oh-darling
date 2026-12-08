@@ -154,7 +154,7 @@ omni_range = 3.5
 [node name="PubExit" parent="Doors" unique_id=748888800 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.481, -0.083, -14.74)
 destination = Vector3(-29.645, 0.3, 6.687)
-destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+destination_scene = "res://scenes/world/levels/town_exterior.tscn"
 open_sfx = &"shop_bell"
 
 [node name="MeshInstance3D" parent="Doors/PubExit" index="0" unique_id=338424483]

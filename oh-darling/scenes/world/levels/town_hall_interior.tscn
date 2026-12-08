@@ -308,7 +308,7 @@ omni_range = 7.0
 [node name="HallExit" parent="Doors" unique_id=937104178 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 0, 19.88)
 destination = Vector3(0, 1.1, -16.462)
-destination_scene = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+destination_scene = "res://scenes/world/levels/town_exterior.tscn"
 
 [node name="MeshInstance3D" parent="Doors/HallExit" index="0" unique_id=338424483]
 visible = false

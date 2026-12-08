@@ -6,7 +6,7 @@ A project for the 2026 Videogame Design and Programming (VDP) course at the Poli
 This file explains how to work in the Godot project. Read it before you add code.
 
 Game design: see `gdd.md`. Engine: **Godot 4.7**. Language: typed GDScript.
-Open the project, wait for the first import, and press Play. The main scene is `scenes/test/test_scene.tscn`.
+Open the project, wait for the first import, and press Play. The main scene is `scenes/world/main.tscn`.
 
 ---
 
@@ -19,7 +19,8 @@ dialogue/    .dialogue files, one folder for each character
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
               interior_zone)
-             (scenes/world/ = the town, the places, the props)
+             (scenes/world/ = the main scene main.tscn, and the levels in levels/)
+             (scenes/test/ = test tools, and temporary test scenes)
              (scenes/characters/ = the player and the NPCs in npcs/)
 art/         models, textures, portraits, shaders
 audio/       music stems and sound effects
