@@ -10,7 +10,7 @@ Last update: 2026-12-08.
 | 1 | Semi-fixed camera | D68 | In code. Play test: the dialogue framing was corrected one time. |
 | 2 | Dialogue balloon animations | D69 | In code. Play test: not reported yet. |
 | 3 | The MC looks at the cursor | D70 | In code. Play test: the turn was corrected one time. |
-| 4 | Game cursor (wedge and eye) | D71 | In code. Play test: not reported yet. |
+| 4 | Game cursor (wedge, eye, pointer hand, gold highlight wedge) | D71 | In code. Play test: not reported yet. |
 
 ## 1. Semi-fixed camera (D68)
 
@@ -56,7 +56,7 @@ Last update: 2026-12-08.
 
 ## 4. Game cursor (D71)
 
-- **What:** the mouse cursor is a wedge with a hard shadow. On an object that the player can use now, it becomes a diamond eye.
+- **What:** the mouse cursor is a wedge with a hard shadow. On an object that the player can use now, it becomes a diamond eye. Where the system shows a pointing hand (dialogue options, buttons), it is a hand in the same style. While the player holds the highlight key (Ctrl or the right mouse button), the wedge becomes gold.
 - **Files:** `scenes/ui/game_cursor/` (`GameCursor`), `art/ui_components/cursors/cursor_normal.svg` and `cursor_hover.svg`.
 - **How to use:**
   - One `game_cursor.tscn` in the main scene. A scene without it uses the system cursor.
@@ -64,6 +64,8 @@ Last update: 2026-12-08.
   - Other code that wants the hover cursor: `get_tree().call_group(&"game_cursor", &"set_hover", get_instance_id(), true)`, and `false` to give it back.
 - **Know this:**
   - It uses the built-in `Input.set_custom_mouse_cursor()`. The hover cursor replaces the picture of the arrow shape.
+  - The hand replaces the picture of the shape `CURSOR_POINTING_HAND`. A `Control` with that cursor shape gets it. The other shapes are system cursors.
+  - The gold wedge shows only in `EXPLORATION`, and the eye wins on a usable object. `GameCursor` reads the action `highlight_interactables` by itself.
   - `InteractionComponent` asks for the hover cursor with the rules of the hover overlay (state, blocks, range).
   - A source that leaves the tree must give the hover back. `InteractionComponent` does it.
   - The pictures are 32 px. Not tested: the web build, a HiDPI screen.
