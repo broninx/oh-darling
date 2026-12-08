@@ -144,6 +144,7 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 - A new click replaces the walk. A WASD key stops it.
 - The player stops near an object at `approach_distance` (an export of `player.tscn`, 1.6 m), or at the `interaction_range` of the object if that is smaller.
 - The second click of a double click only starts the jog. It does not choose a new target.
+- A click on the ground shows a splash of paint on the target: `MoveMarker` (`scenes/components/move_marker/`, a child node of `player.tscn`). A click on an object or a person shows no marker.
 - The click walk is a queue of `PlayerAction` items (`MOVE`, then `INTERACT`). Other code can use it: `walk_to(point)`, `approach(interaction)`, `cancel_actions()`, `has_actions()`.
 - The path comes from `LevelNavigation` (`scenes/components/level_navigation/`, a child node of `player.tscn`). It makes the navigation mesh from the static collision of the level, each time a level loads. So a level scene needs no `NavigationRegion3D`. Only a `StaticBody3D` is an obstacle for the path.
 - The town mesh takes about 4 seconds, on a thread. Until the mesh is ready, the player walks in a straight line.
