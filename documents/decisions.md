@@ -547,7 +547,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
 | # | Question | Where it matters |
 | --- | --- | --- |
-| Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
+| Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. See D77: `ConditionGate` now reads `EventManager`. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
 | Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
 | Q4 | Answered on 2026-12-08: the player changed, the GDD did not. The player has WASD and the click walk now (D75). Before, the player used WASD only, and the GDD says "point-and-click mouse and keyboard". | GDD, T03 |
@@ -1202,3 +1202,23 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Tested headless (a temporary scene, removed): 21 checks. The main scene loads from the new path, the `LevelLoader` loads each of the 5 levels, and each of the 8 doors leads to a level that exists. The project starts with no script error. The scenes of the three test tools load.
 - broninx tested the move in the game (2026-12-08): Play and the doors between the levels work.
 - **Check:** `graphics_benchmark` stops with "a node of town v4 is missing". This is older than the move: it looks for the sun as a direct child of the main scene, and the sun is in `WorldView/World` (D61). Not fixed here.
+
+### D77. `StoryCondition`: one script for the world rules, and `ConditionGate` reads events
+**Status:** In code (2026-12-08), on the branch `t15-story-condition`. Not in `main` yet. broninx asked for it. It changes `ConditionGate` (T07): tell the lead and the owner.
+- Problem: `ConditionGate` had the field `required_flags`. It looked for an autoload `StoryFlags` (T15) that does not exist, so a gate with a flag was always false. The story facts are already in `EventManager` (`data/events.json`, 31 events), but no gate could read them. Roger's places used only the hour.
+- `StoryCondition` (`data/story/story_condition.gd`, a `Resource`) is the only script that checks a world rule: day range, hours (a list of ranges), moods, Distortion, `required_events`, `blocked_events`. API: `is_met()`, and `get_unknown_events()` for the editor. It reads the managers. It changes nothing and listens to no signal.
+- `ConditionGate` gives its fields to one `StoryCondition` at each check. Its Inspector fields did not change, but one:
+
+| Before | Now |
+| --- | --- |
+| `required_flags` (always false) | `required_events`: all these events must be true |
+| | `blocked_events`: if one of these events is true, the gate is false |
+
+- The gate also listens to `EventManager.event_changed` and `events_reloaded`. The Staging Rule did not change: an event that a dialogue sets applies when the dialogue ends.
+- A name that is not in `data/events.json` gives a yellow warning on the gate in the editor.
+- No level scene changed. No scene used `required_flags`. `StayGate` did not change.
+- No autoload and no `project.godot` change. `EventManager` is the store of story facts for the world. A new `StoryFlags` autoload is not necessary for gates.
+- This is step 1 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (NPC places from the story, not only from the hour). Steps 2 to 4 are not in code.
+- Tested headless (a temporary scene, removed): 34 checks. 20 for `StoryCondition` (days, hours, midnight, moods, Distortion, events, unknown names) and 14 for the gates (an event opens and closes a gate, a blocked event, the Staging Rule, `invert`, the hours 12-13 and 14-7 of the level gates as before, `StayGate`, the editor warning). The project starts with no script error.
+- **Check:** the lead must agree that this ends T15 and answers Q1 and Q10. The README text of T15 and the task table did not change.
+- **Check:** not seen in the game yet: Roger outside in the morning, at the car at 12:00, in the shelter in the evening.

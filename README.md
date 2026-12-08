@@ -263,7 +263,8 @@ Use a `ConditionGate` (`scenes/components/condition_gate/condition_gate.tscn`) w
 | From Hour / To Hour | Hour range. 22 to 4 crosses midnight. 0 to 24 = any time. |
 | Moods | Ticked moods only. None ticked = any mood. |
 | Min Distortion | Lowest Distortion level. |
-| Required Flags | Story flags (T15). Always false until `StoryFlags` exists. |
+| Required Events | Events of `data/events.json` that must all be true. |
+| Blocked Events | If one of these events is true, the gate is false. |
 | Invert | Reverse the result. |
 
 | Effects | Meaning |
