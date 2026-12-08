@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
 [ext_resource type="Script" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
 [ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_large.tres" id="cam_preset"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_y4a8e"]
 size = Vector3(20.8, 6, 14.8)
@@ -42,6 +44,18 @@ size = Vector3(40, 20, 40)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
 size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone1"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone2"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone3"]
+size = Vector3(23.7, 6, 17.7)
 
 [node name="TownHallLevel" type="Node3D" unique_id=947876999]
 
@@ -389,6 +403,34 @@ exterior = NodePath("../HallArchive/SM_Hall_Arc_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZoneArchive" unique_id=352279205]
 shape = SubResource("BoxShape3D_q7m1b")
+
+[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
+shape = SubResource("BoxShape3D_camerazone0")
+
+[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
+shape = SubResource("BoxShape3D_camerazone1")
+
+[node name="CameraZoneSecond" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneSecond"]
+shape = SubResource("BoxShape3D_camerazone2")
+
+[node name="CameraZoneArchive" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneArchive"]
+shape = SubResource("BoxShape3D_camerazone3")
 
 [node name="Npcs" type="Node3D" parent="."]
 

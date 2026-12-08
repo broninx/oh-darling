@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/game_cursor/game_cursor.gd" id="1_cursor"]
+[ext_resource type="Texture2D" path="res://art/ui_components/cursors/cursor_normal.svg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://art/ui_components/cursors/cursor_hover.svg" id="3_hover"]
+[ext_resource type="Texture2D" path="res://art/ui_components/cursors/cursor_interact.svg" id="4_pointer"]
+[ext_resource type="Texture2D" path="res://art/ui_components/cursors/cursor_highlight.svg" id="5_highlight"]
+
+[node name="GameCursor" type="Node"]
+script = ExtResource("1_cursor")
+normal_texture = ExtResource("2_normal")
+hover_texture = ExtResource("3_hover")
+pointer_texture = ExtResource("4_pointer")
+highlight_texture = ExtResource("5_highlight")

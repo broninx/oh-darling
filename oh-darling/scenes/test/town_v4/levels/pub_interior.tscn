@@ -9,12 +9,17 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
 [ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h0omc"]
 size = Vector3(15, 6, 19)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
 size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(18, 6, 22)
 
 [node name="PubLevel" type="Node3D" unique_id=423946139]
 
@@ -162,6 +167,13 @@ exterior = NodePath("../PubInterior/SM_Pub2_Int_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=334218586]
 shape = SubResource("BoxShape3D_h0omc")
+
+[node name="CameraZone" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159, 1, -19)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZone"]
+shape = SubResource("BoxShape3D_camerazone0")
 
 [node name="Npcs" type="Node3D" parent="."]
 

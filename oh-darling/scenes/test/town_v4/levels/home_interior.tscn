@@ -19,6 +19,8 @@
 [ext_resource type="Resource" uid="uid://d0cxwe4ju4qds" path="res://dialogue/home/front_door.dialogue" id="dlg_front_door"]
 [ext_resource type="Resource" uid="uid://dox1v04nrj73p" path="res://dialogue/home/fridge_door.dialogue" id="dlg_fridge_door"]
 [ext_resource type="Material" path="res://scenes/components/interactables/hover_tint.tres" id="mat_hover_tint"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
 
 [sub_resource type="BoxShape3D" id="Box_fridge_papers"]
 size = Vector3(0.42, 0.8, 0.04)
@@ -31,6 +33,12 @@ size = Vector3(9.6, 6, 9.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
 size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(12.6, 6, 12.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone1"]
+size = Vector3(12.6, 6, 12.1)
 
 [node name="HomeLevel" type="Node3D" unique_id=2135525362]
 
@@ -194,6 +202,20 @@ shown_when_off = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1722595153 groups=["player_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
+
+[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
+shape = SubResource("BoxShape3D_camerazone0")
+
+[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 1, 20.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
+shape = SubResource("BoxShape3D_camerazone1")
 
 [node name="AmbienceZone" parent="." unique_id=1514105032 instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_home")
