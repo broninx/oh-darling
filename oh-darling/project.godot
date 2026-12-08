@@ -48,6 +48,11 @@ enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://add
 
 player=""
 
+[gui]
+
+theme/custom="res://art/fonts/game_theme.tres"
+theme/custom_font="res://art/fonts/poppins/Poppins-Regular.ttf"
+
 [input]
 
 move_left={
