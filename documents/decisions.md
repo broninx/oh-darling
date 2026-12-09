@@ -1366,5 +1366,6 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Tested in Godot 4.7.2 with a temporary scene in the headless editor (removed). It makes an `EditorInspector` for each object and reads the items of each dropdown. 21 checks, 20 failed before the change: the 10 event fields have the 28 events, the 3 mood fields have the 5 moods, the 5 title fields have the titles of the file, a title with no file is a text box, the list follows a new file, a name that is not in the list stays.
 - The 5 levels and `main.tscn` open in the headless editor with no error. The project starts with no script error and the spot check gives 0 problems.
 - Not in this change: the sound names (`Door.open_sfx`) and the spot ids of the NPC rows.
-- **Check:** not seen in the Inspector with the eyes yet. The test reads the editor nodes, not the screen.
+- broninx saw it in the Inspector (2026-12-09): `Dialogue Title` of an object of the home (`Interactables/Bed`) is a dropdown.
+- **Check:** not seen in the Inspector with the eyes yet: the event list of a door or a trigger, the mood list, and the game after the change. The headless test covers the lists.
 - **Check:** `interaction_component.gd` (used by all) and `art/vfx/glass_rain/glass_rain.gd` (art) changed. Tell their owners.
