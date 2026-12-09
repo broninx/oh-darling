@@ -1262,7 +1262,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - One of three test runs printed engine errors at `level_loader.gd` (`load_threaded_get`: "Attempting to initialize the wrong RID"). The same errors were seen in the tests of D76. They are not from the director. Cause not known.
 - **Check:** the lead and the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
 - Found in the review and fixed (2026-12-09): if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sent `start` to `car` from 12 to 13, so a click on him there started the car scene at the wrong place. broninx agreed to remove that line from `~ start`. Now he says the "busy" line there. The car spot uses the title `car` directly, so the car scene did not change. This is the only change in a dialogue file. Tested headless (a temporary scene, removed): 3 checks, of which 1 failed before the fix (`start` at 12:30, `car` at 12:30, `start` at 18:00).
-- **Check:** not seen in the game yet (Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, his outline, the click walk to him, the painted look).
+- broninx tested it in the game (2026-12-09): Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, and the "busy" line at the shelter after 12:00. All work.
 
 ### D79. The dialogue folders: `characters/`, `places/`, `thoughts/`, `test/`
 **Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the translation list), 4 levels, the main scene, the 4 NPC scenes and the place of all the dialogue files: tell the lead and the writers (T18 to T21).
@@ -1292,4 +1292,4 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** `characters/mayor/mayor_day1_morning.dialogue` is used by no scene. The Mayor's scene uses `characters/chris/`. The writers decide if it stays.
 - **Check:** `scenes/components/interactables/npc.tscn` (the greybox NPC prefab) is now used only by files in `_unused/`. The README section "Add an NPC" still describes it.
 - **Check:** the path script found 7 paths that were wrong before this change and are not fixed: the 4 scenes in `art/portraits/` point to `res://art/portrait/` (no `s`), `journal.tscn` points to 2 shaders that are not there, and `audio_manager.gd` names the folder `res://audio/music/stems/`.
-- **Check:** not seen in the game yet.
+- broninx tested it in the game (2026-12-09): the dialogues open as before.
