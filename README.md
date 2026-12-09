@@ -23,7 +23,8 @@ scenes/      scenes AND their scripts, grouped by feature
               interior_zone, npc_spot, npc_director)
              (scenes/world/ = the main scene main.tscn, and the levels in levels/)
              (scenes/test/ = test tools, and temporary test scenes.
-              npc_spot_check/ checks the NPC spots)
+              npc_spot_check/ checks the NPC spots,
+              project_check/ checks the names in the whole project)
              (scenes/characters/ = the player and the NPCs in npcs/)
 art/         models, textures, portraits, shaders
 audio/       music stems and sound effects
@@ -370,13 +371,58 @@ These fields are dropdowns in the Inspector. You choose a name that exists, so a
 | An event name | `Required Events` and `Blocked Events` (`ConditionGate`, `DialogueTrigger`, `Door`, the condition of an NPC row), `Once Event` (`DialogueTrigger`), `Event Id` (`EventSwitch`) | `data/events.json` |
 | A mood name | `Moods` (`DialogueTrigger`), `Mood` (a `MoodPreset`, the glass rain) | The 5 moods |
 | A dialogue title | `Dialogue Title` (`InteractionComponent`), `Title` (`DialogueTrigger`, an NPC row), `Closed Title` (`Door`), `Locked Title` (`ConditionGate`) | The dialogue file of the same object |
+| A sound name | `Open Sfx` (`Door`) | The sound table of `AudioManager` (`SFX_PATHS`) |
+| A spot id | `Spot Id` (an NPC row) | The `NpcSpot` markers in the saved levels |
 
 - **A new event:** add it to `data/events.json`. Then select the node again, and the name is in the list.
+- **A new spot:** save its level. Then the id is in the list.
 - **A title:** first set the dialogue file. With no file, the field is a text box.
 - **A name that is not in the list** stays in the scene. The dropdown shows its text, but no item of the list is selected. This means that the name is wrong.
 - **To empty a field** (for example `Once Event`), click the revert arrow of the Inspector.
 - **A new field of this kind:** read the comment at the top of `scenes/components/inspector_hints/inspector_hints.gd`. The script with the field must be a `@tool` script, and a `@tool` node script must return at the start of `_ready()` in the editor.
 - **A list field has no start value:** write `@export var names: PackedStringArray`. Do not write `= []` (an export loses the values, D67) and do not write `= PackedStringArray()` (a `@tool` script saves the empty list in each scene, D82).
+
+### Yellow warnings in the editor
+
+A node with a wrong value has a yellow triangle in the Scene panel. Put the mouse on the triangle to read the text. These warnings find a name that was correct and became wrong later (for example, a writer renamed a title).
+
+| Warning | Nodes |
+| --- | --- |
+| The title is not in the dialogue file | `InteractionComponent`, `DialogueTrigger`, `Door` (`Closed Title`), `ConditionGate` (`Locked Title`) |
+| An event is not in `data/events.json` | `ConditionGate`, `DialogueTrigger`, `Door` |
+| The door can be closed, but it has no `Closed Dialogue`. A click on the closed door does nothing. | `Door` |
+| `Max Day` is smaller than `Min Day` | `ConditionGate`, `Door` |
+
+An NPC row is not a node, so it has no triangle. The `NpcDirector` prints a warning in the Output panel when the game starts, and the project check finds it too.
+
+### Check the names before a pull request: the project check
+
+A wrong name in a `.dialogue` file gives no error when you save the file. You see it only when the player gets to that line. The project check reads all the files in some seconds and finds these errors. Run it before a pull request:
+
+```
+godot --headless --path . res://scenes/test/project_check/project_check.tscn
+```
+
+Or open the scene in the editor and press F6. The last line must be `PROJECT CHECK: 0 problems`. A problem has the file and the line:
+
+```
+PROBLEM: dialogue/characters/roger/roger_day1_shelter.dialogue:41: unknown event 'ROGER_D1_meet'.
+```
+
+| It checks | Against |
+| --- | --- |
+| Event names in the dialogue files (`set_event`, `check_event`) | `data/events.json` |
+| Sound names (`play_sfx`, `stop_sfx`) | The sound table of `AudioManager` |
+| Mood names (after `get_mood()`) and emotion names (`EmotionManager.shift`) | The names of `EmotionManager` |
+| Evidence ids and their NPC ids | `data/evidence.json` |
+| Each manager and each function of a manager in a dialogue file | The autoloads |
+| The titles that the scenes use | The dialogue file of each node |
+| Each quoted `res://` path in the text files | The files and folders of the project |
+| All that the NPC spot check checks | See "NPC places" |
+
+- **The speakers.** It prints the speaker names that have no portrait, with the number of their lines. This is not a problem. Read the list: a name with 1 or 2 lines can be a typing error.
+- **Old problems.** 7 wrong paths were there before this tool (D79). They print as `OLD PROBLEM` and they are not in the count. The list is `KNOWN_PROBLEMS` in `project_check.gd`. When you fix one, remove it from the list.
+- **Limits.** It reads the text. It does not find a wrong story, and it does not check a name that the code makes at runtime.
 
 ### Make something depend on the mood
 
@@ -444,7 +490,7 @@ Do not call `create_tween()` before you know that you will add at least one twee
 
 ## 6. Debug panel
 
-Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock. The last lines show each NPC: `here` (in this level), `away` (its place is in another level), `waits` (it comes when the camera does not show its place) or `no row`, with the place and the title (`town_shelter_front > busy`). `next:` is the row that the NPC gets at the next level load. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
+Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock (`+10 min`, `+60 min`, `+1 day`). The list **Events** has one tick box for each story event of `data/events.json`: a tick sets the event to true. Use it to test a door, an NPC row or a trigger with no need to play the dialogue that sets the event. The last lines show each NPC: `here` (in this level), `away` (its place is in another level), `waits` (it comes when the camera does not show its place) or `no row`, with the place and the title (`town_shelter_front > busy`). `next:` is the row that the NPC gets at the next level load. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
 
 In a debug build, `GameManager` starts a new game when it loads, and this deletes the save file.
 
@@ -453,6 +499,7 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 ## 7. Code style
 
 - Use **static types**: `var day: int = 1`, `func advance(amount: int) -> void:`.
+  The script editor of Godot marks a variable, a parameter or a function with no type with a yellow warning (project setting `debug/gdscript/warnings/untyped_declaration`, level "Warn"). The game still runs. The plugins in `addons/` are not checked.
 - Use `##` for documentation comments on public functions and signals.
 - Use tabs, not spaces.
 - Start private names with `_`: `_recalculate()`.
