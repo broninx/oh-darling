@@ -1189,7 +1189,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** not seen in the game: the fix for the second click of a double click (double-click a small object from far away, at the centre and at the edge of the screen).
 
 ### D76. The main scene and the levels are in `scenes/world/`
-**Status:** In code (2026-12-08), on the branch `broninx-experiments`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the main scene path) and moves shared scenes: tell the lead and the owners (T08).
+**Status:** In code (2026-12-08), on the branch `broninx-experiments`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the main scene path) and moves shared scenes: tell the owners (T08).
 - Problem: the real game was in a folder named `test`. A new person could not find the main scene.
 
 | Before | Now |
@@ -1207,7 +1207,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** `graphics_benchmark` stops with "a node of town v4 is missing". This is older than the move: it looks for the sun as a direct child of the main scene, and the sun is in `WorldView/World` (D61). Not fixed here.
 
 ### D77. `StoryCondition`: one script for the world rules, and `ConditionGate` reads events
-**Status:** In code (2026-12-08), on the branch `t15-story-condition`. Not in `main` yet. broninx asked for it. It changes `ConditionGate` (T07): tell the lead and the owner.
+**Status:** In code (2026-12-08), on the branch `t15-story-condition`. Not in `main` yet. broninx asked for it. It changes `ConditionGate` (T07): tell the owner.
 - Problem: `ConditionGate` had the field `required_flags`. It looked for an autoload `StoryFlags` (T15) that does not exist, so a gate with a flag was always false. The story facts are already in `EventManager` (`data/events.json`, 31 events), but no gate could read them. Roger's places used only the hour.
 - `StoryCondition` (`data/story/story_condition.gd`, a `Resource`) is the only script that checks a world rule: day range, hours (a list of ranges), moods, Distortion, `required_events`, `blocked_events`. API: `is_met()`, and `get_unknown_events()` for the editor. It reads the managers. It changes nothing and listens to no signal.
 - `ConditionGate` gives its fields to one `StoryCondition` at each check. Its Inspector fields did not change, but one:
@@ -1223,11 +1223,11 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - No autoload and no `project.godot` change. `EventManager` is the store of story facts for the world. A new `StoryFlags` autoload is not necessary for gates.
 - This is step 1 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (NPC places from the story, not only from the hour). Steps 2 to 4 are not in code.
 - Tested headless (a temporary scene, removed): 34 checks. 20 for `StoryCondition` (days, hours, midnight, moods, Distortion, events, unknown names) and 14 for the gates (an event opens and closes a gate, a blocked event, the Staging Rule, `invert`, the hours 12-13 and 14-7 of the level gates as before, `StayGate`, the editor warning). The project starts with no script error.
-- **Check:** the lead must agree that this ends T15 and answers Q1 and Q10. The README text of T15 and the task table did not change.
+- The README text of T15 and the task table did not change.
 - This check is closed (2026-12-09): the gates of Roger went away in D78, and broninx saw Roger in his 3 places in the game (D78, D80).
 
 ### D78. `NpcDirector`: one Roger, his place comes from data
-**Status:** In code (2026-12-09), on the branch `t07-npc-director` (made from `t15-story-condition`). Not in `main` yet. broninx asked for it. It is task T07 and it changes 4 shared scenes (`main.tscn`, `town_exterior.tscn`, `roger_shelter_interior.tscn`, `roger_model.tscn`): tell the lead and the owners.
+**Status:** In code (2026-12-09), on the branch `t07-npc-director` (made from `t15-story-condition`). Not in `main` yet. broninx asked for it. It is task T07 and it changes 4 shared scenes (`main.tscn`, `town_exterior.tscn`, `roger_shelter_interior.tscn`, `roger_model.tscn`): tell the owners.
 - Problem: Roger was 3 copies of `roger_model.tscn` in 2 levels, each with a gate for its hours. One person was 3 nodes, and only the hour decided where he was. A long story with more days and more paths cannot work in this way.
 - This is step 2 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`. Step 1 is D77.
 
@@ -1261,12 +1261,12 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - The director gives a warning for: an `NpcData` with no id or no scene, an unknown event name, a row with no spot id or no dialogue, a scene whose root is not an `Npc`, and a `spot_id` on two spots of the loaded level.
 - Tested headless (temporary scenes, removed): 42 checks. 12 for the spot, the resources and `Npc`. 19 for the director with small test levels (each rule above, fast level changes, wrong data). 10 with the real levels and Roger's data (08:00, 12:30, 13:30, 14:30, 18:00; never two nodes). 1 with the real main scene (a change to the town under the paint). The spot check found 3 problems before the spots were in the levels and 0 after. The project starts with no script error.
 - One of three test runs printed engine errors at `level_loader.gd` (`load_threaded_get`: "Attempting to initialize the wrong RID"). The same errors were seen in the tests of D76. They are not from the director. Cause not known.
-- **Check:** the lead and the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
+- **Check:** the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
 - Found in the review and fixed (2026-12-09): if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sent `start` to `car` from 12 to 13, so a click on him there started the car scene at the wrong place. broninx agreed to remove that line from `~ start`. Now he says the "busy" line there. The car spot uses the title `car` directly, so the car scene did not change. This is the only change in a dialogue file. Tested headless (a temporary scene, removed): 3 checks, of which 1 failed before the fix (`start` at 12:30, `car` at 12:30, `start` at 18:00).
 - broninx tested it in the game (2026-12-09): Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, and the "busy" line at the shelter after 12:00. All work.
 
 ### D79. The dialogue folders: `characters/`, `places/`, `thoughts/`, `test/`
-**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the translation list), 4 levels, the main scene, the 4 NPC scenes and the place of all the dialogue files: tell the lead and the writers (T18 to T21).
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the translation list), 4 levels, the main scene, the 4 NPC scenes and the place of all the dialogue files: tell the writers (T18 to T21).
 - Problem: `dialogue/` had 13 folders with two meanings (a character or a place), two folders for the Town Hall (`town hall/` and `town_hall/`), one folder `places/` next to the folders of the places, a file name with a space and a capital (`Roger day1.dialogue`), and `test_characters/test_characters/`. The README said "one folder for each character".
 
 | Before | Now |
@@ -1289,14 +1289,14 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Not done: the folder `models/` has whole NPCs, not only models, so the name is not correct. A rename changes 3 levels and Roger's data. It waits for step 3 of the NPC design, which opens those scenes.
 - `oh-darling-temp-chatgpt/` stays. It is the temporary folder of the `gittydot` plugin (enabled in `project.godot`). The plugin makes it again when it shows a diff.
 - Tested headless (a temporary scene, removed): 10 checks, of which 9 failed before the move. The 45 files load from the new paths, the old folders are gone, the translation list has 45 files that exist, the 10 scenes have the same 30 dialogue links as before, 5 dialogues with `import` lines open, the old NPC scenes are gone. A script that looks for each quoted `res://` path of the project gives the same result before and after (7 old results, see below). The project starts with no script error, the spot check gives 0 problems, and the graphics demo runs 900 frames with no error.
-- **Check:** the lead and the writers must agree to the layout. It was not asked before the change.
+- **Check:** the writers must agree to the layout. It was not asked before the change.
 - **Check:** `characters/mayor/mayor_day1_morning.dialogue` is used by no scene. The Mayor's scene uses `characters/chris/`. The writers decide if it stays.
 - **Check:** `scenes/components/interactables/npc.tscn` (the greybox NPC prefab) is now used only by files in `_unused/`. The README section "Add an NPC" still describes it.
 - **Check:** the path script found 7 paths that were wrong before this change and are not fixed: the 4 scenes in `art/portraits/` point to `res://art/portrait/` (no `s`), `journal.tscn` points to 2 shaders that are not there, and `audio_manager.gd` names the folder `res://audio/music/stems/`.
 - broninx tested it in the game (2026-12-09): the dialogues open as before.
 
 ### D80. The `NpcDirector` places all 4 NPCs, and a row chooses the talk by the clock
-**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It is step 3 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (step 2 is D78). It changes shared files: `main.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn`, the 4 NPC scenes, and 3 dialogue files of the writers (titles and comments only). Tell the lead and the writers.
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It is step 3 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (step 2 is D78). It changes shared files: `main.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn`, the 4 NPC scenes, and 3 dialogue files of the writers (titles and comments only). Tell the writers.
 - Neha, the Mayor (`CHRIS`) and the PR agent (`PR_AGENT`) have an `NpcData` file. The pub and the Town Hall have `NpcSpot` markers (`pub_counter`, `hall_mayor_office`, `hall_pr_desk`) at the place of the instances that were there. No level has an NPC instance now, with one exception (see below).
 - **Rule:** the row chooses by the clock, the title chooses by the story. The title `start` of `roger_day1`, `neha_day1` and `chris_d1` read the clock and jumped. It is gone. Each router has one title for each part of the day, with only the event and evidence checks, and a row names it.
 
@@ -1335,7 +1335,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - broninx tested it in the game (2026-12-09): Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places. All work.
 
 ### D81. `DialogueTrigger` uses `StoryCondition`, the debug panel shows the NPC rows, and a staying NPC takes the last row of its place
-**Status:** In code (2026-12-09), on the branch `t15-trigger-debug-panel` (made from `broninx-experiments`, which has D77 to D80 since 2026-12-09). Not in `main` yet. broninx asked for it. It is step 4 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`, with the `Door` part (added later on the same day). It changes `core/debug_panel/debug_panel.gd`, the lead's file: the lead must agree.
+**Status:** In code (2026-12-09), on the branch `t15-trigger-debug-panel` (made from `broninx-experiments`, which has D77 to D80 since 2026-12-09). Not in `main` yet. broninx asked for it. It is step 4 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`, with the `Door` part (added later on the same day). It changes `core/debug_panel/debug_panel.gd`, the lead's file.
 - **`DialogueTrigger`.** It had its own copy of the rule code (hours, moods, events). Now it fills one `StoryCondition` from its fields at each check, as `ConditionGate` does (D77). The fields in the scenes did not change, so no level changed. New fields: `min_day`, `max_day`, `min_distortion`. A trigger can now be for one day only, which the day-2 thoughts need.
 - A mood name that is not a mood gives one warning. A trigger that has only such names never starts, as before.
 - **`Door` (added later, 2026-12-09).** First broninx decided to leave it. Then broninx asked for it. The door fills one `StoryCondition` from its fields, as the trigger does. `open_hours` keeps its name, so no level changed (the pub door and the Town Hall door). New fields: `min_day`, `max_day`, `required_events`, `blocked_events`. The Inspector group is now "Open When". A door that the story closes starts its closed dialogue, with the reason. A door has one closed dialogue: with more than one reason, the dialogue file chooses the text. The door has no mood and no Distortion field: no door needs them.

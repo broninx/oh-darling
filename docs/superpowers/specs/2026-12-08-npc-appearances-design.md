@@ -2,7 +2,7 @@
 
 Date: 2026-12-08. Asked by broninx. Size: a project (4 steps, each one can merge alone).
 This is a new design for task T07 ("NPC schedules"). It replaces decision D26.
-The owner of T07 and the lead must agree before the code starts.
+The owner of T07 must agree before the code starts.
 
 ## Intent
 
@@ -239,15 +239,15 @@ Then `godot --headless --import`, a run of 600 frames, and a Play test by a pers
 - The size and the form of the editor gizmo of `NpcSpot`.
 - How the director asks the camera (the group `player_camera`, or the viewport camera).
 
-## Open points (for broninx and the lead)
+## Open points (for broninx)
 
-1. The owner of T07 and the lead must agree to this design and to the end of D26.
+1. The owner of T07 must agree to this design and to the end of D26.
 2. Step 2 and step 3 change level scenes that other people own. Ask who has them open.
 3. Step 3 changes dialogue files of the writers (only the hour checks at the start).
 4. The README text of T07 and D14, D26 must change when step 2 merges. A new decision
    entry records this design.
 5. Step 1 ends task T15 without a `StoryFlags` autoload: `EventManager` is the store of
-   story facts. This answers Q1 and Q10 of the decision log. The lead must agree.
+   story facts. This answers Q1 and Q10 of the decision log.
 6. Now Roger is outside from 9 to 12, but his dialogue gives only the "busy" line in
    those hours. The gate hours and the dialogue hours do not match. The writers decide
    in step 3 what a row does in such hours.

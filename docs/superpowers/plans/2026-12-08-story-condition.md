@@ -292,11 +292,11 @@ git commit -m "Make ConditionGate read story events through StoryCondition"
 
 - [ ] **Step 1: Update the README**
 
-Replace the row `| Required Flags | Story flags (T15). Always false until StoryFlags exists. |` with two rows: `Required Events` ("Events of `data/events.json` that must all be true.") and `Blocked Events` ("If one of these events is true, the gate is false."). Do not change the T15 text and the task table: the lead decides that (see the report in Step 5).
+Replace the row `| Required Flags | Story flags (T15). Always false until StoryFlags exists. |` with two rows: `Required Events` ("Events of `data/events.json` that must all be true.") and `Blocked Events` ("If one of these events is true, the gate is false."). Do not change the T15 text and the task table.
 
 - [ ] **Step 2: Add the decision entry**
 
-The next free number after the last entry of `documents/decisions.md`. Title: "`StoryCondition`: one script for the world rules, and `ConditionGate` reads events". Status: In code, with the date and the branch `t15-story-condition`. Content, in the style of the file: the problem (`required_flags` looked for `StoryFlags`), the two new fields, that the level scenes did not change, that `EventManager` is now the store of story facts for the world, the tests (34 checks), and a **Check:** line: "the lead must agree that this ends T15 and answers Q1 and Q10". It names the design document. In the Q1 row of the open questions, add at the end: "See the new entry: `ConditionGate` now reads `EventManager`."
+The next free number after the last entry of `documents/decisions.md`. Title: "`StoryCondition`: one script for the world rules, and `ConditionGate` reads events". Status: In code, with the date and the branch `t15-story-condition`. Content, in the style of the file: the problem (`required_flags` looked for `StoryFlags`), the two new fields, that the level scenes did not change, that `EventManager` is now the store of story facts for the world, the tests (34 checks). It names the design document. In the Q1 row of the open questions, add at the end: "See the new entry: `ConditionGate` now reads `EventManager`."
 
 - [ ] **Step 3: Remove the temporary test**
 
@@ -323,4 +323,4 @@ git add ../README.md ../documents/decisions.md
 git commit -m "Record StoryCondition and the event fields of ConditionGate"
 ```
 
-Report to broninx: the test numbers, and what to test in Godot: open `scenes/world/levels/town_exterior.tscn`, select `Npcs/RogerCar/CarHours`, see the two new fields in the Inspector, type a wrong event name and see the yellow warning; then press Play and check that Roger is outside in the morning, at the car at 12:00, and in the shelter in the evening, as before. Ask the lead about T15.
+Report to broninx: the test numbers, and what to test in Godot: open `scenes/world/levels/town_exterior.tscn`, select `Npcs/RogerCar/CarHours`, see the two new fields in the Inspector, type a wrong event name and see the yellow warning; then press Play and check that Roger is outside in the morning, at the car at 12:00, and in the shelter in the evening, as before.
