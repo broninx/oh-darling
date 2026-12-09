@@ -1316,6 +1316,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 | The PR agent | `hall_pr_desk` | always | `start` |
 
 - No dialogue text changed. `route_morning` and `route_evening` are new titles in Roger's and Neha's files (the Mayor's file had its titles already).
+- *2026-12-09: D81 changed which row a staying NPC takes (the last row of its place, not its old row).*
 - **Rule:** a clock check stays in a title when it chooses a line for an NPC that stayed after its hours. An NPC leaves only at a level load (D78), so its old title must work at each hour. `car` and `busy` (Roger) and `closed` (Neha) keep their checks. `busy` got 2 jumps (7 to 9 and 17 to 22): a Roger that stayed gives the same talk as the old `start` gave.
 - **Rule:** the NPC scenes have no dialogue of their own. The director gives it. So a scene cannot name a title that is not there.
 - **The Mayor at the archive desk.** The design said that he stays as he is. But he used the title `start` of the Mayor's router. Decision: the director gives the dialogue of an NPC also to each other `Npc` of the level that comes from the same scene (a "double"). The director does not make and does not move a double. After the cue, the Mayor is still 2 bodies until the level loads again, as before.
@@ -1331,3 +1332,20 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** open point 6 of the design is not decided: Roger is outside from 9 to 12 with only the `busy` line. The writers decide.
 - **Check:** the folder `scenes/characters/npcs/models/` keeps its name (D79). A rename was not asked.
 - broninx tested it in the game (2026-12-09): Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places. All work.
+
+### D81. `DialogueTrigger` uses `StoryCondition`, the debug panel shows the NPC rows, and a staying NPC takes the last row of its place
+**Status:** In code (2026-12-09), on the branch `t15-trigger-debug-panel` (made from `broninx-experiments`, which has D77 to D80 since 2026-12-09). Not in `main` yet. broninx asked for it. It is step 4 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`, without the `Door` part. It changes `core/debug_panel/debug_panel.gd`, the lead's file: the lead must agree.
+- **`DialogueTrigger`.** It had its own copy of the rule code (hours, moods, events). Now it fills one `StoryCondition` from its fields at each check, as `ConditionGate` does (D77). The fields in the scenes did not change, so no level changed. New fields: `min_day`, `max_day`, `min_distortion`. A trigger can now be for one day only, which the day-2 thoughts need.
+- A mood name that is not a mood gives one warning. A trigger that has only such names never starts, as before.
+- **`Door` did not change.** broninx decided it. Its 6 lines for `open_hours` stay. It gets `StoryCondition` when the first door needs a day or an event.
+- **The debug panel.** A new label at the end shows one line for each NPC: `ROGER: here, town_shelter_front > busy (next: town_mayor_car > car)`. The words are `here`, `away`, `waits` and `no row`. The `NpcDirector` makes the text (`get_debug_lines()`). The panel finds the director in the group `npc_director` and only shows the text, so it holds no game logic. The lines refresh with the other text, on `EventManager.event_changed`, and each second with a `Timer`: an NPC arrives and a level loads with no manager signal.
+- **A defect of D80, found and fixed here.** The rule of D78 was: an NPC that must leave stays until the next level load "with the dialogue of its old row". When the clock jumps over a row (a dialogue or the debug panel moves it from 08:00 to 12:30 in one step), the old row was `route_morning`, so Roger outside his shelter gave the first-meeting talk at 12:30. Before D80 he gave the "busy" line. The test of D80 moved the clock hour by hour, so it did not see this.
+- **Rule (it replaces the one of D78):** an NPC that stays takes the dialogue of the LAST row of its place. So the last row of each place must have a title that works at each hour. For Roger these are `busy` (outside and inside the shelter) and `car`. `NpcData.get_last_appearance_at(spot_id)` gives the row.
+- Tested headless (a temporary scene, removed), 12 checks:
+  - 5 checks of the behaviour of a trigger before the change (hours, moods, events, `once_event`, the game state) pass before and after.
+  - The 3 new fields: failed before, pass now.
+  - The debug lines of the director and the label of the panel, in the real town at 08:00 and after a jump to 12:30.
+  - Clock jumps: for each start hour, each end hour and each state of Roger's 3 events (4416 cases), Roger gives the same first line as the routers gave before D80 (the record of D80). With the old rule 584 cases were wrong. Now 0.
+  - The project starts with no script error and the spot check gives 0 problems. In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (D78).
+- **Check:** the lead must agree to the change of the debug panel.
+- **Check:** not seen in the game yet (the NPC lines in the F1 panel, the thoughts of day 1 that a trigger starts).

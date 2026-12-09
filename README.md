@@ -308,6 +308,7 @@ The 4 NPCs use this system (D78, D80). Design: `docs/superpowers/specs/2026-12-0
 - The NPC scenes have no dialogue of their own. The row gives the dialogue file and the title.
 - **The row chooses by the clock. The title chooses by the story.** A row says "from 7 to 10, the title `route_morning`". The title has the event checks ("you already talked"). Do not write a title `start` that reads the clock and jumps: add a row.
 - A clock check stays in a title only when it chooses a line for an NPC that stayed after its hours (the last case of the table below). Examples: `car` and `busy` of Roger, `closed` of Neha.
+- **The last row of each place must have a title that works at each hour.** An NPC that stays in a place after its hours takes that row (the last case of the table below). Example: Roger outside his shelter has the rows `route_morning` and `busy`. `busy` is the last one, and it has a line for each hour.
 - A second body that a level holds itself (the Mayor of the `DialogueCue` at the archive desk) gets the same dialogue as the node of the NPC. The director does not move it.
 
 When a change applies (Staging Rule: the player never sees a jump):
@@ -317,7 +318,7 @@ When a change applies (Staging Rule: the player never sees a jump):
 | A level loads | At once. |
 | The NPC stays at its spot, only the row changes | The dialogue changes at once. |
 | The NPC arrives in the loaded level | Only when the camera does not show the spot. |
-| The NPC leaves or moves to another spot | At the next level load. Until then it stays, with its old dialogue. |
+| The NPC leaves or moves to another spot | At the next level load. Until then it stays, with the dialogue of the last row of its place. |
 
 The last three cases are checked only in `EXPLORATION`.
 
@@ -331,6 +332,20 @@ To add a place or a talk for an NPC (the example is Roger):
 ```
 godot --headless --path . res://scenes/test/npc_spot_check/npc_spot_check.tscn
 ```
+
+### Start a dialogue with no click: `DialogueTrigger`
+
+Add `scenes/components/dialogue_trigger/dialogue_trigger.tscn` to a level. The comment at the top of its script lists the 5 ways to start (**When**). Its conditions are the same as those of a `ConditionGate` and of an NPC row, and the same script checks them (`StoryCondition`):
+
+| Field | Meaning |
+| --- | --- |
+| `Min Day`, `Max Day` | The day is in this range. `Max Day` 0: no last day. |
+| `Hours` | The clock is in one of the ranges. Empty: any time. |
+| `Moods` | Mood names, for example `fog`. Empty: any mood. |
+| `Min Distortion` | The Distortion level is this or higher. |
+| `Required Events`, `Blocked Events` | Events of `data/events.json`. |
+| `Once Event` | The trigger sets it when it starts, so the dialogue comes only once. |
+| `Skip Levels` | Levels where the trigger does nothing. |
 
 ### Make something depend on the mood
 
@@ -398,7 +413,7 @@ Do not call `create_tween()` before you know that you will add at least one twee
 
 ## 6. Debug panel
 
-Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
+Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock. The last lines show each NPC: `here` (in this level), `away` (its place is in another level), `waits` (it comes when the camera does not show its place) or `no row`, with the place and the title (`town_shelter_front > busy`). `next:` is the row that the NPC gets at the next level load. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
 
 In a debug build, `GameManager` starts a new game when it loads, and this deletes the save file.
 
