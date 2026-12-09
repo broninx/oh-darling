@@ -20,7 +20,7 @@ extends Resource
 ## The weather values of one mood. Read by EnvironmentController.
 
 ## The mood name. It must be the same as the file name.
-@export var mood: String = ""
+@export_enum("fog", "overcast", "clear", "bright", "storm") var mood: String = ""
 
 @export_group("Fog")
 ## Depth fog. 0 turns the fog off. The camera is about 37 m from the player,

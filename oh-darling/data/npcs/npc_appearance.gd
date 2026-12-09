@@ -20,6 +20,8 @@
 #    - It is data. It moves nothing. The NpcDirector reads it.
 #    - Do not call is_met() in the editor: the managers are not there.
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 class_name NpcAppearance
 extends Resource
 ## One row of an NPC schedule: a spot, a rule and a dialogue.
@@ -29,7 +31,11 @@ extends Resource
 ## When this row is true. Empty means always.
 @export var condition: StoryCondition
 ## The dialogue file that a click on the NPC opens.
-@export var dialogue: DialogueResource
+@export var dialogue: DialogueResource:
+	set(value):
+		dialogue = value
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "title".
 ## The title in the dialogue file.
 @export var title: String = "start"
 
@@ -37,3 +43,11 @@ extends Resource
 ## True if the condition is true now. A row with no condition is always true.
 func is_met() -> bool:
 	return condition == null or condition.is_met()
+
+
+# The Inspector shows "title" as a dropdown of the titles of "dialogue".
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	if String(property.name) == "title":
+		InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue))

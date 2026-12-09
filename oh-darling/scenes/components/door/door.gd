@@ -61,6 +61,8 @@
 #      and DialogueTrigger do). It changes no manager.
 #    - It opens the closed dialogue only with GameManager.start_dialogue().
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 extends Node3D
 ## Moves the player to [member destination] when the door is clicked.
 
@@ -83,7 +85,11 @@ extends Node3D
 @export var blocked_events: PackedStringArray = PackedStringArray()
 ## What a click starts when the door is closed. It tells why (for example
 ## the opening time).
-@export var closed_dialogue: DialogueResource
+@export var closed_dialogue: DialogueResource:
+	set(value):
+		closed_dialogue = value
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "closed_title".
 @export var closed_title: String = "start"
 
 @export_group("Sound")
@@ -101,6 +107,8 @@ var _condition: StoryCondition
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return  # In the editor the script only gives the dropdowns.
 	add_to_group("doors")
 	_interaction.interacted.connect(_on_interacted)
 
@@ -176,3 +184,15 @@ func _get_condition() -> StoryCondition:
 	_condition.required_events = required_events
 	_condition.blocked_events = blocked_events
 	return _condition
+
+
+# The Inspector shows the event fields and "closed_title" as dropdowns (see
+# InspectorHints). The titles come from the file in "closed_dialogue".
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	match String(property.name):
+		"required_events", "blocked_events":
+			InspectorHints.choose_many(property, InspectorHints.get_event_names())
+		"closed_title":
+			InspectorHints.choose_one(property, InspectorHints.get_titles(closed_dialogue))

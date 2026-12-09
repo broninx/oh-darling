@@ -103,6 +103,8 @@ signal changed(met: bool)
 	set(value):
 		interaction = value
 		update_configuration_warnings()
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "locked_title".
 ## Optional. When false, a click starts this title and the object is NOT blocked.
 @export var locked_title: String = "":
 	set(value):
@@ -231,3 +233,16 @@ func _get_configuration_warnings() -> PackedStringArray:
 	for event_id: String in _get_condition().get_unknown_events():
 		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
 	return warnings
+
+
+# The Inspector shows the event fields and "locked_title" as dropdowns (see
+# InspectorHints). The titles come from the dialogue file of "interaction".
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	match String(property.name):
+		"required_events", "blocked_events":
+			InspectorHints.choose_many(property, InspectorHints.get_event_names())
+		"locked_title":
+			if interaction != null:
+				InspectorHints.choose_one(property, InspectorHints.get_titles(interaction.dialogue_resource))

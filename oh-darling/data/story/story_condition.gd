@@ -35,6 +35,8 @@
 #    - An exported packed array has the default PackedStringArray(), not []
 #      (decision D67).
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 class_name StoryCondition
 extends Resource
 ## A rule about the day, the hour, the mood, the Distortion and the story events.
@@ -126,3 +128,12 @@ static func _get_known_events() -> Dictionary:
 	else:
 		push_error("StoryCondition: invalid JSON in %s." % EVENTS_PATH)
 	return _known_events
+
+
+# The Inspector shows the event fields as dropdowns (see InspectorHints).
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	match String(property.name):
+		"required_events", "blocked_events":
+			InspectorHints.choose_many(property, InspectorHints.get_event_names())

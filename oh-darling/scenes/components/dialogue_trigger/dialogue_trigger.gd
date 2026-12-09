@@ -54,6 +54,8 @@
 #      export (Godot 4.7.2) loses the values that a scene sets, and the build
 #      ignores the moods and the events (D67).
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 class_name DialogueTrigger
 extends Node3D
 ## Starts a dialogue when its conditions are true (no click).
@@ -61,7 +63,11 @@ extends Node3D
 enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 
 ## The dialogue to open.
-@export var dialogue: DialogueResource
+@export var dialogue: DialogueResource:
+	set(value):
+		dialogue = value
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "title".
 ## The title in the dialogue file.
 @export var title: String = "start"
 ## What starts the check. See the banner.
@@ -103,6 +109,11 @@ var _warned_moods: bool = false
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		# In the editor the script only gives the dropdowns of the Inspector.
+		set_process(false)
+		set_physics_process(false)
+		return
 	set_physics_process(when == When.PLAYER_ENTERS)
 	set_process(when == When.IDLE)
 	if when == When.MANUAL:
@@ -253,3 +264,19 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if when == When.PLAYER_ENTERS and radius <= 0.0:
 		warnings.append("PLAYER_ENTERS needs a 'Radius' above 0.")
 	return warnings
+
+
+# The Inspector shows the event fields, "moods" and "title" as dropdowns (see
+# InspectorHints). The titles come from the file in "dialogue".
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	match String(property.name):
+		"required_events", "blocked_events":
+			InspectorHints.choose_many(property, InspectorHints.get_event_names())
+		"once_event":
+			InspectorHints.choose_one(property, InspectorHints.get_event_names())
+		"moods":
+			InspectorHints.choose_many(property, InspectorHints.get_mood_names())
+		"title":
+			InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue))
