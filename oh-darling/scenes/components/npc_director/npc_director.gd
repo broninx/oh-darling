@@ -28,6 +28,13 @@
 #    Cases 2 to 4 are checked only in EXPLORATION. A change during a dialogue
 #    waits until the dialogue ends.
 #
+#  A SECOND BODY THAT THE LEVEL HOLDS  (a "double")
+#    A level can hold a body of an NPC itself: the Mayor that a DialogueCue
+#    shows at the archive desk (town_hall_interior.tscn). The director does
+#    not make it and does not move it. It gives it the same dialogue as the
+#    node of the NPC, so the two bodies say the same thing. A double is an
+#    Npc in the group "npcs", made from the scene of the NpcData.
+#
 #  SIGNALS IT LISTENS TO
 #    - LevelLoader.level_changed
 #    - TimeManager.time_changed
@@ -58,6 +65,8 @@ extends Node
 ## Puts each NPC at the spot of its first true row, and gives it the dialogue of that row.
 
 const GROUP: StringName = &"npc_director"
+## The group of the NPC scenes (the root of each scene in scenes/characters/npcs/).
+const NPC_GROUP: StringName = &"npcs"
 ## An NPC that waits to arrive (the camera shows its spot) is checked this often.
 const ARRIVE_CHECK_SECONDS: float = 1.0
 ## The camera check uses the spot (the feet) and this height above it (the head).
@@ -192,9 +201,21 @@ func _make_npc(data: NpcData, row: NpcAppearance) -> void:
 		return
 	_level.add_child(npc)
 	npc.go_to_spot(_spots[row.spot_id])
-	npc.set_dialogue(row.dialogue, row.title)
 	_nodes[data.id] = npc
+	_set_dialogue(data, npc, row)
+
+
+# Gives the dialogue of the row to the node of the NPC, and to each other body
+# of this NPC that the level holds itself (see "A SECOND BODY" at the top).
+func _set_dialogue(data: NpcData, npc: Npc, row: NpcAppearance) -> void:
+	npc.set_dialogue(row.dialogue, row.title)
 	_rows[data.id] = row
+	for node: Node in get_tree().get_nodes_in_group(NPC_GROUP):
+		var double := node as Npc
+		if double == null or double == npc or not _level.is_ancestor_of(double):
+			continue
+		if double.scene_file_path == data.scene.resource_path:
+			double.set_dialogue(row.dialogue, row.title)
 
 
 # --- The world changed ----------------------------------------------------------
@@ -217,8 +238,7 @@ func _check_world() -> void:
 			# row has the same spot. Other changes wait for the next level load.
 			var applied: NpcAppearance = _rows[data.id]
 			if row != null and row != applied and row.spot_id == applied.spot_id:
-				npc.set_dialogue(row.dialogue, row.title)
-				_rows[data.id] = row
+				_set_dialogue(data, npc, row)
 			continue
 		# Not in the level. It arrives only out of the view of the camera.
 		if row == null or not _has_spot(row.spot_id):
