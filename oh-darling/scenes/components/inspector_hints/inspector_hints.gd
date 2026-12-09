@@ -45,6 +45,11 @@
 #      the Inspector.
 #    - A @tool node script must return at the start of _ready() in the editor
 #      (Engine.is_editor_hint()). The managers do not work there.
+#    - In a @tool script, an exported PackedStringArray must have NO start
+#      value ("@export var names: PackedStringArray"). With
+#      "= PackedStringArray()" Godot cannot read the default, and it saves
+#      the empty list in each scene. With "= []" an export loses the values
+#      (D67, D82).
 #    - Tested in Godot 4.7.2 (decision D82). Do not change the hint strings
 #      without a new test.
 # ==============================================================================

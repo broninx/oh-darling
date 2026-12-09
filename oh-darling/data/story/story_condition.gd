@@ -32,8 +32,8 @@
 #      to the managers and asks again (see ConditionGate).
 #    - Do not call is_met() in the editor: the managers are not there.
 #      get_unknown_events() is safe in the editor. It reads the file itself.
-#    - An exported packed array has the default PackedStringArray(), not []
-#      (decision D67).
+#    - An exported packed array has NO start value: not "= []" (decision
+#      D67) and not "= PackedStringArray()" (decision D82).
 # ==============================================================================
 # @tool: only for the dropdowns of the Inspector (_validate_property()).
 @tool
@@ -59,9 +59,9 @@ const MOOD_NAMES: Array[String] = ["fog", "overcast", "clear", "bright", "storm"
 ## The lowest Distortion level where the rule is true.
 @export_range(0, 3) var min_distortion: int = 0
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray = PackedStringArray()
+@export var required_events: PackedStringArray
 ## Events of data/events.json. If one of them is true, the rule is false.
-@export var blocked_events: PackedStringArray = PackedStringArray()
+@export var blocked_events: PackedStringArray
 
 # The event names of data/events.json. Read once, for all conditions.
 static var _known_events: Dictionary = {}

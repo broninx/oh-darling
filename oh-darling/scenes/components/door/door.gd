@@ -80,9 +80,9 @@ extends Node3D
 ## The last day on which the door is open. 0: no last day.
 @export_range(0, 99) var max_day: int = 0
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray = PackedStringArray()
+@export var required_events: PackedStringArray
 ## Events of data/events.json that close the door if one is true.
-@export var blocked_events: PackedStringArray = PackedStringArray()
+@export var blocked_events: PackedStringArray
 ## What a click starts when the door is closed. It tells why (for example
 ## the opening time).
 @export var closed_dialogue: DialogueResource:

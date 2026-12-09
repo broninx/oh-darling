@@ -80,12 +80,12 @@ signal changed(met: bool)
 ## The lowest Distortion level where the gate is true.
 @export_range(0, 3) var min_distortion: int = 0
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray = PackedStringArray():
+@export var required_events: PackedStringArray:
 	set(value):
 		required_events = value
 		update_configuration_warnings()
 ## Events of data/events.json. If one of them is true, the gate is false.
-@export var blocked_events: PackedStringArray = PackedStringArray():
+@export var blocked_events: PackedStringArray:
 	set(value):
 		blocked_events = value
 		update_configuration_warnings()
