@@ -20,7 +20,7 @@ title = "car"
 
 [sub_resource type="Resource" id="Resource_gd2sy"]
 script = ExtResource("2_ku2l0")
-hours = Array[Vector2i]([Vector2i(7, 12)])
+hours = Array[Vector2i]([Vector2i(7, 9)])
 required_events = PackedStringArray()
 blocked_events = PackedStringArray()
 
@@ -29,19 +29,47 @@ script = ExtResource("1_fbe5o")
 spot_id = "town_shelter_front"
 condition = SubResource("Resource_gd2sy")
 dialogue = ExtResource("3_olrmt")
+title = "route_morning"
 
 [sub_resource type="Resource" id="Resource_ju0di"]
 script = ExtResource("2_ku2l0")
-hours = Array[Vector2i]([Vector2i(14, 7)])
+hours = Array[Vector2i]([Vector2i(9, 12)])
 required_events = PackedStringArray()
 blocked_events = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_nunu1"]
 script = ExtResource("1_fbe5o")
-spot_id = "shelter_bed"
+spot_id = "town_shelter_front"
 condition = SubResource("Resource_ju0di")
 dialogue = ExtResource("3_olrmt")
+title = "busy"
+
+[sub_resource type="Resource" id="Resource_q1uyr"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(17, 22)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fxoh0"]
+script = ExtResource("1_fbe5o")
+spot_id = "shelter_bed"
+condition = SubResource("Resource_q1uyr")
+dialogue = ExtResource("3_olrmt")
+title = "route_evening"
+
+[sub_resource type="Resource" id="Resource_cp6xr"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(14, 7)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4ksn7"]
+script = ExtResource("1_fbe5o")
+spot_id = "shelter_bed"
+condition = SubResource("Resource_cp6xr")
+dialogue = ExtResource("3_olrmt")
+title = "busy"
 
 [resource]
 script = ExtResource("4_3yimo")
-appearances = Array[ExtResource("1_fbe5o")]([SubResource("Resource_1rh5k"), SubResource("Resource_s5bft"), SubResource("Resource_nunu1")])
+appearances = Array[ExtResource("1_fbe5o")]([SubResource("Resource_1rh5k"), SubResource("Resource_s5bft"), SubResource("Resource_nunu1"), SubResource("Resource_fxoh0"), SubResource("Resource_4ksn7")])

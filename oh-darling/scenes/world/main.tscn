@@ -17,6 +17,9 @@
 [ext_resource type="PackedScene" path="res://scenes/components/npc_director/npc_director.tscn" id="npc_director"]
 [ext_resource type="Script" path="res://data/npcs/npc_data.gd" id="npc_data"]
 [ext_resource type="Resource" path="res://data/npcs/roger/roger.tres" id="npc_roger"]
+[ext_resource type="Resource" path="res://data/npcs/neha/neha.tres" id="npc_neha"]
+[ext_resource type="Resource" path="res://data/npcs/chris/chris.tres" id="npc_chris"]
+[ext_resource type="Resource" path="res://data/npcs/pr_agent/pr_agent.tres" id="npc_pr_agent"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
@@ -62,7 +65,7 @@ menu_level = "res://scenes/world/levels/town_exterior.tscn"
 menu_position = Vector3(-5.41, 0.1, 3.17)
 
 [node name="NpcDirector" parent="WorldView/World" instance=ExtResource("npc_director")]
-npcs = Array[ExtResource("npc_data")]([ExtResource("npc_roger")])
+npcs = Array[ExtResource("npc_data")]([ExtResource("npc_roger"), ExtResource("npc_neha"), ExtResource("npc_chris"), ExtResource("npc_pr_agent")])
 
 [node name="Player" parent="WorldView/World" unique_id=1001053165 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257, 0.1, 21)

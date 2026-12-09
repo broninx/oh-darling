@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_int_door.res" id="d_pub_int"]
 [ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
+[ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
 [ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/places/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
 [ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
@@ -177,8 +177,10 @@ shape = SubResource("BoxShape3D_camerazone0")
 
 [node name="Npcs" type="Node3D" parent="."]
 
-[node name="NehaModel" parent="Npcs" unique_id=600696173 instance=ExtResource("t_neha")]
+[node name="PubCounter" type="Marker3D" parent="Npcs"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 156.55, 0, -23.1)
+script = ExtResource("npc_spot")
+spot_id = "pub_counter"
 
 [node name="LeaveHungryThought" parent="Doors/PubExit" unique_id=680869663 instance=ExtResource("trg_dialogue_trigger")]
 dialogue = ExtResource("dlg_leaving_hungry")

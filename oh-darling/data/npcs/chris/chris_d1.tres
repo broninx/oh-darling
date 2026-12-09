@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://data/npcs/npc_appearance.gd" id="1_s0c7a"]
+[ext_resource type="Script" path="res://data/story/story_condition.gd" id="2_37whh"]
+[ext_resource type="Resource" path="res://dialogue/characters/chris/chris_d1.dialogue" id="3_kgy7s"]
+[ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="4_vjsoq"]
+
+[sub_resource type="Resource" id="Resource_26ri6"]
+script = ExtResource("2_37whh")
+hours = Array[Vector2i]([Vector2i(7, 12)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vr0rn"]
+script = ExtResource("1_s0c7a")
+spot_id = "hall_mayor_office"
+condition = SubResource("Resource_26ri6")
+dialogue = ExtResource("3_kgy7s")
+title = "route_morning"
+
+[sub_resource type="Resource" id="Resource_61nux"]
+script = ExtResource("2_37whh")
+hours = Array[Vector2i]([Vector2i(12, 14)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hmdtl"]
+script = ExtResource("1_s0c7a")
+spot_id = "hall_mayor_office"
+condition = SubResource("Resource_61nux")
+dialogue = ExtResource("3_kgy7s")
+title = "lunch"
+
+[sub_resource type="Resource" id="Resource_yce73"]
+script = ExtResource("2_37whh")
+hours = Array[Vector2i]([Vector2i(14, 17)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_upl5x"]
+script = ExtResource("1_s0c7a")
+spot_id = "hall_mayor_office"
+condition = SubResource("Resource_yce73")
+dialogue = ExtResource("3_kgy7s")
+title = "route_afternoon"
+
+[sub_resource type="Resource" id="Resource_ak7qs"]
+script = ExtResource("1_s0c7a")
+spot_id = "hall_mayor_office"
+dialogue = ExtResource("3_kgy7s")
+title = "evening"
+
+[resource]
+script = ExtResource("4_vjsoq")
+appearances = Array[ExtResource("1_s0c7a")]([SubResource("Resource_vr0rn"), SubResource("Resource_hmdtl"), SubResource("Resource_upl5x"), SubResource("Resource_ak7qs")])

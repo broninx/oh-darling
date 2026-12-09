@@ -15,7 +15,7 @@
 [ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_archive_files.dialogue" id="dlg_archive_files"]
 [ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_owners_list.dialogue" id="dlg_owners_list"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/pr_agent_model.tscn" id="t_pr_agent"]
+[ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
 [ext_resource type="Script" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
 [ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
 [ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
@@ -434,11 +434,15 @@ shape = SubResource("BoxShape3D_camerazone3")
 
 [node name="Npcs" type="Node3D" parent="."]
 
-[node name="MayorModel" parent="Npcs" unique_id=591661803 instance=ExtResource("t_mayor")]
+[node name="HallMayorOffice" type="Marker3D" parent="Npcs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.6, 0, -31)
+script = ExtResource("npc_spot")
+spot_id = "hall_mayor_office"
 
-[node name="PrAgentModel" parent="Npcs" unique_id=766046142 instance=ExtResource("t_pr_agent")]
+[node name="HallPrDesk" type="Marker3D" parent="Npcs"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 287.2, 0, -4.7)
+script = ExtResource("npc_spot")
+spot_id = "hall_pr_desk"
 
 [node name="MayorArchive" type="Node3D" parent="Npcs"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 495.1, 0, 33.4)
