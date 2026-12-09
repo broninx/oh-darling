@@ -1330,4 +1330,4 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** the writers must know the new rule before they add a talk: a row in the data file, not a clock check in `start`.
 - **Check:** open point 6 of the design is not decided: Roger is outside from 9 to 12 with only the `busy` line. The writers decide.
 - **Check:** the folder `scenes/characters/npcs/models/` keeps its name (D79). A rename was not asked.
-- **Check:** not seen in the game yet (Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places).
+- broninx tested it in the game (2026-12-09): Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places. All work.
