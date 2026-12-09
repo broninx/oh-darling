@@ -15,12 +15,14 @@ Open the project, wait for the first import, and press Play. The main scene is `
 ```
 core/        the autoloads (managers) and core/debug_panel/
 data/        Resource scripts and .tres data (moods, schedules) and JSON data (events,evidence)
+             (data/npcs/ = the NPC data: where each NPC is, and with which dialogue)
 dialogue/    .dialogue files, one folder for each character
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
-              interior_zone)
+              interior_zone, npc_spot, npc_director)
              (scenes/world/ = the main scene main.tscn, and the levels in levels/)
-             (scenes/test/ = test tools, and temporary test scenes)
+             (scenes/test/ = test tools, and temporary test scenes.
+              npc_spot_check/ checks the NPC spots)
              (scenes/characters/ = the player and the NPCs in npcs/)
 art/         models, textures, portraits, shaders
 audio/       music stems and sound effects
@@ -126,7 +128,7 @@ Home (Node3D)
 ```
 
 The roof and the upper walls block the sun, so the room is dark. Light comes in only through the windows and from the lamps.
-- An NPC that is in two places during the day has one instance in each place. A `ConditionGate` with hours shows the correct one.
+- An NPC that is in two places during the day has one instance in each place. A `ConditionGate` with hours shows the correct one. Roger is different: the `NpcDirector` puts him at an `NpcSpot` (see "NPC places" in section 5).
 
 ### Player
 
@@ -276,6 +278,45 @@ Use a `ConditionGate` (`scenes/components/condition_gate/condition_gate.tscn`) w
 Examples: a note from day 2 = Min Day 2 + Hide Target. An NPC away at night = From 7, To 22 + Hide Target. A shop closed after 19:00 = From 9, To 19 + Interaction + Locked Title.
 
 It checks when the scene loads. After that it checks only in `EXPLORATION`, so a change waits for the dialogue to end (Staging Rule). For another effect, connect to its signal `changed(met)`. For a rule the fields cannot express, extend the script and override `_extra_check() -> bool`. It saves nothing.
+
+### NPC places: `NpcSpot`, `NpcData`, `NpcDirector`
+
+Roger uses this system (D78). The other NPCs still have one instance in each place (step 3 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`).
+
+| Part | File | What it is |
+| --- | --- | --- |
+| `NpcSpot` | `scenes/components/npc_spot/` | A `Marker3D` in a level with a `spot_id`. Its position and rotation are the place and the look direction. |
+| `NpcAppearance` | `data/npcs/npc_appearance.gd` | One row: a `spot_id`, a `StoryCondition`, a dialogue file and a title. |
+| `NpcSchedule` | `data/npcs/npc_schedule.gd` | The rows of one NPC, in order. File: `data/npcs/roger/roger_d1.tres`. |
+| `NpcData` | `data/npcs/npc_data.gd` | The `id`, the scene and the schedules of one NPC. File: `data/npcs/roger/roger.tres`. |
+| `Npc` | `scenes/characters/npcs/npc.gd` | The script on the root of the NPC scene. `go_to_spot()` is the only function that moves an NPC. |
+| `NpcDirector` | `scenes/components/npc_director/` | One node in `main.tscn`. It makes each NPC at the spot of its active row. |
+
+- **The first true row wins.** Put the special cases on top and the normal day below.
+- A row has no level path. The NPC is in the level that has the spot. If no row is true, the NPC is not in the world.
+- There is one node of each NPC, or none. Do not put an instance of Roger in a level.
+
+When a change applies (Staging Rule: the player never sees a jump):
+
+| Case | When |
+| --- | --- |
+| A level loads | At once. |
+| The NPC stays at its spot, only the row changes | The dialogue changes at once. |
+| The NPC arrives in the loaded level | Only when the camera does not show the spot. |
+| The NPC leaves or moves to another spot | At the next level load. Until then it stays, with its old dialogue. |
+
+The last three cases are checked only in `EXPLORATION`.
+
+To add a place for Roger:
+
+1. In the level scene, add a `Marker3D` with the script `npc_spot.gd` (or instance `npc_spot.tscn`). Put it on the floor.
+2. Set **Spot Id**. The id is unique in the whole game, and it starts with the place (`town_mayor_car`).
+3. Open `data/npcs/roger/roger_d1.tres` in the Inspector. Add a row to **Appearances**, above the normal rows: the spot id, a condition, the dialogue and the title.
+4. Run the spot check. The last line must be `SPOT CHECK: 0 problems`.
+
+```
+godot --headless --path . res://scenes/test/npc_spot_check/npc_spot_check.tscn
+```
 
 ### Make something depend on the mood
 
@@ -502,7 +543,7 @@ Proposed in the group chat on 2026-11-25. Wait for the team to agree (see `docum
 - **Places:** home, Town Hall, Neon Padma, Roger's shelter, and the streets with a part of the town outside.
 - **One scene:** all places are in one town scene (see section 4). There is no level loading.
 - **No save:** the prototype does not save or load.
-- **No NPC schedules:** put each NPC where it is on day 1. If an NPC moves, use one instance for each place and a `ConditionGate` with hours.
+- **No NPC schedules:** put each NPC where it is on day 1. If an NPC moves, use one instance for each place and a `ConditionGate` with hours. Roger does not follow this rule from 2026-12-09: he uses the `NpcDirector` (D78).
 - **Rule:** make a system only if the game uses it 3 or more times. Otherwise, use an `if` in the `.dialogue` file or a `ConditionGate`.
 
 The cut systems are not lost. We can add them after the prototype.
@@ -561,6 +602,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T07 NPC schedules.** `NpcData` (`id`, `display_name`, `portrait`, list of `ScheduleEntry`). `ScheduleEntry` has `start_hour`, `end_hour` and `spot_id`. A `ScheduleComponent` on the NPC finds the active entry with `TimeManager.is_between()` and puts the NPC at the matching spot (`Marker3D` in the group `spots`). With no active entry, it calls `block(&"schedule")` on the `InteractionComponent`. (A `ConditionGate` with hours can do the simple cases.) The NPC changes place only through one function (`go_to_spot()`). Schedules are `.tres` files.
 *Prototype: not needed. Put one NPC instance in each place, with a `ConditionGate` for the hours.*
+*Status (2026-12-09): Roger uses the `NpcDirector` (D78, branch `t07-npc-director`). The text above is the old plan. The design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` replaces `ScheduleEntry`, `ScheduleComponent` and the group `spots` with `NpcAppearance`, `NpcDirector` and the group `npc_spots`. The lead must agree.*
 
 **T08 World greybox.** A walkable town made of boxes: Town Hall with archive, Square, Neon Padma, Park and shelter, protagonist's home, two stores. Each place has a `Location` node with a `LocationData` Resource (`id`, `open_hour`, `close_hour`), and `is_open()` reads `TimeManager`. The scene holds the `spots` markers for T07. Keep node names stable.
 *Prototype: one town scene (`scenes/world/town.tscn`) with home, Town Hall, Neon Padma, Roger's shelter, the streets and a part of the town outside (see section 4). Each place is a sub-scene. Not needed yet: `LocationData` and the `spots` markers. Open map (no doors).*

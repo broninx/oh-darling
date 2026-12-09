@@ -179,6 +179,7 @@ Only the debug panel shows them. The player reads the world.
 - The function is `go_to_spot(spot)`. It teleports now.
 - Reason: the clock moves only during dialogues, so the player never watches an NPC walk. If NPCs walk later, only this function changes.
 - Not in the prototype (D26).
+- 2026-12-09: `go_to_spot(spot)` is in code, in `scenes/characters/npcs/npc.gd`. Only the `NpcDirector` calls it. Roger uses it (D78).
 
 ### D27. Greybox town
 **Status:** In code (2026-11-25)
@@ -496,6 +497,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 **Status:** Check
 - Put each NPC where it is on day 1. If an NPC moves during the day, put one instance in each place. A `ConditionGate` with hours shows the correct one.
 - T07 (`NpcData`, `ScheduleEntry`, `ScheduleComponent`, `go_to_spot()`) waits until after the prototype. D14 stays for later.
+- 2026-12-09: Roger does not follow this entry now. He is one node, and the `NpcDirector` places him (D78). The other 3 NPCs still follow it.
 
 ### D42. The town and each interior are separate levels. A door loads the level.
 **Status:** In code (2026-12-04). This replaces D24.
@@ -1222,3 +1224,41 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Tested headless (a temporary scene, removed): 34 checks. 20 for `StoryCondition` (days, hours, midnight, moods, Distortion, events, unknown names) and 14 for the gates (an event opens and closes a gate, a blocked event, the Staging Rule, `invert`, the hours 12-13 and 14-7 of the level gates as before, `StayGate`, the editor warning). The project starts with no script error.
 - **Check:** the lead must agree that this ends T15 and answers Q1 and Q10. The README text of T15 and the task table did not change.
 - **Check:** not seen in the game yet: Roger outside in the morning, at the car at 12:00, in the shelter in the evening.
+
+### D78. `NpcDirector`: one Roger, his place comes from data
+**Status:** In code (2026-12-09), on the branch `t07-npc-director` (made from `t15-story-condition`). Not in `main` yet. broninx asked for it. It is task T07 and it changes 4 shared scenes (`main.tscn`, `town_exterior.tscn`, `roger_shelter_interior.tscn`, `roger_model.tscn`): tell the lead and the owners.
+- Problem: Roger was 3 copies of `roger_model.tscn` in 2 levels, each with a gate for its hours. One person was 3 nodes, and only the hour decided where he was. A long story with more days and more paths cannot work in this way.
+- This is step 2 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`. Step 1 is D77.
+
+| Part | File | Task |
+| --- | --- | --- |
+| `NpcSpot` | `scenes/components/npc_spot/` | A `Marker3D` with a `spot_id`, in the group `npc_spots`. |
+| `NpcAppearance`, `NpcSchedule`, `NpcData` | `data/npcs/` | The rows of an NPC: spot, `StoryCondition`, dialogue, title. |
+| `Npc` | `scenes/characters/npcs/npc.gd` | On the root of the NPC scene. `go_to_spot()` (D14) and `set_dialogue()`. It finds its `InteractionComponent` by itself. |
+| `NpcDirector` | `scenes/components/npc_director/` | One node in `main.tscn` (`WorldView/World/NpcDirector`, group `npc_director`). |
+
+- **The first true row wins.** A row has no level path: the NPC is in the level that has the spot. No true row: the NPC is not in the world.
+- Roger's rows (`data/npcs/roger/roger_d1.tres`). The hours, the dialogue and the titles are the same as his 3 copies had. No dialogue file changed.
+
+| Order | `spot_id` | Hours | Title of `Roger day1.dialogue` | Level |
+| --- | --- | --- | --- | --- |
+| 1 | `town_mayor_car` | 12 to 13 | `car` | `town_exterior` |
+| 2 | `town_shelter_front` | 7 to 12 | `start` | `town_exterior` |
+| 3 | `shelter_bed` | 14 to 7 | `start` | `roger_shelter_interior` |
+
+- When a change applies (Staging Rule):
+  - A level loads: at once, in each game state.
+  - The NPC stays at its spot and only the row changes: the dialogue changes at once.
+  - The NPC arrives in the loaded level: only when the camera does not show the spot (`Camera3D.is_position_in_frustum()`, for the feet and the head). The director checks again each second.
+  - The NPC leaves or moves: at the next level load. Until then it stays, with its old dialogue.
+  - The last three are checked only in `EXPLORATION`.
+- **What changed for the player:** before, at 12:00 Roger vanished from the shelter front and appeared at the car at once, also in view. Now he stays in front of the shelter until the next level load. At the car he stays after 13:00, as before (`StayGate` did that).
+- The levels: the nodes `Npcs/RogerCar`, `Npcs/RogerOutside` (town) and `Npcs/RogerModel` (shelter) and their 3 gates are removed. The nodes `Npcs/TownMayorCar`, `Npcs/TownShelterFront` and `Npcs/ShelterBed` are the spots, at the same positions. `StayGate` stays in the project, but no level uses it now.
+- A comment at the top of `Roger day1.dialogue` still names `RogerOutside`. It changes in step 3, with the hour checks of that file.
+- Not in this step: the fields `idle_animation` and `leaving_title` of the design (no code reads them yet), the walks, Neha, the Mayor and the PR agent (step 3), the debug panel (step 4). T07 in the README also names `display_name` and `portrait`: not made, no code reads them.
+- `scenes/test/npc_spot_check/` is a check tool. It reads all `NpcData` files and all levels, and it fails if a `spot_id` of a row is in no level or on two spots, or if a row has an unknown event name. Run it after a change of the spots or of the rows (the command is in the README).
+- The director gives a warning for: an `NpcData` with no id or no scene, an unknown event name, a row with no spot id or no dialogue, a scene whose root is not an `Npc`, and a `spot_id` on two spots of the loaded level.
+- Tested headless (temporary scenes, removed): 42 checks. 12 for the spot, the resources and `Npc`. 19 for the director with small test levels (each rule above, fast level changes, wrong data). 10 with the real levels and Roger's data (08:00, 12:30, 13:30, 14:30, 18:00; never two nodes). 1 with the real main scene (a change to the town under the paint). The spot check found 3 problems before the spots were in the levels and 0 after. The project starts with no script error.
+- One of three test runs printed engine errors at `level_loader.gd` (`load_threaded_get`: "Attempting to initialize the wrong RID"). The same errors were seen in the tests of D76. They are not from the director. Cause not known.
+- **Check:** the lead and the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
+- **Check:** not seen in the game yet (Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, his outline, the click walk to him, the painted look).
