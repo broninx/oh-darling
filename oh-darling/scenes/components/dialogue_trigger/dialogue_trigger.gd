@@ -18,10 +18,15 @@
 #                   this for a thought before the player leaves (door.gd).
 #
 #  CONDITIONS (all must be true; an empty list means "any")
+#    min_day, max_day The day is in this range (max_day 0 = no last day).
 #    hours            The clock is in one of the ranges (TimeManager).
 #    moods            The mood is one of these names (EmotionManager).
+#    min_distortion   The Distortion level is this or higher.
 #    required_events  All these events are true (EventManager).
 #    blocked_events   None of these events is true.
+#    These 7 are checked by a StoryCondition (data/story/story_condition.gd),
+#    the same script that ConditionGate and the NPC rows use. The trigger
+#    fills it from its fields at each check.
 #    once_event       Not true yet. The trigger sets it when it starts the
 #                     dialogue, so the dialogue comes only once. Add the event
 #                     to data/events.json. Empty: it can come again.
@@ -70,10 +75,16 @@ enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 @export_range(1.0, 600.0, 1.0, "suffix:s") var idle_seconds: float = 120.0
 
 @export_group("Conditions")
+## The first day on which the trigger can start.
+@export_range(1, 99) var min_day: int = 1
+## The last day on which the trigger can start. 0: no last day.
+@export_range(0, 99) var max_day: int = 0
 ## Each item is (first hour, end hour), as in Door. Empty: any time.
 @export var hours: Array[Vector2i] = []
 ## Mood names, for example "fog". Empty: any mood.
 @export var moods: PackedStringArray = PackedStringArray()
+## The Distortion level must be this or higher. 0: any level.
+@export_range(0, 3) var min_distortion: int = 0
 ## Events of data/events.json that must all be true.
 @export var required_events: PackedStringArray = PackedStringArray()
 ## Events of data/events.json that stop the trigger if one is true.
@@ -87,6 +98,8 @@ var _armed: bool = false  # LEVEL_START: waiting for EXPLORATION.
 var _was_inside: bool = false
 var _idle_time: float = 0.0
 var _check_id: int = 0
+var _condition: StoryCondition
+var _warned_moods: bool = false
 
 
 func _ready() -> void:
@@ -108,16 +121,12 @@ func can_fire() -> bool:
 		return false
 	if not once_event.is_empty() and EventManager.check_event(once_event):
 		return false
-	if not hours.is_empty() and not _is_in_hours():
+	var condition: StoryCondition = _get_condition()
+	# Mood names, but no name that exists: the trigger never starts.
+	if not moods.is_empty() and condition.moods == 0:
 		return false
-	if not moods.is_empty() and not moods.has(EmotionManager.get_mood()):
+	if not condition.is_met():
 		return false
-	for event_id: String in required_events:
-		if not EventManager.check_event(event_id):
-			return false
-	for event_id: String in blocked_events:
-		if EventManager.check_event(event_id):
-			return false
 	return not _is_in_skipped_level()
 
 
@@ -190,11 +199,32 @@ func _stop_listening() -> void:
 		GameManager.state_changed.disconnect(_on_state_changed)
 
 
-func _is_in_hours() -> bool:
-	for range_hours: Vector2i in hours:
-		if TimeManager.is_between(range_hours.x, range_hours.y):
-			return true
-	return false
+# The conditions of this trigger as one StoryCondition. Filled at each check,
+# so a change of a field at runtime counts.
+func _get_condition() -> StoryCondition:
+	if _condition == null:
+		_condition = StoryCondition.new()
+	_condition.min_day = min_day
+	_condition.max_day = max_day
+	_condition.hours = hours
+	_condition.moods = _get_mood_flags()
+	_condition.min_distortion = min_distortion
+	_condition.required_events = required_events
+	_condition.blocked_events = blocked_events
+	return _condition
+
+
+# The mood names as the flags of StoryCondition (bit 0 = "fog").
+func _get_mood_flags() -> int:
+	var flags: int = 0
+	for mood: String in moods:
+		var index: int = StoryCondition.MOOD_NAMES.find(mood)
+		if index >= 0:
+			flags |= 1 << index
+		elif not _warned_moods:
+			_warned_moods = true
+			push_warning("DialogueTrigger %s: '%s' is not a mood name." % [name, mood])
+	return flags
 
 
 func _is_in_skipped_level() -> bool:
