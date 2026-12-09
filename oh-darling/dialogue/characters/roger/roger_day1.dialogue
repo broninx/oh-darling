@@ -1,18 +1,21 @@
-# Jolly Roger, day 1. This is the entry point for his NPC.
-# His InteractionComponent starts this file with the title "start".
-# It reads the clock and jumps to the dialogue for that part of the day.
+# Jolly Roger, day 1. The titles that his NPC starts.
+# The NpcDirector chooses the place and the title by the clock. The rows are
+# in data/npcs/roger/roger_d1.tres:
+#   07:00-09:00  outside the shelter  route_morning
+#   09:00-12:00  outside the shelter  busy
+#   12:00-13:00  at the Mayor's car   car
+#   17:00-22:00  inside the shelter   route_evening
+#   14:00-07:00  inside the shelter   busy
+# From 13:00 to 14:00 he is in no place. He changes place only when a level
+# loads. Until then he stays, with the title of his old place.
+# Do not add a title "start" with clock checks. Add a row in the data file.
 # Roger's timetable: early morning in the park, late morning at the
 # Mayor's car, evening-night in the park.
 # The first meeting is before work (MC routine 07:00-09:00).
 # Energy: the standard push is on his EmotionImpact (0.8). The car scene asks
 # for a lower one with [#impact=0.2], the evening chat with [#impact=0.05],
 # the "busy" lines with [#impact=0].
-# Places: a gate hides Roger in the shelter from 12:00 to 13:00 and shows him
-# at the Mayor's car (town_exterior.tscn, roger_shelter_interior.tscn).
 # Only the lines with [#push] give the energy push (see emotion_impact.gd).
-# From 07:00 to 12:00 Roger is outside the shelter (town_exterior.tscn,
-# RogerOutside). From 12:00 to 14:00 he is not at the shelter. From 14:00 to
-# 07:00 he is inside (roger_shelter_interior.tscn).
 # Flags (EventManager): ROGER_D1_met is set at the end of the shelter talk,
 # ROGER_D1_car at the end of the car scene. The shelter talk starts only one
 # time. The car scene starts with or without the first meeting (its first
@@ -22,13 +25,6 @@
 import "res://dialogue/characters/roger/roger_day1_shelter.dialogue" as shelter
 import "res://dialogue/characters/roger/roger_day1_car.dialogue" as car
 import "res://dialogue/characters/roger/roger_day1_evening.dialogue" as evening
-
-~ start
-if TimeManager.is_between(7, 9)
-	=> route_morning
-elif TimeManager.is_between(17, 22)
-	=> route_evening
-=> busy
 
 ~ route_morning
 if not EventManager.check_event("ROGER_D1_met")
@@ -40,8 +36,8 @@ if not EventManager.check_event("ROGER_D1_evening")
 	=> evening/start
 => already_evening
 
-# Roger at the Mayor's car starts this title (town_exterior.tscn). He stays
-# at the car after the car scene, until the MC loads another level.
+# Roger at the Mayor's car starts this title. He stays at the car after the
+# car scene, until the MC loads another level. So the clock check stays here.
 ~ car
 if TimeManager.is_between(12, 13) and not EventManager.check_event("ROGER_D1_car")
 	=> car/start

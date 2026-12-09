@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://art/models/characters/neha/neha.glb" id="2_character"]
 [ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_8fqfe"]
-[ext_resource type="Resource" path="res://dialogue/characters/neha/neha_day1.dialogue" id="5_nmvxj"]
 [ext_resource type="Script" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_h6me1"]
 [ext_resource type="Script" uid="uid://ncut61dakgw2" path="res://scenes/characters/npcs/npc.gd" id="7_npc"]
 
@@ -36,7 +35,6 @@ font_size = 48
 
 [node name="InteractionComponent" parent="." unique_id=257515836 node_paths=PackedStringArray("target_mesh") instance=ExtResource("4_8fqfe")]
 target_mesh = NodePath("../Model/Character/Armature/Skeleton3D/SM_Char_Neha_Cloth_Outfit")
-dialogue_resource = ExtResource("5_nmvxj")
 fit_collision_to_mesh = false
 
 [node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]

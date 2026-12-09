@@ -1,21 +1,19 @@
-# Mayor Chris MacLean, Day 1 (Monday 2 September 2002). Entry point for his NPC.
-# Assign to mayor.tscn with dialogue_title = "start"
-# Routes to morning, cover band, and afternoon dialogues based on TimeManager, EventManager, and EvidenceManager.
+# Mayor Chris MacLean, Day 1 (Monday 2 September 2002). The titles that his NPC starts.
+# The NpcDirector chooses the title by the clock. The rows are in
+# data/npcs/chris/chris_d1.tres:
+#   07:00-12:00  route_morning
+#   12:00-14:00  lunch
+#   14:00-17:00  route_afternoon
+#   other hours  evening
+# Do not add a title "start" with clock checks. Add a row in the data file.
+# The titles route to the morning, cover band, and afternoon dialogues based on EventManager and EvidenceManager.
+# The Mayor that comes to the archive desk (DialogueCue) gets the same title from the NpcDirector.
 # AFTER FILING is triggered automatically by d1_archive_files.dialogue.
 # Idle/out-of-hours lines use [#impact=0] so repeat clicks do not drain energy.
 
 import "res://dialogue/characters/chris/chris_d1_morning1.dialogue" as morning1
 import "res://dialogue/characters/chris/chris_d1_morning2_coverband.dialogue" as coverband
 import "res://dialogue/characters/chris/chris_d1_afternoon_before_filing.dialogue" as before_filing
-
-~ start
-if TimeManager.is_between(7, 12)
-	=> route_morning
-elif TimeManager.is_between(12, 14)
-	=> lunch
-elif TimeManager.is_between(14, 17)
-	=> route_afternoon
-=> evening
 
 ~ route_morning
 if not EventManager.check_event("CML_D1_MORNING1")
