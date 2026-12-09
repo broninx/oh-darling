@@ -76,10 +76,6 @@ const TITLE_FIELDS: Dictionary[String, String] = {
 ## The problems from before this tool (decision D79): "file -> path", with no
 ## "res:" + "//" at the start. The owners of these files must fix them.
 const KNOWN_PROBLEMS: PackedStringArray = [
-	"art/portraits/portrait_major.tscn -> art/portrait/portrait_major.jpg",
-	"art/portraits/portrait_neha.tscn -> art/portrait/portrait_neha.jpg",
-	"art/portraits/portrait_pragent.tscn -> art/portrait/portrait_pragent.jpg",
-	"art/portraits/portrait_roger.tscn -> art/portrait/portrait_roger.jpg",
 	"core/audio_manager.gd -> audio/music/stems/",
 	"scenes/ui/sub_uis/journal.tscn -> scenes/ui/sub_uis/evidence_highlight.gdshader",
 	"scenes/ui/sub_uis/journal.tscn -> scenes/ui/sub_uis/ui_dimmer.gdshader",

@@ -421,7 +421,7 @@ PROBLEM: dialogue/characters/roger/roger_day1_shelter.dialogue:41: unknown event
 | All that the NPC spot check checks | See "NPC places" |
 
 - **The speakers.** It prints the speaker names that have no portrait, with the number of their lines. This is not a problem. Read the list: a name with 1 or 2 lines can be a typing error.
-- **Old problems.** 7 wrong paths were there before this tool (D79). They print as `OLD PROBLEM` and they are not in the count. The list is `KNOWN_PROBLEMS` in `project_check.gd`. When you fix one, remove it from the list.
+- **Old problems.** 3 wrong paths were there before this tool (D79): 2 shaders of `journal.tscn` and a folder name in `audio_manager.gd`. They print as `OLD PROBLEM` and they are not in the count. The list is `KNOWN_PROBLEMS` in `project_check.gd`. When you fix one, remove it from the list.
 - **Limits.** It reads the text. It does not find a wrong story, and it does not check a name that the code makes at runtime.
 
 ### Make something depend on the mood

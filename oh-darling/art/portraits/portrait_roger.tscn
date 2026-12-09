@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b65rqcmdjgxfy"]
 
-[ext_resource type="Texture2D" uid="uid://bddyg6irqrxof" path="res://art/portrait/portrait_roger.jpg" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://bxtwbeqwkvtba" path="res://art/portraits/images/portrait_roger.jpg" id="1_tex"]
 [ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood"]
 
 [node name="TestPortrait" type="Control" unique_id=527595597]
