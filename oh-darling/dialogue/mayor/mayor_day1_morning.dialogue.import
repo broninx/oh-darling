@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cf6m4mrqxnmi1"
+path="res://.godot/imported/mayor_day1_morning.dialogue-486f90309e9ec32d0707bb2c1b9073ee.tres"
+
+[deps]
+
+source_file="res://dialogue/mayor/mayor_day1_morning.dialogue"
+dest_files=["res://.godot/imported/mayor_day1_morning.dialogue-486f90309e9ec32d0707bb2c1b9073ee.tres"]
+
+[params]
+
+defaults=true

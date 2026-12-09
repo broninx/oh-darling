@@ -5,9 +5,18 @@
 #    Make ONE object clickable. It does these things:
 #      1. Hover: show an overlay on the target mesh while the mouse is over it,
 #         but ONLY if the player is close enough.
+#         It also tells the game cursor (group "game_cursor", set_hover()),
+#         so the cursor changes on an object that the player can use now.
 #      2. Click: on a left click, send the signal "interacted" and, if there is
 #         a dialogue, start it with GameManager.start_dialogue().
 #         This also works ONLY if the player is close enough.
+#         When the dialogue starts, it gives the camera the centre of the
+#         target mesh (group "player_camera", set_dialogue_focus()), so the
+#         camera can frame the player and the object.
+#         Click walk: a click on an object that can be used asks the player
+#         to come near first (player.approach(), see player.gd). The player
+#         walks, and then calls try_interact(). So a far click works too,
+#         after the walk. Without such a player, a far click does nothing.
 #      3. Highlight: while the player holds the key "highlight_interactables",
 #         show a different overlay on every object that can be used. The
 #         distance does not matter. This helps the player find things.
@@ -22,6 +31,8 @@
 #    wired to their mesh. To make a new kind of object, make a scene with a
 #    root node, a MeshInstance3D, and an instance of interaction_component.tscn.
 #    Set "Target Mesh" to the MeshInstance3D.
+#    For an object made of more meshes, add the others to "Extra Meshes".
+#    They get the same overlays. Example: home_interior.tscn, FridgeDoor.
 #
 #  RULES FOR COMPONENTS
 #    - It does not use get_parent(). It knows only what you give it
@@ -37,6 +48,9 @@
 #    - is_available() -> bool
 #    - interact()                        : the same as a click (tests, other code).
 #                                          It does NOT check the distance.
+#    - try_interact() -> bool            : the same as a click, with ALL the rules
+#                                          (state, blocks, distance).
+#    - get_interaction_position()        : the point the distance is measured to
 #    - refresh()                         : call it after you change target_mesh.mesh
 #    - signal interacted
 #
@@ -80,6 +94,11 @@ const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
 		target_mesh = value
 		update_configuration_warnings()
 
+## More meshes that get the same overlays as the target mesh (for example
+## the other papers of one notice board). The collision and the distance use
+## only the target mesh. Empty by default.
+@export var extra_meshes: Array[MeshInstance3D] = []
+
 @export var dialogue_resource: DialogueResource
 @export var dialogue_title: String = "start"
 
@@ -107,6 +126,7 @@ static var _default_highlight: StandardMaterial3D
 
 var _hovered: bool = false
 var _highlight_held: bool = false
+var _cursor_hover: bool = false  # This object asked for the hover cursor.
 var _blockers: Array[StringName] = []
 var _player: Node3D
 
@@ -150,6 +170,9 @@ func _notification(what: int) -> void:
 			# We got no key events while disabled. Read the real key state.
 			_highlight_held = _is_highlight_key_down()
 			_update_overlay()
+		NOTIFICATION_EXIT_TREE:
+			# A door can remove the level while the mouse is on the object.
+			_set_cursor_hover(false)
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			# The key release goes to another window. Do not stay highlighted.
 			_highlight_held = false
@@ -180,6 +203,24 @@ func interact() -> void:
 	interacted.emit()
 	if dialogue_resource != null:
 		GameManager.start_dialogue(dialogue_resource, dialogue_title)
+		# The camera frames the player and this object during the dialogue.
+		if GameManager.state == GameManager.State.DIALOGUE:
+			get_tree().call_group(&"player_camera", &"set_dialogue_focus", _get_centre())
+
+
+## The same as a valid click, with all the rules: the state, the blocks and
+## the distance. Returns true if the interaction started.
+func try_interact() -> bool:
+	if not _can_use_now():
+		return false
+	interact()
+	return true
+
+
+## The world point that the distance is measured to: the centre of the target
+## mesh. The player walks toward it (the click walk).
+func get_interaction_position() -> Vector3:
+	return _get_centre()
 
 
 ## Make the collision shape again. Call it after you change target_mesh.mesh.
@@ -230,8 +271,19 @@ func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3,
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if _can_use_now():
-		interact()
+	if not _is_clickable():
+		return
+	# A player with the click walk goes near the object first, and then calls
+	# try_interact(). An object with no range limit needs no walk.
+	var player: Node3D = _get_player()
+	if interaction_range > 0.0 and player != null and player.has_method(&"approach"):
+		# The second click of a double click only makes the MC jog. The MC
+		# keeps the target of the first click (see player.gd).
+		if click.double_click and player.call(&"has_actions"):
+			return
+		player.call(&"approach", self)
+		return
+	try_interact()
 
 
 func _on_state_changed(_new_state: int, _old_state: int) -> void:
@@ -257,12 +309,17 @@ func _is_player_in_range() -> bool:
 	if player == null:
 		return false
 	var from: Vector3 = player.global_position
-	var to: Vector3 
-	if target_mesh != null:
-		to= target_mesh.global_position
-	else:
-		to = self.global_position
+	var to: Vector3 = _get_centre()
 	return Vector2(from.x - to.x, from.z - to.z).length() <= interaction_range
+
+
+# The world position of the object: the centre of the target mesh.
+func _get_centre() -> Vector3:
+	if target_mesh == null:
+		return global_position
+	# The centre of the mesh, not its origin: a model can have its origin
+	# far from its geometry (the answering machine has it at 0, 0, 0).
+	return target_mesh.global_transform * target_mesh.get_aabb().get_center()
 
 
 func _get_player() -> Node3D:
@@ -277,15 +334,28 @@ func _get_player() -> Node3D:
 # We keep _hovered and _highlight_held even when the overlay is off, so the
 # overlay comes back at once when a dialogue ends.
 func _update_overlay() -> void:
+	var usable_hover: bool = _hovered and _can_use_now()
+	_set_cursor_hover(usable_hover)
 	if target_mesh == null:
 		return
 	var material: Material = null
-	if _hovered and _can_use_now():
+	if usable_hover:
 		material = hover_material
 	elif _highlight_held and _is_clickable():
 		material = highlight_material
 	if target_mesh.material_overlay != material:
 		target_mesh.material_overlay = material
+	for mesh: MeshInstance3D in extra_meshes:
+		if mesh != null and mesh.material_overlay != material:
+			mesh.material_overlay = material
+
+
+# Ask the game cursor for the hover cursor, or give it back.
+func _set_cursor_hover(on: bool) -> void:
+	if on == _cursor_hover or not is_inside_tree():
+		return
+	_cursor_hover = on
+	get_tree().call_group(&"game_cursor", &"set_hover", get_instance_id(), on)
 
 
 func _is_highlight_key_down() -> bool:

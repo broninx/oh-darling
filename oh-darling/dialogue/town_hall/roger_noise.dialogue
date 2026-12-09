@@ -1,0 +1,21 @@
+# Town Hall thought: a noise near the Mayor's car. Day 1 morning.
+# Trigger: auto, once, a zone near the Town Hall, before 09:00.
+# Roger is damaging the Mayor's car (MayorCar, D48). The MC does not know
+# him yet, so the text says "somebody".
+# Sound (T13): the rattle of a spray can, a hiss, a scrape, a laugh.
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+[shake rate=20 level=2]Rattle, rattle.[/shake] A hiss. Then a long scrape of metal on metal, and a laugh, loud and happy, from beside the Town Hall.
+Somebody is having a very good morning with a very expensive car.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Not your problem. [fade start=0 length=16]Nothing is, if you keep walking.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	Too early for trouble. You slow down anyway.
+elif EmotionManager.get_mood() == "clear"
+	The Mayor's car, by the sound of it. You could look. It would take a minute.
+elif EmotionManager.get_mood() == "bright"
+	Somebody laughing like that, this early? [wave amp=8 freq=2]You want to know the joke.[/wave]
+elif EmotionManager.get_mood() == "storm"
+	The Storm: Somebody in this town isn't smiling the official smile. [shake rate=25 level=5]Go and see who.[/shake]
+=> END

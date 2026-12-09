@@ -1,6 +1,8 @@
 extends Control
 
-@onready var _back_option: menu_option = $back
+# The graphics and audio controls are the GraphicsSettings panel
+# (scenes/ui/graphics_settings/). It needs nothing from this script.
+@onready var _back_option: menu_option = %back
 
 
 # Hides settings on startup, registers with UiManager, and connects signals.

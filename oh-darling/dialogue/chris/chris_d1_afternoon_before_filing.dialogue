@@ -8,7 +8,7 @@ if EventManager.check_event("CML_D1_AFTERNOON1_before_filing")
 	Chris MacLean: Files still on your desk? Then we don't have anything to talk about.
 	=> END
 
-do EmotionManager.shift("paranoia", 0.05)
+do EmotionManager.shift("paranoia", 0.1)
 Chris MacLean: Tell me my eyes are playing tricks on me. Are those yesterday's archive files still sitting in your inbox? [#impact=-0.5]
 You lower your head.
 He sighs loudly, rubbing the bridge of his nose. 

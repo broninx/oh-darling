@@ -52,6 +52,8 @@ Lunch break. You're not touching a single folder until two o'clock.
 ~ afternoon
 if not EventManager.check_event("CML_D1_AFTERNOON1_before_filing")
 	You reach for the top folder and freeze as footsteps stop right behind your chair.
+	# The cue shows the Mayor at the desk, under the paint (DialogueCue).
+	You turn around. The Mayor stands in front of your desk. [#cue=mayor_archive]
 	=>< chris_before_filing/start
 	The archive door clicks shut behind him. The stack is still staring up at you.
 	- Sit down and clear the stack now.
@@ -136,6 +138,6 @@ You stamp, number, and shelve every folder by the spine as fast as you can.
 => trigger_after_filing
 
 ~ trigger_after_filing
-The last folder slides into place. Before you can even get back to your desk, footsteps approach the door and the Mayor enters without announcing himself.
+The last folder slides into place. Before you can even get back to your desk, footsteps approach the door and the Mayor enters without announcing himself. [#cue=mayor_archive]
 =>< chris_after_filing/start
 => END

@@ -1,5 +1,5 @@
 # ==============================================================================
-#  PAINT BAKE  (task T05, test)  -  see D41 in documents/decisions.md
+#  PAINT BAKE  (task T05, test)  -  see D51 in documents/decisions.md
 # ==============================================================================
 #  TASK
 #    Make the painterly filter cheaper. The camera is orthographic and never
@@ -31,11 +31,23 @@
 #        not baked. A small second SubViewport finds the void.
 #
 #  WHEN THE CACHE IS EMPTIED
+#    - The game goes in or out of the main menu. In the main menu the bake
+#      does nothing: the menu shows the moods one after the other (D58).
 #    - The mood changes (after settle_time, so the weather fade is over).
 #    - A dialogue ends (the clock and the ConditionGates change the world
 #      only then, D13 and D18).
 #    - The game window changes its height.
+#    - The LevelLoader changes the level (D42).
 #    - The mode of the painted backdrop changes.
+#    - An InteriorZone shows or hides its outer walls and roof (it calls
+#      invalidate() through the group "paint_bake"). Without this, a tile
+#      baked in the frame before the switch keeps the roof (the archive of
+#      the Town Hall after the stairs).
+#
+#  DOORS
+#    After a door, the LevelLoader calls bake_screen() while the paint of the
+#    LevelTransition covers the screen. Then the tiles of the new place are
+#    ready when the paint goes away, and the long bake frames are not seen.
 #
 #  WHICH MOODS ARE BAKED
 #    Only moods whose strokes do not move (boil_fps = 0 and swirl_speed = 0
@@ -85,6 +97,10 @@ const SHADOW_PARTS: int = 3
 # shader of the backdrop reads it (CAMERA_VISIBLE_LAYERS), so it knows that
 # the bake wants the full canvas.
 const BAKE_CAMERA_BIT: int = 1 << 20
+# bake_screen() takes this time at most. The tiles around the screen then
+# wait the same time, so their long frames do not show while the cover goes
+# away.
+const BAKE_WAIT: float = 0.8
 
 ## Bake on. Off = the live filter everywhere.
 @export var enabled: bool = true:
@@ -132,6 +148,7 @@ var _mask_viewport: SubViewport
 var _mask_camera: Camera3D
 var _rect: ColorRect
 var _tiles: Texture2DArray
+var _off: bool = false  # True: this filter does not show the game world (see _ready).
 
 var _layer_of: Dictionary[Vector2i, int] = { }  # tile -> cache layer
 var _tile_of_layer: Array[Vector2i] = []
@@ -155,19 +172,40 @@ var _backdrop_mode: int = -1  # The mode of the painted backdrop. -1 = there is 
 var _void_painted: bool = false  # The backdrop draws its canvas in the void.
 var _canvas: ShaderMaterial  # The canvas material of the backdrop, if it draws the void.
 var _warned_rects: bool = false
+var _fast: bool = false  # bake_screen() runs: one tile in each frame.
+var _screen_done: bool = false  # The last search found no tile to bake.
+# The main menu shows the town far away and changes the look of the moods
+# (D58). The tiles would have the wrong mood, so the bake waits.
+var _in_menu: bool = false
 
 
 func _ready() -> void:
+	# Only the game world is baked. A MoodFilter in a viewport with its own
+	# world (the portrait of the dialogue balloon) paints live: do not make the
+	# tile cache (about 76 MB) and the bake viewports there.
+	if get_viewport().find_world_3d() != get_tree().root.find_world_3d():
+		_off = true
+		enabled = false
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	if materials.size() != mood_names.size():
 		push_warning("PaintBake: 'materials' and 'mood_names' must have the same size.")
+	add_to_group(&"paint_bake")
+	# The world does not move in a pause, so the bake can go on. Then the
+	# graphics menu shows the result of the bake switch at once.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_make_viewports()
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	GameManager.state_changed.connect(_on_state_changed)
 	RenderingServer.frame_pre_draw.connect(_send)
+	_connect_level_loader.call_deferred()
 	_cooldown = 0.5  # The first frames set up the camera and the weather.
+	_in_menu = GameManager.state == GameManager.State.MAIN_MENU
 
 
 func _exit_tree() -> void:
+	if _off:
+		return
 	if RenderingServer.frame_pre_draw.is_connected(_send):
 		RenderingServer.frame_pre_draw.disconnect(_send)
 	_deactivate()
@@ -186,6 +224,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		debug_colour = not debug_colour
 
 
+## Empties the cache, also the tile that is in the bake now. Call it when the
+## static world changes in a way that the tiles cannot know (an InteriorZone).
+func invalidate() -> void:
+	_clear_cache()
+	# The switch shows in the next frame. Do not bake before it.
+	_cooldown = maxf(_cooldown, 0.1)
+
+
+## Starts the bake again with the current values of the mood material. Call it
+## after a script changes the stroke values of the materials (the menu look of
+## PainterlyCamera, D58). The bake keeps a copy of the material.
+func restart() -> void:
+	_deactivate()
+	_cooldown = maxf(_cooldown, 0.2)
+
+
 ## The number of tiles in the cache now, and the number of bakes since the start.
 func get_stats() -> Dictionary:
 	return { "tiles": _layer_of.size(), "bakes": _baked_count, "active": _active != null }
@@ -197,7 +251,7 @@ func _process(delta: float) -> void:
 	_frame += 1
 	if not _pending.is_empty():
 		_finish_bake()
-	if not enabled:
+	if not enabled or _in_menu:
 		return
 	if _cooldown > 0.0:
 		_cooldown -= delta
@@ -215,10 +269,19 @@ func _process(delta: float) -> void:
 		_activate()
 		if _active == null:
 			return
+	elif not is_equal_approx(_number(_active, "ref_view_height"), _ref_view_height):
+		# A far view (the zoom out of the main menu, D58) changes the stroke
+		# size. The tiles have the old size: start again.
+		_deactivate()
+		_cooldown = 0.2
+		return
 	# The stroke grid depends on the screen height (grid_res_y in the shader).
+	# The real pixel height of the image. Stretch mode viewport (the render
+	# resolution of the graphics menu): the visible rectangle. Other modes: the
+	# window height.
 	var res_y: int = get_viewport().get_visible_rect().size.y as int
 	var window := get_viewport() as Window
-	if window != null:
+	if window != null and window.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT:
 		res_y = window.size.y
 	if res_y != _grid_res_y:
 		_grid_res_y = res_y
@@ -228,8 +291,30 @@ func _process(delta: float) -> void:
 	if _usable_age > 5.0:
 		_find_usable()
 	_wait -= 1
+	if _fast:
+		_wait = 0
 	if _wait <= 0:
 		_start_bake(camera)
+
+
+## Bakes the tiles of the screen quickly: one tile in each frame, for
+## BAKE_WAIT seconds at most. Use it with await, while something covers the
+## screen (the LevelTransition after a door). It ends when the screen is
+## baked, or when the mood is not baked.
+func bake_screen() -> void:
+	if not enabled:
+		return
+	_cooldown = 0.0
+	_screen_done = false
+	_fast = true
+	var end: int = Time.get_ticks_msec() + int(BAKE_WAIT * 1000.0)
+	await get_tree().process_frame
+	while enabled and is_inside_tree() and Time.get_ticks_msec() < end:
+		if _active == null or (_screen_done and _pending.is_empty()):
+			break
+		await get_tree().process_frame
+	_fast = false
+	_cooldown = BAKE_WAIT
 
 
 func _on_mood_changed(_new_mood: String, _old_mood: String) -> void:
@@ -238,11 +323,30 @@ func _on_mood_changed(_new_mood: String, _old_mood: String) -> void:
 
 
 func _on_state_changed(new_state: int, old_state: int) -> void:
+	var in_menu: bool = new_state == GameManager.State.MAIN_MENU
+	if in_menu != _in_menu:
+		_in_menu = in_menu
+		_deactivate()
+		_cooldown = settle_time
 	# The world changes only during dialogues (D13, D18).
 	if old_state == GameManager.State.DIALOGUE and new_state == GameManager.State.EXPLORATION:
 		_clear_cache()
 		_find_usable()
 		_cooldown = maxf(_cooldown, 0.3)
+
+
+# The LevelLoader is found through its group. It can be missing (a test scene).
+func _connect_level_loader() -> void:
+	var loader := get_tree().get_first_node_in_group(&"level_loader")
+	if loader != null and loader.has_signal(&"level_changed"):
+		loader.connect(&"level_changed", _on_level_changed)
+
+
+func _on_level_changed(_scene_path: String) -> void:
+	# The tiles show the old level. Without this, they stay until they are old.
+	_clear_cache()
+	_find_usable()
+	_cooldown = maxf(_cooldown, 0.3)
 
 
 # Reads the mode of the painted backdrop. True = it is not the same as in the
@@ -310,6 +414,7 @@ func _clear_cache() -> void:
 	_empty.clear()
 	_dirty.clear()
 	_pending = { }
+	_screen_done = false
 	_layer_used.fill(false)
 	_last_seen.fill(0)
 
@@ -534,7 +639,8 @@ func _send() -> void:
 func _start_bake(camera: Camera3D) -> void:
 	var xform: Transform3D = camera.global_transform
 	var basis: Basis = xform.basis.orthonormalized()
-	var view: Rect2 = _view_rect(camera, xform).grow(ahead * _tile_size)
+	# bake_screen(): only the tiles on the screen. The tiles around it come later.
+	var view: Rect2 = _view_rect(camera, xform).grow(0.0 if _fast else ahead * _tile_size)
 	var first := Vector2i((view.position / _tile_size).floor())
 	var last := Vector2i((view.end / _tile_size).floor())
 	var movers: Array[Rect2] = []
@@ -559,6 +665,7 @@ func _start_bake(camera: Camera3D) -> void:
 			if distance < best_distance:
 				best_distance = distance
 				best = tile
+	_screen_done = true
 	if best_distance == INF:
 		return
 	var layer: int = _layer_of.get(best, -1)
@@ -566,6 +673,7 @@ func _start_bake(camera: Camera3D) -> void:
 		layer = _free_layer()
 		if layer < 0:
 			return  # The cache is too small for the screen. Keep what it has.
+	_screen_done = false
 	_layer_used[layer] = true
 	_tile_of_layer[layer] = best
 	_last_seen[layer] = _frame

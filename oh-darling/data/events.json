@@ -14,6 +14,7 @@
   
   "ROGER_D1_met": false,
   "ROGER_D1_car": false,
+  "ROGER_D1_evening": false,
   
   "HOME_D1_pill_decided": false,
   "HOME_D1_took_pill": false,
@@ -22,5 +23,16 @@
   "HOME_D1_has_market_flyer": false,
   "HOME_D1_tape_erased": false,
   "HOME_D1_tape_hidden": false,
-  "HOME_D1_called_mum": false
+  "HOME_D1_called_mum": false,
+  "HOME_D1_curtains_open": false,
+  "HOME_D1_woke_up": false,
+  "HOME_D1_front_door_thought": false,
+
+  "NEON_D1_left_without_breakfast": false,
+
+  "TH_D1_late_for_work": false,
+  "TH_D1_outside_at_five": false,
+
+  "THOUGHT_fog_first_visit": false,
+  "THOUGHT_storm_first_visit": false
 }

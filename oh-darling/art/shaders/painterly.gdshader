@@ -174,7 +174,7 @@ uniform float view_height = 10.0;
 uniform float ref_view_height = 10.0;
 group_uniforms;
 
-// Baked tiles (D41). Set by paint_bake.gd. Do not set them by hand.
+// Baked tiles (D51). Set by paint_bake.gd. Do not set them by hand.
 // A tile is a square of the view plane that was painted before, with this
 // shader, and saved. A pixel with a tile shows the tile and skips all the
 // work below. Pixels in a "live" rectangle (characters, usable objects) and
@@ -507,7 +507,7 @@ void fragment() {
 	// enough for the zoom-out range.
 	float ppm_grid = (grid_res_y > 0.0 ? grid_res_y : res.y) / (2.0 * ref_view_height);
 
-	// --- Baked tile (D41): show it, and skip the rest ---
+	// --- Baked tile (D51): show it, and skip the rest ---
 	// live_w: 1 = paint this pixel live, 0 = show the baked tile. Between
 	// the two (the border of a live rectangle), both are mixed, so the
 	// border does not show.

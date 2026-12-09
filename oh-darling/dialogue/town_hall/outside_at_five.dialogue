@@ -1,0 +1,20 @@
+# Town Hall thought: outside the Town Hall at five. Day 1.
+# Trigger: auto, once, the first time the MC leaves the Town Hall after 17:00.
+# It names the three evening choices: Roger in the park, Neha at the Neon
+# Padma, or home.
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+Five o'clock. The Town Hall door closes behind you, and the square is gold.
+From the park, a laugh between the trees. The Neon Padma lights up, one mandala at a time. And home is the other way, with the curtains and the plants.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Home. Where else? [fade start=0 length=16]Nobody is waiting anywhere.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	One drink would be nice. Your bed would be nicer.
+elif EmotionManager.get_mood() == "clear"
+	Your list says home. Your list doesn't know about today.
+elif EmotionManager.get_mood() == "bright"
+	The whole evening, [wave amp=8 freq=2]wide open.[/wave] Where first?
+elif EmotionManager.get_mood() == "storm"
+	The Storm: That laugh again. [shake rate=25 level=5]Somebody out there knows something.[/shake]
+=> END

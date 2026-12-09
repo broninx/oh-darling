@@ -65,7 +65,7 @@ README and code banners use short sentences and simple words (mostly ASD-STE100)
 
 - Make a build: `godot --headless --export-release "Web" ../build/web/index.html` (from `oh-darling/`). Use `--export-debug` for tests. `build/` is in `.gitignore`.
 - Test it on your computer: `python -m http.server 8060` in `build/web`, then open `http://127.0.0.1:8060`. The game takes the keys, so F12 does not open the browser tools. Use the browser menu.
-- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build.
+- **A release build ignores all input for now.** `GameManager` calls `new_game()` only in a debug build. A release build stays in `MAIN_MENU`, and world input works only in `EXPLORATION` (D07). The main menu (T02) fixes this. Until then, use a debug build. Fixed on 2026-12-05 (D57): a release build shows the main menu, and Play starts the game.
 - Painterly shader: Compatibility has no `dFdxFine`. The shader uses `dFdx` there, with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY`. The times in D39 were measured with Forward Plus.
 - The light is different. Compatibility gives a darker image with more colour and more contrast: the sky ambient light is weak, and the tone curve is different. `town_v3.tscn` got start values. A script compared 6 views with the Forward Plus images and chose these:
 
@@ -249,6 +249,7 @@ Only the debug panel shows them. The player reads the world.
 - `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
 - It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
 - It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+- Changed by D68 (2026-12-07), only on the branch `daniel`: the wheel range and the look distance now come from a `CameraPreset`, and the camera reacts to places and dialogues.
 
 ### D33. Mood visuals: screen filters AND MoodPresets
 **Status:** In code (2026-12-03). This replaces D16 and answers Q3.
@@ -426,6 +427,26 @@ A new game starts on day 1 at 07:00. `TimeManager.advance(minutes)` moves the cl
 **Status:** In code (rule)
 Do not call `create_tween()` before you know that you will add at least one tweener. An empty tween gives the error "started with no Tweeners". (The first case was in `AudioManager._apply_mood()`.)
 
+### D63. Day and night: the light follows the game clock
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. This is the "Time of day" axis of D12. It touches the area of T05: tell the owner.
+- `scenes/components/day_night/day_night_controller.tscn` is in `town_v4.tscn` (`WorldView/World`, D61), next to the `EnvironmentController`. It listens to `TimeManager.time_changed` and only reads the clock. The way the clock moves did not change (D18).
+- The values are in `data/time_of_day/day_night.tres` (`DayNightPreset`). Each curve has the hour (0 to 24) on the X axis. Each gradient goes from 00:00 to 24:00. A designer edits them in the Inspector.
+
+| Value | What it changes | Day (06:30 to 17:30) | Night (20:30 to 05:00) |
+| --- | --- | --- | --- |
+| `sun_energy`, `sun_color` | The `DirectionalLight3D` in the group `sun` | 0.75, white (the town_v4 look) | 0.15, blue (0.5, 0.62, 1.0) |
+| `ambient_energy`, `ambient_color` | The ambient light of the Environment | 2.5, (0.5, 0.55, 0.62) | 1.6, (0.22, 0.32, 0.62) |
+| `sky_energy` | `background_energy_multiplier` | 1.0 | 0.25 |
+| `night_lights` | The lamps | 0 (off) | 1 (on) |
+
+- Dusk is 17:30 to 20:30: a warm sun (orange at 18:30, violet at 19:30). Dawn is 05:00 to 06:30.
+- The lamps in the group `night_lights` come on from 18:30 to 19:15, and go off from 06:00 to 06:30. Each lamp keeps its energy from the scene, and the curve multiplies it. A lamp at 0 is hidden. Now the group has the 49 lamps of `town_exterior.tscn` (street, square, shops, pub, Town Hall, Roger's camp, road ends). A light in the group `day_lights` does the opposite: now only `Window` in `roger_shelter_interior.tscn` (cool light through the window). The lamps inside the rooms are always on.
+- When the clock moves, the light changes in 3 s (`transition_time`). The clock moves only in dialogues, so the change happens during a dialogue. After the change the controller empties the paint bake (`invalidate()`), because the tiles have the old light. The lamps of a level that a door loads get the light of the hour at once (`SceneTree.node_added`).
+- The ambient light is the same inside and outside, so the rooms are darker and bluer at night. The lamps of the rooms are not changed.
+- Test in a debug build: the debug panel (F1) has +10 min and +60 min.
+- Tested (headless, preset High): 07:00 and 12:00 have the same image as before. 18:00, 18:45, 19:30 and 22:00 change step by step. The lamps are off at 18:00, at 33% at 18:45 and full at 19:30. The night is dark blue. (A first test with the old auto preset of D52 went down to Potato, and the night looked grey. D62 replaced that auto preset.)
+- **Check:** the light pools of the street lamps are weak under the night ambient. Tune the lamp energy or the night curve by eye in the game.
+
 ---
 
 ## 6. Git and team
@@ -484,7 +505,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
 - Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
 - The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
-- Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
+- Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). On 2026-12-05 the sun became 1.25 (Franco: the outside was too dark for daytime). The town square has about 18% more light, and the shadows did not change. Only the sun changed, because the roofs of the interiors block it (D46). The ambient light and the exposure also light the interiors. Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
 - Click through (2026-12-04): only `InteractionComponent` areas take the mouse click ray. The `LevelLoader` sets `input_ray_pickable = false` on every other physics body when it enters the tree (walls, columns, furniture, the player). Reason: the Town Hall door was behind the columns, and the exit doors were inside the wall collision, so the click never reached them. A big door can have a hand-made click box: `fit_collision_to_mesh = false` and a `CollisionShape3D` in the component (the Town Hall entrance: 3 x 3.6 x 1 m, range 8 m). Do not scale the component: the shape follows the mesh, and a non-uniform scale on an Area3D is not supported.
 - An instant change, no fade (a fade can come later). The game state does not change, and the save does not store the level (the prototype does not save, D25).
 
@@ -621,3 +642,510 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Test: with the player next to each NPC, `interact()` opens the balloon and the state is `DIALOGUE`.
 - The old NPC scenes did not change. The graphics demo still uses them.
 - The dialogues are the test dialogues of `dialogue/test_characters/`. Neha's day-1 dialogues are on the branch `t16-neha-day1`, not merged yet.
+
+### D52. A prototype graphics menu in the pause
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`. A prototype. The UI owner can move the controls into the settings screen later.
+- `scenes/ui/graphics_settings/graphics_settings.tscn` is a `CanvasLayer` in `town_v4.tscn`. It shows while the state is `PAUSED` (the `pause` action, Esc). Each change applies at once, so the player sees the result behind the menu. The menu shows the frame rate and the image size.
+
+| Setting | Values | How |
+| --- | --- | --- |
+| Display resolution | 1280 x 720, 1600 x 900, 1920 x 1080, full screen | The size and the mode of the `Window`. Off in a web build (the browser owns the window). |
+| Render resolution | Same as display, 1080p, 900p, 720p | "Same as display" is the project stretch mode (`canvas_items`). A fixed height changes the stretch mode to `viewport`: the game draws a smaller image and the window stretches it. |
+| Paint bake | on / off | `enabled` of the node in the group `paint_bake`. One switch for all moods. Bright and storm are never baked (D51). |
+| Brush quality | Low, Medium, High | `quality` of the node in the group `painterly_camera`. A choice turns `auto_quality` off. |
+
+- Reason for the stretch mode: the painterly filter is a 2D pass on the whole window, so the 3D scale of the viewport (`scaling_3d_scale`) does not make it cheaper. The stretch mode is built in and changes while the game runs.
+- Limit of the render resolution: the UI is in the same image. At a lower height the UI is less sharp and looks larger (1.5x at 720p). A sharp UI needs the world in a `SubViewport` (the `WorldView` test in `scenes/test/render_scale/`). Fixed on 2026-12-06 (D61): the world is in a `SubViewport`, and the UI keeps its size.
+- `paint_bake.gd` and `painterly_camera.gd` join the groups `paint_bake` and `painterly_camera`. The bake now also runs in a pause (the world does not move then), so the switch shows its result at once. The bake reads the image height from the visible rectangle when the stretch mode is `viewport`.
+- The bake cache is also emptied when the `LevelLoader` changes the level (before, tiles of the old level stayed until they were old).
+- The settings are not saved (D25).
+- The pause menu of the UI task (`scenes/ui/ui.tscn`) is not in `town_v4.tscn` yet. When it is, show only one of the two in the pause. Done on 2026-12-05 (D57): the menu is now a panel in the Settings screen of the UI.
+- Test (pub, mood clear, 1080p window, GTX 1070 Ti, whole frame, ms):
+
+| Setting | Time |
+| --- | --- |
+| Bake on, low, same as display | 3.5 |
+| Bake off, low / medium / high | 6.2 / 8.6 / 10.2 |
+| Bake on, low, render 900p | 2.7 |
+| Bake on, low, render 720p | 2.0 |
+
+- **Presets, window mode and auto preset (2026-12-05, later).** Franco asked for them.
+  - Presets (the constant `PRESETS` in `graphics_settings.gd`). "Custom" shows when the values are not those of a preset.
+
+| Preset | Render resolution | Paint bake | Brush quality |
+| --- | --- | --- | --- |
+| Potato | 720p | Yes | Medium |
+| Low | 900p | Yes | Medium |
+| Medium | Same as display | Yes | Medium |
+| High | Same as display | Yes | High |
+| Maximum | Same as display | No | High |
+
+  - Brush quality has two values now. "Medium" is the old "Low" (shader quality LOW). "High" is shader quality HIGH. The menu does not use shader quality MEDIUM. The shader still has it.
+  - Window mode is a new list: Windowed, Maximized, Full screen. Display resolution works only in Windowed. Paint bake is a list with Yes and No.
+  - Auto preset: the game starts with High (`start_preset`). While the player explores, the menu measures the frame rate for 2 seconds. Below 56 FPS (`min_fps`, 45 until 2026-12-05) it goes down one preset, then waits 3 seconds. Reason for 56: on a GTX 750 Ti at 1080p, Medium gives 49 to 52 FPS and Low gives 65 to 68 FPS (60 with vsync), so the recommended preset is Low there. The limit is below 60, so a game at the 60 Hz screen limit does not go down. It never goes up. The last preset that it chose is the recommended preset of the computer. A change by the player turns the auto preset off. The button "Reset to recommended" applies the recommended preset and turns the auto preset on again. Replaced by D62 (2026-12-06): the recommended preset now comes from a GPU-time measurement when the game opens.
+  - The menu turns `auto_quality` of `painterly_camera.gd` off. Only the menu changes the quality. A scene without the menu works as before.
+  - Web build only (`OS.has_feature("web")`): Display resolution is off, Window mode has no Maximized, Paint bake is always No (the bake is not tested in a browser, D51), the preset Maximum is off, and the start preset is Medium. `simulate_web` on the node gives these rules on a desktop computer for tests. **Check:** test the bake in a web build. If it works, remove this rule.
+  - Whole frame, home start position, mood clear, 1080p window, GTX 1070 Ti (ms): Potato 2.6, Low 3.3, Medium 4.2, High 5.2, Maximum 10.3.
+
+### D54. Ambience: one `AmbienceZone` for each place
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. T13 (audio) has no owner yet: tell the owner.
+- `scenes/components/ambience_zone/` is an `Area3D`. While the player is in one of its shapes, it asks `AudioManager` to play a looped sound. It can have a second sound for the night (`night_stream`, default 19:00 to 06:00). It listens to `TimeManager.time_changed`, so the switch happens during a dialogue (D18).
+- `AudioManager` owns the ambience players (`play_place_sound`, `stop_place_sound`), not the zone. Reason: a zone dies with its level, so a door to another level cut its sound. Now the old place fades out slowly (`fade_out_seconds`, 6 s) while the new place fades in (`fade_in_seconds`, 4 s). The same happens between two zones in one level (the Town Hall floors and the archive). The fade changes the linear volume, not the dB value: a dB fade from -80 dB sounds short.
+- Reason: `LevelLoader` keeps one level in the tree (D42), so a sound in the level starts and stops with it. A zone is needed only because the Town Hall level holds the office floors and the archive. A 3D player with a distance limit was not used: the camera is up to about 50 m from the player, too near the 100 m between the floors.
+
+| Level | Zone | Sound | Night | Volume |
+| --- | --- | --- | --- | --- |
+| `town_exterior` | one large box | `amb_town` | `amb_town_night` | 0 dB |
+| `home_interior` | one large box | `amb_home` | - | -6 dB |
+| `pub_interior` | one large box | `amb_bar` | - | 0 dB |
+| `town_hall_interior` | `AmbienceOffice` (a box on each of the 3 floors), `AmbienceArchive` | `amb_town_hall`, `amb_archive` | - | -3 dB |
+| `roger_shelter_interior` | one large box | `amb_town` (the town through thin walls) | `amb_town_night` | -8 dB |
+
+- The files are in `audio/ambience/`. Each one is cut, levelled to a median of -30 dBFS and crossfaded at the loop point. It has a loop marker (`smpl` chunk), so Godot loops it with the default import setting. Sources: `audio/CREDITS.md` (all CC0).
+- The ambience plays on the new `Ambience` bus (`default_bus_layout.tres`: Master, Music, SFX, Ambience).
+- The volumes are first values. Tune them by ear in the Inspector of each zone.
+- Doors and footsteps (2026-12-05, later):
+  - Each door plays `door_open` when it moves the player, also the stairs (`door.gd`).
+  - The player plays `footstep` twice in each animation cycle: every 0.625 s when it walks (Man_Walk 1.25 s) and every 0.675 s when it jogs (Man_Jog 1.35 s). Below 0.3 m/s (against a wall) and outside `EXPLORATION` there is no step. If a timeline in `locomotion_mc.tres` changes, change `STEP_TIME_WALK` or `STEP_TIME_JOG` in `player.gd` too.
+  - `footstep` is one sound in an `AudioStreamRandomizer` (`audio/sfx/footstep.tres`): pitch up to 12% and volume up to 2 dB different on each step, so one file does not repeat exactly. The same sound on all floors for now.
+- Music of the town (2026-12-05, evening): `audio/music/outside.ogg` (Franco, FL Studio). 82 BPM, 36 bars, 105.366 s, in three parts of 12 bars (35.122 s): build-up, main part, loop. A `MusicZone` (`scenes/components/music_zone/`) in `town_exterior.tscn` plays it on the `Music` bus at -3 dB:
+  - It starts at 0 (the build-up) each time the player goes outside. Franco asked for this (2026-12-05): the drums must come in again after a while. `MusicZone` can still start a return later in the track (`return_from_seconds`, a static list remembers the tracks that played), but in the town the value is 0.
+  - The loop goes from 70.2439 s (bar 25, `loop_from_seconds`) to the end. The file has no reverb tail, so the end goes straight back to bar 25. The time is the exact bar line at 82 BPM: the 70.24 of the FL Studio display is 4 ms early, and the beat stumbles at each repeat.
+  - `MusicZone` sets `loop` and `loop_offset` of the OGG stream in `_ready()`, so the import settings of the file stay at their defaults.
+  - `AudioManager` plays it with the ambience functions, now named `play_place_sound()` and `stop_place_sound()` (with a bus and a start time). So the music fades out slowly through a door, like the ambience.
+  - It does not use the mood stems of `AudioManager` (`audio/music/stems/`, still empty). The mood does not change the town music yet.
+- Volume sliders: the pause menu (`graphics_settings.tscn`, D52) has a section "Audio" with four sliders: Master, Music, Ambience, Effects (SFX). Each one is `volume_slider.gd` on an `HSlider`, with the bus name as an export, so it can move to the settings screen of the UI task (`scenes/ui/sub_uis/settings.tscn`) when that screen is in the game. 0 mutes the bus. The values are not saved (D25).
+- Night music of the town (2026-12-05, evening). For now the archive track of Franco (FL Studio, 90 BPM, 64 bars, 170.667 s) is the night music. Later it goes to the archive.
+  - The track has an intro (0 to 42.667 s), a calm part without lead and drums (42.667 to 85.333 s), and a full part (128 to 170.667 s).
+  - Two WAV files, made from the track: `night_calm.wav` (intro + calm part) and `night_full.wav` (intro + full part). They are the same length. Each one has a loop marker from the end of the intro (42.667 s) to the end.
+  - `audio/music/night.tres` is an `AudioStreamSynchronized` with the two files. They play in exact sync. Only the volume of each layer changes.
+  - `MusicZone` has a new `night_stream` (19:00 to 06:00) and a list `mood_layers`: overcast and fog → layer 0 (calm), clear, bright and storm → layer 1 (full). A mood change crossfades the layers in 4 s (`layer_fade_seconds`), at the same position in the bar. Day and night crossfade like two places.
+  - The intro plays each time the player goes outside, like the day music (`night_return_from_seconds` is 0).
+  - Reason for two WAV files and not `AudioStreamInteractive`: its bar sync needs `bpm`, and a WAV stream has no `bpm`. The synchronized stream needs no sync at all.
+- Dialogue (2026-12-05, evening): during a dialogue the Music and Ambience buses are 6 dB quieter. `AudioManager` adds an `AudioEffectAmplify` to each bus in `_ready()` and tweens it on `state_changed` (down in 0.8 s, up in 1.5 s). The sliders change the bus volume, so they stay independent of this.
+
+### D53. Model credits go in `art/models/CREDITS.md`
+**Status:** In code (2026-12-05).
+- The lead asked for one place for the rights of the models. It is `oh-darling/art/models/CREDITS.md`, with the same table as `audio/CREDITS.md`: file, source, author, license.
+- Models from other people: the UAL mannequin and animations (Quaternius, CC0) and the MakeHuman system assets in the 5 MPFB characters (CC0). The town, the interiors and the car are made by the team.
+- The license text of a downloaded pack stays next to its model (`characters/ual/LICENSE.txt`).
+- **Check:** the MPFB characters have no license file in their folders. The CC0 line comes from D47.
+
+### D55. Day-1 props, and which of them the player can click
+**Status:** In code (2026-12-05), not committed. The dialogues of most props are on the branch `gameplay-changes`, not merged.
+- The lead asked for the props that the day-1 dialogues name. The source is the dialogue files of `gameplay-changes` and the Figma board (clue items). Nothing else was added.
+- New model files: `art/models/town/day1_props_town.glb` and `day1_props_hall.glb` (from `oh_darling_day1_props.blend`, scripts `oh_darling_day1_props_build.py` then `oh_darling_day1_props_place.py`, outside the repository). The node `Day1Props` in `town_exterior.tscn` and in `town_hall_interior.tscn` instances them. The home props are in the home model files.
+- Each level has a node `Interactables`. Its children are `InteractionComponent` instances with `target_mesh` set to a mesh of the model. A Godot tool script wrote the node references, not a person.
+
+| Prop | Place | Click | Dialogue |
+| --- | --- | --- | --- |
+| Answering machine | Home, hall table | Yes | `answering_machine.dialogue` |
+| Pill organizer | Home, bedside table (south) | Yes | `pill_organizer.dialogue` |
+| Calendar | Home, fridge door | Yes | None yet (`dialogue/home/calendar.dialogue` on `gameplay-changes`) |
+| Bedroom curtains (closed) | Home, first floor | Yes | None yet (`curtains.dialogue`) |
+| Harvest Day flyer | Next to the Mayor's car, and at Roger's shelter | Yes | None yet (`harvest_flyer.dialogue`) |
+| Archive boxes 14 to 22, box 17 | Town Hall archive, middle tall shelf row (`SM_Hall_Arc_Books_04`), south face, bottom level, second bay from the east end (since 2026-12-06, later; the 6 book blocks of that bay level were removed; the row of boxes is 0.88 m wide to fit the bay) | Yes | None yet (`archive_room.dialogue`) |
+| The stack of files | Town Hall archive, reading table | Yes | None yet (`d1_archive_files.dialogue`) |
+| The list of names | Town Hall first floor, office grid, the desk with the red chair (`SM_Hall_1st_OfficeGrid_Brass_05`), used as the PR agent's desk (since 2026-12-06) | Yes | None yet (`d1_owners_list.dialogue`) |
+| Alarm clock | Home, bedside table (north) | No | - |
+| Spray can and fresh paint | Next to the Mayor's car | No | - |
+| Harvest Day banner ("HARVEST DAY", "7-8 SEPTEMBER") | Over the Town Hall door | No | - |
+| Wall clock | Archive, north wall | No | - |
+| Round Neon Padma sign | Pub front, in the last big window | No | - |
+
+- A component without a dialogue only sends `interacted`. The owner of the day-1 dialogues sets the dialogue after the merge of `gameplay-changes`.
+- Not changed: the clock of the Town Hall tower (it only exists), the mandalas in the pub (they already have emission 5.0), the fridge (only the calendar takes the click).
+- The curtains: `SM_Home4_Bedroom_Curtains_Closed` is in the game. `SM_Home4_Bedroom_Curtains_Open` is in the `.blend` with the eye off, so the export does not have it. No code changes closed to open. **Check:** somebody must write that change (a `ConditionGate` or a small component), then export the open model.
+- The bedroom changed: the bed is now at the west side with a bedside table on each side of the head, and the dresser is at the east wall. Reason: the alarm clock must be on a bedside table that the camera can see. The lights `BedsideNorth` and `BedsideSouth` moved with the tables.
+- The protected zone of the archive (the low shelf rows behind the grille, north-east corner) is open since 2026-12-06: the grille has a doorway of 1.2 m in its south face, between the first two posts (the top rail stays), and the collision box of that face starts at the second post. The lead asked for it. The 5 book blocks of `SM_Hall_Arc_Books_05` are back. **Check:** `archive_room.dialogue` calls this zone the protected archive. Tell the owner of the day-1 dialogues.
+- 2026-12-06, later: the boxes 14 to 22 are darker (vertex colours x 0.6 linear; `BOX_DARK` in the build script), because they stood out too much on the shelf. The three low shelf rows in the open zone have collision boxes (`SM_Hall_Arc_Books_05_COL-colonly`, `_06_`, `_07_`, 0 to 1.56 m high). The player walks only in the aisles at the west and the south of the rows.
+- Removed: the punch card (the lead chose the wall clock), and the two dark boxes `SM_Hall_Arc_Books_11` and `_12` on the reading table (the day-1 boxes are there now).
+- **Check:** `gameplay-changes` also changes `town_exterior.tscn` and `town_hall_interior.tscn`. A merge can give conflicts in these files.
+
+### D56. Doors inside a level use the paint transition, and the bake runs under the paint
+**Status:** In code (2026-12-05), on the branch `ohdarling-experimental`.
+- A door without `destination_scene` (stairs, a door to another floor) now calls `LevelLoader.move_player(spawn)`. The loader covers the screen with the `LevelTransition`, moves the player, and removes the paint. This is the same as a change of level. In a scene without a `LevelLoader`, the door moves the player at once, as before.
+- Under the paint, the loader calls `bake_screen()` of the paint bake (group `paint_bake`). The bake makes one tile in each frame, only for the tiles on the screen. It takes `BAKE_WAIT` seconds at most (0.8, a constant in `paint_bake.gd`). Then the paint goes away. The tiles around the screen wait the same time, so their long frames are not in the animation.
+- Reason: after a door, the player saw the tiles come one by one for 1 to 2 seconds, and each bake frame is long (about 110 ms at 900p on a GTX 750 Ti).
+- A fault is fixed: a tile could have the upper walls and the roof of a room (the `Exterior` of an `InteriorZone`, D46). The zone hides them a few physics frames after the player arrives, and the bake was sometimes faster. Now each `InteriorZone` calls `invalidate()` on the group `paint_bake` after a switch (Franco, the same day), and the bake empties the cache. The first version of this entry connected the bake to `player_inside_changed`. It did the same work, so the merge removed it.
+- Time of a door on the GTX 750 Ti (preset Low): the paint is on the screen for about 0.9 to 1.05 s before it goes away (0.35 s before). `invalidate()` waits 0.1 s before the next bake, so this is a little more than `BAKE_WAIT`. On a fast GPU the bake needs much less time.
+- The player can still walk while the paint covers the screen. The state does not change (D42).
+
+### D57. The UI of T02 is in the main scene, with the graphics and audio panel in its Settings screen
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. The UI is alba's task (T02): tell her.
+- `town_v4.tscn` has `scenes/ui/ui.tscn` (node `UI`, layer 60, above the paint filters and the door transition at layer 50). `UiManager` shows its screens by the game state: `MainMenu` in `MAIN_MENU`, `HUD` in `EXPLORATION` and `DIALOGUE`, `Pause` in `PAUSED`. `Settings` opens from the main menu and from the pause menu.
+- The graphics menu of D52 is no longer a separate screen. `graphics_settings.tscn` is now a panel (`PanelContainer`) in the Settings screen, above the Back button: graphics on the left, audio on the right. Reason: one pause menu, and one place for the settings, as D52 asked. Two columns, so the panel fits at the 720p render resolution (the UI is in the same image, D52).
+- The auto preset still runs all the time, also when the panel is not visible. The panel joins the group `graphics_settings`. The benchmark (`scenes/test/graphics_benchmark/`) finds it by this group. Use only one panel in a scene.
+- The HUD root and the guide root fill the screen. They now ignore the mouse (`mouse_filter` ignore). Before, they took every click, so a click on the world would not reach an `InteractionComponent`.
+  - 2026-12-07: the journal commit (`b254a7f`) set `mouse_filter = 0` (stop) on the `HUD` instance in `ui.tscn`. The world took no click and no hover again. The line is removed. Do not set a mouse filter on the `HUD` instance: its buttons (pause, phone) take their own clicks.
+- A release build starts in `MAIN_MENU` and shows the main menu over the town. Play calls `GameManager.new_game()`. So a release build is playable now, also in the browser (D40). A debug build still skips the main menu (D20). "Back to Menu" in the pause shows it.
+- Known limits:
+  - Play after "Back to Menu" resets the clock and the emotions, but the player stays in the same place and level. `new_game()` does not load a level yet (the TODO in `game_manager.gd`).
+  - The guide picture still shows Alt for the highlight. The key is Ctrl since 2026-12-04 (D11).
+  - The main menu title waits for a beat signal from `AudioManager` (`beat_occurred`). It does not exist, so the title uses its own timer.
+
+### D58. Back to the main menu starts the game again, and the menu shows the town far away in all moods
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes the shared autoloads `GameManager`, `AudioManager` and `UiManager`, and alba's menu scripts (T02).
+- "Back to Menu" in the pause calls `GameManager.return_to_main_menu()`. It unpauses, resets the clock and the emotions, changes the state to `MAIN_MENU`, and loads the main scene again (`reload_current_scene()`). So the level, the player, the NPCs, the dialogue balloon and the UI are new, as when the game opens. The game starts again in `town_exterior`, in the square. (D64: the main menu always shows the town, and Play takes the player to the home.)
+- What stays: the graphics choices of the player (static values in `graphics_settings.gd`), the volume of each bus, and the window. The prototype does not save (D25).
+- `AudioManager` fades out all place sounds in 0.5 s when the state becomes `MAIN_MENU`. The new zones start their sounds again (the town music from the start).
+- `UiManager` skips a screen that was freed. The new screen registers with the same id.
+- The main menu shows the town from far away: `PlayerCamera` has `menu_zoom` (5x the default view, about 68 m high) and `menu_smooth`. Play zooms in slowly to the normal view. A game that starts in the main menu (a release build) starts at the far view.
+- The town changes its look with the title: alba's `GameTitle` changes its picture every 5 s (in `main_menu.tscn`: 5 beats at 60 BPM without a beat signal; it was 4 beats at 100 BPM, 2.4 s, too fast, then 8 s, too slow. With a real beat signal at 82 BPM, 7 beats are 5.1 s) in the order clear, bright, storm, bright, clear, overcast, fog, overcast. It now sends `mood_shown(mood)`. The main menu calls `preview_mood(mood)` on the group `mood_preview`: the mood filter and the `EnvironmentController` (fog, rain, lightning) show that mood. The emotions do not change, so the music layers and the debug panel keep the real mood. When the game leaves `MAIN_MENU`, `end_preview()` shows the real mood again. The Settings screen of the main menu keeps the preview.
+- The paint bake does nothing in `MAIN_MENU`: the tiles would have the wrong mood, and the far view needs more tiles than the cache has. The menu uses the live filter.
+- The camera is about 23 m above the player. At zoom 5 the bottom of the orthographic view is lower than the camera, so the ground there was behind the camera and cut off: a dark band of the void at the bottom of the screen. `PlayerCamera._pull_back()` now moves the camera back along its view direction when the view is that large (about 17 m at zoom 5, 0 at the normal zooms). An orthographic image does not change when the camera moves along its view direction.
+- Strokes in the far view: they are in metres on the view plane (D34), so at zoom 5 they were 5x smaller on the screen. `painterly_camera.gd` now has `far_view_height` (19.2 m, just above the farthest game zoom 1.4) and `far_stroke_scale` (1.4). Above that view height the strokes stop getting smaller and grow back to the size of the default game view (0.99x at the menu zoom). The game zooms do not change. The value is continuous, so the zoom after Play has no jump. The paint bake starts again when `ref_view_height` changes (the tiles would have the old stroke size).
+- Speed in the menu (1080p, GTX 1070 Ti): 53 to 75 FPS, because the bake is off and the far view is painted live. In the game after Play: 120 FPS.
+- Menu look (Franco asked for it: very painterly and smeared, the town does not have to be easy to read). `art/shaders/moods/menu_painterly.tres` is a `ShaderMaterial` of `painterly.gdshader` with only stroke values: larger and longer strokes, a full smear across the edges, `soften` 1.0, low `edge_respect` and `detail_keep`, more `paint_over`, more swirl (`swirl_size` 20 m), more impasto. It is `menu_look` on `PainterlyCamera` in `mood_filter.tscn`.
+  - In `MAIN_MENU` each value in the file replaces the value of every mood material. The colour values are not in the file, so each mood keeps its colours. The change takes `menu_blend_time` (1.5 s) in both directions.
+  - When the blend back ends, the paint bake starts again (`restart()` in `paint_bake.gd`), because it keeps a copy of the material. The camera gives the materials their game values back when it leaves the tree (the shared `.tres` stay in memory after "Back to Menu").
+  - Put only stroke values in `menu_painterly.tres`. A colour value there replaces the colour of all 5 moods.
+  - Speed in the menu with this look: 78 to 83 FPS (before: 66 to 73). The extra blur uses smaller mip levels, and there are fewer small strokes.
+- Limits:
+  - A debug build still starts the game at once (D20). "Back to Menu" shows the main menu.
+
+### D59. Each mood filter has its own materials, and the dialogue portrait does not bake
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. It changes Gaia's portrait setup (T05) and the shared autoload `GameManager`.
+- The dialogue balloon paints the portrait with its own instance of `mood_filter.tscn` in a `SubViewport` (`PortraitViewport`, with its own `World3D`). Three faults came from this, all measured in a test (town square, 1080p, GTX 1070 Ti):
+
+| Fault | Cause | Before | After |
+| --- | --- | --- | --- |
+| The portrait showed bake tiles of the town over the face. | Both mood filters used the same 5 `<mood>_painterly.tres`. The game bake set `bake_on`, the tile window and the view values on them. | 43 of 255 difference between bake on and off | 0 |
+| Each dialogue made a second tile cache and two bake viewports. | The portrait's `MoodFilter` has its own `PaintBake`. | +154 MB of video memory | +1 MB |
+| Each dialogue froze the game. | The plugin loaded the balloon scene again for each dialogue (4 portraits of 1536 x 2048 px, and a mood filter). | 155 to 198 ms | 4 to 7 ms |
+
+- Fixes:
+  - The 5 `<mood>_painterly.tres` have `resource_local_to_scene = true`. Each instance of `mood_filter.tscn` gets its own copies. Inside one instance the nodes still share one copy (the mood rectangles, `PainterlyCamera` and `PaintBake`), so the game bake works as before. Code must not `load()` these files to change the look: that gives the original, not the copies in use. Use the `materials` of `PainterlyCamera` or `PaintBake`.
+  - `PaintBake` turns itself off when its viewport does not show the game world (`find_world_3d()` is not the world of the root viewport). Then it makes no cache, no viewports and joins no group. A filter in a `SubViewport` that shares the game world still bakes.
+  - `GameManager` loads the balloon scene once, in the background (`ResourceLoader.load_threaded_request()` in `_ready()`), keeps it, and opens dialogues with `show_dialogue_balloon_scene()`.
+- **Check (Gaia):** the portrait pictures are imported at 1536 x 2048 px, lossless, without mipmaps, and shown at 210 x 280 px. They use about 50 MB of video memory, now kept all the time. In the Import dock, set `Process > Size Limit` to 512 (and turn on mipmaps) for the 4 files in `art/portraits/images/`, then Reimport.
+
+### D60. The paint bake is off in all graphics presets, and it is "experimental"
+**Status:** In code (2026-12-05), on the branch `franco`. Franco asked for it. This changes the presets of D52.
+- No preset turns the paint bake on (D51). The option stays in the graphics menu as "Paint bake (experimental)". A player who turns it on gets the preset "Custom".
+- Reason: for the prototype, a stable image is more important than the frame rate. The bake has known limits: a long frame for each new tile (about 10 ms on a GTX 1070 Ti, about 110 ms on a GTX 750 Ti), soft tiles when the camera zooms in, frozen tiles where something moves, and it is not tested in a browser. A fault in the dialogue portrait came from it on the same day (D59). Without the bake, the auto preset keeps the frame rate: it lowers the render resolution on a slow computer.
+- The preset "Maximum" (High without the bake) is removed, because it is now the same as "High". The presets are Potato (720p, medium brushes), Low (900p, medium), Medium (same as display, medium) and High (same as display, high).
+- Cost (whole frame, home start position, mood clear, 1080p, GTX 1070 Ti, from D52): High 5.2 ms with the bake, about 10.3 ms without it. The game starts on High and the auto preset goes down only below 56 FPS.
+- `paint_bake.gd` did not change. A scene without the graphics menu (the graphics demo, the benchmark) still bakes, because the node is on by default.
+
+### D61. The world has its own viewport, an FPS limit, and the moods boil in the main menu
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. It changes the main scene `town_v4.tscn` and Gaia's `mood_filter.tscn` (T05).
+- **Render resolution without a larger UI.** `town_v4.tscn` has a new node `WorldView` (`scenes/components/world_view/`, a `SubViewportContainer`) with a `SubViewport` named `World`. The world nodes are in it: the sun, `WorldEnvironment`, `LevelLoader`, the player, the mood and distortion filters and the `EnvironmentController`. The UI and the `LevelTransition` stay outside, at the size of the window.
+  - The graphics menu sets `render_height` of the `WorldView` (group `world_view`). It no longer changes the stretch mode of the window. At 720p the world image is 1280 x 720 and is scaled 1.5x, and the UI stays 1920 x 1080 and sharp.
+  - The `SubViewport` shares the `World3D` of the window, so the paint bake still works (D59). It gets the MSAA, screen-space AA and debanding of the window, and physics picking.
+  - Tested headless: a click on an NPC opens the dialogue at full size and at 720p (the mouse position is scaled), the render resolution does not change the UI size, and the scene loads with no script errors.
+  - Code that looks for the world must use groups, not paths. The graphics demo and the benchmark looked for `MoodFilter` by path: their path is now `WorldView/World/MoodFilter`.
+  - The old `WorldView` test (`scenes/test/render_scale/`, Daniel) did not change. It has its own auto quality.
+- **FPS limit.** The graphics menu has "FPS limit": 30, 60, 120, 144, no limit (`Engine.max_fps`). Default 60 (`default_fps_limit`). It is not part of a preset, and a change does not stop the auto preset. The auto preset counts a game at the limit as fast enough: its limit is `min_fps` (56) or 93% of the FPS limit (28 at 30 FPS), whichever is lower. (Replaced by D62 the same day: the auto preset no longer measures the frame rate.) V-Sync can still limit the frame rate. The choice stays after "Back to Menu" (D58). Not saved (D25).
+- **Boil in the main menu.** In `MAIN_MENU` the strokes of each mood change at their own speed: `menu_boil_fps` on `PainterlyCamera` in `mood_filter.tscn`, one value for each material, in the order of `materials`:
+
+| Mood | Menu boil (changes per second) | Game boil |
+| --- | --- | --- |
+| fog | 1.0 | 0 |
+| overcast | 1.5 | 0 |
+| clear | 2.0 | 0 |
+| bright | 3.0 | 2.0 |
+| storm | 4.5 | 3.5 |
+
+  - Slow in the tired moods, fast in the agitated ones. The values are first values: tune them in the Inspector.
+  - `boil_fps` does not blend: it switches at the middle of the menu blend. The shader uses `floor(TIME * boil_fps)`, so a blend would change the stroke pattern in each frame.
+
+### D62. The recommended preset comes from the GPU time, measured when the game opens
+**Status:** In code (2026-12-06), on the branch `franco`. Franco asked for it. This replaces the auto preset of D52 and D61 (the frame rate check).
+- Problem: the auto preset measured the frame rate while the player explored. A frame drop of the CPU (a level load, the first draw of a material) made it go down one preset, also on a fast computer. It never went up again.
+- Now a screen "Setting the recommended graphics preset..." covers the game for 2 seconds when the game opens (`scenes/ui/graphics_settings/calibration_screen.tscn`, layer 70). It stops all input. The world renders under it: in a release build this is the main menu view of the town (D58). Then the screen fades out in 0.5 s and the main menu shows.
+- During the 2 seconds, `graphics_settings.gd`:
+  - shows the mood clear (`preview_mood`), the full render resolution and no FPS limit.
+  - measures the GPU time of the world viewport and the window in each frame (`RenderingServer.viewport_set_measure_render_time()` and `viewport_get_measured_render_time_gpu()`): High brushes from 0.3 to 1.1 s, Medium brushes from 1.3 to 2.0 s. It keeps the median of each.
+  - The GPU time does not count the frame drops of the CPU. The FPS limit and V-Sync do not hide it.
+- The estimate of each preset in the game view is: menu time x `menu_to_game_high` (0.93) or `menu_to_game_medium` (0.68) x (render height / image height)². (D64: the factors are now 1.2 and 1.16.) The recommended preset is the best preset that fits in 90% of a frame at 60 FPS (`gpu_budget` 0.9, `target_fps` 60: 15 ms). If no preset fits: Potato.
+- With `auto_preset` on (the default), the game applies the recommended preset. A change by the player turns it off. "Reset to recommended" applies it again. The frame rate check of D52 (`min_fps` and its timers) is removed.
+- It runs once in each session (a static value). "Back to Menu" (D58) does not run it again. A debug build skips the main menu (D20), so there it measures the game view, and the factor is 1. (Changed by D64: a debug build calibrates only when the main menu shows.)
+- Why only clear: a change of mood fades two moods for a moment, and that costs more. The first test had this fault: it showed up to 45% difference between the moods. With the title cycle stopped, the 5 moods cost 12.0 to 12.7 ms in the menu (High, 1080p, GTX 1070 Ti). The title shows clear for the first 5 s, so it does not change the mood during the measurement.
+- Measured (GTX 1070 Ti, 1080p, mood clear, GPU time in ms):
+
+| View | High brushes | Medium brushes |
+| --- | --- | --- |
+| Main menu (far view, menu look) | 12.0 | 8.6 |
+| Game (town square) | 11.2 | 5.9 |
+| Game / menu | 0.93 | 0.68 |
+
+- The menu look (D58) has more blur and larger strokes. With Medium brushes it costs much more than the game look. With High brushes it costs a little more.
+- Tests:
+  - Debug build (game view): High 10.9 ms, Medium 5.8 ms. Recommended: High.
+  - Windows release build (menu view): the estimate for the game view is High 11.2 ms, Medium 5.8 ms. Recommended: High. No script errors.
+- Without GPU timers (some browsers): it uses the median frame time, and a preset fits up to 1.1 frames at 60 FPS (V-Sync holds the frame time at one frame or more). **Check:** not tested in a browser.
+- Limits:
+  - The factors 0.93 and 0.68 come from one GPU. On another GPU they can be different.
+  - It measures at the window size of the game start. A larger window later (full screen) costs more, and the preset does not change. "Reset to recommended" does not measure again.
+  - The paint bake is not measured. It is off in all presets (D60).
+
+### D64. The main menu always shows the town. Play takes the player to the home.
+**Status:** In code (2026-12-06), on `main`. Franco asked for it. This changes D58 and D62.
+- Problem: PR #4 changed `start_level` to `home_interior.tscn`, so the game starts in the MC's room. The main menu then showed the home from far away, not the town (D58), and the calibration (D62) measured the home view.
+- `LevelLoader` has two new values. In `town_v4.tscn`:
+  - `menu_level` = `town_exterior.tscn`
+  - `menu_position` = (-5.41, 0.1, 3.17), the square
+- In `MAIN_MENU` the loader loads `menu_level` and puts the player on `menu_position`. The camera shows the town from far away around it (D58).
+- When the game leaves `MAIN_MENU` (Play):
+  1. The paint covers the screen (`LevelTransition`).
+  2. The loader loads `start_level` and puts the player on its `PlayerSpawn`.
+  3. The camera jumps to the game view: `jump_to_game_view()` in `player_camera.gd`, called through the new group `player_camera`. The slow zoom of D58 is not used, so the first picture of the game is the room at the normal zoom.
+  4. The paint goes away.
+- A game that does not start in `MAIN_MENU` (a debug build, D20) loads `start_level` at once, as before. `menu_level` empty: the main menu shows the start level, as before.
+- The calibration (D62) now runs only in `MAIN_MENU`, so it always measures the town from far away. A debug build skips the menu at the start, so it calibrates the first time the menu shows ("Back to Menu").
+- PR #4 (the day-night light, D63) also changed the costs. The menu view is now cheaper than the game, so the old factors made the estimate too low. New measurement (GTX 1070 Ti, 1080p, mood clear, 07:00, title cycle stopped, GPU time in ms):
+
+| View | High brushes | Medium brushes |
+| --- | --- | --- |
+| Main menu, the town from far away | 7.7 | 4.1 |
+| Game, town square | 9.1 | 4.5 |
+| Game, home (`PlayerSpawn`) | 9.2 | 4.8 |
+| Game (the heavier place) / menu | 1.20 | 1.16 |
+
+- `menu_to_game_high` is now 1.2 and `menu_to_game_medium` 1.16. Measure again when the look of the menu or the game changes a lot.
+- Tests (debug build in a window): the start is in the home on `PlayerSpawn`. "Back to Menu" loads the town, the player is on the square, and the camera size is 68 (far view). The calibration screen shows, and the calibration measures the town. Play loads the home, the player is on `PlayerSpawn`, and the camera size is 13.6 (normal view). No script errors.
+
+### D65. Day-1 thoughts start by themselves: `DialogueTrigger`
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel asked for it. It changes the shared files `door.gd`, `town_v4.tscn`, three levels and `data/events.json`.
+- Problem: 9 dialogue files of day 1 had no trigger. No scene started them. Each file says in its header when it must start.
+- `scenes/components/dialogue_trigger/` is a new component (`Node3D`). It opens its dialogue with `GameManager.start_dialogue()` when its conditions are true, only in `EXPLORATION`. Modes: `LEVEL_START`, `PLAYER_ENTERS` (a radius on the ground), `EXPLORATION` (after each dialogue and at each mood change), `IDLE`, `MANUAL`. Conditions: hours, moods, required events, blocked events, a "once" event, levels to skip.
+- Reason for a radius and not an `Area3D`: one component has all the modes, and most modes need no shape (an `Area3D` without a shape shows a warning).
+- A door with a `DialogueTrigger` child (`MANUAL`) opens that dialogue first, and moves the player when it ends. The thought does not block the door.
+
+| Dialogue | Node | When |
+| --- | --- | --- |
+| `home/wake_up` | `home_interior` `Triggers/WakeUp` | Level start, 04:00 to 09:00, once, 3 s delay. In a release build the home loads after Play (D64). |
+| `home/front_door` | `home_interior` `Doors/HomeExit/FrontDoorThought` | Click on the front door, 04:00 to 12:00, pill not taken, once. |
+| `home/fridge_door` | `home_interior` `Interactables/FridgeDoor` | Click on the papers of the fridge. |
+| `neon_padma/leaving_without_breakfast` | `pub_interior` `Doors/PubExit/LeaveHungryThought` | Click on the pub door, 07:00 to 10:00, no breakfast, once. |
+| `town_hall/outside_at_five` | `town_exterior` `Triggers/OutsideAtFive` | The player arrives through the Town Hall door, 17:00 to 04:00, once. |
+| `thoughts/first_visit` (fog, storm) | `town_v4` `StoryTriggers/FogFirstVisit`, `StormFirstVisit` | The mood becomes fog or storm, once each. |
+| `town_hall/late_for_work` | `town_v4` `StoryTriggers/LateForWork` | 09:00 to 12:00, outside the Town Hall level, before the Mayor's morning talk, once. |
+| `thoughts/nudge` | `town_v4` `StoryTriggers/Nudge` | 120 s of `EXPLORATION` with no dialogue. It can come again. |
+
+- The fridge click box covers only the three papers (routine, letter, flyer). The convex shape of the whole fridge covered the calendar, so the calendar took no click.
+- Overlays of the fridge papers: `InteractionComponent` has a new export, `extra_meshes` (empty by default). These meshes get the same overlays as the target mesh. `FridgeDoor` has the routine sheet as its target and the letter and the flyer as extra meshes. Other objects did not change.
+- The papers lie flat on the fridge door, so the door hides the outline hull (`outline.tres`). `FridgeDoor` uses `hover_tint.tres` instead: a yellow tint over the whole paper, like the hover of the front door and the flyer.
+- `FridgeFlyerSwitch` (`EventSwitch`) hides the flyer on the fridge when `HOME_D1_fridge_flyer_gone` is true.
+- New events in `data/events.json`: `HOME_D1_woke_up`, `HOME_D1_front_door_thought`, `NEON_D1_left_without_breakfast`, `TH_D1_late_for_work`, `TH_D1_outside_at_five`, `THOUGHT_fog_first_visit`, `THOUGHT_storm_first_visit`.
+- `mayor/mayor_day1_morning.dialogue` has no trigger on purpose. It is an old copy of `chris/chris_d1_morning1.dialogue`, which the Mayor already uses.
+- Tested (headless): each trigger opens its dialogue at the right moment, a "once" trigger does not come again, the doors move the player after the thought, and the calendar and the papers each take their own click.
+- `town_hall/roger_noise.dialogue` has no trigger (Daniel decided on 2026-12-06). It says that somebody damages the Mayor's car from 07:00 to 09:00, but Roger stands at his shelter in the park then (`RogerOutside`). The `PLAYER_ENTERS` mode stays in the component.
+
+### D66. The day-1 sound effects play from the dialogues
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel asked for it. It changes the shared autoload `AudioManager` and six dialogue files of the day-1 writers. T13 (audio) has no owner yet: tell the owner.
+- Problem: 11 day-1 sounds were in `SFX_PATHS` of `AudioManager` (Franco, 2026-12-05), but no script and no dialogue played them.
+- Each dialogue plays its sound with an inline tag at the word that names the sound: `[do AudioManager.play_sfx("tape_click")]`. The plugin (4.1.0) runs an inline tag when the typing reaches it. A `[wait]` and a `[do]` at the same place run in the order of the text.
+- New public function `AudioManager.stop_sfx(sfx_name, fade_seconds)`. It stops all copies of one sound, with a short fade if `fade_seconds` is above 0. A new `play_sfx()` of the same sound cancels the fade. Reason: some files are longer than the text (the phone rings for 10 s, the alarm beeps for 4.5 s).
+
+| Sound | Dialogue | Where it plays |
+| --- | --- | --- |
+| `alarm_clock` | `home/wake_up` | "Beep." It stops after `[wait=0.3]`: one beep, because the MC turns the alarm off. |
+| `tape_click` | `home/answering_machine` | Each "Click." (start and end of the morning and the evening message). |
+| `tape_hiss` | `home/answering_machine` | "Hiss." It fades out (0.2 s) at the last "Click." if it still plays. |
+| `answering_beep` | `home/answering_machine` | At the start of Mum's recorded voice, before her words (Daniel chose it). |
+| `tape_rewind` | `home/answering_machine` | "Whirr." (erase the message). |
+| `phone_ring` | `home/answering_machine` | "It rings once." It fades out (0.15 s) when Mum answers. |
+| `tower_clock` | `town_hall/late_for_work` | "strikes nine". The file has 9 strikes, 2 s apart, about 20 s. It goes on after the dialogue. |
+| `shop_bell` | - | Replaced the same day: it plays on the two pub doors, not in a dialogue (see below). |
+| `spray_can` | `roger/roger_day1_car` | "He sprays on three long lashes". |
+| `laugh_loud` | `roger/roger_day1_car` | Roger's "Hehehe." (Daniel chose it). |
+| `metal_scrape` | - | Not used. Its only place was `town_hall/roger_noise`, and Daniel does not want that dialogue or anything connected to it (D65). The file and its line in `SFX_PATHS` stay. |
+
+- Timing: the balloon types 0.01 s per letter and stops 0.3 s after `.`, `?` and `!`. So a tag in the middle of a line plays almost at once. New `[wait]` tags, only where the sound must come before the text:
+  - Morning call: `[wait=0.6]` after "Twice." The two short rings of the file then match "once" and "Twice", and Mum answers after about 2 s.
+  - Evening call: `[wait=0.4]` after "It rings once." One ring, then Mum.
+  - Mum's message (morning and evening): `[wait=1.1]` after the beep, before her words.
+- When the player skips the typing of a line, all its tags run at once and a `[wait]` does not wait. So the alarm and the phone stop at once.
+- The other sounds (`ui_click`, `dialogue_open`, `mood_up`, `mood_down`, `clock_tick`, `door_open`, `footstep`) were already used. They did not change.
+- Tested (headless, the real `DialogueLogLine`, seconds from the start of the line): alarm 0.01 to 0.38, morning phone 0 to 2.13, evening phone 0 to 0.97, click 0 and hiss 0.4, beep 0 to 1.4 with the text at 1.1, rewind 0 to 2.7, tower clock 0.3, shop bell 0.1, spray 0 to 1.6, laugh 0.9 to 2.5. The main scene runs with no script error, and `wake_up` (it starts at the game start in a debug build) plays and stops its beep.
+- **Check:** all these sounds play at 0 dB on the `SFX` bus. Tune them by ear in `SFX_VOLUME_DB`. "Somewhere above the roofs" can need a quieter `tower_clock`.
+- The pub bell (2026-12-06, later). Daniel asked for it: `shop_bell` rings each time the player goes in or out of the Neon Padma.
+  - `door.gd` has a new export `open_sfx` (group Sound, empty by default). It plays at the click on an open door, together with `door_open`, before a leave thought. `PubDoor` in `town_exterior.tscn` and `PubExit` in `pub_interior.tscn` have `open_sfx = "shop_bell"`.
+  - On the way in, the bell rings when the paint of the transition fills the screen (Daniel asked for it: at the click it rang before the transition). `PubDoor` has `open_sfx_when_covered = true`. `LevelTransition` has a new signal `covered` (end of `cover()`, also when the transition is off). The door connects `AudioManager.play_sfx` to it once, because the door is freed with its level under the paint. On the way out (`PubExit`) the bell still rings at the click.
+  - A closed pub door (outside the opening hours) does not ring.
+  - The `[do]` tags of `shop_bell` are removed from `neha_day1_breakfast` and `leaving_without_breakfast`, so the bell does not ring twice. The text "The door bell rings" stays. In `leaving_without_breakfast` the bell now rings at the click, just before the thought.
+
+### D67. An exported packed array has the default `PackedStringArray()`, not `[]`
+**Status:** In code (2026-12-06), on the branch `ohdarling-experimental`. Not committed. Daniel found the fault in a playtest of the web build. It changes `dialogue_trigger.gd` (D65).
+- Problem: in the web release, the thoughts of The Fog and The Storm (`thoughts/first_visit`) opened just after Play, in the mood clear.
+- Cause: `dialogue_trigger.gd` declared its lists as `PackedStringArray = []`. An export of Godot 4.7.2 converts each scene for the build. The conversion lost each list value that a scene gives to a trigger. The editor reads the `.tscn` files, so a run from the editor did not show the fault. The emotions, the main menu and the graphics calibration were not the cause: the mood stayed clear.
+- The builds of 2026-12-06 ignore these values:
+
+| Trigger | Lost value | Effect in the build |
+| --- | --- | --- |
+| `town_v4` `FogFirstVisit` | `moods` fog | Opens in any mood, just after Play. |
+| `town_v4` `StormFirstVisit` | `moods` storm | Opens in any mood, after the Fog thought. |
+| `town_v4` `LateForWork` | `blocked_events` `CML_D1_MORNING1`, `skip_levels` Town Hall | Opens from 09:00 to 12:00 also after the Mayor's talk and inside the Town Hall. |
+| `home_interior` `FrontDoorThought` | `blocked_events` `HOME_D1_took_pill` | Opens also after the pill. |
+| `pub_interior` `LeaveHungryThought` | `blocked_events` `NEHA_D1_breakfast` | Opens also after the breakfast. |
+
+- Fix: the default of each list in `dialogue_trigger.gd` is `PackedStringArray()`. The `.tscn` files did not change.
+- Tested:
+  - A clean export keeps all 6 values. With `[]`, a clean export loses them.
+  - A comparison of all 54 scenes of the project and the exported pack: on the nodes, only these 6 values were different. The build does not store some other properties, but they are default values, and the nodes have the same values.
+  - The 45 `.dialogue` resources are the same in the project and the build.
+  - The trigger test on the exported data: the start opens only `wake_up`, and the Storm thought opens when the mood becomes storm.
+  - In the browser (web release, clean export), Play opens `wake_up`.
+- **Export cache.** Godot keeps the converted scenes in `.godot/exported/`. It converts a scene again only when the `.tscn` file changes, not when a script changes. So an export after this fix, on a computer that exported before, still uses the old scenes and still has the fault. Delete the folder `.godot/exported/` once before the next export (it is only a cache, and the export makes it again). Each person who exports a build must do this.
+- Rule: for an `@export` of a packed array, write the default with the constructor (`PackedStringArray()`), not `[]`. `Array[Vector2i] = []` (`hours`) kept its values in the same test. The plugin `addons/dialogue_manager` uses `= []` in its resources, and they are not affected.
+
+### D68. Semi-fixed camera: place presets, camera zones, dialogue framing
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. This changes D31. T04 has no owner: tell the T04 owner.
+- The camera is "semi-fixed". Each place has one fixed zoom. The player changes it with the wheel only a little. The zoom is a product of layers, each one smooth with its own speed:
+
+```
+zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
+```
+
+| Layer | Value | Changes when |
+| --- | --- | --- |
+| `preset.zoom` | The fixed zoom of the place | The player enters or leaves a `CameraZone` |
+| `wheel` | From `-wheel_in` to `+wheel_out` of the preset | The mouse wheel, only in `EXPLORATION` |
+| `move_open` | 0 at rest, 3% at walk speed, 8% at jog speed | The speed of the player body |
+| `dialogue` | 0.8 in `DIALOGUE`, else 1 | The game state |
+
+- `CameraPreset` (`scenes/camera/camera_preset.gd`) is a Resource: `zoom`, `wheel_in`, `wheel_out`, `look_distance`. The files are in `data/camera/` (D08):
+
+| File | Zoom | Wheel in / out | Look | Used in |
+| --- | --- | --- | --- | --- |
+| `outside.tres` | 1.0 (view height 13.6 m) | 15% / 15% | 3.5 m | The default of the camera (the town) |
+| `interior_large.tres` | 0.85 | 15% / 10% | 2.5 m | Town Hall: 3 floors and the archive |
+| `interior_medium.tres` | 0.7 | 15% / 10% | 2.0 m | Home (2 floors), pub |
+| `interior_small.tres` | 0.55 | 10% / 10% | 1.0 m | Roger's shelter |
+
+- `CameraZone` (`scenes/components/camera_zone/`) is an `Area3D` with a `preset` and a `camera_priority` (the name `priority` exists already in `Area3D`). While the player is in it, the camera uses its preset. It calls `enter_zone()` and `leave_zone()` on the group `player_camera`, also when a door removes its level. With no zone, the camera uses `default_preset`. If zones overlap, the highest `camera_priority` wins, then the newest.
+- Each interior floor has one `CameraZone` (8 in total) at the position of its `InteriorZone`, 1.5 m larger on each side, so the player at a door is inside. Reason for a new component and not an export on `InteriorZone`: one job for each component (D10), and a zone can be anywhere, also in the town.
+- The wheel value is relative. It stays when the place changes, and it is clamped to the range of the new preset. The old full range (0.45x to 1.4x) is gone. The largest game zoom is about 1.24, below the 1.4 that `far_view_height` expects (D58).
+- The zoom change at a door is smooth, not a jump. The paint covers the screen for a short time (D56), so the player sees the end of the zoom.
+- Dialogue: the look offset goes to zero and the camera zooms to 0.8x. `InteractionComponent.interact()` calls `set_dialogue_focus(point)` on the group `player_camera` after `GameManager.start_dialogue()`, with the centre of its target mesh. The view centre moves to the middle between the player and that point, at most 4 m (`dialogue_max_offset`). A dialogue without a click (a `DialogueTrigger`) centres on the player. No manager changed.
+- The dialogue box covers the right part of the screen (the panel of `dialogue_balloon.tscn` starts at 64% of the width, its soft edge at 50%). So in a dialogue the camera also moves to its right by half of `dialogue_box_width` (0.4 of the view width): the centre of the dialogue view is at 30% of the screen width, the middle of the free part. Added on 2026-12-07 after Daniel's first test: the pair was in the middle of the whole screen, next to the box. If the layout of the balloon changes, change `dialogue_box_width` on the camera.
+- Movement: the camera reads the flat speed of the player body (group `player`) in `_process()`. The player is not a manager (D05). The opening is slow (`move_smooth` 1.5), so a tap on Shift changes little. If `SPEED` or `JOG_SPEED` in `player.gd` change, change `walk_speed` and `jog_speed` on the camera too.
+- Removed exports of `PlayerCamera`: `zoom_min`, `zoom_max`, `look_distance`. `jump_to_game_view()` now goes to the zoom of the place (the game starts in the home, D64).
+- A new camera feature is one more factor in the product, or a new field in `CameraPreset`. Not done: mood effects (storm sway, fog pull-back), zones in the town.
+- Tested headless (a temporary scene, removed): 43 checks, and 6 more for the dialogue box shift. The wheel limits, the zone order and priority, a freed zone, the dialogue centre, the speed curve, the 8 zones, and the real main scene (each interior, back to the town, a real click dialogue).
+- **Check:** all numbers are first values. Tune them by eye in the Inspector. With the paint bake on (off in all presets, D60), a tile is soft when the camera zooms in, and the interiors are now always zoomed in.
+- Design and plan: `docs/superpowers/specs/2026-12-07-dynamic-camera-design.md` and `docs/superpowers/plans/2026-12-07-dynamic-camera.md`.
+
+### D69. The dialogue balloon has short animations
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it: snappy, clean and fast, not smooth. It changes `scenes/ui/dialogue_ui/dialogue_balloon.gd`, a shared file of T02: tell the UI owner. The `.tscn` file did not change.
+- Before, the balloon appeared and disappeared in one frame, and the log jumped to each new line.
+- All values are exports of the balloon, group "Animation". A time of 0 turns that animation off.
+
+| Moment | What happens | Export | Value |
+| --- | --- | --- | --- |
+| Open | The panel, its soft edge and the portrait slide in from the right and fade in. Fast start, hard stop. The first line types at once. | `open_time`, `slide_distance` | 0.18 s, 60 px |
+| New line | It fades in while it types. The log glides up to it. | `line_fade_time`, `scroll_speed` | 0.1 s, 22 |
+| Options | They fade in one after the other. CONTINUE fades in too. | `option_fade_time`, `option_stagger` | 0.08 s, 0.03 s |
+| Other speaker | The portrait dips to dark and comes back with the new picture. | `portrait_swap_time` | 0.12 s |
+| Close | All slides out to the right and fades. | `close_time` | 0.12 s |
+
+- The slide moves the whole `CanvasLayer` (`offset`). The camera moves to its right when a dialogue opens (D68), so the panel and the world move in the same direction.
+- Close: `GameManager.end_dialogue()` runs first, so the state changes at once and the camera goes back while the panel leaves. The balloon takes no input while it closes. A new dialogue can open during these 0.12 s: the two balloons overlap for a moment.
+- The open tween starts two frames late. The frame that makes the balloon can be long, and a tween that starts in it ends at once.
+- The log glides only until it arrives, so the player can still scroll up.
+- "Dialogue" includes thoughts. All of them open through `GameManager.start_dialogue()` and use this balloon: clicks on NPCs and objects, `DialogueTrigger`, and doors. So all have the animations.
+- A dialogue cue (`[#cue=...]`): the balloon slides out before the cue (`close_time`) and slides in after it (`open_time`).
+- Tested headless (temporary scenes, removed): 12 checks for the open, the options and the close, and 8 checks for the cue and the close after it. The main scene starts with no script error.
+
+### D70. The MC looks at the cursor: `HeadLook`
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. It changes the shared files `character_model.gd` (two new public functions) and `player.tscn` (one new node): tell the owners (T03).
+- `scenes/components/head_look/` is a new component. The player has it as the node `HeadLook`, with `model` set to `Model`.
+
+| Situation | What the MC does |
+| --- | --- |
+| He stands, the cursor is up to 60° to the side (`head_limit`) | Only the head turns to the cursor. |
+| He stands, the cursor is farther to the side and calm for 0.3 s (`body_turn_delay`) | The model turns to the cursor, with steps. The head stays on the cursor. |
+| He walks or jogs | The model follows the walk direction (`CharacterModel`). The head looks at the cursor up to 60°. Above 100° (`walk_give_up_angle`) the head looks forward. |
+| The cursor is on him (the mouse ray is nearer than 0.6 m to his body, `near_distance`) | The head looks forward. |
+| Not in `EXPLORATION` (a dialogue, a thought, the pause, the main menu) | The head goes back to forward. |
+
+- No new animation. The component uses the built-in `LookAtModifier3D` of Godot (work rule 7). At the start it finds the `Skeleton3D` of the model, adds the modifier for the bone `head` and a target point, and then only moves the target point. The modifier turns the bone on top of the animation.
+- The head turns left and right only (`use_secondary_rotation` off). The direction goes to the ground point under the cursor.
+- Below 8° of head turn the influence of the modifier goes to 0, so the head movement of the idle animation shows when he looks forward.
+- `CharacterModel` has two new public functions: `get_speed()` (the real speed) and `turn(angle, delta)`. `HeadLook` turns the model only while it stands, and `set_motion()` turns it only while it moves. The NPCs do not call the new functions.
+- The node reference `model` in `player.tscn` comes from a Godot tool run. A scene that Godot saves from a script loses its UIDs, so only the new lines went into the original file.
+- The body turn (changed the same day, after Daniel's first test: the model slid, and it followed a fast cursor):
+  - No clip for a turn in place exists (the MC has 9 clips, the UAL library 43). So the model steps with the walk animation: `CharacterModel.turn()` gives the turn speed, and `set_motion()` shows it as a walk speed (turn speed x `turn_step_radius` 0.3 m, at most `turn_step_max` 1.0 m/s).
+  - The turn starts slowly and stops slowly (a critically damped spring, `body_turn_time` 0.45 s, at most `body_max_turn_speed` 240° in each second). Before, it started at its top speed (472° in each second for a turn of 120°).
+  - The turn starts only when the cursor is calm: it goes around the MC slower than `cursor_calm_speed` (120° in each second) for `body_turn_delay`. A fast cursor during a turn does not change the turn: the model goes to the last calm cursor place. A good turn is more important than an exact one.
+- Tested headless (temporary scenes, removed): 10 checks for the head (35° left and right with the body still, the cursor on the character, the pause), then 7 checks for the body turn (slow start, speed limit, steps during the turn and none after it, no turn for a cursor that circles at 400° in each second). The main scene starts with no script error.
+- **Check:** not tested: the head while the MC walks. All numbers are first values. Tune them by eye in the Inspector.
+- Later: the head can look at the NPC in a dialogue, and NPCs can get the component to look at the player.
+
+### D71. The game has its own mouse cursor: `GameCursor`
+**Status:** In code (2026-12-08), only on the branch `daniel` (experimental). Not committed. Daniel chose the look ("just use 1 for now"), so the pictures can change. It changes the shared files `interaction_component.gd` (T06) and `town_v4.tscn`: tell the owners.
+- Two cursors: a cream wedge with a hard dark shadow (normal), and a diamond eye with the same shadow (the mouse is on an object that the player can use now).
+- The pictures are SVG files (text, 32 x 32 px): `art/ui_components/cursors/cursor_normal.svg` and `cursor_hover.svg`. Godot imports an SVG as a texture, so there is no binary file. To change the look, edit the SVG or replace the texture in the Inspector.
+- `scenes/ui/game_cursor/game_cursor.tscn` (`GameCursor`) is one node in `town_v4.tscn`. It uses the built-in `Input.set_custom_mouse_cursor()` (work rule 7). Exports: the two textures and their hotspots (the tip of the wedge, the centre of the eye).
+- The hover cursor replaces the picture of the arrow shape. Reason: the world is in a `SubViewportContainer` (D61), and a `Control` under the mouse sets its own cursor shape. With one shape, the cursor is right on each `Control` and in each viewport.
+- `InteractionComponent` decides what "hover" is: the mouse is on it, the state is `EXPLORATION`, nothing blocks it, and the player is in range. These are the rules of the hover overlay. It calls `set_hover(instance_id, on)` on the group `game_cursor`. It also gives the hover back when a door removes its level.
+- A scene without a `GameCursor` uses the system cursor. `GameCursor` gives the system cursor back when it leaves the tree.
+- Not in `project.godot` (Display > Mouse Cursor) on purpose: that file belongs to the lead, and the setting has only one picture.
+- Tested headless (a temporary scene, removed): 16 checks. Two sources, a real `InteractionComponent` (mouse on and off, a block, out of range, freed while hovered). The main scene starts headless and in a window with no script error.
+- **Check:** nobody saw the cursor in the game yet. Not tested: the web build, a HiDPI screen (the picture is 32 px), the highlight key (Ctrl) does not change the cursor.
+- **Pointer hand (2026-12-08, later).** Daniel asked for it. A third picture, `cursor_interact.svg` (a pointing hand with the same shadow), replaces the system pointing hand: `GameCursor` sets it once for the shape `CURSOR_POINTING_HAND` (`pointer_texture`, `pointer_hotspot`). Each `Control` that asks for that shape gets it, with no change in the UI files: the dialogue options and LEAVE, the menu options, the HUD buttons, the phone, the guide, the journal. The other shapes (for example the forbidden sign on a locked option) are still system cursors. Not seen in the game yet.
+- **Highlight cursor (2026-12-08, later).** Daniel asked for it. A fourth picture, `cursor_highlight.svg` (the wedge of the normal cursor in the gold of the highlight; first a four-point spark, replaced the same day because Daniel wanted it nearer to the normal cursor), shows while the player holds the highlight key (the action `highlight_interactables`: Ctrl or the right mouse button, D11) in `EXPLORATION`. On a usable object the eye wins. `GameCursor` reads the action in `_input()` (so it sees the release when the UI handles the input), drops it when the window loses focus, and listens to `GameManager.state_changed`. It reads the same action as `InteractionComponent`, but the two do not talk. Tested headless (a temporary scene, removed): 10 checks. Not seen in the game yet.
+
+### D72. The click walk shows a splash of paint on the ground: `MoveMarker`
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes `player.gd` and `player.tscn` (T03, the click walk of broninx): tell the owner.
+- A left click on the ground shows a splash of paint on the clicked point: a gold drop in the centre, and six cream strokes that shoot outward from it, over a dark underpaint. It has the painted look of the game. The colours are those of the game cursors (D71).
+- Daniel chose an object in the 3D world, not a 2D picture over the paint filter. So walls hide the marker, and the paint filter puts its brush strokes over it.
+- History of the same day: first a flat `Sprite3D` with a picture in the cursor style (a square ring with a gold centre, with a pulse). Daniel then asked for a painted look with brush strokes in the animation, and chose the splash from 5 proposals (brush ring, dabs, cross, swirl, splash). The picture file is removed.
+- `scenes/components/move_marker/` is a flat `MeshInstance3D` (a `PlaneMesh` of 1 x 1 m, scaled by `size`), 3 cm above the ground. No physics body, so it takes no click (D42).
+- `move_marker.gdshader` (spatial, unshaded) draws the splash without a texture. Reason for a shader: no built-in node makes rough edges that change, or a stroke that paints itself. A noise moves the edges, and the noise changes `boil_fps` times each second (4), like the boil of the paint filter (D33). The strokes have bristle lines.
+- The script animates only four shader values. At the click, `progress` goes from 0 to 1 in `paint_time` (0.22 s): the gold drop grows, with a small pop. The drop then stays. The strokes loop while the marker shows (a looped tween): `ray_progress` paints them outward (`paint_time`), they stay (`hold_time`, 0.4 s), then `fly` makes them fly off outward and fade (`fly_time`, 0.3 s), and the loop starts again. One loop is about 0.9 s. At the end, `opacity` fades the whole marker in `fade_time` (0.2 s), and the loop goes on during the fade.
+- First the strokes painted only once and stayed. Daniel said that they must pulse as in the proposal, so the loop was added the same day.
+- Each click sets a new `seed` and a new `angle`, so no two splashes are the same.
+- The look is in the material of the node (`Material Override` in the Inspector): the colours, the sizes of the drop and the strokes, `roughness`, `bristles`, `boil_fps`. The dark underpaint is moved to world +X, the lower right of the screen (the camera looks from the south-east), like the shadow of the cursors.
+- The marker is a child of `player.tscn` with `top_level` on, so it does not move with the MC. Reason: the player owns the click walk, and each scene with the player gets the marker. `player.gd` calls `show_at(point)` in `_walk_to_click()`, and `hide_marker()` when the action queue is empty or replaced (arrival, a WASD key, a state that is not `EXPLORATION`, a click on an object).
+- A click on an object or a person shows no marker. The eye cursor already shows that target.
+- The marker is on the clicked point, also when the MC can only reach a place near it.
+- `size` is 0.6 m (Daniel asked for a small marker). The strokes end a little before the border.
+- Tested headless (two temporary scenes, removed): the marker alone (paint, hold, fly-off, a new click during a fade, a new seed, and later two full stroke loops with the drop in place) and with the player (a ground click, `cancel_actions()`, arrival, the `DIALOGUE` state). Pictures of a windowed run with the Compatibility renderer showed the right colours, the rough edges, the boil and the fade. Not seen in the game with the paint filter yet.
+- **Check:** not tested in the web build.
+
+### D73. The dialogue balloon is painted: brush strokes, a gold line, a new CONTINUE
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes the shared files `scenes/ui/dialogue_ui/dialogue_balloon.gd` and `.tscn` (T02, and the portrait of T05): tell the owners. It changes the open and close of D69.
+- Daniel's rule: the shape and the way the balloon works stay. The panel (64% to 100% of the width), the portrait, the log, the options, the text, the input and the sounds did not change. Only the look and the motion changed. He chose from animated mockups: variant 1 ("Brushed in") with the CONTINUE and the gold line of variant 4.
+- Three small canvas shaders in `scenes/ui/dialogue_ui/paint/` draw the paint. Reason for shaders: no built-in node makes a rough edge that changes, or a stroke that paints itself. The script only animates their `progress` value, and gives them their size in pixels (so the brush marks keep their size in each window).
+
+| Node | Shader | What it shows |
+| --- | --- | --- |
+| `PaintBackground` (it was `Fade`) | `balloon_paint.gdshader` | The dark panel, made of many brush strokes (see below). The rect goes from 50% to 100% of the width, because the rough left edge needs space. The `Panel` has an empty style now. |
+| `Divider` (new, between the log and CONTINUE) | `paint_line.gdshader` | A gold dry-brush line. It paints itself at the end of the open. |
+| `ContinueButton/Underline` (new) | `paint_line.gdshader` | A gold line under the word. A hover paints it (`underline_time`, 0.1 s). |
+| `ContinueButton/Splash` (new) | `paint_splash.gdshader` | The paint splash of the move marker (D72), small. It loops by itself. |
+
+- The background is made of brush strokes (Daniel asked for it the same day; the first version had three broad vertical strokes). Two layers of strokes, one almost level and one that leans, in a grid of spaces of `stroke_size` (250 x 140 px). Each stroke has its own place, turn, size, tone and bristle lines. At the open, each stroke paints itself along its length, with a ragged head and a light wet rim. The strokes start from the top to the bottom, a little from the right to the left, and a little by chance (`stroke_duration` 0.38 of the open for one stroke). At the end a flat layer closes the gaps. The strokes stay visible in the open panel (`stroke_contrast` 0.03, `bristles` 0.8, `warmth`). A stroke must fit in its space and the 8 spaces around it, or it shows a straight cut: keep this in mind when you change the sizes or the turns in the shader.
+- The text has more room at the left: the left margin of `Panel/Margin` is 76 px (it was 40), because the rough edge and the gold line use the first pixels of the panel.
+- Cost: each pixel of the panel looks at 18 strokes. Not measured. If it is slow on a weak GPU or in the browser, make `stroke_size` larger or remove one layer.
+- Other details in `balloon_paint`: bristle tails at the left edge, a boil of the edge (`boil_fps` 3, `boil_amount` 4 px), a few spatter dots at the left of the edge, and a thin gold dry-brush line inside the edge. Each one has a uniform, and 0 turns it off.
+- CONTINUE has no red box now. It is the word, the splash at its left, and the gold line on a hover. The text is gold on a hover. It pops in (`continue_pop_time` 0.14 s, from `continue_pop_scale` 0.75).
+- Changed values of D69: `open_time` 0.3 s (it was 0.18: the strokes need a little more time to read), `close_time` 0.16 s (0.12), `slide_distance` 0 px (60; first 30, then Daniel asked for no slide: the panel only appears with the paint strokes). New: `content_fade_start` 0.45: the text and the portrait start to show when the paint is that far. At the close the paint goes away backward.
+- CONTINUE is bold: a `FontVariation` with `variation_embolden` 0.9 on the button. It has no base font, so it makes the default font of the game thicker. **Check:** when the game has a real font file with a bold weight, use that weight instead.
+- The paint materials are local to the scene (`resource_local_to_scene`), because two balloons can overlap for a moment (D69), and each needs its own `progress`.
+- The new nodes ignore the mouse, so the clicks on the panel, the options and CONTINUE work as before.
+- Tested headless (a temporary scene, removed): the new nodes exist and ignore the mouse, the paint goes from 0 to 1 at the open, CONTINUE shows after the first line, a hover paints the underline and the end of the hover removes it, CONTINUE gives the next line with 2 options, key 2 chooses, the dialogue ends in `EXPLORATION`, and the balloon is freed. Pictures of a windowed run (1080p, Compatibility) showed the strokes in progress, the open panel, the hover and the options. Not seen in the game yet.
+- **Check:** not tested in the web build, at the 720p render resolution, or with a dialogue cue.
+
+### D74. Fonts: Poppins for the game, Playfair Display for the dialogue balloon
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes `project.godot` (a new section `[gui]`): tell the lead. After a pull with this change, reload the project in Godot.
+- Before, the game had no font file. All text used the default font of Godot.
+- Daniel first asked for Playfair Display for the whole game. Then, the same day: Playfair Display only in the dialogue balloon, and Poppins for the rest.
+
+| Where | Font | How |
+| --- | --- | --- |
+| The whole game (menus, HUD, settings, journal, debug panel) | Poppins | `project.godot`: `gui/theme/custom_font` is `art/fonts/poppins/Poppins-Regular.ttf`, and `gui/theme/custom` is `art/fonts/game_theme.tres`. The theme has only fonts: the default font, and the real bold, italic and bold italic files for `RichTextLabel`. |
+| The dialogue balloon (lines, names, options, CONTINUE) | Playfair Display | The theme of the `Panel` in `dialogue_balloon.tscn` has `default_font`. A theme with a default font gives it to each control under it, so the game font does not reach the balloon. |
+
+- These are the built-in ways of Godot: two project settings and a `Theme`. No UI scene has its own font, so no other scene changed.
+- The files are from Google Fonts (SIL Open Font License 1.1, free for games). `art/fonts/CREDITS.md` has the source and the license, and each `OFL.txt` is next to its files.
+- Poppins has one file for each style (4 files: regular, bold, italic, bold italic). Playfair Display has variable fonts: one file has all weights from 400 to 900 (2 files: upright and italic). The names of the Playfair files do not have the `[wght]` of the source names, because `[` and `]` can give problems in a resource path.
+- Bold and italic use the real shapes of the fonts, not shapes that Godot makes. In the balloon: `art/fonts/playfair_bold.tres` and `playfair_bold_italic.tres` are `FontVariation` resources with the weight 700 (`variation_opentype`, the tag `wght`), and the balloon theme sets them for `[b]`, `[i]` and `[b][i]`. CONTINUE uses `playfair_bold.tres` (D73; before, a `variation_embolden` of the default font).
+- The inner voices (The Fog, The Storm) and the other `art/fonts/*.tres` did not change. They still use fonts of the computer. **Check:** the web build has no fonts of the computer, so these need font files too.
+- Playfair Display has old-style figures: the digits have different heights ("1.", "2." in the options). Daniel keeps them.
+- The first import after the change prints errors one time ("No loader found", "Error loading custom project font"), because the fonts are not imported yet at that moment. The second start has no error.
+- Tested headless (a temporary scene, removed): outside the balloon a `Label`, a `Button` and a `RichTextLabel` have Poppins, with Poppins Bold and Poppins Italic. In the balloon, CONTINUE, the four fonts of a log line and an option have Playfair Display. Pictures of a windowed run showed the balloon, the main menu, the settings, the HUD and the journal, with no text that is cut. Not seen in the game yet.
+- **Check:** not tested in the web build.

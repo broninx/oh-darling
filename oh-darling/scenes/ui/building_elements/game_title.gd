@@ -1,6 +1,10 @@
 class_name GameTitle
 extends Control
 
+## The title starts to show the picture of a mood (the rhythm cycle).
+## The main menu uses it to show the same mood on the town (D58).
+signal mood_shown(mood: String)
+
 # TODO (Post-prototype): replace or remove once AudioManager drives title transitions.
 const PROTOTYPE_MOOD_CYCLE: Array[String] = [
 	EmotionManager.MOOD_CLEAR,
@@ -30,6 +34,7 @@ const PROTOTYPE_MOOD_CYCLE: Array[String] = [
 
 var _mood_textures: Dictionary = {}
 var _cycle_textures: Array[Texture2D] = []
+var _cycle_moods: Array[String] = []  # The mood of each picture in _cycle_textures.
 var _cycle_index: int = 0
 var _beat_count: int = 0
 var _fade_tween: Tween
@@ -70,6 +75,14 @@ func transition_to_next_variant() -> void:
 		return
 	_cycle_index = (_cycle_index + 1) % _cycle_textures.size()
 	_morph_to(_cycle_textures[_cycle_index])
+	mood_shown.emit(_cycle_moods[_cycle_index])
+
+
+## The mood of the picture that the rhythm cycle shows now.
+func get_cycle_mood() -> String:
+	if _cycle_moods.is_empty():
+		return EmotionManager.MOOD_CLEAR
+	return _cycle_moods[_cycle_index]
 
 
 ## Advances the title on every music beat; hook this to AudioManager's beat signal.
@@ -121,10 +134,12 @@ func _build_texture_maps() -> void:
 		EmotionManager.MOOD_STORM: storm_texture,
 	}
 	_cycle_textures.clear()
+	_cycle_moods.clear()
 	for mood: String in PROTOTYPE_MOOD_CYCLE:
 		var texture: Texture2D = _mood_textures.get(mood)
 		if texture != null and (_cycle_textures.is_empty() or _cycle_textures[-1] != texture):
 			_cycle_textures.append(texture)
+			_cycle_moods.append(mood)
 
 
 # Creates the internal timer used as a beat fallback when AudioManager has no beat signal.

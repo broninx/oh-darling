@@ -21,6 +21,8 @@
 #  PUBLIC API
 #    - set_motion(velocity, delta)
 #    - play_idle()                 : speed 0 at once
+#    - get_speed()                 : the real speed of the character (m/s)
+#    - turn(angle, delta)          : turn a standing model, with steps (HeadLook)
 #
 #  MUST NOT
 #    - Move the character. It only turns itself and sets the blend value.
@@ -45,7 +47,17 @@ extends Node3D
 ## Start the animation at a random time, so NPCs do not breathe all together.
 @export var random_start: bool = true
 
-var _speed: float = 0.0
+@export_group("Turn in place")
+## A model that turns in place steps: some of the walk animation plays.
+## The step speed is the turn speed (radians in each second) times this
+## radius (m). 0 = no steps.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var turn_step_radius: float = 0.3
+## The largest step speed of a turn in place (m/s).
+@export_range(0.0, 2.0, 0.05, "suffix:m/s") var turn_step_max: float = 1.0
+
+var _speed: float = 0.0  # The speed that the animations show (smoothed).
+var _move_speed: float = 0.0  # The real speed.
+var _turn_rate: float = 0.0  # The speed of a turn in place (radians/s).
 
 
 func _ready() -> void:
@@ -64,13 +76,31 @@ func set_motion(velocity: Vector3, delta: float) -> void:
 		# The model faces +Z: the yaw is atan2(x, z).
 		var target_yaw: float = atan2(velocity.x, velocity.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
-	_speed = lerpf(_speed, speed, 1.0 - exp(-blend_speed * delta))
+	_move_speed = speed
+	# A turn in place shows as slow steps.
+	var shown: float = maxf(speed, minf(_turn_rate * turn_step_radius, turn_step_max))
+	_speed = lerpf(_speed, shown, 1.0 - exp(-blend_speed * delta))
 	_apply()
 
 
 func play_idle() -> void:
 	_speed = 0.0
+	_move_speed = 0.0
+	_turn_rate = 0.0
 	_apply()
+
+
+## The real speed of the character (m/s), from the last set_motion().
+func get_speed() -> float:
+	return _move_speed
+
+
+## Turn a standing model by an angle (radians) in this frame. The model steps
+## while it turns. Call it in each frame, with 0 when there is no turn.
+## A character that walks turns with set_motion().
+func turn(angle: float, delta: float) -> void:
+	rotation.y = wrapf(rotation.y + angle, -PI, PI)
+	_turn_rate = absf(angle) / delta if delta > 0.0 else 0.0
 
 
 func _apply() -> void:

@@ -1,3 +1,4 @@
+# [#keep]: the option stays after the player chooses it (menu options).
 ~ one
 MC: Neha, I need my cold coffee. Fast. I figured out what the town's geometry means. The stalls, they form a—
 Neha: Wooo, you're vibrating at a very dangerous frequency today, my friend. Relax a bit, shall we? Drink this ashwagandha and lavender blend, while I make your coffee.
@@ -9,6 +10,6 @@ MC: [[(select your answer...)]]
 - Are you trying to drug me?
 	do EmotionManager.shift("paranoia", 0.3)
 	Neha: I am trying to keep you from burning out. I only serve peace in my pub. If you want chaos, you'll have to find it outside.
-- Go back => one
-- End => END
+- Go back [#keep] => one
+- End [#keep] => END
 => END

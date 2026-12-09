@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dhqo1i0sfl7kj"
+path="res://.godot/imported/town_hall_door.dialogue-a42bcf8380cd4054f18a5c6a5a62c77c.tres"
+
+[deps]
+
+source_file="res://dialogue/places/town_hall_door.dialogue"
+dest_files=["res://.godot/imported/town_hall_door.dialogue-a42bcf8380cd4054f18a5c6a5a62c77c.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,27 @@
+# Town Hall observation: the archive, the MC's workplace. Day 1.
+# Trigger: auto the first time the MC enters the archive. Later, a click on
+# the shelves opens it again.
+# Boxes 14 to 22 and the gap in the records come from the fridge routine.
+# Base text is for every mood. Mood remarks show only in their mood.
+
+~ start
+The archive. A low ceiling, one lamp, the smell of paper and dust. The noise of the building stops at the door.
+Boxes 14 to 22 wait on the bottom shelf, where you left them on Friday.
+if EmotionManager.get_mood() == "fog"
+	The Fog: Down here nobody looks at you. [fade start=0 length=16]Nobody looks for you either.[/fade]
+elif EmotionManager.get_mood() == "overcast"
+	Quiet. The only place in town that doesn't smile at you.
+elif EmotionManager.get_mood() == "clear"
+	Your place. Everything in order, and a lamp to see it by.
+elif EmotionManager.get_mood() == "bright"
+	[wave amp=8 freq=2]Tailor-made for you.[/wave] Every box a little story.
+elif EmotionManager.get_mood() == "storm"
+	The Storm: All their secrets, in boxes, and they gave you [shake rate=25 level=5]the key.[/shake]
+- [font_size=26]Box 14 first. In order.[/font_size]
+	do EmotionManager.shift("dereism", -0.03)
+	=> END
+- [glitch rate=6 level=1 chance=0.03 tint=0.3]The gap in the records first.[/glitch]
+	Box 17, the land of the farmers' market. The folder is there.[wait=0.5] It is thinner than the ones next to it.
+	do EmotionManager.shift("paranoia", 0.04)
+	do EmotionManager.shift("dereism", 0.02)
+	=> END

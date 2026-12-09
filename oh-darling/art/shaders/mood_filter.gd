@@ -23,11 +23,27 @@
 #
 #    The new filter fades in on top of the old one (transition_time).
 #    Filter shaders must end with COLOR = vec4(..., COLOR.a);
+#
+#  MOOD PREVIEW  (group "mood_preview")
+#    preview_mood(mood) shows the filter of a mood without a change of the
+#    emotions. end_preview() goes back to the mood of EmotionManager.
+#    The main menu uses it (D58).
 
 extends CanvasLayer
 func _ready() -> void:
+	add_to_group(&"mood_preview")
 	EmotionManager.mood_changed.connect(_on_mood_changed)
 	_show_mood(EmotionManager.get_mood()) # First state: we missed the old signals.
+
+
+## Shows the filter of a mood. The emotions do not change.
+func preview_mood(mood: String) -> void:
+	_fade_to(mood)
+
+
+## Shows the filter of the real mood again.
+func end_preview() -> void:
+	_fade_to(EmotionManager.get_mood())
 @export var transition_time: float = 1.5
 
 var _current: CanvasItem

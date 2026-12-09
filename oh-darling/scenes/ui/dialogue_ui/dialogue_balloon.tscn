@@ -6,36 +6,48 @@
 [ext_resource type="Texture2D" uid="uid://brnpwxgni8gws" path="res://art/portraits/images/portrait_neha.jpg" id="4_neha"]
 [ext_resource type="Texture2D" uid="uid://ca6vcvrp82jfe" path="res://art/portraits/images/portrait_major.jpg" id="5_mayor"]
 [ext_resource type="Texture2D" uid="uid://caohe24axc7bh" path="res://art/portraits/images/portrait_pragent.jpg" id="6_pragent"]
+[ext_resource type="Shader" path="res://scenes/ui/dialogue_ui/paint/balloon_paint.gdshader" id="7_paint"]
+[ext_resource type="Shader" path="res://scenes/ui/dialogue_ui/paint/paint_line.gdshader" id="8_line"]
+[ext_resource type="Shader" path="res://scenes/ui/dialogue_ui/paint/paint_splash.gdshader" id="9_splash"]
+[ext_resource type="FontVariation" path="res://art/fonts/playfair_bold.tres" id="10_bold"]
+[ext_resource type="FontFile" path="res://art/fonts/playfair_display/PlayfairDisplay-Italic-Variable.ttf" id="11_italic"]
+[ext_resource type="FontVariation" path="res://art/fonts/playfair_bold_italic.tres" id="12_bold_italic"]
+[ext_resource type="FontFile" path="res://art/fonts/playfair_display/PlayfairDisplay-Variable.ttf" id="13_regular"]
 
-[sub_resource type="Gradient" id="Gradient_fade"]
-offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(0.04, 0.04, 0.05, 0, 0.04, 0.04, 0.05, 0.93)
+[sub_resource type="ShaderMaterial" id="Mat_paint"]
+resource_local_to_scene = true
+shader = ExtResource("7_paint")
+shader_parameter/progress = 0.0
 
-[sub_resource type="GradientTexture2D" id="Tex_fade"]
-gradient = SubResource("Gradient_fade")
-width = 256
-height = 4
+[sub_resource type="ShaderMaterial" id="Mat_divider"]
+resource_local_to_scene = true
+shader = ExtResource("8_line")
+shader_parameter/progress = 0.0
+shader_parameter/line_color = Color(0.98, 0.78, 0.459, 0.6)
+shader_parameter/seed = 1.0
 
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.04, 0.04, 0.05, 0.93)
+[sub_resource type="ShaderMaterial" id="Mat_underline"]
+resource_local_to_scene = true
+shader = ExtResource("8_line")
+shader_parameter/progress = 0.0
+shader_parameter/line_color = Color(0.98, 0.78, 0.459, 1)
+shader_parameter/seed = 6.0
+shader_parameter/dryness = 0.25
+
+[sub_resource type="ShaderMaterial" id="Mat_splash"]
+shader = ExtResource("9_splash")
+
+[sub_resource type="StyleBoxEmpty" id="Style_panel"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_empty"]
 content_margin_top = 4.0
 content_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxFlat" id="Style_continue"]
-bg_color = Color(0.55, 0.18, 0.1, 1)
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="Style_continue_hover"]
-bg_color = Color(0.72, 0.26, 0.14, 1)
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxEmpty" id="Style_continue"]
+content_margin_left = 56.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Style_portrait"]
 bg_color = Color(0.04, 0.04, 0.05, 1)
@@ -48,6 +60,7 @@ shadow_color = Color(0, 0, 0, 0.55)
 shadow_size = 10
 
 [sub_resource type="Theme" id="Theme_dialogue"]
+default_font = ExtResource("13_regular")
 default_font_size = 24
 Button/colors/font_color = Color(0.88, 0.45, 0.25, 1)
 Button/colors/font_hover_color = Color(1, 0.72, 0.45, 1)
@@ -61,6 +74,9 @@ Button/styles/hover = SubResource("Style_empty")
 Button/styles/normal = SubResource("Style_empty")
 Button/styles/pressed = SubResource("Style_empty")
 RichTextLabel/colors/default_color = Color(0.86, 0.84, 0.78, 1)
+RichTextLabel/fonts/bold_font = ExtResource("10_bold")
+RichTextLabel/fonts/bold_italics_font = ExtResource("12_bold_italic")
+RichTextLabel/fonts/italics_font = ExtResource("11_italic")
 RichTextLabel/font_sizes/bold_font_size = 24
 RichTextLabel/font_sizes/normal_font_size = 24
 
@@ -90,15 +106,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Fade" type="TextureRect" parent="."]
+[node name="PaintBackground" type="ColorRect" parent="."]
+material = SubResource("Mat_paint")
 layout_mode = 3
 anchors_preset = -1
 anchor_left = 0.5
-anchor_right = 0.64
+anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = SubResource("Tex_fade")
-expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 3
@@ -113,7 +128,7 @@ theme_override_styles/panel = SubResource("Style_panel")
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 40
+theme_override_constants/margin_left = 76
 theme_override_constants/margin_top = 56
 theme_override_constants/margin_right = 56
 theme_override_constants/margin_bottom = 48
@@ -149,19 +164,58 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ContinueButton" type="Button" parent="Panel/Margin/VBox"]
+[node name="Divider" type="ColorRect" parent="Panel/Margin/VBox"]
+unique_name_in_owner = true
+material = SubResource("Mat_divider")
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ContinueSlot" type="CenterContainer" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ContinueButton" type="Button" parent="Panel/Margin/VBox/ContinueSlot"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 8
 theme_override_colors/font_color = Color(0.95, 0.92, 0.88, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.78, 0.459, 1)
+theme_override_colors/font_pressed_color = Color(0.98, 0.78, 0.459, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.98, 0.78, 0.459, 1)
 theme_override_colors/font_focus_color = Color(0.95, 0.92, 0.88, 1)
 theme_override_styles/normal = SubResource("Style_continue")
-theme_override_styles/hover = SubResource("Style_continue_hover")
-theme_override_styles/pressed = SubResource("Style_continue_hover")
+theme_override_styles/hover = SubResource("Style_continue")
+theme_override_styles/pressed = SubResource("Style_continue")
 theme_override_styles/focus = SubResource("Style_continue")
 focus_mode = 0
+theme_override_fonts/font = ExtResource("10_bold")
 text = "CONTINUE"
+
+[node name="Splash" type="ColorRect" parent="Panel/Margin/VBox/ContinueSlot/ContinueButton"]
+material = SubResource("Mat_splash")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = -28.0
+offset_right = 52.0
+offset_bottom = 24.0
+mouse_filter = 2
+
+[node name="Underline" type="ColorRect" parent="Panel/Margin/VBox/ContinueSlot/ContinueButton"]
+material = SubResource("Mat_underline")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 54.0
+offset_top = -12.0
+offset_right = -8.0
+offset_bottom = -2.0
+mouse_filter = 2
 
 [node name="PortraitFrame" type="PanelContainer" parent="."]
 unique_name_in_owner = true
