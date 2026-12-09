@@ -1224,7 +1224,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - This is step 1 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (NPC places from the story, not only from the hour). Steps 2 to 4 are not in code.
 - Tested headless (a temporary scene, removed): 34 checks. 20 for `StoryCondition` (days, hours, midnight, moods, Distortion, events, unknown names) and 14 for the gates (an event opens and closes a gate, a blocked event, the Staging Rule, `invert`, the hours 12-13 and 14-7 of the level gates as before, `StayGate`, the editor warning). The project starts with no script error.
 - **Check:** the lead must agree that this ends T15 and answers Q1 and Q10. The README text of T15 and the task table did not change.
-- **Check:** not seen in the game yet: Roger outside in the morning, at the car at 12:00, in the shelter in the evening.
+- This check is closed (2026-12-09): the gates of Roger went away in D78, and broninx saw Roger in his 3 places in the game (D78, D80).
 
 ### D78. `NpcDirector`: one Roger, his place comes from data
 **Status:** In code (2026-12-09), on the branch `t07-npc-director` (made from `t15-story-condition`). Not in `main` yet. broninx asked for it. It is task T07 and it changes 4 shared scenes (`main.tscn`, `town_exterior.tscn`, `roger_shelter_interior.tscn`, `roger_model.tscn`): tell the lead and the owners.
