@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4njuj7dypl6j"
-path="res://.godot/imported/title_fog.png-b3cd89a2b703df4d52821a64570251b2.ctex"
+uid="uid://drfqftsxmfk5c"
+path="res://.godot/imported/page_container.png-6ea89ed9f812c75ad70ba71bae8c871d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui_components/title_fog.png"
-dest_files=["res://.godot/imported/title_fog.png-b3cd89a2b703df4d52821a64570251b2.ctex"]
+source_file="res://art/ui_components/journal/page_container.png"
+dest_files=["res://.godot/imported/page_container.png-6ea89ed9f812c75ad70ba71bae8c871d.ctex"]
 
 [params]
 

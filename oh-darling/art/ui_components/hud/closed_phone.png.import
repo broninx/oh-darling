@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bld176qoqe7g3"
-path="res://.godot/imported/title_overcast.png-7891cf9ad9db409c4a23f66939916a80.ctex"
+uid="uid://demce4stsgwbr"
+path="res://.godot/imported/closed_phone.png-76e77b1b2f6a5a40909800c0b627bd53.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui_components/title_overcast.png"
-dest_files=["res://.godot/imported/title_overcast.png-7891cf9ad9db409c4a23f66939916a80.ctex"]
+source_file="res://art/ui_components/hud/closed_phone.png"
+dest_files=["res://.godot/imported/closed_phone.png-76e77b1b2f6a5a40909800c0b627bd53.ctex"]
 
 [params]
 

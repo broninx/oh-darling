@@ -7,10 +7,11 @@
 #
 #        EXPLORATION --(player clicks NPC)--> DIALOGUE
 #        DIALOGUE    --(dialogue ends)------> EXPLORATION  (+ autosave)
-#        any state   --(pause key)----------> PAUSED
+#        EXPLORATION <-(journal key / ESC)--> JOURNAL      (tree paused)
+#        EXPL/DIAL   --(pause key)----------> PAUSED       (tree paused)
 #
 #  OWNS
-#    - state : MAIN_MENU, EXPLORATION, DIALOGUE or PAUSED
+#    - state : MAIN_MENU, EXPLORATION, DIALOGUE, PAUSED or JOURNAL
 #
 #  SIGNALS IT SENDS
 #    - state_changed(new_state, old_state)
@@ -33,7 +34,8 @@
 #    - return_to_main_menu()            : ends the game. The clock, the
 #                                         emotions and the main scene start
 #                                         again, as when the game opens (D58).
-#    - toggle_pause()
+#    - toggle_pause()                   : pauses/resumes, or closes JOURNAL
+#    - toggle_journal()                 : opens/closes JOURNAL in EXPLORATION
 #    - change_state(new_state)
 #
 #  WHY start_dialogue() IS HERE
@@ -71,6 +73,7 @@ enum State {
 	EXPLORATION,
 	DIALOGUE,
 	PAUSED,
+	JOURNAL,
 }
 
 var state: State = State.MAIN_MENU
@@ -97,12 +100,23 @@ func _ready() -> void:
 
 func _debug_ready()->void:
 	new_game()
-	#state = State.EXPLORATION
+#state = State.EXPLORATION
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Add the action "pause" in Project Settings > Input Map.
 	if InputMap.has_action("pause") and event.is_action_pressed("pause"):
 		toggle_pause()
+		get_viewport().set_input_as_handled()
+		return
+	var pressed_journal := false
+	if InputMap.has_action("toggle_journal"):
+		pressed_journal = event.is_action_pressed("toggle_journal")
+	elif event is InputEventKey and event.pressed and not event.echo:
+		pressed_journal = (event.keycode == KEY_TAB)
+
+	if pressed_journal and (state == State.EXPLORATION or state == State.JOURNAL):
+		toggle_journal()
+		get_viewport().set_input_as_handled()
 
 
 func change_state(new_state: State) -> void:
@@ -118,7 +132,7 @@ func new_game() -> void:
 	TimeManager.reset()
 	EmotionManager.reset()
 	change_state(State.EXPLORATION)
-	# TODO, load start scene (from a default save?)
+# TODO, load start scene (from a default save?)
 
 
 
@@ -186,6 +200,9 @@ func on_choice_made() -> void:
 
 
 func toggle_pause() -> void:
+	if state == State.JOURNAL:
+		toggle_journal()
+		return
 	if state == State.PAUSED:
 		print("paused")
 		get_tree().paused = false
@@ -195,6 +212,14 @@ func toggle_pause() -> void:
 		get_tree().paused = true
 		change_state(State.PAUSED)
 
+# Add the action "journal" in Project Settings > Input Map.
+func toggle_journal() -> void:
+	if state == State.JOURNAL:
+		get_tree().paused = false
+		change_state(State.EXPLORATION)
+	elif state == State.EXPLORATION:
+		get_tree().paused = true
+		change_state(State.JOURNAL)
 
 func _on_dialogue_ended(_resource: Resource = null) -> void:
 	end_dialogue()
