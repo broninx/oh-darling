@@ -230,7 +230,11 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("'From Hour' and 'To Hour' are the same, so the gate is never true. Use 0 and 24 for any time.")
 	if max_day > 0 and max_day < min_day:
 		warnings.append("'Max Day' is smaller than 'Min Day', so the gate is never true.")
-	for event_id: String in _get_condition().get_unknown_events():
+	if interaction != null and not InspectorHints.has_title(interaction.dialogue_resource, locked_title):
+		warnings.append("The title '%s' is not in the dialogue file of 'Interaction'." % locked_title)
+	# InspectorHints reads the file again when it changes: a new event is known
+	# with no restart of the editor.
+	for event_id: String in InspectorHints.get_unknown_events(required_events + blocked_events):
 		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
 	return warnings
 

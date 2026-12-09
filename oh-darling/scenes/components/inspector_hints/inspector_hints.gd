@@ -39,6 +39,12 @@
 #                                             the level files, sorted. A new
 #                                             spot is in the list after you
 #                                             save its level.
+#    For the yellow warnings (_get_configuration_warnings()):
+#    - has_title(dialogue, title) -> bool : false if the file does not have
+#                                           the title. True with no file or
+#                                           with an empty title.
+#    - get_unknown_events(names) -> PackedStringArray : the names that are
+#                                           not in data/events.json.
 #
 #  RULES
 #    - It is for the editor only. The game does not need it: the fields stay
@@ -157,3 +163,22 @@ static func get_spot_ids() -> PackedStringArray:
 	_spot_ids = PackedStringArray(ids.keys())
 	_spot_ids.sort()
 	return _spot_ids
+
+
+## False if the dialogue file does not have the title. A title of an imported
+## file ("car/start") counts. True with no file or with an empty title: these
+## have their own warnings.
+static func has_title(dialogue: DialogueResource, title: String) -> bool:
+	if dialogue == null or title.is_empty():
+		return true
+	return get_titles(dialogue).has(title)
+
+
+## The names that are not in data/events.json. An empty name is not counted.
+static func get_unknown_events(names: PackedStringArray) -> PackedStringArray:
+	var known: PackedStringArray = get_event_names()
+	var unknown := PackedStringArray()
+	for event_id: String in names:
+		if not event_id.is_empty() and not known.has(event_id):
+			unknown.append(event_id)
+	return unknown

@@ -61,7 +61,8 @@
 #      and DialogueTrigger do). It changes no manager.
 #    - It opens the closed dialogue only with GameManager.start_dialogue().
 # ==============================================================================
-# @tool: only for the dropdowns of the Inspector (_validate_property()).
+# @tool: only for the dropdowns (_validate_property()) and the yellow warnings
+# (_get_configuration_warnings()) of the editor.
 @tool
 extends Node3D
 ## Moves the player to [member destination] when the door is clicked.
@@ -74,15 +75,30 @@ extends Node3D
 @export_group("Open When")
 ## When the door is open. Each item is (first hour, end hour), for example
 ## (17, 2) for 17:00 to 02:00. Empty: any time.
-@export var open_hours: Array[Vector2i] = []
+@export var open_hours: Array[Vector2i] = []:
+	set(value):
+		open_hours = value
+		update_configuration_warnings()
 ## The first day on which the door is open.
-@export_range(1, 99) var min_day: int = 1
+@export_range(1, 99) var min_day: int = 1:
+	set(value):
+		min_day = value
+		update_configuration_warnings()
 ## The last day on which the door is open. 0: no last day.
-@export_range(0, 99) var max_day: int = 0
+@export_range(0, 99) var max_day: int = 0:
+	set(value):
+		max_day = value
+		update_configuration_warnings()
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray
+@export var required_events: PackedStringArray:
+	set(value):
+		required_events = value
+		update_configuration_warnings()
 ## Events of data/events.json that close the door if one is true.
-@export var blocked_events: PackedStringArray
+@export var blocked_events: PackedStringArray:
+	set(value):
+		blocked_events = value
+		update_configuration_warnings()
 ## What a click starts when the door is closed. It tells why (for example
 ## the opening time).
 @export var closed_dialogue: DialogueResource:
@@ -90,7 +106,11 @@ extends Node3D
 		closed_dialogue = value
 		if Engine.is_editor_hint():
 			notify_property_list_changed()  # The list of "closed_title".
-@export var closed_title: String = "start"
+		update_configuration_warnings()
+@export var closed_title: String = "start":
+	set(value):
+		closed_title = value
+		update_configuration_warnings()
 
 @export_group("Sound")
 ## A second sound effect (an AudioManager name) when the open door is clicked,
@@ -184,6 +204,26 @@ func _get_condition() -> StoryCondition:
 	_condition.required_events = required_events
 	_condition.blocked_events = blocked_events
 	return _condition
+
+
+# True if a field of the group "Open When" can close the door.
+func _has_rule() -> bool:
+	return not open_hours.is_empty() or min_day > 1 or max_day > 0 \
+			or not required_events.is_empty() or not blocked_events.is_empty()
+
+
+# The yellow warnings of the editor.
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings := PackedStringArray()
+	if closed_dialogue == null and _has_rule():
+		warnings.append("The door can be closed, but it has no 'Closed Dialogue'. A click on the closed door does nothing.")
+	if not InspectorHints.has_title(closed_dialogue, closed_title):
+		warnings.append("The title '%s' is not in the file of 'Closed Dialogue'." % closed_title)
+	if max_day > 0 and max_day < min_day:
+		warnings.append("'Max Day' is smaller than 'Min Day', so the door is never open.")
+	for event_id: String in InspectorHints.get_unknown_events(required_events + blocked_events):
+		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
+	return warnings
 
 
 # The Inspector shows the event fields, "closed_title" and "open_sfx" as

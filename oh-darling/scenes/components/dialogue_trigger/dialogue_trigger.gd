@@ -70,8 +70,12 @@ enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 		dialogue = value
 		if Engine.is_editor_hint():
 			notify_property_list_changed()  # The list of "title".
+		update_configuration_warnings()
 ## The title in the dialogue file.
-@export var title: String = "start"
+@export var title: String = "start":
+	set(value):
+		title = value
+		update_configuration_warnings()
 ## What starts the check. See the banner.
 @export var when: When = When.LEVEL_START
 ## Seconds to wait before the check (the door paint, the start screen).
@@ -94,11 +98,20 @@ enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 ## The Distortion level must be this or higher. 0: any level.
 @export_range(0, 3) var min_distortion: int = 0
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray
+@export var required_events: PackedStringArray:
+	set(value):
+		required_events = value
+		update_configuration_warnings()
 ## Events of data/events.json that stop the trigger if one is true.
-@export var blocked_events: PackedStringArray
+@export var blocked_events: PackedStringArray:
+	set(value):
+		blocked_events = value
+		update_configuration_warnings()
 ## Set when the dialogue starts. If it is true, the trigger does nothing.
-@export var once_event: String = ""
+@export var once_event: String = "":
+	set(value):
+		once_event = value
+		update_configuration_warnings()
 ## Level scenes where the trigger does nothing.
 @export_file("*.tscn") var skip_levels: PackedStringArray
 
@@ -265,6 +278,12 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Set 'Dialogue'.")
 	if when == When.PLAYER_ENTERS and radius <= 0.0:
 		warnings.append("PLAYER_ENTERS needs a 'Radius' above 0.")
+	if not InspectorHints.has_title(dialogue, title):
+		warnings.append("The title '%s' is not in the file of 'Dialogue'." % title)
+	var events: PackedStringArray = required_events + blocked_events
+	events.append(once_event)
+	for event_id: String in InspectorHints.get_unknown_events(events):
+		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
 	return warnings
 
 

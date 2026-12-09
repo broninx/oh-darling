@@ -104,8 +104,12 @@ const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
 		dialogue_resource = value
 		if Engine.is_editor_hint():
 			notify_property_list_changed()  # The list of "dialogue_title".
+		update_configuration_warnings()
 ## The title in the dialogue file. The Inspector shows the titles of the file.
-@export var dialogue_title: String = "start"
+@export var dialogue_title: String = "start":
+	set(value):
+		dialogue_title = value
+		update_configuration_warnings()
 
 ## The owner's switch. Other components use block() instead.
 @export var enabled: bool = true
@@ -159,6 +163,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Set 'Target Mesh'. The overlay and the collision use it.")
 	if not has_node("CollisionShape3D"):
 		warnings.append("This node needs a child named CollisionShape3D.")
+	if not InspectorHints.has_title(dialogue_resource, dialogue_title):
+		warnings.append("The title '%s' is not in the file of 'Dialogue Resource'." % dialogue_title)
 	return warnings
 
 

@@ -346,6 +346,8 @@ func _get_data_warnings() -> PackedStringArray:
 				warnings.append("NPC %s: a row has no spot id." % data.id)
 			if row.dialogue == null:
 				warnings.append("NPC %s: the row at '%s' has no dialogue." % [data.id, row.spot_id])
+			elif not row.title.is_empty() and not row.dialogue.get_cues().has(row.title):
+				warnings.append("NPC %s: the row at '%s' has the title '%s', which is not in its dialogue file." % [data.id, row.spot_id, row.title])
 			if row.condition != null:
 				for event_id: String in row.condition.get_unknown_events():
 					warnings.append("NPC %s: unknown event '%s'." % [data.id, event_id])

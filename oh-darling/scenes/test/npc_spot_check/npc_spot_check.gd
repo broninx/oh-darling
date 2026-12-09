@@ -18,6 +18,7 @@
 #    - No NpcSpot has an empty id.
 #    - Each event name of a row is in data/events.json.
 #    - Each row has a dialogue, and each NPC has an id and a scene.
+#    - The title of each row is in its dialogue file.
 #
 #  WHAT IT READS
 #    - All the NpcData files (.tres) in DATA_FOLDER and its sub-folders.
@@ -86,6 +87,8 @@ func _read_npc(data: NpcData, path: String, places: Dictionary[String, PackedStr
 			_problem("NPC %s: the spot id '%s' is in no level." % [who, row.spot_id])
 		if row.dialogue == null:
 			_problem("NPC %s: the row at '%s' has no dialogue." % [who, row.spot_id])
+		elif not row.title.is_empty() and not row.dialogue.get_cues().has(row.title):
+			_problem("NPC %s: the row at '%s' has the title '%s', which is not in its dialogue file." % [who, row.spot_id, row.title])
 		if row.condition != null:
 			for event_id: String in row.condition.get_unknown_events():
 				_problem("NPC %s: the row at '%s' has the unknown event '%s'." % [who, row.spot_id, event_id])
