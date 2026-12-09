@@ -36,8 +36,8 @@ extends Node3D
 @export var auto_advance: bool = true
 ## The NPCs that show the outline of interactable objects.
 @export var outline_npcs: Array[PackedScene] = [
-	preload("res://scenes/characters/npcs/mayor.tscn"),
-	preload("res://scenes/characters/npcs/neha.tscn"),
+	preload("res://scenes/characters/npcs/models/mayor_model.tscn"),
+	preload("res://scenes/characters/npcs/models/neha_model.tscn"),
 ]
 
 const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"

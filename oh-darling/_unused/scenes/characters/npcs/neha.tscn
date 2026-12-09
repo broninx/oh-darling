@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bkh26v837bihq"]
 
 [ext_resource type="PackedScene" uid="uid://c27wr74cxdr2i" path="res://scenes/components/interactables/npc.tscn" id="1_npc"]
-[ext_resource type="Resource" uid="uid://b0dlje3xc4jln" path="res://dialogue/test_characters/test_characters/NS_convos.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" uid="uid://b0dlje3xc4jln" path="res://dialogue/test/characters/NS_convos.dialogue" id="2_dialogue"]
 [ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="3_cij07"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
