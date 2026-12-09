@@ -29,6 +29,10 @@ GameManager="*uid://cm1lh358sadr1"
 UiManager="*uid://72l6l5ataasr"
 DebugPanel="*uid://bh841bkut3ve0"
 
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+
 [dialogue_manager]
 
 runtime/balloon_path="res://scenes/ui/dialogue_ui/dialogue_balloon.tscn"
