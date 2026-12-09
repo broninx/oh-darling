@@ -8,8 +8,6 @@
 [sub_resource type="Resource" id="Resource_26ri6"]
 script = ExtResource("2_37whh")
 hours = Array[Vector2i]([Vector2i(7, 12)])
-required_events = PackedStringArray()
-blocked_events = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vr0rn"]
 script = ExtResource("1_s0c7a")
@@ -21,8 +19,6 @@ title = "route_morning"
 [sub_resource type="Resource" id="Resource_61nux"]
 script = ExtResource("2_37whh")
 hours = Array[Vector2i]([Vector2i(12, 14)])
-required_events = PackedStringArray()
-blocked_events = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_hmdtl"]
 script = ExtResource("1_s0c7a")
@@ -34,8 +30,6 @@ title = "lunch"
 [sub_resource type="Resource" id="Resource_yce73"]
 script = ExtResource("2_37whh")
 hours = Array[Vector2i]([Vector2i(14, 17)])
-required_events = PackedStringArray()
-blocked_events = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_upl5x"]
 script = ExtResource("1_s0c7a")
