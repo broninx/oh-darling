@@ -22,6 +22,19 @@
 #    "Closed Dialogue". Outside the hours a click does not move the player.
 #    It starts the dialogue (for example a card with the opening time).
 #
+#  A DOOR THAT THE STORY CLOSES
+#    The group "Open When" has the rules of the door. All must be true (AND).
+#    A field with its default value is ignored.
+#      - Open Hours      : (first hour, end hour). One true range is enough.
+#      - Min Day, Max Day: the days on which the door is open. Max Day 0 =
+#                          no last day.
+#      - Required Events : events of data/events.json that must all be true
+#                          (for example "the Mayor gave the key").
+#      - Blocked Events  : if one of these events is true, the door is closed.
+#    The door has one "Closed Dialogue" for all the rules. If the door can be
+#    closed for more than one reason, the dialogue file chooses the text with
+#    "if" lines (the hour, the day, an event).
+#
 #  A THOUGHT BEFORE THE PLAYER LEAVES
 #    Add a DialogueTrigger with "When" = MANUAL as a child of the door. When
 #    the door is open and the trigger's conditions are true, a click first
@@ -43,7 +56,9 @@
 #    - It does not use get_parent(). It finds the player in the group "player"
 #      and the loader in the group "level_loader".
 #    - It only moves the player. It does not change the game state.
-#    - It reads the clock with TimeManager.is_between(). It does not change it.
+#    - It does not check the clock, the day or the events itself. It fills
+#      a StoryCondition from its fields and asks is_met() (as ConditionGate
+#      and DialogueTrigger do). It changes no manager.
 #    - It opens the closed dialogue only with GameManager.start_dialogue().
 # ==============================================================================
 extends Node3D
@@ -54,11 +69,20 @@ extends Node3D
 ## The level to load before the move. Empty: the player stays in this level.
 @export_file("*.tscn") var destination_scene: String = ""
 
-@export_group("Opening Hours")
+@export_group("Open When")
 ## When the door is open. Each item is (first hour, end hour), for example
-## (17, 2) for 17:00 to 02:00. Empty: the door is always open.
+## (17, 2) for 17:00 to 02:00. Empty: any time.
 @export var open_hours: Array[Vector2i] = []
-## What a click starts when the door is closed. It tells the opening time.
+## The first day on which the door is open.
+@export_range(1, 99) var min_day: int = 1
+## The last day on which the door is open. 0: no last day.
+@export_range(0, 99) var max_day: int = 0
+## Events of data/events.json that must all be true.
+@export var required_events: PackedStringArray = PackedStringArray()
+## Events of data/events.json that close the door if one is true.
+@export var blocked_events: PackedStringArray = PackedStringArray()
+## What a click starts when the door is closed. It tells why (for example
+## the opening time).
 @export var closed_dialogue: DialogueResource
 @export var closed_title: String = "start"
 
@@ -69,6 +93,9 @@ extends Node3D
 ## On: open_sfx plays when the paint of the transition fills the screen,
 ## not at the click. Without a transition it plays at the click.
 @export var open_sfx_when_covered: bool = false
+
+# The rule of the group "Open When". Made once, filled at each check.
+var _condition: StoryCondition
 
 @onready var _interaction: InteractionComponent = $InteractionComponent
 
@@ -124,7 +151,6 @@ func _play_leave_thought() -> bool:
 	return false
 
 
-## True if the clock is in one of the ranges of [member open_hours].
 # The door is freed with its level under the paint, so the signal calls
 # AudioManager directly, not a function of the door.
 func _play_open_sfx_when_covered() -> void:
@@ -135,11 +161,19 @@ func _play_open_sfx_when_covered() -> void:
 	transition.covered.connect(AudioManager.play_sfx.bind(open_sfx), CONNECT_ONE_SHOT)
 
 
+## True if all the rules of the group "Open When" are true now.
 func is_open() -> bool:
-	if open_hours.is_empty():
-		return true
-	for hours: Vector2i in open_hours:
-		if TimeManager.is_between(hours.x, hours.y):
-			return true
-	return false
+	return _get_condition().is_met()
+
+
+# The fields of the group "Open When" as one StoryCondition.
+func _get_condition() -> StoryCondition:
+	if _condition == null:
+		_condition = StoryCondition.new()
+	_condition.min_day = min_day
+	_condition.max_day = max_day
+	_condition.hours = open_hours
+	_condition.required_events = required_events
+	_condition.blocked_events = blocked_events
+	return _condition
 

@@ -347,6 +347,20 @@ Add `scenes/components/dialogue_trigger/dialogue_trigger.tscn` to a level. The c
 | `Once Event` | The trigger sets it when it starts, so the dialogue comes only once. |
 | `Skip Levels` | Levels where the trigger does nothing. |
 
+### Close a door for the hour or for the story: `Door`
+
+A door (`scenes/components/door/door.tscn`) has the group **Open When**. All its rules must be true, and the same script checks them (`StoryCondition`):
+
+| Field | Meaning |
+| --- | --- |
+| `Open Hours` | The clock is in one of the ranges. Empty: any time. |
+| `Min Day`, `Max Day` | The day is in this range. `Max Day` 0: no last day. |
+| `Required Events`, `Blocked Events` | Events of `data/events.json`. |
+
+A click on a closed door starts its **Closed Dialogue**. The door has one closed dialogue for all the rules. If a door can be closed for more than one reason, the dialogue file chooses the text with `if` lines.
+
+Use a door rule when the player must read why the door is closed. Use a `ConditionGate` when the door must be hidden or must not answer a click.
+
 ### Make something depend on the mood
 
 For an object that appears or hides by mood, use a `ConditionGate`. For anything else:
