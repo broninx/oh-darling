@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d2h08i7jhdi8g"
+path="res://.godot/imported/curtains.dialogue-2d018cb309e736f66d0fbb01700e276e.tres"
+
+[deps]
+
+source_file="res://dialogue/places/home/curtains.dialogue"
+dest_files=["res://.godot/imported/curtains.dialogue-2d018cb309e736f66d0fbb01700e276e.tres"]
+
+[params]
+
+defaults=true

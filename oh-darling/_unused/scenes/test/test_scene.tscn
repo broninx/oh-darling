@@ -3,9 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://cyu7opcwl2vow" path="res://scenes/characters/player/player.tscn" id="1_cntqm"]
 [ext_resource type="PackedScene" uid="uid://dytegas5fvgrk" path="res://scenes/components/interactables/item.tscn" id="2_omf4g"]
 [ext_resource type="PackedScene" uid="uid://d1e27rhe1m7g2" path="res://scenes/characters/test_npc/test_npc.tscn" id="3_cntqm"]
-[ext_resource type="Resource" uid="uid://cfrcgqswgweu6" path="res://dialogue/test_characters/test_objects/Pub_Obs.dialogue" id="3_omf4g"]
+[ext_resource type="Resource" uid="uid://cfrcgqswgweu6" path="res://dialogue/test/objects/Pub_Obs.dialogue" id="3_omf4g"]
 [ext_resource type="PackedScene" path="res://scenes/components/condition_gate/condition_gate.tscn" id="4_0eyv0"]
-[ext_resource type="Resource" uid="uid://c272gugviqn0a" path="res://dialogue/test_characters/test_objects/Home_Obs.dialogue" id="5_0eyv0"]
+[ext_resource type="Resource" uid="uid://c272gugviqn0a" path="res://dialogue/test/objects/Home_Obs.dialogue" id="5_0eyv0"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_lnxtk"]
 

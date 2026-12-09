@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="1_74427"]
+[ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="2_apw67"]
+[ext_resource type="Resource" path="res://data/npcs/roger/roger_d1.tres" id="3_hkjur"]
+[ext_resource type="Script" path="res://data/npcs/npc_data.gd" id="4_rrv0m"]
+
+[resource]
+script = ExtResource("4_rrv0m")
+id = "ROGER"
+scene = ExtResource("1_74427")
+schedules = Array[ExtResource("2_apw67")]([ExtResource("3_hkjur")])

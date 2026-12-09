@@ -26,6 +26,8 @@
 #    - It only changes "visible" of its two nodes.
 #    - It does not use get_parent().
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 class_name EventSwitch
 extends Node
 ## Shows one node or another, by the value of a story event.
@@ -39,6 +41,8 @@ extends Node
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return  # In the editor the script only gives the dropdown.
 	EventManager.event_changed.connect(_on_event_changed)
 	EventManager.events_reloaded.connect(refresh)
 	refresh()
@@ -65,3 +69,11 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if shown_when_on == null and shown_when_off == null:
 		warnings.append("Set 'Shown When On' or 'Shown When Off' in the Inspector.")
 	return warnings
+
+
+# The Inspector shows "event_id" as a dropdown (see InspectorHints).
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	if String(property.name) == "event_id":
+		InspectorHints.choose_one(property, InspectorHints.get_event_names())

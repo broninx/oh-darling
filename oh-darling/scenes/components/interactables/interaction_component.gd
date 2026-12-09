@@ -99,8 +99,17 @@ const HIGHLIGHT_ACTION: StringName = &"highlight_interactables"
 ## only the target mesh. Empty by default.
 @export var extra_meshes: Array[MeshInstance3D] = []
 
-@export var dialogue_resource: DialogueResource
-@export var dialogue_title: String = "start"
+@export var dialogue_resource: DialogueResource:
+	set(value):
+		dialogue_resource = value
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "dialogue_title".
+		update_configuration_warnings()
+## The title in the dialogue file. The Inspector shows the titles of the file.
+@export var dialogue_title: String = "start":
+	set(value):
+		dialogue_title = value
+		update_configuration_warnings()
 
 ## The owner's switch. Other components use block() instead.
 @export var enabled: bool = true
@@ -154,6 +163,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Set 'Target Mesh'. The overlay and the collision use it.")
 	if not has_node("CollisionShape3D"):
 		warnings.append("This node needs a child named CollisionShape3D.")
+	if not InspectorHints.has_title(dialogue_resource, dialogue_title):
+		warnings.append("The title '%s' is not in the file of 'Dialogue Resource'." % dialogue_title)
 	return warnings
 
 
@@ -369,3 +380,12 @@ static func _get_default_highlight() -> StandardMaterial3D:
 		_default_highlight.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_default_highlight.albedo_color = Color(1.0, 0.85, 0.3, 0.4)
 	return _default_highlight
+
+
+# The Inspector shows "dialogue_title" as a dropdown of the titles of
+# "dialogue_resource" (see InspectorHints).
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	if String(property.name) == "dialogue_title":
+		InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue_resource))

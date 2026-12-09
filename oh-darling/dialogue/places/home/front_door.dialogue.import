@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d0cxwe4ju4qds"
+path="res://.godot/imported/front_door.dialogue-d82878f194e21b76b9b0a95f2af042a6.tres"
+
+[deps]
+
+source_file="res://dialogue/places/home/front_door.dialogue"
+dest_files=["res://.godot/imported/front_door.dialogue-d82878f194e21b76b9b0a95f2af042a6.tres"]
+
+[params]
+
+defaults=true

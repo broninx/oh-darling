@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b4b2k034jftsn"
+path="res://.godot/imported/roger_day1_shelter.dialogue-f01907c261d6c57d702174651c819db8.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/roger/roger_day1_shelter.dialogue"
+dest_files=["res://.godot/imported/roger_day1_shelter.dialogue-f01907c261d6c57d702174651c819db8.tres"]
+
+[params]
+
+defaults=true

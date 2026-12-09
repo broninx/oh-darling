@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3 uid="uid://dxlvuedj1ma3m"]
+
+[ext_resource type="Script" uid="uid://ckxn14p764ohc" path="res://data/npcs/npc_appearance.gd" id="1_dcdti"]
+[ext_resource type="Resource" uid="uid://by0f5sts1ymmu" path="res://dialogue/characters/pr_agent/pr_agent_temp.dialogue" id="2_nm4fy"]
+[ext_resource type="Script" uid="uid://cimpcdoaj5e08" path="res://data/npcs/npc_schedule.gd" id="3_kwcjo"]
+
+[sub_resource type="Resource" id="Resource_6fh0k"]
+script = ExtResource("1_dcdti")
+spot_id = "hall_pr_desk"
+dialogue = ExtResource("2_nm4fy")
+
+[resource]
+script = ExtResource("3_kwcjo")
+appearances = Array[ExtResource("1_dcdti")]([SubResource("Resource_6fh0k")])

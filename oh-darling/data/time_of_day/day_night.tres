@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="DayNightPreset" format=3]
+[gd_resource type="Resource" script_class="DayNightPreset" format=3 uid="uid://cp37ib3s5b8i6"]
 
-[ext_resource type="Script" path="res://data/time_of_day/day_night_preset.gd" id="1_ql3kh"]
+[ext_resource type="Script" uid="uid://baiwn1r6oqso" path="res://data/time_of_day/day_night_preset.gd" id="1_ql3kh"]
 
 [sub_resource type="Gradient" id="Gradient_id3gn"]
 offsets = PackedFloat32Array(0, 0.20833333, 0.25, 0.27083334, 0.7291667, 0.7708333, 0.8125, 0.8541667, 1)

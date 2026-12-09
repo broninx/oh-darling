@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="1_sjtl7"]
+[ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="2_tfe1f"]
+[ext_resource type="Resource" path="res://data/npcs/chris/chris_d1.tres" id="3_yivwk"]
+[ext_resource type="Script" path="res://data/npcs/npc_data.gd" id="4_8aueg"]
+
+[resource]
+script = ExtResource("4_8aueg")
+id = "CHRIS"
+scene = ExtResource("1_sjtl7")
+schedules = Array[ExtResource("2_tfe1f")]([ExtResource("3_yivwk")])

@@ -41,8 +41,8 @@
 extends Node
 ## Measures the frame time of each render step for each graphics preset (test tool).
 
-const TOWN: PackedScene = preload("res://scenes/test/town_v4/town_v4.tscn")
-const TOWN_LEVEL: String = "res://scenes/test/town_v4/levels/town_exterior.tscn"
+const TOWN: PackedScene = preload("res://scenes/world/main.tscn")
+const TOWN_LEVEL: String = "res://scenes/world/levels/town_exterior.tscn"
 # The door of the pub in the town level. It knows the pub level and the
 # place where the player comes in.
 const PUB_DOOR: NodePath = ^"Doors/PubDoor"

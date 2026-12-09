@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Oh Darling"
-run/main_scene="res://scenes/test/town_v4/town_v4.tscn"
+run/main_scene="res://scenes/world/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://art/icon/oh_darling_icon.png"
 config/windows_native_icon="res://art/icon/oh_darling_icon.ico"
@@ -28,6 +28,10 @@ AudioManager="*uid://ds61jxkixf1uf"
 GameManager="*uid://cm1lh358sadr1"
 UiManager="*uid://72l6l5ataasr"
 DebugPanel="*uid://bh841bkut3ve0"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
 
 [dialogue_manager]
 
@@ -100,7 +104,7 @@ jog={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://dialogue/test_characters/test_characters/NS_convos.dialogue", "res://dialogue/test_characters/test_characters/MLI_convos.dialogue", "res://dialogue/test_characters/test_characters/JR_convos.dialogue", "res://dialogue/test_characters/test_characters/FLI_convos.dialogue", "res://dialogue/test_characters/test_characters/CM_convos.dialogue", "res://dialogue/test_characters/test_objects/Town_Obs.dialogue", "res://dialogue/test_characters/test_objects/Pub_Obs.dialogue", "res://dialogue/test_characters/test_objects/Park_Obs.dialogue", "res://dialogue/test_characters/test_objects/Home_Obs.dialogue", "res://dialogue/test_characters/test_objects/Hall_Obs.dialogue", "res://dialogue/home/pill_organizer.dialogue", "res://dialogue/home/fridge_door.dialogue", "res://dialogue/home/answering_machine.dialogue", "res://dialogue/chris/chris_d1.dialogue", "res://dialogue/chris/chris_d1_afternoon_after_filing.dialogue", "res://dialogue/chris/chris_d1_afternoon_before_filing.dialogue", "res://dialogue/chris/chris_d1_morning1.dialogue", "res://dialogue/chris/chris_d1_morning2_coverband.dialogue", "res://dialogue/home/bed.dialogue", "res://dialogue/home/calendar.dialogue", "res://dialogue/home/curtains.dialogue", "res://dialogue/home/front_door.dialogue", "res://dialogue/home/wake_up.dialogue", "res://dialogue/mayor/mayor_day1_morning.dialogue", "res://dialogue/neha/neha_day1.dialogue", "res://dialogue/neha/neha_day1_breakfast.dialogue", "res://dialogue/neha/neha_day1_evening.dialogue", "res://dialogue/neon_padma/leaving_without_breakfast.dialogue", "res://dialogue/places/pub_door.dialogue", "res://dialogue/places/town_hall_door.dialogue", "res://dialogue/pr_agent/pr_agent_temp.dialogue", "res://dialogue/roger/Roger day1.dialogue", "res://dialogue/roger/roger_day1_car.dialogue", "res://dialogue/roger/roger_day1_evening.dialogue", "res://dialogue/roger/roger_day1_shelter.dialogue", "res://dialogue/roger_shelter/harvest_flyer.dialogue", "res://dialogue/thoughts/first_visit.dialogue", "res://dialogue/thoughts/nudge.dialogue", "res://dialogue/town hall/d1_archive_files.dialogue", "res://dialogue/town hall/d1_owners_list.dialogue", "res://dialogue/town_hall/archive_room.dialogue", "res://dialogue/town_hall/harvest_flyer.dialogue", "res://dialogue/town_hall/late_for_work.dialogue", "res://dialogue/town_hall/outside_at_five.dialogue", "res://dialogue/town_hall/roger_noise.dialogue")
+locale/translations_pot_files=PackedStringArray("res://dialogue/test/characters/NS_convos.dialogue", "res://dialogue/test/characters/MLI_convos.dialogue", "res://dialogue/test/characters/JR_convos.dialogue", "res://dialogue/test/characters/FLI_convos.dialogue", "res://dialogue/test/characters/CM_convos.dialogue", "res://dialogue/test/objects/Town_Obs.dialogue", "res://dialogue/test/objects/Pub_Obs.dialogue", "res://dialogue/test/objects/Park_Obs.dialogue", "res://dialogue/test/objects/Home_Obs.dialogue", "res://dialogue/test/objects/Hall_Obs.dialogue", "res://dialogue/places/home/pill_organizer.dialogue", "res://dialogue/places/home/fridge_door.dialogue", "res://dialogue/places/home/answering_machine.dialogue", "res://dialogue/characters/chris/chris_d1.dialogue", "res://dialogue/characters/chris/chris_d1_afternoon_after_filing.dialogue", "res://dialogue/characters/chris/chris_d1_afternoon_before_filing.dialogue", "res://dialogue/characters/chris/chris_d1_morning1.dialogue", "res://dialogue/characters/chris/chris_d1_morning2_coverband.dialogue", "res://dialogue/places/home/bed.dialogue", "res://dialogue/places/home/calendar.dialogue", "res://dialogue/places/home/curtains.dialogue", "res://dialogue/places/home/front_door.dialogue", "res://dialogue/places/home/wake_up.dialogue", "res://dialogue/characters/mayor/mayor_day1_morning.dialogue", "res://dialogue/characters/neha/neha_day1.dialogue", "res://dialogue/characters/neha/neha_day1_breakfast.dialogue", "res://dialogue/characters/neha/neha_day1_evening.dialogue", "res://dialogue/places/neon_padma/leaving_without_breakfast.dialogue", "res://dialogue/places/neon_padma/pub_door.dialogue", "res://dialogue/places/town_hall/town_hall_door.dialogue", "res://dialogue/characters/pr_agent/pr_agent_temp.dialogue", "res://dialogue/characters/roger/roger_day1.dialogue", "res://dialogue/characters/roger/roger_day1_car.dialogue", "res://dialogue/characters/roger/roger_day1_evening.dialogue", "res://dialogue/characters/roger/roger_day1_shelter.dialogue", "res://dialogue/places/roger_shelter/harvest_flyer.dialogue", "res://dialogue/thoughts/first_visit.dialogue", "res://dialogue/thoughts/nudge.dialogue", "res://dialogue/places/town_hall/d1_archive_files.dialogue", "res://dialogue/places/town_hall/d1_owners_list.dialogue", "res://dialogue/places/town_hall/archive_room.dialogue", "res://dialogue/places/town_hall/harvest_flyer.dialogue", "res://dialogue/places/town_hall/late_for_work.dialogue", "res://dialogue/places/town_hall/outside_at_five.dialogue", "res://dialogue/places/town_hall/roger_noise.dialogue")
 
 [physics]
 

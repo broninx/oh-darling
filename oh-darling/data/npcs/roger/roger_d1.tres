@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3 uid="uid://dk5kgxkgk84k4"]
+
+[ext_resource type="Script" uid="uid://ckxn14p764ohc" path="res://data/npcs/npc_appearance.gd" id="1_fbe5o"]
+[ext_resource type="Script" uid="uid://bn77sgknqjeul" path="res://data/story/story_condition.gd" id="2_ku2l0"]
+[ext_resource type="Resource" uid="uid://cboiple7couoe" path="res://dialogue/characters/roger/roger_day1.dialogue" id="3_olrmt"]
+[ext_resource type="Script" uid="uid://cimpcdoaj5e08" path="res://data/npcs/npc_schedule.gd" id="4_3yimo"]
+
+[sub_resource type="Resource" id="Resource_6hjbp"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(12, 13)])
+
+[sub_resource type="Resource" id="Resource_1rh5k"]
+script = ExtResource("1_fbe5o")
+spot_id = "town_mayor_car"
+condition = SubResource("Resource_6hjbp")
+dialogue = ExtResource("3_olrmt")
+title = "car"
+
+[sub_resource type="Resource" id="Resource_gd2sy"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(7, 9)])
+
+[sub_resource type="Resource" id="Resource_s5bft"]
+script = ExtResource("1_fbe5o")
+spot_id = "town_shelter_front"
+condition = SubResource("Resource_gd2sy")
+dialogue = ExtResource("3_olrmt")
+title = "route_morning"
+
+[sub_resource type="Resource" id="Resource_ju0di"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(9, 12)])
+
+[sub_resource type="Resource" id="Resource_nunu1"]
+script = ExtResource("1_fbe5o")
+spot_id = "town_shelter_front"
+condition = SubResource("Resource_ju0di")
+dialogue = ExtResource("3_olrmt")
+title = "busy"
+
+[sub_resource type="Resource" id="Resource_q1uyr"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(17, 22)])
+
+[sub_resource type="Resource" id="Resource_fxoh0"]
+script = ExtResource("1_fbe5o")
+spot_id = "shelter_bed"
+condition = SubResource("Resource_q1uyr")
+dialogue = ExtResource("3_olrmt")
+title = "route_evening"
+
+[sub_resource type="Resource" id="Resource_cp6xr"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(14, 7)])
+
+[sub_resource type="Resource" id="Resource_4ksn7"]
+script = ExtResource("1_fbe5o")
+spot_id = "shelter_bed"
+condition = SubResource("Resource_cp6xr")
+dialogue = ExtResource("3_olrmt")
+title = "busy"
+
+[resource]
+script = ExtResource("4_3yimo")
+appearances = Array[ExtResource("1_fbe5o")]([SubResource("Resource_1rh5k"), SubResource("Resource_s5bft"), SubResource("Resource_nunu1"), SubResource("Resource_fxoh0"), SubResource("Resource_4ksn7")])

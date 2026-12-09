@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://dytegas5fvgrk" path="res://scenes/components/interactables/item.tscn" id="i_item"]
-[ext_resource type="Resource" path="res://dialogue/home/pill_organizer.dialogue" id="d_pills"]
-[ext_resource type="Resource" path="res://dialogue/home/answering_machine.dialogue" id="d_machine"]
-[ext_resource type="Resource" path="res://dialogue/home/fridge_door.dialogue" id="d_fridge"]
+[ext_resource type="Resource" path="res://dialogue/places/home/pill_organizer.dialogue" id="d_pills"]
+[ext_resource type="Resource" path="res://dialogue/places/home/answering_machine.dialogue" id="d_machine"]
+[ext_resource type="Resource" path="res://dialogue/places/home/fridge_door.dialogue" id="d_fridge"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_pills"]
 albedo_color = Color(0.3, 0.55, 0.9, 1)

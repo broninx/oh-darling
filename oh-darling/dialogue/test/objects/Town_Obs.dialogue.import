@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dvfwos7ts81ra"
+path="res://.godot/imported/Town_Obs.dialogue-489247dd0c328ca50db27b57c3c0af18.tres"
+
+[deps]
+
+source_file="res://dialogue/test/objects/Town_Obs.dialogue"
+dest_files=["res://.godot/imported/Town_Obs.dialogue-489247dd0c328ca50db27b57c3c0af18.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c272gugviqn0a"
+path="res://.godot/imported/Home_Obs.dialogue-1de882cdd8572ce6c1306101a4ca6313.tres"
+
+[deps]
+
+source_file="res://dialogue/test/objects/Home_Obs.dialogue"
+dest_files=["res://.godot/imported/Home_Obs.dialogue-1de882cdd8572ce6c1306101a4ca6313.tres"]
+
+[params]
+
+defaults=true

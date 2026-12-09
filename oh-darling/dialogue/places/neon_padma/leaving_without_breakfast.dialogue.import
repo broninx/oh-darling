@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ba52oybx1evt7"
+path="res://.godot/imported/leaving_without_breakfast.dialogue-2894de815a4bc064351643fcc848be2b.tres"
+
+[deps]
+
+source_file="res://dialogue/places/neon_padma/leaving_without_breakfast.dialogue"
+dest_files=["res://.godot/imported/leaving_without_breakfast.dialogue-2894de815a4bc064351643fcc848be2b.tres"]
+
+[params]
+
+defaults=true

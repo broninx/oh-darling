@@ -21,12 +21,12 @@
 #
 #  RULES
 #    - It is a test tool. No game scene uses it.
-#    - It makes its nodes in code. It changes nothing in town_v4.
+#    - It makes its nodes in code. It changes nothing in the main scene.
 # ==============================================================================
 extends Node
 ## Shows town v4 in a WorldView with auto quality (test tool).
 
-const TOWN: PackedScene = preload("res://scenes/test/town_v4/town_v4.tscn")
+const TOWN: PackedScene = preload("res://scenes/world/main.tscn")
 const MEASURE_TIME: float = 4.0
 
 var _view: WorldView
