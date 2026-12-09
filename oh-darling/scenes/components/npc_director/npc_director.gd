@@ -24,7 +24,10 @@
 #       checks again each second until then.
 #    4. The NPC is in this level and its new row has another spot, or no row
 #       is true (it leaves or moves): at the next level load. Until then it
-#       stays, with the dialogue of its old row.
+#       stays, with the dialogue of the LAST row of its place. So the last
+#       row of each place must have a title that works at each hour. (Not
+#       the old row: the clock can jump over rows, and then the old title
+#       can be a talk of another part of the day.)
 #    Cases 2 to 4 are checked only in EXPLORATION. A change during a dialogue
 #    waits until the dialogue ends.
 #
@@ -260,11 +263,15 @@ func _check_world() -> void:
 		var row: NpcAppearance = data.get_active_appearance()
 		var npc: Npc = get_npc(data.id)
 		if npc != null:
-			# In the level. Only the dialogue can change, and only if the new
-			# row has the same spot. Other changes wait for the next level load.
+			# In the level. Only the dialogue can change. A new row with another
+			# spot (or no row) waits for the next level load: until then the
+			# NPC has the dialogue of the last row of its place.
 			var applied: NpcAppearance = _rows[data.id]
-			if row != null and row != applied and row.spot_id == applied.spot_id:
-				_set_dialogue(data, npc, row)
+			var next: NpcAppearance = row
+			if row == null or row.spot_id != applied.spot_id:
+				next = data.get_last_appearance_at(applied.spot_id)
+			if next != null and next != applied:
+				_set_dialogue(data, npc, next)
 			continue
 		# Not in the level. It arrives only out of the view of the camera.
 		if row == null or not _has_spot(row.spot_id):

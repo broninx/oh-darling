@@ -51,3 +51,14 @@ func get_active_appearance() -> NpcAppearance:
 		if row.is_met():
 			return row
 	return null
+
+
+## The last row that has this spot. An NPC that stays in a place after its
+## hours takes the dialogue of this row, so its title must work at each hour.
+## Null if no row has the spot.
+func get_last_appearance_at(spot_id: String) -> NpcAppearance:
+	var last: NpcAppearance = null
+	for row: NpcAppearance in get_appearances():
+		if row.spot_id == spot_id:
+			last = row
+	return last
