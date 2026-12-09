@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_cursor/game_cursor.tscn" id="cur_game_cursor"]
 [ext_resource type="Resource" uid="uid://cg1sque7fs6cm" path="res://dialogue/thoughts/first_visit.dialogue" id="dlg_first_visit"]
-[ext_resource type="Resource" uid="uid://bh4yumi8q2jtj" path="res://dialogue/town_hall/late_for_work.dialogue" id="dlg_late_for_work"]
+[ext_resource type="Resource" uid="uid://bh4yumi8q2jtj" path="res://dialogue/places/town_hall/late_for_work.dialogue" id="dlg_late_for_work"]
 [ext_resource type="Resource" uid="uid://cidp3ga3026j5" path="res://dialogue/thoughts/nudge.dialogue" id="dlg_nudge"]
 [ext_resource type="PackedScene" path="res://scenes/components/npc_director/npc_director.tscn" id="npc_director"]
 [ext_resource type="Script" path="res://data/npcs/npc_data.gd" id="npc_data"]

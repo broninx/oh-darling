@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://6ygf1cc1ip4r"
+path="res://.godot/imported/neha_day1_evening.dialogue-eac793b73782750627b2d30c982322a7.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/neha/neha_day1_evening.dialogue"
+dest_files=["res://.godot/imported/neha_day1_evening.dialogue-eac793b73782750627b2d30c982322a7.tres"]
+
+[params]
+
+defaults=true

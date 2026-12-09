@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://art/models/characters/mayor/mayor.glb" id="2_character"]
 [ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_w2yf6"]
-[ext_resource type="Resource" path="res://dialogue/chris/chris_d1.dialogue" id="5_tdg4c"]
+[ext_resource type="Resource" path="res://dialogue/characters/chris/chris_d1.dialogue" id="5_tdg4c"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_762el"]
 radius = 0.35

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://art/models/characters/neha/neha.glb" id="2_character"]
 [ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_8fqfe"]
-[ext_resource type="Resource" path="res://dialogue/neha/neha_day1.dialogue" id="5_nmvxj"]
+[ext_resource type="Resource" path="res://dialogue/characters/neha/neha_day1.dialogue" id="5_nmvxj"]
 [ext_resource type="Script" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_h6me1"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cr888"]

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://by6ic05iq133f"
+path="res://.godot/imported/Park_Obs.dialogue-73b31eb26554fa08be9c1e3059b2d959.tres"
+
+[deps]
+
+source_file="res://dialogue/test/objects/Park_Obs.dialogue"
+dest_files=["res://.godot/imported/Park_Obs.dialogue-73b31eb26554fa08be9c1e3059b2d959.tres"]
+
+[params]
+
+defaults=true

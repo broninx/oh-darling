@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c4e4pnl32mvci"
+path="res://.godot/imported/harvest_flyer.dialogue-43c79a503fef8d0cf9e912f81cc6aa57.tres"
+
+[deps]
+
+source_file="res://dialogue/places/town_hall/harvest_flyer.dialogue"
+dest_files=["res://.godot/imported/harvest_flyer.dialogue-43c79a503fef8d0cf9e912f81cc6aa57.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://derskg5mcymvk"
+path="res://.godot/imported/roger_day1_car.dialogue-86aa850bb57ec50e4a4f9075e393c953.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/roger/roger_day1_car.dialogue"
+dest_files=["res://.godot/imported/roger_day1_car.dialogue-86aa850bb57ec50e4a4f9075e393c953.tres"]
+
+[params]
+
+defaults=true

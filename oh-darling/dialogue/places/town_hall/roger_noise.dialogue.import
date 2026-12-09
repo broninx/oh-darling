@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://jrrqopcvnhg0"
+path="res://.godot/imported/roger_noise.dialogue-9bffa786e2ed2ed6233322dc91eea23c.tres"
+
+[deps]
+
+source_file="res://dialogue/places/town_hall/roger_noise.dialogue"
+dest_files=["res://.godot/imported/roger_noise.dialogue-9bffa786e2ed2ed6233322dc91eea23c.tres"]
+
+[params]
+
+defaults=true

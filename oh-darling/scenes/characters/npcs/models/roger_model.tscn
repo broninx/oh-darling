@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://di2jcrn2n8u3i" path="res://art/models/characters/roger/roger.glb" id="2_character"]
 [ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
 [ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="4_upcoj"]
-[ext_resource type="Resource" uid="uid://cboiple7couoe" path="res://dialogue/roger/Roger day1.dialogue" id="5_upcoj"]
+[ext_resource type="Resource" uid="uid://cboiple7couoe" path="res://dialogue/characters/roger/roger_day1.dialogue" id="5_upcoj"]
 [ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_pjjrp"]
 [ext_resource type="Script" uid="uid://ncut61dakgw2" path="res://scenes/characters/npcs/npc.gd" id="7_npc"]
 

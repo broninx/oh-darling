@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b14vxbu82eq6x"
+path="res://.godot/imported/harvest_flyer.dialogue-f67c91a0a6188854ae938927535d0498.tres"
+
+[deps]
+
+source_file="res://dialogue/places/roger_shelter/harvest_flyer.dialogue"
+dest_files=["res://.godot/imported/harvest_flyer.dialogue-f67c91a0a6188854ae938927535d0498.tres"]
+
+[params]
+
+defaults=true

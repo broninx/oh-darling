@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://data/npcs/npc_appearance.gd" id="1_fbe5o"]
 [ext_resource type="Script" path="res://data/story/story_condition.gd" id="2_ku2l0"]
-[ext_resource type="Resource" path="res://dialogue/roger/Roger day1.dialogue" id="3_olrmt"]
+[ext_resource type="Resource" path="res://dialogue/characters/roger/roger_day1.dialogue" id="3_olrmt"]
 [ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="4_3yimo"]
 
 [sub_resource type="Resource" id="Resource_6hjbp"]

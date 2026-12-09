@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://art/models/town/pub_banyan_interior.glb" id="m_PubInterior"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/neha_model.tscn" id="t_neha"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
-[ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
+[ext_resource type="Resource" uid="uid://ba52oybx1evt7" path="res://dialogue/places/neon_padma/leaving_without_breakfast.dialogue" id="dlg_leaving_hungry"]
 [ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
 [ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
 

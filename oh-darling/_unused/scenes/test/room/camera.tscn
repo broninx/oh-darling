@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://b07tcs06qf71d" path="res://art/models/room.glb" id="2_nkf0s"]
 [ext_resource type="PackedScene" uid="uid://dytegas5fvgrk" path="res://scenes/components/interactables/item.tscn" id="3_pyhmg"]
 [ext_resource type="PackedScene" uid="uid://p65inp1rsdik" path="res://art/models/clock.glb" id="4_a5xv8"]
-[ext_resource type="Resource" uid="uid://c272gugviqn0a" path="res://dialogue/test_characters/test_objects/Home_Obs.dialogue" id="5_a5xv8"]
+[ext_resource type="Resource" uid="uid://c272gugviqn0a" path="res://dialogue/test/objects/Home_Obs.dialogue" id="5_a5xv8"]
 
 [sub_resource type="Environment" id="Environment_a5xv8"]
 ambient_light_color = Color(0.17114529, 0.8371664, 0.66206837, 1)
