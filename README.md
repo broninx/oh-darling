@@ -361,6 +361,22 @@ A click on a closed door starts its **Closed Dialogue**. The door has one closed
 
 Use a door rule when the player must read why the door is closed. Use a `ConditionGate` when the door must be hidden or must not answer a click.
 
+### Choose a name in the Inspector, do not type it: `InspectorHints`
+
+These fields are dropdowns in the Inspector. You choose a name that exists, so a wrong letter is not possible:
+
+| You choose | Fields | The names come from |
+| --- | --- | --- |
+| An event name | `Required Events` and `Blocked Events` (`ConditionGate`, `DialogueTrigger`, `Door`, the condition of an NPC row), `Once Event` (`DialogueTrigger`), `Event Id` (`EventSwitch`) | `data/events.json` |
+| A mood name | `Moods` (`DialogueTrigger`), `Mood` (a `MoodPreset`, the glass rain) | The 5 moods |
+| A dialogue title | `Dialogue Title` (`InteractionComponent`), `Title` (`DialogueTrigger`, an NPC row), `Closed Title` (`Door`), `Locked Title` (`ConditionGate`) | The dialogue file of the same object |
+
+- **A new event:** add it to `data/events.json`. Then select the node again, and the name is in the list.
+- **A title:** first set the dialogue file. With no file, the field is a text box.
+- **A name that is not in the list** stays in the scene. The dropdown shows its text, but no item of the list is selected. This means that the name is wrong.
+- **To empty a field** (for example `Once Event`), click the revert arrow of the Inspector.
+- **A new field of this kind:** read the comment at the top of `scenes/components/inspector_hints/inspector_hints.gd`. The script with the field must be a `@tool` script, and a `@tool` node script must return at the start of `_ready()` in the editor.
+
 ### Make something depend on the mood
 
 For an object that appears or hides by mood, use a `ConditionGate`. For anything else:

@@ -1353,3 +1353,18 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - broninx tested the door in the game (2026-12-09), with a test rule on the shelter door (`Required Events` = `ROGER_D1_met`, not committed): the door is closed before the talk with Roger and it opens after the talk. The shelter door has no closed dialogue, so a click on the closed door does nothing, as for each door with no closed dialogue.
 - **Check:** the hours of the pub door and of the Town Hall door are not seen in the game after the door change. The headless test covers them.
 - broninx tested it in the game (2026-12-09): the NPC lines in the F1 panel, Roger at 12:30 after a clock jump (the `busy` line, and `next: town_mayor_car > car` in the panel), the thoughts of day 1 that a trigger starts. All work.
+
+### D82. The Inspector shows event names, mood names and dialogue titles as dropdowns
+**Status:** In code (2026-12-09), on the branch `t15-inspector-dropdowns` (made from `broninx-experiments`). Not in `main` yet. broninx asked for it.
+- Problem: a level maker typed event names, mood names and dialogue titles by hand. One wrong letter gives a rule that is never true or an empty dialogue.
+- **Decision:** the built-in `_validate_property()` gives the Inspector the hint `PROPERTY_HINT_ENUM` and the list of names. A new helper, `InspectorHints` (`scenes/components/inspector_hints/`), has the lists: the events of `data/events.json`, the 5 moods, the titles of a dialogue file. 18 fields in 9 scripts are dropdowns now (the table is in the README).
+- Not chosen: an editor plugin of our own. It needs a new plugin in `project.godot` and more code.
+- No field name, no field type and no scene changed. The game reads the same text as before.
+- `_validate_property()` runs only in a `@tool` script. New `@tool` scripts: `StoryCondition`, `NpcAppearance`, `DialogueTrigger`, `Door`, `EventSwitch`. The 3 node scripts return at the start of `_ready()` in the editor. `MoodPreset` and the glass rain use `@export_enum` and are not `@tool`.
+- A title list follows the dialogue field of the same object: that field has a setter that calls `notify_property_list_changed()` in the editor. `Locked Title` of a `ConditionGate` uses the file of its `Interaction`.
+- A name that is not in the list stays. The dropdown shows its text with no item selected. The warnings for an unknown event did not change.
+- Tested in Godot 4.7.2 with a temporary scene in the headless editor (removed). It makes an `EditorInspector` for each object and reads the items of each dropdown. 21 checks, 20 failed before the change: the 10 event fields have the 28 events, the 3 mood fields have the 5 moods, the 5 title fields have the titles of the file, a title with no file is a text box, the list follows a new file, a name that is not in the list stays.
+- The 5 levels and `main.tscn` open in the headless editor with no error. The project starts with no script error and the spot check gives 0 problems.
+- Not in this change: the sound names (`Door.open_sfx`) and the spot ids of the NPC rows.
+- **Check:** not seen in the Inspector with the eyes yet. The test reads the editor nodes, not the screen.
+- **Check:** `interaction_component.gd` (used by all) and `art/vfx/glass_rain/glass_rain.gd` (art) changed. Tell their owners.
