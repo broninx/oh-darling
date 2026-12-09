@@ -53,6 +53,8 @@
 #                                                       game state
 #    - get_warnings() -> PackedStringArray            : problems of the data
 #                                                       and of the level
+#    - get_debug_lines() -> PackedStringArray         : one line of text for
+#                                                       each NPC (debug panel)
 #
 #  MUST NOT
 #    - Change the clock, the mood or the events. It only reads the managers.
@@ -134,6 +136,30 @@ func get_active_appearance(npc_id: String) -> NpcAppearance:
 ## until the next level load" still apply.
 func refresh() -> void:
 	_check_world()
+
+
+## One line for each NPC, for the debug panel: where it is and which title it
+## has. "here": in the loaded level. "next": the row that it gets at the next
+## level load. "waits": it arrives when the camera does not show the spot.
+## "away": its spot is in another level.
+func get_debug_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	for data: NpcData in _get_usable():
+		var wanted: NpcAppearance = data.get_active_appearance()
+		var applied: NpcAppearance = get_active_appearance(data.id)
+		var text: String = data.id + ": "
+		if applied != null:
+			text += "here, " + _row_text(applied)
+			if wanted != applied:
+				text += " (next: %s)" % _row_text(wanted)
+		elif wanted == null:
+			text += "no row"
+		elif _has_spot(wanted.spot_id):
+			text += "waits, " + _row_text(wanted)
+		else:
+			text += "away, " + _row_text(wanted)
+		lines.append(text)
+	return lines
 
 
 ## The problems of the data ("Npcs") and of the loaded level. Empty if all is correct.
@@ -251,6 +277,10 @@ func _check_world() -> void:
 		_timer.stop()
 	elif _timer.is_stopped():
 		_timer.start()
+
+
+func _row_text(row: NpcAppearance) -> String:
+	return "no row" if row == null else "%s > %s" % [row.spot_id, row.title]
 
 
 func _has_spot(spot_id: String) -> bool:
