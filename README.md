@@ -376,6 +376,7 @@ These fields are dropdowns in the Inspector. You choose a name that exists, so a
 - **A name that is not in the list** stays in the scene. The dropdown shows its text, but no item of the list is selected. This means that the name is wrong.
 - **To empty a field** (for example `Once Event`), click the revert arrow of the Inspector.
 - **A new field of this kind:** read the comment at the top of `scenes/components/inspector_hints/inspector_hints.gd`. The script with the field must be a `@tool` script, and a `@tool` node script must return at the start of `_ready()` in the editor.
+- **A list field has no start value:** write `@export var names: PackedStringArray`. Do not write `= []` (an export loses the values, D67) and do not write `= PackedStringArray()` (a `@tool` script saves the empty list in each scene, D82).
 
 ### Make something depend on the mood
 
