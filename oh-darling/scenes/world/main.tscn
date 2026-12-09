@@ -14,6 +14,9 @@
 [ext_resource type="Resource" uid="uid://cg1sque7fs6cm" path="res://dialogue/thoughts/first_visit.dialogue" id="dlg_first_visit"]
 [ext_resource type="Resource" uid="uid://bh4yumi8q2jtj" path="res://dialogue/town_hall/late_for_work.dialogue" id="dlg_late_for_work"]
 [ext_resource type="Resource" uid="uid://cidp3ga3026j5" path="res://dialogue/thoughts/nudge.dialogue" id="dlg_nudge"]
+[ext_resource type="PackedScene" path="res://scenes/components/npc_director/npc_director.tscn" id="npc_director"]
+[ext_resource type="Script" path="res://data/npcs/npc_data.gd" id="npc_data"]
+[ext_resource type="Resource" path="res://data/npcs/roger/roger.tres" id="npc_roger"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 ground_bottom_color = Color(0.6463, 0.6558, 0.6708, 1)
@@ -57,6 +60,9 @@ script = ExtResource("6_level_loader")
 start_level = "res://scenes/world/levels/home_interior.tscn"
 menu_level = "res://scenes/world/levels/town_exterior.tscn"
 menu_position = Vector3(-5.41, 0.1, 3.17)
+
+[node name="NpcDirector" parent="WorldView/World" instance=ExtResource("npc_director")]
+npcs = Array[ExtResource("npc_data")]([ExtResource("npc_roger")])
 
 [node name="Player" parent="WorldView/World" unique_id=1001053165 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257, 0.1, 21)

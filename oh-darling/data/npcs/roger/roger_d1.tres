@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://data/npcs/npc_appearance.gd" id="1_fbe5o"]
+[ext_resource type="Script" path="res://data/story/story_condition.gd" id="2_ku2l0"]
+[ext_resource type="Resource" path="res://dialogue/roger/Roger day1.dialogue" id="3_olrmt"]
+[ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="4_3yimo"]
+
+[sub_resource type="Resource" id="Resource_6hjbp"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(12, 13)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1rh5k"]
+script = ExtResource("1_fbe5o")
+spot_id = "town_mayor_car"
+condition = SubResource("Resource_6hjbp")
+dialogue = ExtResource("3_olrmt")
+title = "car"
+
+[sub_resource type="Resource" id="Resource_gd2sy"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(7, 12)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s5bft"]
+script = ExtResource("1_fbe5o")
+spot_id = "town_shelter_front"
+condition = SubResource("Resource_gd2sy")
+dialogue = ExtResource("3_olrmt")
+
+[sub_resource type="Resource" id="Resource_ju0di"]
+script = ExtResource("2_ku2l0")
+hours = Array[Vector2i]([Vector2i(14, 7)])
+required_events = PackedStringArray()
+blocked_events = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nunu1"]
+script = ExtResource("1_fbe5o")
+spot_id = "shelter_bed"
+condition = SubResource("Resource_ju0di")
+dialogue = ExtResource("3_olrmt")
+
+[resource]
+script = ExtResource("4_3yimo")
+appearances = Array[ExtResource("1_fbe5o")]([SubResource("Resource_1rh5k"), SubResource("Resource_s5bft"), SubResource("Resource_nunu1")])

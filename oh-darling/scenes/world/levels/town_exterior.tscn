@@ -12,7 +12,6 @@
 [ext_resource type="Resource" uid="uid://brm76s18pifme" path="res://dialogue/places/pub_door.dialogue" id="dlg_pub_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_ext_door.res" id="d_roger_ext"]
-[ext_resource type="PackedScene" path="res://scenes/components/condition_gate/condition_gate.tscn" id="gate"]
 [ext_resource type="AudioStream" path="res://audio/music/night.tres" id="music_night"]
 [ext_resource type="AudioStream" uid="uid://dggj5m6fb8al1" path="res://audio/music/outside.ogg" id="music_outside"]
 [ext_resource type="PackedScene" path="res://scenes/components/music_zone/music_zone.tscn" id="music_zone"]
@@ -25,8 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://defgytf40wlux" path="res://art/models/town/roger_margins_v4_exterior.glb" id="m_RogerMargins"]
 [ext_resource type="PackedScene" uid="uid://cn5uaa0ld3u2s" path="res://art/models/town/town_v4_square.glb" id="m_Square"]
 [ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
-[ext_resource type="Script" uid="uid://cwhaq8688ud2b" path="res://scenes/components/condition_gate/stay_gate/stay_gate.gd" id="stay_gate"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
+[ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
 [ext_resource type="Resource" uid="uid://btvsovod6ttss" path="res://dialogue/town_hall/outside_at_five.dialogue" id="dlg_outside_at_five"]
 
@@ -424,25 +422,15 @@ mesh = ExtResource("d_roger_ext")
 
 [node name="Npcs" type="Node3D" parent="." unique_id=207860777]
 
-[node name="RogerCar" parent="Npcs" unique_id=416674134 instance=ExtResource("t_roger")]
+[node name="TownMayorCar" type="Marker3D" parent="Npcs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.06, -9.4)
+script = ExtResource("npc_spot")
+spot_id = "town_mayor_car"
 
-[node name="InteractionComponent" parent="Npcs/RogerCar" index="2" unique_id=257515836]
-dialogue_title = "car"
-
-[node name="CarHours" parent="Npcs/RogerCar" unique_id=1146467181 node_paths=PackedStringArray("hide_target") instance=ExtResource("gate")]
-script = ExtResource("stay_gate")
-from_hour = 12
-to_hour = 13
-hide_target = NodePath("..")
-
-[node name="RogerOutside" parent="Npcs" unique_id=210006538 instance=ExtResource("t_roger")]
+[node name="TownShelterFront" type="Marker3D" parent="Npcs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.3, 0.02, -24.5)
-
-[node name="MorningHours" parent="Npcs/RogerOutside" unique_id=572619663 node_paths=PackedStringArray("hide_target") instance=ExtResource("gate")]
-from_hour = 7
-to_hour = 12
-hide_target = NodePath("..")
+script = ExtResource("npc_spot")
+spot_id = "town_shelter_front"
 
 [node name="Day1Props" parent="." unique_id=140757501 instance=ExtResource("d1_day1_props_town")]
 
@@ -494,5 +482,3 @@ once_event = "TH_D1_outside_at_five"
 [editable path="Doors/HallEntrance"]
 [editable path="Doors/HallEntrance/InteractionComponent"]
 [editable path="Doors/RogerDoor"]
-[editable path="Npcs/RogerCar"]
-[editable path="Npcs/RogerCar/InteractionComponent"]

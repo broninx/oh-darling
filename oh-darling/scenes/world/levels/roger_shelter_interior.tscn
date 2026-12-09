@@ -6,9 +6,8 @@
 [ext_resource type="AudioStream" uid="uid://bi4u5ir0l44uq" path="res://audio/ambience/amb_town_night.wav" id="amb_town_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_int_door.res" id="d_roger_int"]
-[ext_resource type="PackedScene" path="res://scenes/components/condition_gate/condition_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" uid="uid://bdt0ng5dehrul" path="res://art/models/town/roger_shelter_v4_interior.glb" id="m_RogerInterior"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
+[ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
 [ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
 [ext_resource type="Resource" path="res://data/camera/interior_small.tres" id="cam_preset"]
 
@@ -85,13 +84,10 @@ shape = SubResource("BoxShape3D_camerazone0")
 
 [node name="Npcs" type="Node3D" parent="." unique_id=1370690214]
 
-[node name="RogerModel" parent="Npcs" unique_id=104579703 instance=ExtResource("t_roger")]
+[node name="ShelterBed" type="Marker3D" parent="Npcs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 593.5, 0, -28.3)
-
-[node name="NotAtCar" parent="Npcs/RogerModel" unique_id=1096585034 node_paths=PackedStringArray("hide_target") instance=ExtResource("gate")]
-from_hour = 14
-to_hour = 7
-hide_target = NodePath("..")
+script = ExtResource("npc_spot")
+spot_id = "shelter_bed"
 
 [node name="AmbienceZone" parent="." unique_id=658004578 instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_town")
