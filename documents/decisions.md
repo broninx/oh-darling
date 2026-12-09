@@ -1350,7 +1350,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
   - The project starts with no script error and the spot check gives 0 problems. In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (D78).
 - `Door`, tested headless (a temporary scene, removed), 11 checks: 5 of the hours before the change (no rule, a range, a range across midnight, 2 ranges) pass before and after. 6 for the new fields failed before and pass now (the first day, the last day, a required event, a blocked event, hours and an event together, a click on a door that an event closes starts the closed dialogue).
 - broninx tested the door in the game (2026-12-09), with a test rule on the shelter door (`Required Events` = `ROGER_D1_met`, not committed): the door is closed before the talk with Roger and it opens after the talk. The shelter door has no closed dialogue, so a click on the closed door does nothing, as for each door with no closed dialogue.
-- **Check:** the hours of the pub door and of the Town Hall door are not seen in the game after the door change. The headless test covers them.
+- broninx tested the door hours in the game (2026-12-09), after the door change: the Town Hall door (08:00 to 18:00) and the pub door (07:00 to 10:00, 17:00 to 02:00) open in their hours, and they show their closed dialogue out of their hours.
 - broninx tested it in the game (2026-12-09): the NPC lines in the F1 panel, Roger at 12:30 after a clock jump (the `busy` line, and `next: town_mayor_car > car` in the panel), the thoughts of day 1 that a trigger starts. All work.
 
 ### D82. The Inspector shows event names, mood names and dialogue titles as dropdowns
@@ -1370,7 +1370,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - The NPC data files have 2 old lines with an empty list in each condition. The editor removes them at the next save of the file. They have no effect.
 - Not in this change: the sound names (`Door.open_sfx`) and the spot ids of the NPC rows.
 - broninx saw it in the Inspector (2026-12-09): `Dialogue Title` of an object of the home (`Interactables/Bed`) is a dropdown.
-- **Check:** not seen in the Inspector with the eyes yet: the event list of a door or a trigger, the mood list, and the game after the change. The headless test covers the lists.
+- broninx saw it in the Inspector (2026-12-09): `Required Events` of a door shows the events of `data/events.json`, and `Moods` and `Once Event` of the trigger `StoryTriggers/FogFirstVisit` are dropdowns. The game after the change: broninx played it for the door hours of D81.
 - **Check:** `interaction_component.gd` (used by all) and `art/vfx/glass_rain/glass_rain.gd` (art) changed. Tell their owners.
 
 ### D83. More checks against typing errors: 2 dropdowns, editor warnings, events in the debug panel, a type warning and the project check
