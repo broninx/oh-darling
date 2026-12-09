@@ -28,8 +28,6 @@ if TimeManager.is_between(7, 9)
 	if not EventManager.check_event("ROGER_D1_met")
 		=> shelter/start
 	=> already_shelter
-elif TimeManager.is_between(12, 13)
-	=> car
 elif TimeManager.is_between(17, 22)
 	if not EventManager.check_event("ROGER_D1_evening")
 		=> evening/start

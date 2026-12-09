@@ -1238,7 +1238,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 | `NpcDirector` | `scenes/components/npc_director/` | One node in `main.tscn` (`WorldView/World/NpcDirector`, group `npc_director`). |
 
 - **The first true row wins.** A row has no level path: the NPC is in the level that has the spot. No true row: the NPC is not in the world.
-- Roger's rows (`data/npcs/roger/roger_d1.tres`). The hours, the dialogue and the titles are the same as his 3 copies had. No dialogue file changed.
+- Roger's rows (`data/npcs/roger/roger_d1.tres`). The hours, the dialogue and the titles are the same as his 3 copies had.
 
 | Order | `spot_id` | Hours | Title of `Roger day1.dialogue` | Level |
 | --- | --- | --- | --- | --- |
@@ -1261,5 +1261,5 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Tested headless (temporary scenes, removed): 42 checks. 12 for the spot, the resources and `Npc`. 19 for the director with small test levels (each rule above, fast level changes, wrong data). 10 with the real levels and Roger's data (08:00, 12:30, 13:30, 14:30, 18:00; never two nodes). 1 with the real main scene (a change to the town under the paint). The spot check found 3 problems before the spots were in the levels and 0 after. The project starts with no script error.
 - One of three test runs printed engine errors at `level_loader.gd` (`load_threaded_get`: "Attempting to initialize the wrong RID"). The same errors were seen in the tests of D76. They are not from the director. Cause not known.
 - **Check:** the lead and the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
-- **Check (found in the review, not fixed):** if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sends `start` to `car` from 12 to 13. So a click on him there starts the car scene at the wrong place, and the scene is used. Before this change he vanished at 12:00, so this was not possible. The fix is in the dialogue file (the `12 to 13` line of `~ start`), which this step must not change. broninx decides.
+- Found in the review and fixed (2026-12-09): if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sent `start` to `car` from 12 to 13, so a click on him there started the car scene at the wrong place. broninx agreed to remove that line from `~ start`. Now he says the "busy" line there. The car spot uses the title `car` directly, so the car scene did not change. This is the only change in a dialogue file. Tested headless (a temporary scene, removed): 3 checks, of which 1 failed before the fix (`start` at 12:30, `car` at 12:30, `start` at 18:00).
 - **Check:** not seen in the game yet (Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, his outline, the click walk to him, the painted look).
