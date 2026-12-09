@@ -1263,3 +1263,33 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** the lead and the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
 - Found in the review and fixed (2026-12-09): if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sent `start` to `car` from 12 to 13, so a click on him there started the car scene at the wrong place. broninx agreed to remove that line from `~ start`. Now he says the "busy" line there. The car spot uses the title `car` directly, so the car scene did not change. This is the only change in a dialogue file. Tested headless (a temporary scene, removed): 3 checks, of which 1 failed before the fix (`start` at 12:30, `car` at 12:30, `start` at 18:00).
 - **Check:** not seen in the game yet (Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, his outline, the click walk to him, the painted look).
+
+### D79. The dialogue folders: `characters/`, `places/`, `thoughts/`, `test/`
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the translation list), 4 levels, the main scene, the 4 NPC scenes and the place of all the dialogue files: tell the lead and the writers (T18 to T21).
+- Problem: `dialogue/` had 13 folders with two meanings (a character or a place), two folders for the Town Hall (`town hall/` and `town_hall/`), one folder `places/` next to the folders of the places, a file name with a space and a capital (`Roger day1.dialogue`), and `test_characters/test_characters/`. The README said "one folder for each character".
+
+| Before | Now |
+| --- | --- |
+| `chris/`, `mayor/`, `neha/`, `pr_agent/`, `roger/` | `characters/<the same name>/` |
+| `roger/Roger day1.dialogue` | `characters/roger/roger_day1.dialogue` |
+| `home/`, `neon_padma/`, `roger_shelter/`, `town_hall/` | `places/<the same name>/` |
+| `town hall/` (2 files) | `places/town_hall/` |
+| `places/pub_door.dialogue` | `places/neon_padma/pub_door.dialogue` |
+| `places/town_hall_door.dialogue` | `places/town_hall/town_hall_door.dialogue` |
+| `thoughts/` | `thoughts/` (no change) |
+| `test_characters/test_characters/`, `test_characters/test_objects/` | `test/characters/`, `test/objects/` |
+
+- 43 of the 45 files moved. No dialogue text changed. Only the `import` paths in 5 dialogue files and 3 comments that name `roger_day1.dialogue` changed. Each file keeps its UID (its `.import` file moved with it, and Godot wrote the new path in it).
+- **Rule:** where a new file goes. A talk with a person: `characters/<name>/`. An object, a door or a thought of one place: `places/<place>/`. A thought of the MC with no place: `thoughts/`. A test: `test/`. Names in lower case, with `_`, no spaces.
+- **Rule:** a dialogue path is plain text in 96 places: the scenes and `.tres` files (also in `_unused/`), the `import` lines of the dialogue files, and `translations_pot_files` in `project.godot` (43 paths). Godot does not change plain text when a file moves outside the editor (as in D76).
+- The older entries of this file use the old paths. Read them with the table above. They did not change, because they are history.
+- After a pull with this change: close the scene tabs in Godot and reload the project. A branch with changes in a dialogue file: Git follows the move, but look at the result of the merge.
+- **The old NPC scenes.** `scenes/characters/npcs/roger.tscn`, `neha.tscn`, `mayor.tscn` and `pr_agent.tscn` moved to `_unused/scenes/characters/npcs/`. They were the greybox test NPCs of November (a mannequin and a test dialogue), not the characters of the game. The levels use `scenes/characters/npcs/models/*_model.tscn`. Only `graphics_demo.gd` still loaded two of them: it now loads `mayor_model.tscn` and `neha_model.tscn`.
+- Not done: the folder `models/` has whole NPCs, not only models, so the name is not correct. A rename changes 3 levels and Roger's data. It waits for step 3 of the NPC design, which opens those scenes.
+- `oh-darling-temp-chatgpt/` stays. It is the temporary folder of the `gittydot` plugin (enabled in `project.godot`). The plugin makes it again when it shows a diff.
+- Tested headless (a temporary scene, removed): 10 checks, of which 9 failed before the move. The 45 files load from the new paths, the old folders are gone, the translation list has 45 files that exist, the 10 scenes have the same 30 dialogue links as before, 5 dialogues with `import` lines open, the old NPC scenes are gone. A script that looks for each quoted `res://` path of the project gives the same result before and after (7 old results, see below). The project starts with no script error, the spot check gives 0 problems, and the graphics demo runs 900 frames with no error.
+- **Check:** the lead and the writers must agree to the layout. It was not asked before the change.
+- **Check:** `characters/mayor/mayor_day1_morning.dialogue` is used by no scene. The Mayor's scene uses `characters/chris/`. The writers decide if it stays.
+- **Check:** `scenes/components/interactables/npc.tscn` (the greybox NPC prefab) is now used only by files in `_unused/`. The README section "Add an NPC" still describes it.
+- **Check:** the path script found 7 paths that were wrong before this change and are not fixed: the 4 scenes in `art/portraits/` point to `res://art/portrait/` (no `s`), `journal.tscn` points to 2 shaders that are not there, and `audio_manager.gd` names the folder `res://audio/music/stems/`.
+- **Check:** not seen in the game yet.

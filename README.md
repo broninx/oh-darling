@@ -16,7 +16,8 @@ Open the project, wait for the first import, and press Play. The main scene is `
 core/        the autoloads (managers) and core/debug_panel/
 data/        Resource scripts and .tres data (moods, schedules) and JSON data (events,evidence)
              (data/npcs/ = the NPC data: where each NPC is, and with which dialogue)
-dialogue/    .dialogue files, one folder for each character
+dialogue/    .dialogue files: characters/ (one folder for each character),
+             places/ (one folder for each place), thoughts/ and test/
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
               interior_zone, npc_spot, npc_director)
@@ -181,8 +182,10 @@ The left mouse button (the click walk and the interaction) is not an action. The
 1. Do not edit `npc.tscn`. Choose *Scene → New Inherited Scene* from `scenes/components/interactables/npc.tscn`.
 2. On `InteractionComponent`, set `dialogue_resource` and `dialogue_title`. `target_mesh` and the click shape (a capsule) are already set.
 3. For a colour, set `surface_material_override/0` on `Model/Character/Armature/GeneralSkeleton/Mannequin`. For a real model, see "Add a character model".
-4. Save it in `scenes/characters/npcs/` (see `scenes/characters/npcs/mayor.tscn` for an example).
-5. Put the dialogue files in the folder of the character in `dialogue/`.
+4. Save it in `scenes/characters/npcs/`.
+5. Put the dialogue files in the folder of the character: `dialogue/characters/<name>/`.
+
+The 4 characters of the game do not use these steps. They are in `scenes/characters/npcs/models/` (for example `neha_model.tscn`), each with its own model, and they do not inherit `npc.tscn`. The 4 greybox examples that were made with these steps are in `_unused/scenes/characters/npcs/` (D79).
 
 ### Add a character model
 
@@ -360,7 +363,7 @@ do EvidenceManager.discover_evidence("harvest_flyer")
 	Roger: Now that is what I call a clean desk!
 ```
 
-Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test_characters/` are tests.
+Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test/` are tests.
 
 ### Add a new screen
 
@@ -406,7 +409,12 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 ### Overview
 
 - **Use `shift()` for the answers only.** The character's own push (barista, love interest) lives in `EmotionImpact`. The dialogue can still decide how big it is and which lines give it, but with tags. See "Character pushes" below.
-- **Dialogue files:** `dialogue/`, one folder for each character. The files in `dialogue/test_characters/` are tests.
+- **Dialogue files:** `dialogue/` has 4 folders (D79). The file names are in lower case, with `_` and no spaces.
+  - `characters/<name>/`: the talks with a person (`roger`, `neha`, `chris`, `mayor`, `pr_agent`).
+  - `places/<place>/`: the objects, the doors and the thoughts of one place (`home`, `town_hall`, `neon_padma`, `roger_shelter`).
+  - `thoughts/`: thoughts of the MC that do not belong to one place.
+  - `test/`: test files. The game does not use them.
+  - A dialogue path is plain text in the scenes, in other dialogue files (`import`) and in `project.godot`. Godot does not change it when a file moves outside the editor. Move a dialogue file in the Godot FileSystem dock, or search the project for the old path.
 - **Emotions:** `core/emotion_manager.gd` (autoload `EmotionManager`). It is the only script that changes emotion values.
 - **Character push:** the `EmotionImpact` component in `scenes/components/emotion_impact/`. It is a child node of each NPC.
 
