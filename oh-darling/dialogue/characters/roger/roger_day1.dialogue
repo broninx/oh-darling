@@ -25,14 +25,20 @@ import "res://dialogue/characters/roger/roger_day1_evening.dialogue" as evening
 
 ~ start
 if TimeManager.is_between(7, 9)
-	if not EventManager.check_event("ROGER_D1_met")
-		=> shelter/start
-	=> already_shelter
+	=> route_morning
 elif TimeManager.is_between(17, 22)
-	if not EventManager.check_event("ROGER_D1_evening")
-		=> evening/start
-	=> already_evening
+	=> route_evening
 => busy
+
+~ route_morning
+if not EventManager.check_event("ROGER_D1_met")
+	=> shelter/start
+=> already_shelter
+
+~ route_evening
+if not EventManager.check_event("ROGER_D1_evening")
+	=> evening/start
+=> already_evening
 
 # Roger at the Mayor's car starts this title (town_exterior.tscn). He stays
 # at the car after the car scene, until the MC loads another level.
@@ -50,6 +56,13 @@ Roger: Go on, kid, you'll be late for the big man. We'll talk later...[wait=0.4]
 => END
 
 ~ busy
+# Roger changes place only when a level loads. So a Roger that stays in a
+# place after his hours can get here at any hour. These 2 jumps give him the
+# talk of that hour.
+if TimeManager.is_between(7, 9)
+	=> route_morning
+if TimeManager.is_between(17, 22)
+	=> route_evening
 if TimeManager.is_between(9, 13)
 	Roger: Shouldn't you be down in your basement, kid? Go on, [speed=0.6]the big man's counting.[/speed] [#impact=0]
 if TimeManager.is_between(13, 17)
