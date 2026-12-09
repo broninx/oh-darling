@@ -129,7 +129,7 @@ Home (Node3D)
 ```
 
 The roof and the upper walls block the sun, so the room is dark. Light comes in only through the windows and from the lamps.
-- An NPC that is in two places during the day has one instance in each place. A `ConditionGate` with hours shows the correct one. Roger is different: the `NpcDirector` puts him at an `NpcSpot` (see "NPC places" in section 5).
+- A level has no NPC instance. It has `NpcSpot` markers under `Npcs`, and the `NpcDirector` puts each NPC at the spot of its active row (see "NPC places" in section 5). The only exception is the Mayor that a `DialogueCue` shows at the archive desk.
 
 ### Player
 
@@ -284,7 +284,14 @@ It checks when the scene loads. After that it checks only in `EXPLORATION`, so a
 
 ### NPC places: `NpcSpot`, `NpcData`, `NpcDirector`
 
-Roger uses this system (D78). The other NPCs still have one instance in each place (step 3 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`).
+The 4 NPCs use this system (D78, D80). Design: `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`.
+
+| NPC | `id` | Data | Spots |
+| --- | --- | --- | --- |
+| Roger | `ROGER` | `data/npcs/roger/` | `town_shelter_front`, `town_mayor_car`, `shelter_bed` |
+| Neha | `NEHA` | `data/npcs/neha/` | `pub_counter` |
+| The Mayor | `CHRIS` | `data/npcs/chris/` | `hall_mayor_office` |
+| The PR agent | `PR_AGENT` | `data/npcs/pr_agent/` | `hall_pr_desk` |
 
 | Part | File | What it is |
 | --- | --- | --- |
@@ -297,7 +304,11 @@ Roger uses this system (D78). The other NPCs still have one instance in each pla
 
 - **The first true row wins.** Put the special cases on top and the normal day below.
 - A row has no level path. The NPC is in the level that has the spot. If no row is true, the NPC is not in the world.
-- There is one node of each NPC, or none. Do not put an instance of Roger in a level.
+- There is one node of each NPC, or none. Do not put an instance of an NPC in a level.
+- The NPC scenes have no dialogue of their own. The row gives the dialogue file and the title.
+- **The row chooses by the clock. The title chooses by the story.** A row says "from 7 to 10, the title `route_morning`". The title has the event checks ("you already talked"). Do not write a title `start` that reads the clock and jumps: add a row.
+- A clock check stays in a title only when it chooses a line for an NPC that stayed after its hours (the last case of the table below). Examples: `car` and `busy` of Roger, `closed` of Neha.
+- A second body that a level holds itself (the Mayor of the `DialogueCue` at the archive desk) gets the same dialogue as the node of the NPC. The director does not move it.
 
 When a change applies (Staging Rule: the player never sees a jump):
 
@@ -310,11 +321,11 @@ When a change applies (Staging Rule: the player never sees a jump):
 
 The last three cases are checked only in `EXPLORATION`.
 
-To add a place for Roger:
+To add a place or a talk for an NPC (the example is Roger):
 
 1. In the level scene, add a `Marker3D` with the script `npc_spot.gd` (or instance `npc_spot.tscn`). Put it on the floor.
 2. Set **Spot Id**. The id is unique in the whole game, and it starts with the place (`town_mayor_car`).
-3. Open `data/npcs/roger/roger_d1.tres` in the Inspector. Add a row to **Appearances**, above the normal rows: the spot id, a condition, the dialogue and the title.
+3. Open `data/npcs/roger/roger_d1.tres` in the Inspector. Add a row to **Appearances**, above the normal rows: the spot id, a condition, the dialogue and the title. For a new talk in a place that exists, do only this step and the next one.
 4. Run the spot check. The last line must be `SPOT CHECK: 0 problems`.
 
 ```
@@ -610,7 +621,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T07 NPC schedules.** `NpcData` (`id`, `display_name`, `portrait`, list of `ScheduleEntry`). `ScheduleEntry` has `start_hour`, `end_hour` and `spot_id`. A `ScheduleComponent` on the NPC finds the active entry with `TimeManager.is_between()` and puts the NPC at the matching spot (`Marker3D` in the group `spots`). With no active entry, it calls `block(&"schedule")` on the `InteractionComponent`. (A `ConditionGate` with hours can do the simple cases.) The NPC changes place only through one function (`go_to_spot()`). Schedules are `.tres` files.
 *Prototype: not needed. Put one NPC instance in each place, with a `ConditionGate` for the hours.*
-*Status (2026-12-09): Roger uses the `NpcDirector` (D78, branch `t07-npc-director`). The text above is the old plan. The design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` replaces `ScheduleEntry`, `ScheduleComponent` and the group `spots` with `NpcAppearance`, `NpcDirector` and the group `npc_spots`. The lead must agree.*
+*Status (2026-12-09): the 4 NPCs use the `NpcDirector` (D78, D80, branch `t07-npc-director`). The text above is the old plan. The design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` replaces `ScheduleEntry`, `ScheduleComponent` and the group `spots` with `NpcAppearance`, `NpcDirector` and the group `npc_spots`. The lead must agree.*
 
 **T08 World greybox.** A walkable town made of boxes: Town Hall with archive, Square, Neon Padma, Park and shelter, protagonist's home, two stores. Each place has a `Location` node with a `LocationData` Resource (`id`, `open_hour`, `close_hour`), and `is_open()` reads `TimeManager`. The scene holds the `spots` markers for T07. Keep node names stable.
 *Prototype: one town scene (`scenes/world/town.tscn`) with home, Town Hall, Neon Padma, Roger's shelter, the streets and a part of the town outside (see section 4). Each place is a sub-scene. Not needed yet: `LocationData` and the `spots` markers. Open map (no doors).*

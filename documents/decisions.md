@@ -1293,3 +1293,41 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - **Check:** `scenes/components/interactables/npc.tscn` (the greybox NPC prefab) is now used only by files in `_unused/`. The README section "Add an NPC" still describes it.
 - **Check:** the path script found 7 paths that were wrong before this change and are not fixed: the 4 scenes in `art/portraits/` point to `res://art/portrait/` (no `s`), `journal.tscn` points to 2 shaders that are not there, and `audio_manager.gd` names the folder `res://audio/music/stems/`.
 - broninx tested it in the game (2026-12-09): the dialogues open as before.
+
+### D80. The `NpcDirector` places all 4 NPCs, and a row chooses the talk by the clock
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It is step 3 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (step 2 is D78). It changes shared files: `main.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn`, the 4 NPC scenes, and 3 dialogue files of the writers (titles and comments only). Tell the lead and the writers.
+- Neha, the Mayor (`CHRIS`) and the PR agent (`PR_AGENT`) have an `NpcData` file. The pub and the Town Hall have `NpcSpot` markers (`pub_counter`, `hall_mayor_office`, `hall_pr_desk`) at the place of the instances that were there. No level has an NPC instance now, with one exception (see below).
+- **Rule:** the row chooses by the clock, the title chooses by the story. The title `start` of `roger_day1`, `neha_day1` and `chris_d1` read the clock and jumped. It is gone. Each router has one title for each part of the day, with only the event and evidence checks, and a row names it.
+
+| NPC | Spot | Hours | Title |
+| --- | --- | --- | --- |
+| Roger | `town_mayor_car` | 12 to 13 | `car` |
+| Roger | `town_shelter_front` | 7 to 9 | `route_morning` |
+| Roger | `town_shelter_front` | 9 to 12 | `busy` |
+| Roger | `shelter_bed` | 17 to 22 | `route_evening` |
+| Roger | `shelter_bed` | 14 to 7 | `busy` |
+| Neha | `pub_counter` | 7 to 10 | `route_morning` |
+| Neha | `pub_counter` | 17 to 2 | `route_evening` |
+| Neha | `pub_counter` | all other hours | `closed` |
+| The Mayor | `hall_mayor_office` | 7 to 12 | `route_morning` |
+| The Mayor | `hall_mayor_office` | 12 to 14 | `lunch` |
+| The Mayor | `hall_mayor_office` | 14 to 17 | `route_afternoon` |
+| The Mayor | `hall_mayor_office` | all other hours | `evening` |
+| The PR agent | `hall_pr_desk` | always | `start` |
+
+- No dialogue text changed. `route_morning` and `route_evening` are new titles in Roger's and Neha's files (the Mayor's file had its titles already).
+- **Rule:** a clock check stays in a title when it chooses a line for an NPC that stayed after its hours. An NPC leaves only at a level load (D78), so its old title must work at each hour. `car` and `busy` (Roger) and `closed` (Neha) keep their checks. `busy` got 2 jumps (7 to 9 and 17 to 22): a Roger that stayed gives the same talk as the old `start` gave.
+- **Rule:** the NPC scenes have no dialogue of their own. The director gives it. So a scene cannot name a title that is not there.
+- **The Mayor at the archive desk.** The design said that he stays as he is. But he used the title `start` of the Mayor's router. Decision: the director gives the dialogue of an NPC also to each other `Npc` of the level that comes from the same scene (a "double"). The director does not make and does not move a double. After the cue, the Mayor is still 2 bodies until the level loads again, as before.
+- Neha stays at the counter in each hour (the last row). The street door is closed outside her hours, so only an MC who stayed inside sees her then, as before. The TODO in her file stays.
+- Tested headless (a temporary scene, removed), 15 checks, 12 failed before the change:
+  - Before the change, the test wrote down the first line of each old `start` (and of `car`) for each hour and each story state: 1632 cases.
+  - After the change, each NPC gives the same first line as before, also when it stays in a place after its hours: Roger 4416 cases, Neha 2304, the Mayor 27648 (4 events and 3 states of the `harvest_flyer` evidence).
+  - In the real levels: each NPC is at the place of its old instance, with the correct title. The pub has 1 `Npc`, the Town Hall has 3 (with the hidden double). The title changes at once when the hour changes. The double has the Mayor's title. The director has no warnings.
+  - The 3 routers have no title `start`. The 4 NPC scenes have an `Npc` root and no dialogue.
+  - The spot check gives 0 problems. The project starts with no script error. The graphics demo runs 900 frames with no error.
+  - In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (`level_loader.gd:228`, see D78). The checks passed in the 2 runs.
+- **Check:** the writers must know the new rule before they add a talk: a row in the data file, not a clock check in `start`.
+- **Check:** open point 6 of the design is not decided: Roger is outside from 9 to 12 with only the `busy` line. The writers decide.
+- **Check:** the folder `scenes/characters/npcs/models/` keeps its name (D79). A rename was not asked.
+- **Check:** not seen in the game yet (Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places).
