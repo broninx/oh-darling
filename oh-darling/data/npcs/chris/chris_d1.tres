@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+[gd_resource type="Resource" script_class="NpcSchedule" format=3 uid="uid://df5hpesnf7pc3"]
 
-[ext_resource type="Script" path="res://data/npcs/npc_appearance.gd" id="1_s0c7a"]
-[ext_resource type="Script" path="res://data/story/story_condition.gd" id="2_37whh"]
-[ext_resource type="Resource" path="res://dialogue/characters/chris/chris_d1.dialogue" id="3_kgy7s"]
-[ext_resource type="Script" path="res://data/npcs/npc_schedule.gd" id="4_vjsoq"]
+[ext_resource type="Script" uid="uid://ckxn14p764ohc" path="res://data/npcs/npc_appearance.gd" id="1_s0c7a"]
+[ext_resource type="Script" uid="uid://bn77sgknqjeul" path="res://data/story/story_condition.gd" id="2_37whh"]
+[ext_resource type="Resource" uid="uid://b03mvim1bvwc7" path="res://dialogue/characters/chris/chris_d1.dialogue" id="3_kgy7s"]
+[ext_resource type="Script" uid="uid://cimpcdoaj5e08" path="res://data/npcs/npc_schedule.gd" id="4_vjsoq"]
 
 [sub_resource type="Resource" id="Resource_26ri6"]
 script = ExtResource("2_37whh")

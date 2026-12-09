@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://dhqo1i0sfl7kj" path="res://dialogue/places/town_hall/town_hall_door.dialogue" id="dlg_hall_door"]
 [ext_resource type="Resource" uid="uid://c4e4pnl32mvci" path="res://dialogue/places/town_hall/harvest_flyer.dialogue" id="dlg_harvest_flyer"]
 [ext_resource type="Resource" uid="uid://b14vxbu82eq6x" path="res://dialogue/places/roger_shelter/harvest_flyer.dialogue" id="dlg_harvest_flyer_roger"]
+[ext_resource type="Resource" uid="uid://btvsovod6ttss" path="res://dialogue/places/town_hall/outside_at_five.dialogue" id="dlg_outside_at_five"]
 [ext_resource type="Resource" uid="uid://brm76s18pifme" path="res://dialogue/places/neon_padma/pub_door.dialogue" id="dlg_pub_door"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/pub_banyan_ext_door.res" id="d_pub_ext"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/roger_shelter_ext_door.res" id="d_roger_ext"]
@@ -26,7 +27,6 @@
 [ext_resource type="PackedScene" uid="uid://btbkkrtl0cxqp" path="res://art/models/town/town_v4_vegetation.glb" id="m_Vegetation"]
 [ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
-[ext_resource type="Resource" uid="uid://btvsovod6ttss" path="res://dialogue/places/town_hall/outside_at_five.dialogue" id="dlg_outside_at_five"]
 
 [sub_resource type="BoxShape3D" id="Box_hall_entrance"]
 size = Vector3(3, 3.6, 1)
@@ -422,12 +422,12 @@ mesh = ExtResource("d_roger_ext")
 
 [node name="Npcs" type="Node3D" parent="." unique_id=207860777]
 
-[node name="TownMayorCar" type="Marker3D" parent="Npcs"]
+[node name="TownMayorCar" type="Marker3D" parent="Npcs" unique_id=1254004316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.06, -9.4)
 script = ExtResource("npc_spot")
 spot_id = "town_mayor_car"
 
-[node name="TownShelterFront" type="Marker3D" parent="Npcs"]
+[node name="TownShelterFront" type="Marker3D" parent="Npcs" unique_id=1738180664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.3, 0.02, -24.5)
 script = ExtResource("npc_spot")
 spot_id = "town_shelter_front"

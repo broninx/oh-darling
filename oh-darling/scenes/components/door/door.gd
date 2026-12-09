@@ -176,4 +176,3 @@ func _get_condition() -> StoryCondition:
 	_condition.required_events = required_events
 	_condition.blocked_events = blocked_events
 	return _condition
-
