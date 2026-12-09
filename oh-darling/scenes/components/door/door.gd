@@ -186,8 +186,9 @@ func _get_condition() -> StoryCondition:
 	return _condition
 
 
-# The Inspector shows the event fields and "closed_title" as dropdowns (see
-# InspectorHints). The titles come from the file in "closed_dialogue".
+# The Inspector shows the event fields, "closed_title" and "open_sfx" as
+# dropdowns (see InspectorHints). The titles come from the file in
+# "closed_dialogue".
 func _validate_property(property: Dictionary) -> void:
 	if not Engine.is_editor_hint():
 		return
@@ -196,3 +197,5 @@ func _validate_property(property: Dictionary) -> void:
 			InspectorHints.choose_many(property, InspectorHints.get_event_names())
 		"closed_title":
 			InspectorHints.choose_one(property, InspectorHints.get_titles(closed_dialogue))
+		"open_sfx":
+			InspectorHints.choose_one(property, InspectorHints.get_sfx_names())

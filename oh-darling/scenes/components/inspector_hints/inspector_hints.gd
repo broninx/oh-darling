@@ -34,6 +34,11 @@
 #    - get_mood_names() -> PackedStringArray  : the 5 moods
 #    - get_titles(dialogue) -> PackedStringArray : the titles of a dialogue
 #                                                  file. Empty if no file.
+#    - get_sfx_names() -> PackedStringArray : the sound effects of AudioManager
+#    - get_spot_ids() -> PackedStringArray  : the ids of the NpcSpot markers in
+#                                             the level files, sorted. A new
+#                                             spot is in the list after you
+#                                             save its level.
 #
 #  RULES
 #    - It is for the editor only. The game does not need it: the fields stay
@@ -60,10 +65,17 @@ extends RefCounted
 
 ## The same file as EventManager.DATA_PATH. The editor has no autoloads.
 const EVENTS_PATH: String = "res://data/events.json"
+## The script of the AudioManager autoload. Its table SFX_PATHS has the names.
+const AUDIO_SCRIPT: String = "res://core/audio_manager.gd"
+## The folder of the level scenes. The NpcSpot markers are in these files.
+const LEVELS_FOLDER: String = "res://scenes/world/levels"
 
 # The event names, read again when the file changes on the disk.
 static var _event_names: PackedStringArray = PackedStringArray()
 static var _events_time: int = -1
+# The spot ids, read again when a level file changes on the disk.
+static var _spot_ids: PackedStringArray = PackedStringArray()
+static var _spots_stamp: int = -1
 
 
 ## Makes one text field a dropdown of the names.
@@ -106,3 +118,42 @@ static func get_titles(dialogue: DialogueResource) -> PackedStringArray:
 	if dialogue == null:
 		return PackedStringArray()
 	return dialogue.get_cues()
+
+
+## The names of the sound effects (the keys of AudioManager.SFX_PATHS).
+static func get_sfx_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	var script := load(AUDIO_SCRIPT) as Script
+	if script == null:
+		return names
+	var table: Variant = script.get_script_constant_map().get(&"SFX_PATHS")
+	if table is Dictionary:
+		for key: Variant in (table as Dictionary):
+			names.append(str(key))
+	return names
+
+
+## The ids of the NpcSpot markers in the level files, sorted. It reads the
+## text of the files, so a new spot counts after you save its level.
+static func get_spot_ids() -> PackedStringArray:
+	var dir := DirAccess.open(LEVELS_FOLDER)
+	if dir == null:
+		return PackedStringArray()
+	var paths := PackedStringArray()
+	var stamp: int = 0
+	for file_name: String in dir.get_files():
+		if file_name.ends_with(".tscn"):
+			var path: String = LEVELS_FOLDER.path_join(file_name)
+			paths.append(path)
+			stamp += FileAccess.get_modified_time(path)
+	if stamp == _spots_stamp:
+		return _spot_ids
+	_spots_stamp = stamp
+	var ids: Dictionary[String, bool] = {}
+	var regex := RegEx.create_from_string("(?m)^spot_id = \"([^\"]+)\"")
+	for path: String in paths:
+		for found: RegExMatch in regex.search_all(FileAccess.get_file_as_string(path)):
+			ids[found.get_string(1)] = true
+	_spot_ids = PackedStringArray(ids.keys())
+	_spot_ids.sort()
+	return _spot_ids

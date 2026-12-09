@@ -45,9 +45,13 @@ func is_met() -> bool:
 	return condition == null or condition.is_met()
 
 
-# The Inspector shows "title" as a dropdown of the titles of "dialogue".
+# The Inspector shows "title" as a dropdown of the titles of "dialogue", and
+# "spot_id" as a dropdown of the NpcSpot ids of the levels (see InspectorHints).
 func _validate_property(property: Dictionary) -> void:
 	if not Engine.is_editor_hint():
 		return
-	if String(property.name) == "title":
-		InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue))
+	match String(property.name):
+		"title":
+			InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue))
+		"spot_id":
+			InspectorHints.choose_one(property, InspectorHints.get_spot_ids())
