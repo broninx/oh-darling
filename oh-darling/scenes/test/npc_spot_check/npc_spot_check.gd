@@ -37,6 +37,14 @@ var _problems: int = 0
 
 
 func _ready() -> void:
+	var count: int = run()
+	print("SPOT CHECK: %d problems" % count)
+	get_tree().quit(1 if count > 0 else 0)
+
+
+## All the checks. Returns the number of problems. The project check
+## (project_check.gd) calls it too.
+func run() -> int:
 	# spot id -> the levels (file names) that have it, one item for each spot.
 	var places: Dictionary[String, PackedStringArray] = {}
 	for path: String in _find_files(LEVELS_FOLDER, ".tscn", false):
@@ -54,8 +62,7 @@ func _ready() -> void:
 		_read_npc(data, path, places)
 
 	print("Read %d NPC data files and %d spot ids." % [count, places.size()])
-	print("SPOT CHECK: %d problems" % _problems)
-	get_tree().quit(1 if _problems > 0 else 0)
+	return _problems
 
 
 func _read_level(path: String, places: Dictionary[String, PackedStringArray]) -> void:
