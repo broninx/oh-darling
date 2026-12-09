@@ -1348,4 +1348,4 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
   - Clock jumps: for each start hour, each end hour and each state of Roger's 3 events (4416 cases), Roger gives the same first line as the routers gave before D80 (the record of D80). With the old rule 584 cases were wrong. Now 0.
   - The project starts with no script error and the spot check gives 0 problems. In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (D78).
 - **Check:** the lead must agree to the change of the debug panel.
-- **Check:** not seen in the game yet (the NPC lines in the F1 panel, the thoughts of day 1 that a trigger starts).
+- broninx tested it in the game (2026-12-09): the NPC lines in the F1 panel, Roger at 12:30 after a clock jump (the `busy` line, and `next: town_mayor_car > car` in the panel), the thoughts of day 1 that a trigger starts. All work.
