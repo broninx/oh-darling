@@ -249,6 +249,7 @@ Only the debug panel shows them. The player reads the world.
 - `scenes/camera/player_camera.gd` on the player camera. The mouse wheel zooms (0.45x to 1.4x of the default distance). When the mouse leaves the screen centre (dead zone 20%), the camera moves up to 3.5 m toward it, on the ground plane. Both are smooth.
 - It only changes the camera position, never the rotation. Reason: the player movement reads the camera direction (D17).
 - It works only in `EXPLORATION` (D07). In other states the view stays where it is.
+- Changed by D68 (2026-12-07), only on the branch `daniel`: the wheel range and the look distance now come from a `CameraPreset`, and the camera reacts to places and dialogues.
 
 ### D33. Mood visuals: screen filters AND MoodPresets
 **Status:** In code (2026-12-03). This replaces D16 and answers Q3.
@@ -989,3 +990,162 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
   - In the browser (web release, clean export), Play opens `wake_up`.
 - **Export cache.** Godot keeps the converted scenes in `.godot/exported/`. It converts a scene again only when the `.tscn` file changes, not when a script changes. So an export after this fix, on a computer that exported before, still uses the old scenes and still has the fault. Delete the folder `.godot/exported/` once before the next export (it is only a cache, and the export makes it again). Each person who exports a build must do this.
 - Rule: for an `@export` of a packed array, write the default with the constructor (`PackedStringArray()`), not `[]`. `Array[Vector2i] = []` (`hours`) kept its values in the same test. The plugin `addons/dialogue_manager` uses `= []` in its resources, and they are not affected.
+
+### D68. Semi-fixed camera: place presets, camera zones, dialogue framing
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. This changes D31. T04 has no owner: tell the T04 owner.
+- The camera is "semi-fixed". Each place has one fixed zoom. The player changes it with the wheel only a little. The zoom is a product of layers, each one smooth with its own speed:
+
+```
+zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
+```
+
+| Layer | Value | Changes when |
+| --- | --- | --- |
+| `preset.zoom` | The fixed zoom of the place | The player enters or leaves a `CameraZone` |
+| `wheel` | From `-wheel_in` to `+wheel_out` of the preset | The mouse wheel, only in `EXPLORATION` |
+| `move_open` | 0 at rest, 3% at walk speed, 8% at jog speed | The speed of the player body |
+| `dialogue` | 0.8 in `DIALOGUE`, else 1 | The game state |
+
+- `CameraPreset` (`scenes/camera/camera_preset.gd`) is a Resource: `zoom`, `wheel_in`, `wheel_out`, `look_distance`. The files are in `data/camera/` (D08):
+
+| File | Zoom | Wheel in / out | Look | Used in |
+| --- | --- | --- | --- | --- |
+| `outside.tres` | 1.0 (view height 13.6 m) | 15% / 15% | 3.5 m | The default of the camera (the town) |
+| `interior_large.tres` | 0.85 | 15% / 10% | 2.5 m | Town Hall: 3 floors and the archive |
+| `interior_medium.tres` | 0.7 | 15% / 10% | 2.0 m | Home (2 floors), pub |
+| `interior_small.tres` | 0.55 | 10% / 10% | 1.0 m | Roger's shelter |
+
+- `CameraZone` (`scenes/components/camera_zone/`) is an `Area3D` with a `preset` and a `camera_priority` (the name `priority` exists already in `Area3D`). While the player is in it, the camera uses its preset. It calls `enter_zone()` and `leave_zone()` on the group `player_camera`, also when a door removes its level. With no zone, the camera uses `default_preset`. If zones overlap, the highest `camera_priority` wins, then the newest.
+- Each interior floor has one `CameraZone` (8 in total) at the position of its `InteriorZone`, 1.5 m larger on each side, so the player at a door is inside. Reason for a new component and not an export on `InteriorZone`: one job for each component (D10), and a zone can be anywhere, also in the town.
+- The wheel value is relative. It stays when the place changes, and it is clamped to the range of the new preset. The old full range (0.45x to 1.4x) is gone. The largest game zoom is about 1.24, below the 1.4 that `far_view_height` expects (D58).
+- The zoom change at a door is smooth, not a jump. The paint covers the screen for a short time (D56), so the player sees the end of the zoom.
+- Dialogue: the look offset goes to zero and the camera zooms to 0.8x. `InteractionComponent.interact()` calls `set_dialogue_focus(point)` on the group `player_camera` after `GameManager.start_dialogue()`, with the centre of its target mesh. The view centre moves to the middle between the player and that point, at most 4 m (`dialogue_max_offset`). A dialogue without a click (a `DialogueTrigger`) centres on the player. No manager changed.
+- The dialogue box covers the right part of the screen (the panel of `dialogue_balloon.tscn` starts at 64% of the width, its soft edge at 50%). So in a dialogue the camera also moves to its right by half of `dialogue_box_width` (0.4 of the view width): the centre of the dialogue view is at 30% of the screen width, the middle of the free part. Added on 2026-12-07 after Daniel's first test: the pair was in the middle of the whole screen, next to the box. If the layout of the balloon changes, change `dialogue_box_width` on the camera.
+- Movement: the camera reads the flat speed of the player body (group `player`) in `_process()`. The player is not a manager (D05). The opening is slow (`move_smooth` 1.5), so a tap on Shift changes little. If `SPEED` or `JOG_SPEED` in `player.gd` change, change `walk_speed` and `jog_speed` on the camera too.
+- Removed exports of `PlayerCamera`: `zoom_min`, `zoom_max`, `look_distance`. `jump_to_game_view()` now goes to the zoom of the place (the game starts in the home, D64).
+- A new camera feature is one more factor in the product, or a new field in `CameraPreset`. Not done: mood effects (storm sway, fog pull-back), zones in the town.
+- Tested headless (a temporary scene, removed): 43 checks, and 6 more for the dialogue box shift. The wheel limits, the zone order and priority, a freed zone, the dialogue centre, the speed curve, the 8 zones, and the real main scene (each interior, back to the town, a real click dialogue).
+- **Check:** all numbers are first values. Tune them by eye in the Inspector. With the paint bake on (off in all presets, D60), a tile is soft when the camera zooms in, and the interiors are now always zoomed in.
+- Design and plan: `docs/superpowers/specs/2026-12-07-dynamic-camera-design.md` and `docs/superpowers/plans/2026-12-07-dynamic-camera.md`.
+
+### D69. The dialogue balloon has short animations
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it: snappy, clean and fast, not smooth. It changes `scenes/ui/dialogue_ui/dialogue_balloon.gd`, a shared file of T02: tell the UI owner. The `.tscn` file did not change.
+- Before, the balloon appeared and disappeared in one frame, and the log jumped to each new line.
+- All values are exports of the balloon, group "Animation". A time of 0 turns that animation off.
+
+| Moment | What happens | Export | Value |
+| --- | --- | --- | --- |
+| Open | The panel, its soft edge and the portrait slide in from the right and fade in. Fast start, hard stop. The first line types at once. | `open_time`, `slide_distance` | 0.18 s, 60 px |
+| New line | It fades in while it types. The log glides up to it. | `line_fade_time`, `scroll_speed` | 0.1 s, 22 |
+| Options | They fade in one after the other. CONTINUE fades in too. | `option_fade_time`, `option_stagger` | 0.08 s, 0.03 s |
+| Other speaker | The portrait dips to dark and comes back with the new picture. | `portrait_swap_time` | 0.12 s |
+| Close | All slides out to the right and fades. | `close_time` | 0.12 s |
+
+- The slide moves the whole `CanvasLayer` (`offset`). The camera moves to its right when a dialogue opens (D68), so the panel and the world move in the same direction.
+- Close: `GameManager.end_dialogue()` runs first, so the state changes at once and the camera goes back while the panel leaves. The balloon takes no input while it closes. A new dialogue can open during these 0.12 s: the two balloons overlap for a moment.
+- The open tween starts two frames late. The frame that makes the balloon can be long, and a tween that starts in it ends at once.
+- The log glides only until it arrives, so the player can still scroll up.
+- "Dialogue" includes thoughts. All of them open through `GameManager.start_dialogue()` and use this balloon: clicks on NPCs and objects, `DialogueTrigger`, and doors. So all have the animations.
+- A dialogue cue (`[#cue=...]`): the balloon slides out before the cue (`close_time`) and slides in after it (`open_time`).
+- Tested headless (temporary scenes, removed): 12 checks for the open, the options and the close, and 8 checks for the cue and the close after it. The main scene starts with no script error.
+
+### D70. The MC looks at the cursor: `HeadLook`
+**Status:** In code (2026-12-07), only on the branch `daniel` (experimental). Not committed. Daniel asked for it. It changes the shared files `character_model.gd` (two new public functions) and `player.tscn` (one new node): tell the owners (T03).
+- `scenes/components/head_look/` is a new component. The player has it as the node `HeadLook`, with `model` set to `Model`.
+
+| Situation | What the MC does |
+| --- | --- |
+| He stands, the cursor is up to 60° to the side (`head_limit`) | Only the head turns to the cursor. |
+| He stands, the cursor is farther to the side and calm for 0.3 s (`body_turn_delay`) | The model turns to the cursor, with steps. The head stays on the cursor. |
+| He walks or jogs | The model follows the walk direction (`CharacterModel`). The head looks at the cursor up to 60°. Above 100° (`walk_give_up_angle`) the head looks forward. |
+| The cursor is on him (the mouse ray is nearer than 0.6 m to his body, `near_distance`) | The head looks forward. |
+| Not in `EXPLORATION` (a dialogue, a thought, the pause, the main menu) | The head goes back to forward. |
+
+- No new animation. The component uses the built-in `LookAtModifier3D` of Godot (work rule 7). At the start it finds the `Skeleton3D` of the model, adds the modifier for the bone `head` and a target point, and then only moves the target point. The modifier turns the bone on top of the animation.
+- The head turns left and right only (`use_secondary_rotation` off). The direction goes to the ground point under the cursor.
+- Below 8° of head turn the influence of the modifier goes to 0, so the head movement of the idle animation shows when he looks forward.
+- `CharacterModel` has two new public functions: `get_speed()` (the real speed) and `turn(angle, delta)`. `HeadLook` turns the model only while it stands, and `set_motion()` turns it only while it moves. The NPCs do not call the new functions.
+- The node reference `model` in `player.tscn` comes from a Godot tool run. A scene that Godot saves from a script loses its UIDs, so only the new lines went into the original file.
+- The body turn (changed the same day, after Daniel's first test: the model slid, and it followed a fast cursor):
+  - No clip for a turn in place exists (the MC has 9 clips, the UAL library 43). So the model steps with the walk animation: `CharacterModel.turn()` gives the turn speed, and `set_motion()` shows it as a walk speed (turn speed x `turn_step_radius` 0.3 m, at most `turn_step_max` 1.0 m/s).
+  - The turn starts slowly and stops slowly (a critically damped spring, `body_turn_time` 0.45 s, at most `body_max_turn_speed` 240° in each second). Before, it started at its top speed (472° in each second for a turn of 120°).
+  - The turn starts only when the cursor is calm: it goes around the MC slower than `cursor_calm_speed` (120° in each second) for `body_turn_delay`. A fast cursor during a turn does not change the turn: the model goes to the last calm cursor place. A good turn is more important than an exact one.
+- Tested headless (temporary scenes, removed): 10 checks for the head (35° left and right with the body still, the cursor on the character, the pause), then 7 checks for the body turn (slow start, speed limit, steps during the turn and none after it, no turn for a cursor that circles at 400° in each second). The main scene starts with no script error.
+- **Check:** not tested: the head while the MC walks. All numbers are first values. Tune them by eye in the Inspector.
+- Later: the head can look at the NPC in a dialogue, and NPCs can get the component to look at the player.
+
+### D71. The game has its own mouse cursor: `GameCursor`
+**Status:** In code (2026-12-08), only on the branch `daniel` (experimental). Not committed. Daniel chose the look ("just use 1 for now"), so the pictures can change. It changes the shared files `interaction_component.gd` (T06) and `town_v4.tscn`: tell the owners.
+- Two cursors: a cream wedge with a hard dark shadow (normal), and a diamond eye with the same shadow (the mouse is on an object that the player can use now).
+- The pictures are SVG files (text, 32 x 32 px): `art/ui_components/cursors/cursor_normal.svg` and `cursor_hover.svg`. Godot imports an SVG as a texture, so there is no binary file. To change the look, edit the SVG or replace the texture in the Inspector.
+- `scenes/ui/game_cursor/game_cursor.tscn` (`GameCursor`) is one node in `town_v4.tscn`. It uses the built-in `Input.set_custom_mouse_cursor()` (work rule 7). Exports: the two textures and their hotspots (the tip of the wedge, the centre of the eye).
+- The hover cursor replaces the picture of the arrow shape. Reason: the world is in a `SubViewportContainer` (D61), and a `Control` under the mouse sets its own cursor shape. With one shape, the cursor is right on each `Control` and in each viewport.
+- `InteractionComponent` decides what "hover" is: the mouse is on it, the state is `EXPLORATION`, nothing blocks it, and the player is in range. These are the rules of the hover overlay. It calls `set_hover(instance_id, on)` on the group `game_cursor`. It also gives the hover back when a door removes its level.
+- A scene without a `GameCursor` uses the system cursor. `GameCursor` gives the system cursor back when it leaves the tree.
+- Not in `project.godot` (Display > Mouse Cursor) on purpose: that file belongs to the lead, and the setting has only one picture.
+- Tested headless (a temporary scene, removed): 16 checks. Two sources, a real `InteractionComponent` (mouse on and off, a block, out of range, freed while hovered). The main scene starts headless and in a window with no script error.
+- **Check:** nobody saw the cursor in the game yet. Not tested: the web build, a HiDPI screen (the picture is 32 px), the highlight key (Ctrl) does not change the cursor.
+- **Pointer hand (2026-12-08, later).** Daniel asked for it. A third picture, `cursor_interact.svg` (a pointing hand with the same shadow), replaces the system pointing hand: `GameCursor` sets it once for the shape `CURSOR_POINTING_HAND` (`pointer_texture`, `pointer_hotspot`). Each `Control` that asks for that shape gets it, with no change in the UI files: the dialogue options and LEAVE, the menu options, the HUD buttons, the phone, the guide, the journal. The other shapes (for example the forbidden sign on a locked option) are still system cursors. Not seen in the game yet.
+- **Highlight cursor (2026-12-08, later).** Daniel asked for it. A fourth picture, `cursor_highlight.svg` (the wedge of the normal cursor in the gold of the highlight; first a four-point spark, replaced the same day because Daniel wanted it nearer to the normal cursor), shows while the player holds the highlight key (the action `highlight_interactables`: Ctrl or the right mouse button, D11) in `EXPLORATION`. On a usable object the eye wins. `GameCursor` reads the action in `_input()` (so it sees the release when the UI handles the input), drops it when the window loses focus, and listens to `GameManager.state_changed`. It reads the same action as `InteractionComponent`, but the two do not talk. Tested headless (a temporary scene, removed): 10 checks. Not seen in the game yet.
+
+### D72. The click walk shows a splash of paint on the ground: `MoveMarker`
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes `player.gd` and `player.tscn` (T03, the click walk of broninx): tell the owner.
+- A left click on the ground shows a splash of paint on the clicked point: a gold drop in the centre, and six cream strokes that shoot outward from it, over a dark underpaint. It has the painted look of the game. The colours are those of the game cursors (D71).
+- Daniel chose an object in the 3D world, not a 2D picture over the paint filter. So walls hide the marker, and the paint filter puts its brush strokes over it.
+- History of the same day: first a flat `Sprite3D` with a picture in the cursor style (a square ring with a gold centre, with a pulse). Daniel then asked for a painted look with brush strokes in the animation, and chose the splash from 5 proposals (brush ring, dabs, cross, swirl, splash). The picture file is removed.
+- `scenes/components/move_marker/` is a flat `MeshInstance3D` (a `PlaneMesh` of 1 x 1 m, scaled by `size`), 3 cm above the ground. No physics body, so it takes no click (D42).
+- `move_marker.gdshader` (spatial, unshaded) draws the splash without a texture. Reason for a shader: no built-in node makes rough edges that change, or a stroke that paints itself. A noise moves the edges, and the noise changes `boil_fps` times each second (4), like the boil of the paint filter (D33). The strokes have bristle lines.
+- The script animates only four shader values. At the click, `progress` goes from 0 to 1 in `paint_time` (0.22 s): the gold drop grows, with a small pop. The drop then stays. The strokes loop while the marker shows (a looped tween): `ray_progress` paints them outward (`paint_time`), they stay (`hold_time`, 0.4 s), then `fly` makes them fly off outward and fade (`fly_time`, 0.3 s), and the loop starts again. One loop is about 0.9 s. At the end, `opacity` fades the whole marker in `fade_time` (0.2 s), and the loop goes on during the fade.
+- First the strokes painted only once and stayed. Daniel said that they must pulse as in the proposal, so the loop was added the same day.
+- Each click sets a new `seed` and a new `angle`, so no two splashes are the same.
+- The look is in the material of the node (`Material Override` in the Inspector): the colours, the sizes of the drop and the strokes, `roughness`, `bristles`, `boil_fps`. The dark underpaint is moved to world +X, the lower right of the screen (the camera looks from the south-east), like the shadow of the cursors.
+- The marker is a child of `player.tscn` with `top_level` on, so it does not move with the MC. Reason: the player owns the click walk, and each scene with the player gets the marker. `player.gd` calls `show_at(point)` in `_walk_to_click()`, and `hide_marker()` when the action queue is empty or replaced (arrival, a WASD key, a state that is not `EXPLORATION`, a click on an object).
+- A click on an object or a person shows no marker. The eye cursor already shows that target.
+- The marker is on the clicked point, also when the MC can only reach a place near it.
+- `size` is 0.6 m (Daniel asked for a small marker). The strokes end a little before the border.
+- Tested headless (two temporary scenes, removed): the marker alone (paint, hold, fly-off, a new click during a fade, a new seed, and later two full stroke loops with the drop in place) and with the player (a ground click, `cancel_actions()`, arrival, the `DIALOGUE` state). Pictures of a windowed run with the Compatibility renderer showed the right colours, the rough edges, the boil and the fade. Not seen in the game with the paint filter yet.
+- **Check:** not tested in the web build.
+
+### D73. The dialogue balloon is painted: brush strokes, a gold line, a new CONTINUE
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes the shared files `scenes/ui/dialogue_ui/dialogue_balloon.gd` and `.tscn` (T02, and the portrait of T05): tell the owners. It changes the open and close of D69.
+- Daniel's rule: the shape and the way the balloon works stay. The panel (64% to 100% of the width), the portrait, the log, the options, the text, the input and the sounds did not change. Only the look and the motion changed. He chose from animated mockups: variant 1 ("Brushed in") with the CONTINUE and the gold line of variant 4.
+- Three small canvas shaders in `scenes/ui/dialogue_ui/paint/` draw the paint. Reason for shaders: no built-in node makes a rough edge that changes, or a stroke that paints itself. The script only animates their `progress` value, and gives them their size in pixels (so the brush marks keep their size in each window).
+
+| Node | Shader | What it shows |
+| --- | --- | --- |
+| `PaintBackground` (it was `Fade`) | `balloon_paint.gdshader` | The dark panel, made of many brush strokes (see below). The rect goes from 50% to 100% of the width, because the rough left edge needs space. The `Panel` has an empty style now. |
+| `Divider` (new, between the log and CONTINUE) | `paint_line.gdshader` | A gold dry-brush line. It paints itself at the end of the open. |
+| `ContinueButton/Underline` (new) | `paint_line.gdshader` | A gold line under the word. A hover paints it (`underline_time`, 0.1 s). |
+| `ContinueButton/Splash` (new) | `paint_splash.gdshader` | The paint splash of the move marker (D72), small. It loops by itself. |
+
+- The background is made of brush strokes (Daniel asked for it the same day; the first version had three broad vertical strokes). Two layers of strokes, one almost level and one that leans, in a grid of spaces of `stroke_size` (250 x 140 px). Each stroke has its own place, turn, size, tone and bristle lines. At the open, each stroke paints itself along its length, with a ragged head and a light wet rim. The strokes start from the top to the bottom, a little from the right to the left, and a little by chance (`stroke_duration` 0.38 of the open for one stroke). At the end a flat layer closes the gaps. The strokes stay visible in the open panel (`stroke_contrast` 0.03, `bristles` 0.8, `warmth`). A stroke must fit in its space and the 8 spaces around it, or it shows a straight cut: keep this in mind when you change the sizes or the turns in the shader.
+- The text has more room at the left: the left margin of `Panel/Margin` is 76 px (it was 40), because the rough edge and the gold line use the first pixels of the panel.
+- Cost: each pixel of the panel looks at 18 strokes. Not measured. If it is slow on a weak GPU or in the browser, make `stroke_size` larger or remove one layer.
+- Other details in `balloon_paint`: bristle tails at the left edge, a boil of the edge (`boil_fps` 3, `boil_amount` 4 px), a few spatter dots at the left of the edge, and a thin gold dry-brush line inside the edge. Each one has a uniform, and 0 turns it off.
+- CONTINUE has no red box now. It is the word, the splash at its left, and the gold line on a hover. The text is gold on a hover. It pops in (`continue_pop_time` 0.14 s, from `continue_pop_scale` 0.75).
+- Changed values of D69: `open_time` 0.3 s (it was 0.18: the strokes need a little more time to read), `close_time` 0.16 s (0.12), `slide_distance` 0 px (60; first 30, then Daniel asked for no slide: the panel only appears with the paint strokes). New: `content_fade_start` 0.45: the text and the portrait start to show when the paint is that far. At the close the paint goes away backward.
+- CONTINUE is bold: a `FontVariation` with `variation_embolden` 0.9 on the button. It has no base font, so it makes the default font of the game thicker. **Check:** when the game has a real font file with a bold weight, use that weight instead.
+- The paint materials are local to the scene (`resource_local_to_scene`), because two balloons can overlap for a moment (D69), and each needs its own `progress`.
+- The new nodes ignore the mouse, so the clicks on the panel, the options and CONTINUE work as before.
+- Tested headless (a temporary scene, removed): the new nodes exist and ignore the mouse, the paint goes from 0 to 1 at the open, CONTINUE shows after the first line, a hover paints the underline and the end of the hover removes it, CONTINUE gives the next line with 2 options, key 2 chooses, the dialogue ends in `EXPLORATION`, and the balloon is freed. Pictures of a windowed run (1080p, Compatibility) showed the strokes in progress, the open panel, the hover and the options. Not seen in the game yet.
+- **Check:** not tested in the web build, at the 720p render resolution, or with a dialogue cue.
+
+### D74. Fonts: Poppins for the game, Playfair Display for the dialogue balloon
+**Status:** In code (2026-12-08), on the branch `move-marker`. Not committed. Daniel asked for it. It changes `project.godot` (a new section `[gui]`): tell the lead. After a pull with this change, reload the project in Godot.
+- Before, the game had no font file. All text used the default font of Godot.
+- Daniel first asked for Playfair Display for the whole game. Then, the same day: Playfair Display only in the dialogue balloon, and Poppins for the rest.
+
+| Where | Font | How |
+| --- | --- | --- |
+| The whole game (menus, HUD, settings, journal, debug panel) | Poppins | `project.godot`: `gui/theme/custom_font` is `art/fonts/poppins/Poppins-Regular.ttf`, and `gui/theme/custom` is `art/fonts/game_theme.tres`. The theme has only fonts: the default font, and the real bold, italic and bold italic files for `RichTextLabel`. |
+| The dialogue balloon (lines, names, options, CONTINUE) | Playfair Display | The theme of the `Panel` in `dialogue_balloon.tscn` has `default_font`. A theme with a default font gives it to each control under it, so the game font does not reach the balloon. |
+
+- These are the built-in ways of Godot: two project settings and a `Theme`. No UI scene has its own font, so no other scene changed.
+- The files are from Google Fonts (SIL Open Font License 1.1, free for games). `art/fonts/CREDITS.md` has the source and the license, and each `OFL.txt` is next to its files.
+- Poppins has one file for each style (4 files: regular, bold, italic, bold italic). Playfair Display has variable fonts: one file has all weights from 400 to 900 (2 files: upright and italic). The names of the Playfair files do not have the `[wght]` of the source names, because `[` and `]` can give problems in a resource path.
+- Bold and italic use the real shapes of the fonts, not shapes that Godot makes. In the balloon: `art/fonts/playfair_bold.tres` and `playfair_bold_italic.tres` are `FontVariation` resources with the weight 700 (`variation_opentype`, the tag `wght`), and the balloon theme sets them for `[b]`, `[i]` and `[b][i]`. CONTINUE uses `playfair_bold.tres` (D73; before, a `variation_embolden` of the default font).
+- The inner voices (The Fog, The Storm) and the other `art/fonts/*.tres` did not change. They still use fonts of the computer. **Check:** the web build has no fonts of the computer, so these need font files too.
+- Playfair Display has old-style figures: the digits have different heights ("1.", "2." in the options). Daniel keeps them.
+- The first import after the change prints errors one time ("No loader found", "Error loading custom project font"), because the fonts are not imported yet at that moment. The second start has no error.
+- Tested headless (a temporary scene, removed): outside the balloon a `Label`, a `Button` and a `RichTextLabel` have Poppins, with Poppins Bold and Poppins Italic. In the balloon, CONTINUE, the four fonts of a log line and an option have Playfair Display. Pictures of a windowed run showed the balloon, the main menu, the settings, the HUD and the journal, with no text that is cut. Not seen in the game yet.
+- **Check:** not tested in the web build.

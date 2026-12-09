@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<g transform="translate(-1.5,-3.5)">
+<path d="M12 6.5 L16 6.5 L16 13 L25 14.5 L25 23 L22 29 L12 29 L7 21 L7 17 L10 17 L12 19 Z" transform="translate(2.6,2.6)" fill="#2C2C2A" stroke="#2C2C2A" stroke-width="1.6"/>
+<path d="M12 6.5 L16 6.5 L16 13 L25 14.5 L25 23 L22 29 L12 29 L7 21 L7 17 L10 17 L12 19 Z" fill="#F1EFE8" stroke="#2C2C2A" stroke-width="1.6"/>
+<path d="M19 14 V18.5 M22 14.4 V18.5" stroke="#2C2C2A" stroke-width="1.2"/>
+</g>
+</svg>

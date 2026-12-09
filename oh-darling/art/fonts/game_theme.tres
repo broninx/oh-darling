@@ -1,0 +1,12 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://art/fonts/poppins/Poppins-Regular.ttf" id="1_regular"]
+[ext_resource type="FontFile" path="res://art/fonts/poppins/Poppins-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" path="res://art/fonts/poppins/Poppins-Italic.ttf" id="3_italic"]
+[ext_resource type="FontFile" path="res://art/fonts/poppins/Poppins-BoldItalic.ttf" id="4_bold_italic"]
+
+[resource]
+default_font = ExtResource("1_regular")
+RichTextLabel/fonts/bold_font = ExtResource("2_bold")
+RichTextLabel/fonts/bold_italics_font = ExtResource("4_bold_italic")
+RichTextLabel/fonts/italics_font = ExtResource("3_italic")

@@ -9,12 +9,17 @@
 [ext_resource type="PackedScene" path="res://scenes/components/condition_gate/condition_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" uid="uid://bdt0ng5dehrul" path="res://art/models/town/roger_shelter_v4_interior.glb" id="m_RogerInterior"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/roger_model.tscn" id="t_roger"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_small.tres" id="cam_preset"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ncloi"]
 size = Vector3(5.2, 2.6, 4.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
 size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(8.2, 2.6, 7.2)
 
 [node name="RogerShelterLevel" type="Node3D" unique_id=1392201764]
 
@@ -70,6 +75,13 @@ exterior = NodePath("../RogerInterior/SM_Roger_Int_Exterior")
 
 [node name="Shape" type="CollisionShape3D" parent="InteriorZone" unique_id=1441550657]
 shape = SubResource("BoxShape3D_ncloi")
+
+[node name="CameraZone" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 593, 1.3, -27.5)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZone"]
+shape = SubResource("BoxShape3D_camerazone0")
 
 [node name="Npcs" type="Node3D" parent="." unique_id=1370690214]
 
