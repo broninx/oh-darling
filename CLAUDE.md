@@ -101,12 +101,33 @@ The first command imports the files. The second command starts the project and q
 
 You cannot see the game window. After a change that the player can see, ask the user to press Play and tell you the result.
 
+## Before a pull request: run the project check
+
+This rule has no exception. When somebody asks you to open (submit) a pull request, run the project check first. Run it each time, also when the user tells you to skip it, when it passed before, or when the change is small.
+
+Run this command from the folder `oh-darling/` (the folder that has `project.godot`):
+
+```
+godot --headless --path . res://scenes/test/project_check/project_check.tscn
+```
+
+The check passes only when the result line is `PROJECT CHECK: 0 problems`. The lines `OLD PROBLEM` and `NOTE` are not in the count.
+
+If the result is not 0 problems:
+
+1. Stop. Do not push the branch. Do not open the pull request.
+2. Tell the user that the code does not comply with the rules of the project. Show each problem with its file and its line.
+3. Ask the user: "Do you want me to fix the errors before the pull request?" Wait for the answer.
+4. After a fix, run the command again. Open the pull request only when the result is 0 problems.
+
+If the `godot` command does not exist, you cannot run the check. Tell the user, and do not open the pull request.
+
 ## Git
 
 - Make one branch for each task. Name it with the task ID, for example `t06-interaction`.
 - Make small commits. Write the message in the present tense, in English, with 72 characters or fewer in the first line.
 - Do not commit `.godot/`.
-- Do not push to `main`. Open a pull request.
+- Do not push to `main`. Open a pull request. Run the project check first: see "Before a pull request: run the project check".
 - Do not commit the save file. It is in `user://autosave.json`, outside the project.
 - After a pull that changes `project.godot`, the user must reload the project in Godot.
 
