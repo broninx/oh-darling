@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/npc_director/npc_director.gd" id="1_director"]
+
+[node name="NpcDirector" type="Node"]
+script = ExtResource("1_director")

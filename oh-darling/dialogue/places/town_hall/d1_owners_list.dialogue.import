@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://3jbdd8sdn5uj"
+path="res://.godot/imported/d1_owners_list.dialogue-6fa8fafde24cfd278e109808773f5c6f.tres"
+
+[deps]
+
+source_file="res://dialogue/places/town_hall/d1_owners_list.dialogue"
+dest_files=["res://.godot/imported/d1_owners_list.dialogue-6fa8fafde24cfd278e109808773f5c6f.tres"]
+
+[params]
+
+defaults=true

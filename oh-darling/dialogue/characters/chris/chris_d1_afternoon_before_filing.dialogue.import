@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bs4xxbcn0amox"
+path="res://.godot/imported/chris_d1_afternoon_before_filing.dialogue-36fe6f0778e98076bfd2906ecd11ee51.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/chris/chris_d1_afternoon_before_filing.dialogue"
+dest_files=["res://.godot/imported/chris_d1_afternoon_before_filing.dialogue-36fe6f0778e98076bfd2906ecd11ee51.tres"]
+
+[params]
+
+defaults=true

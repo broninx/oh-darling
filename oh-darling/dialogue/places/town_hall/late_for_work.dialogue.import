@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bh4yumi8q2jtj"
+path="res://.godot/imported/late_for_work.dialogue-63d19aaf1a5dee4926486bc7268a14eb.tres"
+
+[deps]
+
+source_file="res://dialogue/places/town_hall/late_for_work.dialogue"
+dest_files=["res://.godot/imported/late_for_work.dialogue-63d19aaf1a5dee4926486bc7268a14eb.tres"]
+
+[params]
+
+defaults=true

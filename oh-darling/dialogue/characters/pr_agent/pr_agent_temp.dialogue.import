@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://by0f5sts1ymmu"
+path="res://.godot/imported/pr_agent_temp.dialogue-003f710fe9af54f49bbe43c51b7f1701.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/pr_agent/pr_agent_temp.dialogue"
+dest_files=["res://.godot/imported/pr_agent_temp.dialogue-003f710fe9af54f49bbe43c51b7f1701.tres"]
+
+[params]
+
+defaults=true

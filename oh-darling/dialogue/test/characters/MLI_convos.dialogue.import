@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dtto3f23kwydl"
+path="res://.godot/imported/MLI_convos.dialogue-5880c6a32bd00d397d46bf8ef04f6374.tres"
+
+[deps]
+
+source_file="res://dialogue/test/characters/MLI_convos.dialogue"
+dest_files=["res://.godot/imported/MLI_convos.dialogue-5880c6a32bd00d397d46bf8ef04f6374.tres"]
+
+[params]
+
+defaults=true

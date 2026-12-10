@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://do8xcubk1grdo"
+path="res://.godot/imported/chris_d1_morning2_coverband.dialogue-992efeeacb6cd20d0c30dc7da27b964f.tres"
+
+[deps]
+
+source_file="res://dialogue/characters/chris/chris_d1_morning2_coverband.dialogue"
+dest_files=["res://.godot/imported/chris_d1_morning2_coverband.dialogue-992efeeacb6cd20d0c30dc7da27b964f.tres"]
+
+[params]
+
+defaults=true

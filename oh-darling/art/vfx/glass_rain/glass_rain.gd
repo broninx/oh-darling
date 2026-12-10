@@ -33,7 +33,7 @@ extends Control
 ## Rain on the glass of the screen: the Distortion of the storm mood.
 
 ## The mood where this rain shows the Distortion.
-@export var mood: String = "storm"
+@export_enum("fog", "overcast", "clear", "bright", "storm") var mood: String = "storm"
 ## The amount of rain for Distortion levels 0, 1, 2 and 3.
 @export var level_amounts: PackedFloat32Array = PackedFloat32Array([0.0, 0.35, 0.65, 1.0])
 ## The time of a change of level.
