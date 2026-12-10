@@ -18,10 +18,15 @@
 #                   this for a thought before the player leaves (door.gd).
 #
 #  CONDITIONS (all must be true; an empty list means "any")
+#    min_day, max_day The day is in this range (max_day 0 = no last day).
 #    hours            The clock is in one of the ranges (TimeManager).
 #    moods            The mood is one of these names (EmotionManager).
+#    min_distortion   The Distortion level is this or higher.
 #    required_events  All these events are true (EventManager).
 #    blocked_events   None of these events is true.
+#    These 7 are checked by a StoryCondition (data/story/story_condition.gd),
+#    the same script that ConditionGate and the NPC rows use. The trigger
+#    fills it from its fields at each check.
 #    once_event       Not true yet. The trigger sets it when it starts the
 #                     dialogue, so the dialogue comes only once. Add the event
 #                     to data/events.json. Empty: it can come again.
@@ -45,10 +50,14 @@
 #    - It works only in EXPLORATION (D07).
 #    - It does not use get_parent(). It finds the player in the group
 #      "player" and the loader in the group "level_loader".
-#    - The default of each list is PackedStringArray(), not []. With [], the
-#      export (Godot 4.7.2) loses the values that a scene sets, and the build
-#      ignores the moods and the events (D67).
+#    - A list field (PackedStringArray) has NO start value. Do not write
+#      "= []": the export (Godot 4.7.2) then loses the values that a scene
+#      sets, and the build ignores the moods and the events (D67). Do not
+#      write "= PackedStringArray()": a @tool script then saves each empty
+#      list in each scene (D82).
 # ==============================================================================
+# @tool: only for the dropdowns of the Inspector (_validate_property()).
+@tool
 class_name DialogueTrigger
 extends Node3D
 ## Starts a dialogue when its conditions are true (no click).
@@ -56,9 +65,17 @@ extends Node3D
 enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 
 ## The dialogue to open.
-@export var dialogue: DialogueResource
+@export var dialogue: DialogueResource:
+	set(value):
+		dialogue = value
+		if Engine.is_editor_hint():
+			notify_property_list_changed()  # The list of "title".
+		update_configuration_warnings()
 ## The title in the dialogue file.
-@export var title: String = "start"
+@export var title: String = "start":
+	set(value):
+		title = value
+		update_configuration_warnings()
 ## What starts the check. See the banner.
 @export var when: When = When.LEVEL_START
 ## Seconds to wait before the check (the door paint, the start screen).
@@ -70,26 +87,48 @@ enum When { LEVEL_START, PLAYER_ENTERS, EXPLORATION, IDLE, MANUAL }
 @export_range(1.0, 600.0, 1.0, "suffix:s") var idle_seconds: float = 120.0
 
 @export_group("Conditions")
+## The first day on which the trigger can start.
+@export_range(1, 99) var min_day: int = 1
+## The last day on which the trigger can start. 0: no last day.
+@export_range(0, 99) var max_day: int = 0
 ## Each item is (first hour, end hour), as in Door. Empty: any time.
 @export var hours: Array[Vector2i] = []
 ## Mood names, for example "fog". Empty: any mood.
-@export var moods: PackedStringArray = PackedStringArray()
+@export var moods: PackedStringArray
+## The Distortion level must be this or higher. 0: any level.
+@export_range(0, 3) var min_distortion: int = 0
 ## Events of data/events.json that must all be true.
-@export var required_events: PackedStringArray = PackedStringArray()
+@export var required_events: PackedStringArray:
+	set(value):
+		required_events = value
+		update_configuration_warnings()
 ## Events of data/events.json that stop the trigger if one is true.
-@export var blocked_events: PackedStringArray = PackedStringArray()
+@export var blocked_events: PackedStringArray:
+	set(value):
+		blocked_events = value
+		update_configuration_warnings()
 ## Set when the dialogue starts. If it is true, the trigger does nothing.
-@export var once_event: String = ""
+@export var once_event: String = "":
+	set(value):
+		once_event = value
+		update_configuration_warnings()
 ## Level scenes where the trigger does nothing.
-@export_file("*.tscn") var skip_levels: PackedStringArray = PackedStringArray()
+@export_file("*.tscn") var skip_levels: PackedStringArray
 
 var _armed: bool = false  # LEVEL_START: waiting for EXPLORATION.
 var _was_inside: bool = false
 var _idle_time: float = 0.0
 var _check_id: int = 0
+var _condition: StoryCondition
+var _warned_moods: bool = false
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		# In the editor the script only gives the dropdowns of the Inspector.
+		set_process(false)
+		set_physics_process(false)
+		return
 	set_physics_process(when == When.PLAYER_ENTERS)
 	set_process(when == When.IDLE)
 	if when == When.MANUAL:
@@ -108,16 +147,12 @@ func can_fire() -> bool:
 		return false
 	if not once_event.is_empty() and EventManager.check_event(once_event):
 		return false
-	if not hours.is_empty() and not _is_in_hours():
+	var condition: StoryCondition = _get_condition()
+	# Mood names, but no name that exists: the trigger never starts.
+	if not moods.is_empty() and condition.moods == 0:
 		return false
-	if not moods.is_empty() and not moods.has(EmotionManager.get_mood()):
+	if not condition.is_met():
 		return false
-	for event_id: String in required_events:
-		if not EventManager.check_event(event_id):
-			return false
-	for event_id: String in blocked_events:
-		if EventManager.check_event(event_id):
-			return false
 	return not _is_in_skipped_level()
 
 
@@ -190,11 +225,32 @@ func _stop_listening() -> void:
 		GameManager.state_changed.disconnect(_on_state_changed)
 
 
-func _is_in_hours() -> bool:
-	for range_hours: Vector2i in hours:
-		if TimeManager.is_between(range_hours.x, range_hours.y):
-			return true
-	return false
+# The conditions of this trigger as one StoryCondition. Filled at each check,
+# so a change of a field at runtime counts.
+func _get_condition() -> StoryCondition:
+	if _condition == null:
+		_condition = StoryCondition.new()
+	_condition.min_day = min_day
+	_condition.max_day = max_day
+	_condition.hours = hours
+	_condition.moods = _get_mood_flags()
+	_condition.min_distortion = min_distortion
+	_condition.required_events = required_events
+	_condition.blocked_events = blocked_events
+	return _condition
+
+
+# The mood names as the flags of StoryCondition (bit 0 = "fog").
+func _get_mood_flags() -> int:
+	var flags: int = 0
+	for mood: String in moods:
+		var index: int = StoryCondition.MOOD_NAMES.find(mood)
+		if index >= 0:
+			flags |= 1 << index
+		elif not _warned_moods:
+			_warned_moods = true
+			push_warning("DialogueTrigger %s: '%s' is not a mood name." % [name, mood])
+	return flags
 
 
 func _is_in_skipped_level() -> bool:
@@ -222,4 +278,26 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Set 'Dialogue'.")
 	if when == When.PLAYER_ENTERS and radius <= 0.0:
 		warnings.append("PLAYER_ENTERS needs a 'Radius' above 0.")
+	if not InspectorHints.has_title(dialogue, title):
+		warnings.append("The title '%s' is not in the file of 'Dialogue'." % title)
+	var events: PackedStringArray = required_events + blocked_events
+	events.append(once_event)
+	for event_id: String in InspectorHints.get_unknown_events(events):
+		warnings.append("Unknown event '%s'. It is not in data/events.json." % event_id)
 	return warnings
+
+
+# The Inspector shows the event fields, "moods" and "title" as dropdowns (see
+# InspectorHints). The titles come from the file in "dialogue".
+func _validate_property(property: Dictionary) -> void:
+	if not Engine.is_editor_hint():
+		return
+	match String(property.name):
+		"required_events", "blocked_events":
+			InspectorHints.choose_many(property, InspectorHints.get_event_names())
+		"once_event":
+			InspectorHints.choose_one(property, InspectorHints.get_event_names())
+		"moods":
+			InspectorHints.choose_many(property, InspectorHints.get_mood_names())
+		"title":
+			InspectorHints.choose_one(property, InspectorHints.get_titles(dialogue))

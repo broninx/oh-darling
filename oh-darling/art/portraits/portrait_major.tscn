@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://djsf1y8csg4j1"]
 
-[ext_resource type="Texture2D" uid="uid://c4v3w44lbkunk" path="res://art/portrait/portrait_major.jpg" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://ca6vcvrp82jfe" path="res://art/portraits/images/portrait_major.jpg" id="1_tex"]
 [ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood"]
 
 [node name="TestPortrait" type="Control" unique_id=527595597]

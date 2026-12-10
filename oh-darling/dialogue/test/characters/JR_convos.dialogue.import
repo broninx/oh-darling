@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bptk27jpv2q80"
+path="res://.godot/imported/JR_convos.dialogue-3094a4a03b52929bbe1b27c4de168af9.tres"
+
+[deps]
+
+source_file="res://dialogue/test/characters/JR_convos.dialogue"
+dest_files=["res://.godot/imported/JR_convos.dialogue-3094a4a03b52929bbe1b27c4de168af9.tres"]
+
+[params]
+
+defaults=true

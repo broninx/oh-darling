@@ -14,8 +14,9 @@
 #    too: it looked larger and soft.
 #
 #  HOW TO USE
-#    It is the node "WorldView" in town_v4.tscn. Its child is a SubViewport
-#    ("World"). Put the world nodes in the SubViewport, and the UI outside
+#    It is the node "WorldView" in the main scene (scenes/world/main.tscn).
+#    Its child is a SubViewport ("World"). Put the world nodes in the
+#    SubViewport, and the UI outside
 #    it. The graphics settings find it in the group "world_view" and set
 #    render_height.
 #    The SubViewport shares the World3D of the window, so the paint bake still

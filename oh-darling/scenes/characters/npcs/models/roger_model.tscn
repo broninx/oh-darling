@@ -4,14 +4,15 @@
 [ext_resource type="PackedScene" uid="uid://di2jcrn2n8u3i" path="res://art/models/characters/roger/roger.glb" id="2_character"]
 [ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
 [ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="4_upcoj"]
-[ext_resource type="Resource" uid="uid://cboiple7couoe" path="res://dialogue/roger/Roger day1.dialogue" id="5_upcoj"]
 [ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_pjjrp"]
+[ext_resource type="Script" uid="uid://ncut61dakgw2" path="res://scenes/characters/npcs/npc.gd" id="7_npc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gp4so"]
 radius = 0.35
 height = 1.7
 
 [node name="RogerModel" type="Node3D" unique_id=1151373682 groups=["npcs"]]
+script = ExtResource("7_npc")
 
 [node name="Model" type="Node3D" parent="." unique_id=300104460 node_paths=PackedStringArray("animation_tree")]
 script = ExtResource("1_model")
@@ -34,7 +35,6 @@ font_size = 48
 
 [node name="InteractionComponent" parent="." unique_id=257515836 node_paths=PackedStringArray("target_mesh") instance=ExtResource("4_upcoj")]
 target_mesh = NodePath("../Model/Character/Armature/Skeleton3D/SM_Char_Roger_Cloth_Outfit")
-dialogue_resource = ExtResource("5_upcoj")
 fit_collision_to_mesh = false
 
 [node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]

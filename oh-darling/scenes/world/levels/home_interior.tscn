@@ -1,0 +1,262 @@
+[gd_scene format=3 uid="uid://teiwudotfok6"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_jslnb"]
+[ext_resource type="AudioStream" uid="uid://co5055ve51fg7" path="res://audio/ambience/amb_home.wav" id="amb_home"]
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="Resource" uid="uid://bsd2fw35btfwu" path="res://dialogue/places/home/answering_machine.dialogue" id="d1_answering_machine"]
+[ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Resource" uid="uid://bpre8wlb0wvav" path="res://dialogue/places/home/pill_organizer.dialogue" id="d1_pill_organizer"]
+[ext_resource type="Resource" uid="uid://cnsj2l5u5785w" path="res://dialogue/places/home/bed.dialogue" id="dlg_bed"]
+[ext_resource type="Resource" uid="uid://bq5bpy35a7wbh" path="res://dialogue/places/home/calendar.dialogue" id="dlg_calendar"]
+[ext_resource type="Resource" uid="uid://d2h08i7jhdi8g" path="res://dialogue/places/home/curtains.dialogue" id="dlg_curtains"]
+[ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
+[ext_resource type="Script" uid="uid://i7n1t1q16qsg" path="res://scenes/components/event_switch/event_switch.gd" id="event_switch"]
+[ext_resource type="PackedScene" uid="uid://7qkasqchl5xx" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
+[ext_resource type="PackedScene" uid="uid://c2jly6dhqs1le" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
+[ext_resource type="Resource" uid="uid://dresiuo0g3h2o" path="res://dialogue/places/home/wake_up.dialogue" id="dlg_wake_up"]
+[ext_resource type="Resource" uid="uid://d0cxwe4ju4qds" path="res://dialogue/places/home/front_door.dialogue" id="dlg_front_door"]
+[ext_resource type="Resource" uid="uid://dox1v04nrj73p" path="res://dialogue/places/home/fridge_door.dialogue" id="dlg_fridge_door"]
+[ext_resource type="Material" path="res://scenes/components/interactables/hover_tint.tres" id="mat_hover_tint"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
+
+[sub_resource type="BoxShape3D" id="Box_fridge_papers"]
+size = Vector3(0.42, 0.8, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
+size = Vector3(9.6, 6, 9.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dne6o"]
+size = Vector3(9.6, 6, 9.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(12.6, 6, 12.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone1"]
+size = Vector3(12.6, 6, 12.1)
+
+[node name="HomeLevel" type="Node3D" unique_id=2135525362]
+
+[node name="HomeGround" parent="." unique_id=771176704 instance=ExtResource("m_HomeGround")]
+
+[node name="HomeFirst" parent="." unique_id=771176705 instance=ExtResource("m_HomeFirst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
+
+[node name="SM_Home4_Bedroom_Curtains_Open" parent="HomeFirst" index="13" unique_id=806574468]
+visible = false
+
+[node name="Lights" type="Node3D" parent="." unique_id=1812222905]
+
+[node name="HomeInterior" type="Node3D" parent="Lights" unique_id=1603303291]
+
+[node name="Hall" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1889976234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.8, 2.3, 3)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.25
+omni_range = 6.5
+
+[node name="Living" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1482900282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.6, 2.4, -1.2)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+omni_range = 7.8
+
+[node name="FloorLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=533797838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.2, 1.5, -2.9)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.25
+omni_range = 5.2
+
+[node name="Kitchen" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1114846985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.3, 2.4, -0.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+omni_range = 7.8
+
+[node name="WC" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1322565430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 2, 3.9)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Landing" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1745457733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253.5, 2.3, 18.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 5.9
+
+[node name="Bedroom" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=2080237787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257.5, 2.6, 20.5)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.8
+omni_range = 10.4
+
+[node name="BedsideNorth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1832805163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.73, 0.95, 19.6)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 3.9
+
+[node name="BedsideSouth" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=211001772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.68, 0.95, 21.85)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+omni_range = 3.9
+
+[node name="DeskLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=429502533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.85, 1.1, 16.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.7
+omni_range = 3.9
+
+[node name="ReadingLamp" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=142582141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254.75, 1.5, 23.25)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Bath" type="OmniLight3D" parent="Lights/HomeInterior" unique_id=1759995525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253, 2.2, 23.2)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 1.1
+omni_range = 5.2
+
+[node name="Doors" type="Node3D" parent="." unique_id=1914809502]
+
+[node name="HomeExit" parent="Doors" unique_id=1407997743 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.65, 0, 4.9)
+destination = Vector3(-4.45, 0.4, 23.08)
+destination_scene = "res://scenes/world/levels/town_exterior.tscn"
+
+[node name="MeshInstance3D" parent="Doors/HomeExit" index="0" unique_id=338424483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = ExtResource("d_home_mc")
+
+[node name="HomeStairsUp" parent="Doors" unique_id=1719839214 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 0.8)
+destination = Vector3(253.5, 0.1, 17.2)
+
+[node name="MeshInstance3D" parent="Doors/HomeStairsUp" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HomeStairsUp" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HomeGround/SM_Home4_G_Stairs")
+
+[node name="HomeStairsDown" parent="Doors" unique_id=337098266 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252.1, 0, 17.25)
+destination = Vector3(153.1, 0.1, 1.7)
+
+[node name="MeshInstance3D" parent="Doors/HomeStairsDown" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HomeStairsDown" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HomeFirst/SM_Home4_F_StairRailing")
+
+[node name="InteriorZoneGround" parent="." unique_id=1527559412 node_paths=PackedStringArray("exterior") instance=ExtResource("4_jslnb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
+exterior = NodePath("../HomeGround/SM_Home4_G_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneGround" unique_id=1746853675]
+shape = SubResource("BoxShape3D_bqhx8")
+
+[node name="InteriorZoneFirst" parent="." unique_id=500373421 node_paths=PackedStringArray("exterior") instance=ExtResource("4_jslnb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 1, 20.75)
+exterior = NodePath("../HomeFirst/SM_Home4_F_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneFirst" unique_id=991856059]
+shape = SubResource("BoxShape3D_dne6o")
+
+[node name="Interactables" type="Node3D" parent="." unique_id=131055537]
+
+[node name="AnsweringMachine" parent="Interactables" unique_id=1658645106 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Hall_Table/SM_Home4_AnsweringMachine")
+dialogue_resource = ExtResource("d1_answering_machine")
+
+[node name="PillOrganizer" parent="Interactables" unique_id=975842156 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_BedsideTable_South/SM_Home4_PillOrganizer")
+dialogue_resource = ExtResource("d1_pill_organizer")
+
+[node name="Calendar" parent="Interactables" unique_id=1438395913 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Kitchen_Calendar")
+dialogue_resource = ExtResource("dlg_calendar")
+
+[node name="BedroomCurtains" parent="Interactables" unique_id=148743969 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
+dialogue_resource = ExtResource("dlg_curtains")
+
+[node name="Bed" parent="Interactables" unique_id=1393459269 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255.54, 0.4, 20.8)
+target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Bed")
+dialogue_resource = ExtResource("dlg_bed")
+
+[node name="CurtainsSwitch" type="Node" parent="." unique_id=2003630746 node_paths=PackedStringArray("shown_when_on", "shown_when_off")]
+script = ExtResource("event_switch")
+event_id = "HOME_D1_curtains_open"
+shown_when_on = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Open")
+shown_when_off = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1722595153 groups=["player_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
+
+[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
+shape = SubResource("BoxShape3D_camerazone0")
+
+[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 1, 20.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
+shape = SubResource("BoxShape3D_camerazone1")
+
+[node name="AmbienceZone" parent="." unique_id=1514105032 instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_home")
+volume_db = -6.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone" unique_id=1359157097]
+shape = SubResource("BoxShape3D_ambiencezone0")
+
+[node name="FrontDoorThought" parent="Doors/HomeExit" unique_id=1364470328 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_front_door")
+when = 4
+hours = Array[Vector2i]([Vector2i(4, 12)])
+blocked_events = PackedStringArray("HOME_D1_took_pill")
+once_event = "HOME_D1_front_door_thought"
+
+[node name="FridgeDoor" parent="Interactables" unique_id=257515836 node_paths=PackedStringArray("target_mesh", "extra_meshes") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_RoutineSheet")
+extra_meshes = [NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_TownHallLetter"), NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_Flyer")]
+dialogue_resource = ExtResource("dlg_fridge_door")
+fit_collision_to_mesh = false
+hover_material = ExtResource("mat_hover_tint")
+
+[node name="CollisionShape3D" parent="Interactables/FridgeDoor" index="0" unique_id=1263871887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.83, 1.28, -2.79)
+shape = SubResource("Box_fridge_papers")
+
+[node name="FridgeFlyerSwitch" type="Node" parent="." unique_id=2773309 node_paths=PackedStringArray("shown_when_off")]
+script = ExtResource("event_switch")
+event_id = "HOME_D1_fridge_flyer_gone"
+shown_when_off = NodePath("../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_Flyer")
+
+[node name="Triggers" type="Node3D" parent="." unique_id=1251932780]
+
+[node name="WakeUp" parent="Triggers" unique_id=1705896759 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_wake_up")
+delay = 3.0
+hours = Array[Vector2i]([Vector2i(4, 9)])
+once_event = "HOME_D1_woke_up"
+
+[editable path="HomeFirst"]
+[editable path="Doors/HomeExit"]
+[editable path="Doors/HomeStairsUp"]
+[editable path="Doors/HomeStairsDown"]
+[editable path="Interactables/FridgeDoor"]

@@ -1,0 +1,69 @@
+# Jolly Roger, day 1. The titles that his NPC starts.
+# The NpcDirector chooses the place and the title by the clock. The rows are
+# in data/npcs/roger/roger_d1.tres:
+#   07:00-09:00  outside the shelter  route_morning
+#   09:00-12:00  outside the shelter  busy
+#   12:00-13:00  at the Mayor's car   car
+#   17:00-22:00  inside the shelter   route_evening
+#   14:00-07:00  inside the shelter   busy
+# From 13:00 to 14:00 he is in no place. He changes place only when a level
+# loads. Until then he stays, with the title of his old place.
+# Do not add a title "start" with clock checks. Add a row in the data file.
+# Roger's timetable: early morning in the park, late morning at the
+# Mayor's car, evening-night in the park.
+# The first meeting is before work (MC routine 07:00-09:00).
+# Energy: the standard push is on his EmotionImpact (0.8). The car scene asks
+# for a lower one with [#impact=0.2], the evening chat with [#impact=0.05],
+# the "busy" lines with [#impact=0].
+# Only the lines with [#push] give the energy push (see emotion_impact.gd).
+# Flags (EventManager): ROGER_D1_met is set at the end of the shelter talk,
+# ROGER_D1_car at the end of the car scene. The shelter talk starts only one
+# time. The car scene starts with or without the first meeting (its first
+# line changes), so the lunch break always can end at 14:00.
+# Clock: the shelter talk sets the clock to 08:41 (no breakfast before) or
+# 09:01 (after Neha's breakfast) when it ends. See the top of its file.
+import "res://dialogue/characters/roger/roger_day1_shelter.dialogue" as shelter
+import "res://dialogue/characters/roger/roger_day1_car.dialogue" as car
+import "res://dialogue/characters/roger/roger_day1_evening.dialogue" as evening
+
+~ route_morning
+if not EventManager.check_event("ROGER_D1_met")
+	=> shelter/start
+=> already_shelter
+
+~ route_evening
+if not EventManager.check_event("ROGER_D1_evening")
+	=> evening/start
+=> already_evening
+
+# Roger at the Mayor's car starts this title. He stays at the car after the
+# car scene, until the MC loads another level. So the clock check stays here.
+~ car
+if TimeManager.is_between(12, 13) and not EventManager.check_event("ROGER_D1_car")
+	=> car/start
+=> car/tired
+
+~ already_evening
+Roger: Enough talk for one day, kid. The soup's gone and [speed=0.6]I'm beat.[/speed] Go home. [#impact=0]
+=> END
+
+~ already_shelter
+Roger: Go on, kid, you'll be late for the big man. We'll talk later...[wait=0.4][wave amp=8 freq=4]watch the pigeons![/wave] [#impact=0]
+=> END
+
+~ busy
+# Roger changes place only when a level loads. So a Roger that stays in a
+# place after his hours can get here at any hour. These 2 jumps give him the
+# talk of that hour.
+if TimeManager.is_between(7, 9)
+	=> route_morning
+if TimeManager.is_between(17, 22)
+	=> route_evening
+if TimeManager.is_between(9, 13)
+	Roger: Shouldn't you be down in your basement, kid? Go on, [speed=0.6]the big man's counting.[/speed] [#impact=0]
+if TimeManager.is_between(13, 17)
+	Roger is talking to the big sculpture, very seriously. [i]"No, no. You listen to me for once."[/i] He doesn't notice you. [#impact=0]
+	# TODO flag: do EventManager.set_event("saw_roger_sculptures_day1")
+if TimeManager.is_between(22, 7)
+	Roger is asleep under a heap of old blankets. One candle is still burning next to him. [#impact=0]
+=> END

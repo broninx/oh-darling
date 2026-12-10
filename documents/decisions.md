@@ -148,6 +148,7 @@ Only the debug panel shows them. The player reads the world.
 - A key (Ctrl, or right mouse button) shows a highlight on all usable objects. The key was Alt until 2026-12-04. Firefox uses Alt for its menu bar, so the web build needs another key (D40).
 - Other components stop it with `block(source)` and free it with `unblock(source)`. They do not use `enabled`. Each source has its own block, so two sources cannot remove each other's block.
 - It sends the signal `interacted`. It works only in `EXPLORATION`.
+- 2026-12-08: a click on an object that is out of range is not lost now. The player walks near the object first, and then the interaction starts (the click walk, D75). The hover outline still shows only in range, and the interaction itself still starts only in range. An object with range `0` starts at once, with no walk.
 - `target_mesh` is a node export. Open the instance with **Editable Children**, so the default mesh stays set.
 
 **Check:** In a nested scene, `target_mesh` can show as null. An old chat gave a fix: change it to `@export_node_path` and find the node in `_ready()`. The team did not use it. Use it if the bug comes back.
@@ -178,6 +179,7 @@ Only the debug panel shows them. The player reads the world.
 - The function is `go_to_spot(spot)`. It teleports now.
 - Reason: the clock moves only during dialogues, so the player never watches an NPC walk. If NPCs walk later, only this function changes.
 - Not in the prototype (D26).
+- 2026-12-09: `go_to_spot(spot)` is in code, in `scenes/characters/npcs/npc.gd`. Only the `NpcDirector` calls it. Roger uses it (D78).
 
 ### D27. Greybox town
 **Status:** In code (2026-11-25)
@@ -495,6 +497,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 **Status:** Check
 - Put each NPC where it is on day 1. If an NPC moves during the day, put one instance in each place. A `ConditionGate` with hours shows the correct one.
 - T07 (`NpcData`, `ScheduleEntry`, `ScheduleComponent`, `go_to_spot()`) waits until after the prototype. D14 stays for later.
+- 2026-12-09: Roger does not follow this entry now. He is one node, and the `NpcDirector` places him (D78). The other 3 NPCs still follow it.
 
 ### D42. The town and each interior are separate levels. A door loads the level.
 **Status:** In code (2026-12-04). This replaces D24.
@@ -503,6 +506,7 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - The levels are in `scenes/test/town_v4/levels/`: `town_exterior.tscn`, `home_interior.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn` (4 floors and the archive). Each level has its models, its `Lights` and its `Doors`. The interiors keep their old world positions, so the door destinations did not change.
 - `LevelLoader` (`scenes/components/level_loader/`) holds one level as its child. A door with `destination_scene` calls `change_level(path, spawn)` through the group `level_loader`. A door without it (stairs, floors in the same building) only moves the player. After a change, the loader loads in the background the levels that the doors lead to, so the next door does not stop the game.
 - The game starts in `town_exterior` (`start_level`), with the player in the square. The player belongs only in the main scene, never in a level.
+- 2026-12-08: the main scene and the levels moved to `scenes/world/` (D76). The paths in this entry and in the older entries are the old ones.
 - Each interior is its own level. Only the floors of one building share a level (the MC home: 2 floors; the Town Hall: 3 floors and the archive). In a level, the floors are 100 m apart on X, so the camera never sees one floor from another: home ground floor at x ≈ 150, first floor at x ≈ 250; Town Hall ground x ≈ 190, first x ≈ 290, second x ≈ 390, archive x ≈ 490. The stairs are doors without `destination_scene`.
 - The home model is two files: `home_v4_ground.glb` and `home_v4_first.glb` (exported from `oh_darling_home_mc_v4.blend` with the settings of `oh_darling_home_mc_v4_build.py`). `home_v4_interior.glb` is no longer used.
 - Light with the Compatibility renderer (D40): `town_v4.tscn` uses the same environment as town v3 (ambient 2.5, contrast 0.85, saturation 0.7, sun 0.75). On 2026-12-05 the sun became 1.25 (Franco: the outside was too dark for daytime). The town square has about 18% more light, and the shadows did not change. Only the sun changed, because the roofs of the interiors block it (D46). The ambient light and the exposure also light the interiors. Compatibility lights at most 8 lights per mesh and 32 in the view by default. The town ground is one mesh, and the town level has 44 lamps, so most lamps did not light the street. `project.godot` now sets `max_lights_per_object` and `max_renderable_lights` to 64. On a GTX 1070 Ti the game stays at the 240 FPS screen limit. **Check:** test it in the web build.
@@ -545,10 +549,10 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 
 | # | Question | Where it matters |
 | --- | --- | --- |
-| Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. | T15, T14, `ConditionGate` |
+| Q1 | `StoryFlags` (T15) does not exist. `ConditionGate` looks for `/root/StoryFlags` and ignores flags if it is missing. Write the half-page proposal. The lead approves it, because it adds an autoload. See D77: `ConditionGate` now reads `EventManager`. | T15, T14, `ConditionGate` |
 | Q2 | Autosave: after each choice, or at the end of a dialogue? What does "Continue" do after a quit in the middle of a dialogue? (D19) | T14, T02 |
 | Q3 | Answered on 2026-12-03: both (D33). | T05, T10 |
-| Q4 | The GDD says exploration uses "point-and-click mouse and keyboard". The player uses WASD only. Change the GDD or the player. | GDD, T03 |
+| Q4 | Answered on 2026-12-08: the player changed, the GDD did not. The player has WASD and the click walk now (D75). Before, the player used WASD only, and the GDD says "point-and-click mouse and keyboard". | GDD, T03 |
 | Q5 | Above mental state 0.75, nothing new happens (the "Echo zone"). What should happen? | T11 |
 | Q6 | Answered on 2026-11-26: no sprint. The player walks, and jogs while Shift is held (D30). `SPRINT_SPEED` was replaced by `JOG_SPEED`. | T03 |
 | Q7 | The GDD sections "Technical specification" and "Design History" are empty. Fill them from D15 and this file. | GDD |
@@ -1124,6 +1128,7 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - Other details in `balloon_paint`: bristle tails at the left edge, a boil of the edge (`boil_fps` 3, `boil_amount` 4 px), a few spatter dots at the left of the edge, and a thin gold dry-brush line inside the edge. Each one has a uniform, and 0 turns it off.
 - CONTINUE has no red box now. It is the word, the splash at its left, and the gold line on a hover. The text is gold on a hover. It pops in (`continue_pop_time` 0.14 s, from `continue_pop_scale` 0.75).
 - Changed values of D69: `open_time` 0.3 s (it was 0.18: the strokes need a little more time to read), `close_time` 0.16 s (0.12), `slide_distance` 0 px (60; first 30, then Daniel asked for no slide: the panel only appears with the paint strokes). New: `content_fade_start` 0.45: the text and the portrait start to show when the paint is that far. At the close the paint goes away backward.
+- 2026-12-08, later: Daniel asked for transitions that last twice as long. `open_time` is 0.6 s and `close_time` is 0.32 s. The other times did not change. A new dialogue can open during the close, so the two balloons can now overlap for 0.32 s (D69).
 - CONTINUE is bold: a `FontVariation` with `variation_embolden` 0.9 on the button. It has no base font, so it makes the default font of the game thicker. **Check:** when the game has a real font file with a bold weight, use that weight instead.
 - The paint materials are local to the scene (`resource_local_to_scene`), because two balloons can overlap for a moment (D69), and each needs its own `progress`.
 - The new nodes ignore the mouse, so the clicks on the panel, the options and CONTINUE work as before.
@@ -1149,3 +1154,245 @@ zoom = preset.zoom  x  (1 + wheel)  x  (1 + move_open)  x  dialogue
 - The first import after the change prints errors one time ("No loader found", "Error loading custom project font"), because the fonts are not imported yet at that moment. The second start has no error.
 - Tested headless (a temporary scene, removed): outside the balloon a `Label`, a `Button` and a `RichTextLabel` have Poppins, with Poppins Bold and Poppins Italic. In the balloon, CONTINUE, the four fonts of a log line and an option have Playfair Display. Pictures of a windowed run showed the balloon, the main menu, the settings, the HUD and the journal, with no text that is cut. Not seen in the game yet.
 - **Check:** not tested in the web build.
+
+### D75. Click walk: the MC walks to a click, and a double click makes him jog
+**Status:** In code (2026-12-08), in `main` (pull request #10, made on the branch `broninx-experiments`). It answers Q4. It changes the shared files `player.tscn` (one new node, one new export value) and `interaction_component.gd` (T06): tell the owners.
+- The MC has two ways to move in `EXPLORATION`. WASD and Shift did not change (D30).
+
+| Input | What the MC does |
+| --- | --- |
+| Left click on the ground | He walks to that point, around walls and furniture. |
+| Left click on an object or a person | He walks near it. Then the interaction starts by itself. |
+| Double click | The same, but he jogs (`JOG_SPEED`, 4.0 m/s). |
+| A new click | It replaces the walk in progress. |
+| A WASD key, or a state that is not `EXPLORATION` | The click walk stops. The keys win. |
+
+- **Queue.** The click walk is a queue of `PlayerAction` items (`scenes/characters/player/player_action.gd`): `MOVE`, then `INTERACT`. The MC does them in order. Public functions of `player.gd`: `walk_to(point)`, `approach(interaction)`, `cancel_actions()`, `has_actions()`. Reason for a queue: "walk there, then use it" is two steps, and later steps (sit, pick up) can use the same queue.
+- **Click on an object.** `InteractionComponent` calls `approach(self)` on the node of the group `player` (it checks `has_method`, so a scene with another player still works). The MC walks to `approach_distance` from the centre of the object (1.6 m in `player.tscn`), or to the `interaction_range` of the object if that is smaller. Then he calls `try_interact()`, which checks all the rules (state, blocks, range). If a wall or a counter stops him sooner, the interaction still starts when he is in range. If he is not in range, nothing happens. An object with range `0` has no walk.
+- **Click on the ground.** `player.gd` reads the click in `_unhandled_input()` and casts the ray in the next physics frame (D07). It does not mark the event as handled, because the `InteractionComponent` under the mouse must still get it. The ray passes walls and roofs (at most 8 surfaces). It takes the first ground (a surface that points up) that the MC can reach. If he can reach none, it takes the first ground, and the path ends at the nearest place he can reach.
+- **Marker.** A click on the ground shows a splash of paint on the target (`MoveMarker`, D72). D72 has the lower number, but the click walk is older: the marker was made for it.
+- **Path.** `LevelNavigation` (`scenes/components/level_navigation/`, a child of `player.tscn`, group `level_navigation`) makes the navigation mesh at runtime, from the static collision of the level, when the `LevelLoader` sends `level_changed`. It uses the built-in `NavigationServer3D` and the built-in mesh bake (work rule 7). The bake runs on a thread (the town: about 4 seconds). The mesh of each level is kept for the session. Values: cell 0.1 m, agent radius 0.3 m, height 1.7 m, step 0.3 m.
+  - Reason for no `NavigationRegion3D` in the level scenes: no level scene has to change (other people own them), and the mesh always matches the models.
+  - Until the mesh is ready, and in a scene without `LevelNavigation`, the MC walks in a straight line.
+  - A walk that makes no progress for 0.5 s ends (a wall, or something in the way).
+- **Double click.** Godot sends a double click as a normal click, then a click with `double_click = true`. So the MC starts to walk at the first click, and the second click only starts the jog. The second click never chooses a new target. Reason: the camera follows the MC, so the world moves under the mouse between the two clicks. The second click could miss a small object, or hit a different one and use it by mistake (found in the code review, shown in a test). The jog ends when the walk ends, at the next single click, or with a WASD key.
+- Reason for the double click: it is the usual way to run in point-and-click games, and it needs no new key.
+- **Limits.**
+  - A click on an object that is already in range still makes the MC walk to `approach_distance` first.
+  - Only a `StaticBody3D` is an obstacle for the path. The NPCs have no body (D27): the MC stops before them because of `approach_distance`. A body that a `ConditionGate` shows later is not in the mesh until the level loads again.
+  - `LevelNavigation` sets the cell size of the default navigation map to 0.1 m. If NPCs walk later (T07), they use the same map: keep that cell size, or give them their own map.
+  - The navigation region has no transform. It works because each level root is at the origin, with no rotation.
+  - A bake that fails is kept too, so that level has no mesh until the game starts again.
+  - The `LevelLoader` does not empty the queue when it moves the player to another level.
+  - The game cursor shows the "usable" picture only in range (D71), but a far click works now.
+- Tested headless (temporary scenes, removed): the walk to a ground point and around obstacles, the walk to an object and its use, the queue rules (a new click, a WASD key, a dialogue), the jog of a double click and its end, and the target of the second click (14 checks, of which 5 failed before the fix). The main scene starts with no script error. broninx tested the click walk and the double click in the game.
+- **Check:** not seen in the game: the fix for the second click of a double click (double-click a small object from far away, at the centre and at the edge of the screen).
+
+### D76. The main scene and the levels are in `scenes/world/`
+**Status:** In code (2026-12-08), on the branch `broninx-experiments`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the main scene path) and moves shared scenes: tell the owners (T08).
+- Problem: the real game was in a folder named `test`. A new person could not find the main scene.
+
+| Before | Now |
+| --- | --- |
+| `scenes/test/town_v4/town_v4.tscn` | `scenes/world/main.tscn` |
+| `scenes/test/town_v4/levels/*.tscn` (5 levels) | `scenes/world/levels/*.tscn` |
+
+- Only the place and one file name changed. No node changed. The root node of the main scene is still `TownV4Test`, and each scene keeps its UID.
+- `scenes/test/` now has only the test tools (`graphics_benchmark`, `graphics_demo`, `render_scale`) and the temporary `_tmp_` test scenes.
+- The older entries of this file say `town_v4.tscn` and `scenes/test/town_v4/`. Read them as `main.tscn` and `scenes/world/`. They did not change, because they are history.
+- **Rule:** a level path is plain text in 18 places: `destination_scene` of each door (8), `start_level`, `menu_level` and `skip_levels` in the main scene, the three test tools, and `run/main_scene` in `project.godot`. Godot does not change plain text when a file moves. After a move, search the project for the old path.
+- After a pull with this change: close the old scene tabs in Godot and reload the project.
+- Tested headless (a temporary scene, removed): 21 checks. The main scene loads from the new path, the `LevelLoader` loads each of the 5 levels, and each of the 8 doors leads to a level that exists. The project starts with no script error. The scenes of the three test tools load.
+- broninx tested the move in the game (2026-12-08): Play and the doors between the levels work.
+- **Check:** `graphics_benchmark` stops with "a node of town v4 is missing". This is older than the move: it looks for the sun as a direct child of the main scene, and the sun is in `WorldView/World` (D61). Not fixed here.
+
+### D77. `StoryCondition`: one script for the world rules, and `ConditionGate` reads events
+**Status:** In code (2026-12-08), on the branch `t15-story-condition`. Not in `main` yet. broninx asked for it. It changes `ConditionGate` (T07): tell the owner.
+- Problem: `ConditionGate` had the field `required_flags`. It looked for an autoload `StoryFlags` (T15) that does not exist, so a gate with a flag was always false. The story facts are already in `EventManager` (`data/events.json`, 31 events), but no gate could read them. Roger's places used only the hour.
+- `StoryCondition` (`data/story/story_condition.gd`, a `Resource`) is the only script that checks a world rule: day range, hours (a list of ranges), moods, Distortion, `required_events`, `blocked_events`. API: `is_met()`, and `get_unknown_events()` for the editor. It reads the managers. It changes nothing and listens to no signal.
+- `ConditionGate` gives its fields to one `StoryCondition` at each check. Its Inspector fields did not change, but one:
+
+| Before | Now |
+| --- | --- |
+| `required_flags` (always false) | `required_events`: all these events must be true |
+| | `blocked_events`: if one of these events is true, the gate is false |
+
+- The gate also listens to `EventManager.event_changed` and `events_reloaded`. The Staging Rule did not change: an event that a dialogue sets applies when the dialogue ends.
+- A name that is not in `data/events.json` gives a yellow warning on the gate in the editor.
+- No level scene changed. No scene used `required_flags`. `StayGate` did not change.
+- No autoload and no `project.godot` change. `EventManager` is the store of story facts for the world. A new `StoryFlags` autoload is not necessary for gates.
+- This is step 1 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (NPC places from the story, not only from the hour). Steps 2 to 4 are not in code.
+- Tested headless (a temporary scene, removed): 34 checks. 20 for `StoryCondition` (days, hours, midnight, moods, Distortion, events, unknown names) and 14 for the gates (an event opens and closes a gate, a blocked event, the Staging Rule, `invert`, the hours 12-13 and 14-7 of the level gates as before, `StayGate`, the editor warning). The project starts with no script error.
+- The README text of T15 and the task table did not change.
+- This check is closed (2026-12-09): the gates of Roger went away in D78, and broninx saw Roger in his 3 places in the game (D78, D80).
+
+### D78. `NpcDirector`: one Roger, his place comes from data
+**Status:** In code (2026-12-09), on the branch `t07-npc-director` (made from `t15-story-condition`). Not in `main` yet. broninx asked for it. It is task T07 and it changes 4 shared scenes (`main.tscn`, `town_exterior.tscn`, `roger_shelter_interior.tscn`, `roger_model.tscn`): tell the owners.
+- Problem: Roger was 3 copies of `roger_model.tscn` in 2 levels, each with a gate for its hours. One person was 3 nodes, and only the hour decided where he was. A long story with more days and more paths cannot work in this way.
+- This is step 2 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`. Step 1 is D77.
+
+| Part | File | Task |
+| --- | --- | --- |
+| `NpcSpot` | `scenes/components/npc_spot/` | A `Marker3D` with a `spot_id`, in the group `npc_spots`. |
+| `NpcAppearance`, `NpcSchedule`, `NpcData` | `data/npcs/` | The rows of an NPC: spot, `StoryCondition`, dialogue, title. |
+| `Npc` | `scenes/characters/npcs/npc.gd` | On the root of the NPC scene. `go_to_spot()` (D14) and `set_dialogue()`. It finds its `InteractionComponent` by itself. |
+| `NpcDirector` | `scenes/components/npc_director/` | One node in `main.tscn` (`WorldView/World/NpcDirector`, group `npc_director`). |
+
+- **The first true row wins.** A row has no level path: the NPC is in the level that has the spot. No true row: the NPC is not in the world.
+- Roger's rows (`data/npcs/roger/roger_d1.tres`). The hours, the dialogue and the titles are the same as his 3 copies had.
+
+| Order | `spot_id` | Hours | Title of `Roger day1.dialogue` | Level |
+| --- | --- | --- | --- | --- |
+| 1 | `town_mayor_car` | 12 to 13 | `car` | `town_exterior` |
+| 2 | `town_shelter_front` | 7 to 12 | `start` | `town_exterior` |
+| 3 | `shelter_bed` | 14 to 7 | `start` | `roger_shelter_interior` |
+
+- When a change applies (Staging Rule):
+  - A level loads: at once, in each game state.
+  - The NPC stays at its spot and only the row changes: the dialogue changes at once.
+  - The NPC arrives in the loaded level: only when the camera does not show the spot (`Camera3D.is_position_in_frustum()`, for the feet and the head). The director checks again each second.
+  - The NPC leaves or moves: at the next level load. Until then it stays, with its old dialogue.
+  - The last three are checked only in `EXPLORATION`.
+- **What changed for the player:** before, at 12:00 Roger vanished from the shelter front and appeared at the car at once, also in view. Now he stays in front of the shelter until the next level load. At the car he stays after 13:00, as before (`StayGate` did that).
+- The levels: the nodes `Npcs/RogerCar`, `Npcs/RogerOutside` (town) and `Npcs/RogerModel` (shelter) and their 3 gates are removed. The nodes `Npcs/TownMayorCar`, `Npcs/TownShelterFront` and `Npcs/ShelterBed` are the spots, at the same positions. `StayGate` stays in the project, but no level uses it now.
+- A comment at the top of `Roger day1.dialogue` still names `RogerOutside`. It changes in step 3, with the hour checks of that file.
+- Not in this step: the fields `idle_animation` and `leaving_title` of the design (no code reads them yet), the walks, Neha, the Mayor and the PR agent (step 3), the debug panel (step 4). T07 in the README also names `display_name` and `portrait`: not made, no code reads them.
+- `scenes/test/npc_spot_check/` is a check tool. It reads all `NpcData` files and all levels, and it fails if a `spot_id` of a row is in no level or on two spots, or if a row has an unknown event name. Run it after a change of the spots or of the rows (the command is in the README).
+- The director gives a warning for: an `NpcData` with no id or no scene, an unknown event name, a row with no spot id or no dialogue, a scene whose root is not an `Npc`, and a `spot_id` on two spots of the loaded level.
+- Tested headless (temporary scenes, removed): 42 checks. 12 for the spot, the resources and `Npc`. 19 for the director with small test levels (each rule above, fast level changes, wrong data). 10 with the real levels and Roger's data (08:00, 12:30, 13:30, 14:30, 18:00; never two nodes). 1 with the real main scene (a change to the town under the paint). The spot check found 3 problems before the spots were in the levels and 0 after. The project starts with no script error.
+- One of three test runs printed engine errors at `level_loader.gd` (`load_threaded_get`: "Attempting to initialize the wrong RID"). The same errors were seen in the tests of D76. They are not from the director. Cause not known.
+- **Check:** the owner of T07 must agree. This ends D26 for Roger and replaces the T07 text of the README.
+- Found in the review and fixed (2026-12-09): if the MC is in the town when the clock passes 12:00, Roger stays in front of his shelter with the title `start`. The start of `Roger day1.dialogue` sent `start` to `car` from 12 to 13, so a click on him there started the car scene at the wrong place. broninx agreed to remove that line from `~ start`. Now he says the "busy" line there. The car spot uses the title `car` directly, so the car scene did not change. This is the only change in a dialogue file. Tested headless (a temporary scene, removed): 3 checks, of which 1 failed before the fix (`start` at 12:30, `car` at 12:30, `start` at 18:00).
+- broninx tested it in the game (2026-12-09): Roger in the morning, at the car after a level load at 12:00, in the shelter in the evening, and the "busy" line at the shelter after 12:00. All work.
+
+### D79. The dialogue folders: `characters/`, `places/`, `thoughts/`, `test/`
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It changes `project.godot` (the translation list), 4 levels, the main scene, the 4 NPC scenes and the place of all the dialogue files: tell the writers (T18 to T21).
+- Problem: `dialogue/` had 13 folders with two meanings (a character or a place), two folders for the Town Hall (`town hall/` and `town_hall/`), one folder `places/` next to the folders of the places, a file name with a space and a capital (`Roger day1.dialogue`), and `test_characters/test_characters/`. The README said "one folder for each character".
+
+| Before | Now |
+| --- | --- |
+| `chris/`, `mayor/`, `neha/`, `pr_agent/`, `roger/` | `characters/<the same name>/` |
+| `roger/Roger day1.dialogue` | `characters/roger/roger_day1.dialogue` |
+| `home/`, `neon_padma/`, `roger_shelter/`, `town_hall/` | `places/<the same name>/` |
+| `town hall/` (2 files) | `places/town_hall/` |
+| `places/pub_door.dialogue` | `places/neon_padma/pub_door.dialogue` |
+| `places/town_hall_door.dialogue` | `places/town_hall/town_hall_door.dialogue` |
+| `thoughts/` | `thoughts/` (no change) |
+| `test_characters/test_characters/`, `test_characters/test_objects/` | `test/characters/`, `test/objects/` |
+
+- 43 of the 45 files moved. No dialogue text changed. Only the `import` paths in 5 dialogue files and 3 comments that name `roger_day1.dialogue` changed. Each file keeps its UID (its `.import` file moved with it, and Godot wrote the new path in it).
+- **Rule:** where a new file goes. A talk with a person: `characters/<name>/`. An object, a door or a thought of one place: `places/<place>/`. A thought of the MC with no place: `thoughts/`. A test: `test/`. Names in lower case, with `_`, no spaces.
+- **Rule:** a dialogue path is plain text in 96 places: the scenes and `.tres` files (also in `_unused/`), the `import` lines of the dialogue files, and `translations_pot_files` in `project.godot` (43 paths). Godot does not change plain text when a file moves outside the editor (as in D76).
+- The older entries of this file use the old paths. Read them with the table above. They did not change, because they are history.
+- After a pull with this change: close the scene tabs in Godot and reload the project. A branch with changes in a dialogue file: Git follows the move, but look at the result of the merge.
+- **The old NPC scenes.** `scenes/characters/npcs/roger.tscn`, `neha.tscn`, `mayor.tscn` and `pr_agent.tscn` moved to `_unused/scenes/characters/npcs/`. They were the greybox test NPCs of November (a mannequin and a test dialogue), not the characters of the game. The levels use `scenes/characters/npcs/models/*_model.tscn`. Only `graphics_demo.gd` still loaded two of them: it now loads `mayor_model.tscn` and `neha_model.tscn`.
+- Not done: the folder `models/` has whole NPCs, not only models, so the name is not correct. A rename changes 3 levels and Roger's data. It waits for step 3 of the NPC design, which opens those scenes.
+- `oh-darling-temp-chatgpt/` stays. It is the temporary folder of the `gittydot` plugin (enabled in `project.godot`). The plugin makes it again when it shows a diff.
+- Tested headless (a temporary scene, removed): 10 checks, of which 9 failed before the move. The 45 files load from the new paths, the old folders are gone, the translation list has 45 files that exist, the 10 scenes have the same 30 dialogue links as before, 5 dialogues with `import` lines open, the old NPC scenes are gone. A script that looks for each quoted `res://` path of the project gives the same result before and after (7 old results, see below). The project starts with no script error, the spot check gives 0 problems, and the graphics demo runs 900 frames with no error.
+- **Check:** the writers must agree to the layout. It was not asked before the change.
+- **Check:** `characters/mayor/mayor_day1_morning.dialogue` is used by no scene. The Mayor's scene uses `characters/chris/`. The writers decide if it stays.
+- **Check:** `scenes/components/interactables/npc.tscn` (the greybox NPC prefab) is now used only by files in `_unused/`. The README section "Add an NPC" still describes it.
+- **Check:** the path script found 7 paths that were wrong before this change and are not fixed: the 4 scenes in `art/portraits/` point to `res://art/portrait/` (no `s`), `journal.tscn` points to 2 shaders that are not there, and `audio_manager.gd` names the folder `res://audio/music/stems/`.
+- broninx tested it in the game (2026-12-09): the dialogues open as before.
+
+### D80. The `NpcDirector` places all 4 NPCs, and a row chooses the talk by the clock
+**Status:** In code (2026-12-09), on the branch `t07-npc-director`. Not in `main` yet. broninx asked for it. It is step 3 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` (step 2 is D78). It changes shared files: `main.tscn`, `pub_interior.tscn`, `town_hall_interior.tscn`, the 4 NPC scenes, and 3 dialogue files of the writers (titles and comments only). Tell the writers.
+- Neha, the Mayor (`CHRIS`) and the PR agent (`PR_AGENT`) have an `NpcData` file. The pub and the Town Hall have `NpcSpot` markers (`pub_counter`, `hall_mayor_office`, `hall_pr_desk`) at the place of the instances that were there. No level has an NPC instance now, with one exception (see below).
+- **Rule:** the row chooses by the clock, the title chooses by the story. The title `start` of `roger_day1`, `neha_day1` and `chris_d1` read the clock and jumped. It is gone. Each router has one title for each part of the day, with only the event and evidence checks, and a row names it.
+
+| NPC | Spot | Hours | Title |
+| --- | --- | --- | --- |
+| Roger | `town_mayor_car` | 12 to 13 | `car` |
+| Roger | `town_shelter_front` | 7 to 9 | `route_morning` |
+| Roger | `town_shelter_front` | 9 to 12 | `busy` |
+| Roger | `shelter_bed` | 17 to 22 | `route_evening` |
+| Roger | `shelter_bed` | 14 to 7 | `busy` |
+| Neha | `pub_counter` | 7 to 10 | `route_morning` |
+| Neha | `pub_counter` | 17 to 2 | `route_evening` |
+| Neha | `pub_counter` | all other hours | `closed` |
+| The Mayor | `hall_mayor_office` | 7 to 12 | `route_morning` |
+| The Mayor | `hall_mayor_office` | 12 to 14 | `lunch` |
+| The Mayor | `hall_mayor_office` | 14 to 17 | `route_afternoon` |
+| The Mayor | `hall_mayor_office` | all other hours | `evening` |
+| The PR agent | `hall_pr_desk` | always | `start` |
+
+- No dialogue text changed. `route_morning` and `route_evening` are new titles in Roger's and Neha's files (the Mayor's file had its titles already).
+- *2026-12-09: D81 changed which row a staying NPC takes (the last row of its place, not its old row).*
+- **Rule:** a clock check stays in a title when it chooses a line for an NPC that stayed after its hours. An NPC leaves only at a level load (D78), so its old title must work at each hour. `car` and `busy` (Roger) and `closed` (Neha) keep their checks. `busy` got 2 jumps (7 to 9 and 17 to 22): a Roger that stayed gives the same talk as the old `start` gave.
+- **Rule:** the NPC scenes have no dialogue of their own. The director gives it. So a scene cannot name a title that is not there.
+- **The Mayor at the archive desk.** The design said that he stays as he is. But he used the title `start` of the Mayor's router. Decision: the director gives the dialogue of an NPC also to each other `Npc` of the level that comes from the same scene (a "double"). The director does not make and does not move a double. After the cue, the Mayor is still 2 bodies until the level loads again, as before.
+- Neha stays at the counter in each hour (the last row). The street door is closed outside her hours, so only an MC who stayed inside sees her then, as before. The TODO in her file stays.
+- Tested headless (a temporary scene, removed), 15 checks, 12 failed before the change:
+  - Before the change, the test wrote down the first line of each old `start` (and of `car`) for each hour and each story state: 1632 cases.
+  - After the change, each NPC gives the same first line as before, also when it stays in a place after its hours: Roger 4416 cases, Neha 2304, the Mayor 27648 (4 events and 3 states of the `harvest_flyer` evidence).
+  - In the real levels: each NPC is at the place of its old instance, with the correct title. The pub has 1 `Npc`, the Town Hall has 3 (with the hidden double). The title changes at once when the hour changes. The double has the Mayor's title. The director has no warnings.
+  - The 3 routers have no title `start`. The 4 NPC scenes have an `Npc` root and no dialogue.
+  - The spot check gives 0 problems. The project starts with no script error. The graphics demo runs 900 frames with no error.
+  - In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (`level_loader.gd:228`, see D78). The checks passed in the 2 runs.
+- **Check:** the writers must know the new rule before they add a talk: a row in the data file, not a clock check in `start`.
+- **Check:** open point 6 of the design is not decided: Roger is outside from 9 to 12 with only the `busy` line. The writers decide.
+- **Check:** the folder `scenes/characters/npcs/models/` keeps its name (D79). A rename was not asked.
+- broninx tested it in the game (2026-12-09): Neha in the pub in the morning and in the evening, the Mayor and the PR agent in the Town Hall, the Mayor at the archive desk after the stack, Roger in his 3 places. All work.
+
+### D81. `DialogueTrigger` uses `StoryCondition`, the debug panel shows the NPC rows, and a staying NPC takes the last row of its place
+**Status:** In code (2026-12-09), on the branch `t15-trigger-debug-panel` (made from `broninx-experiments`, which has D77 to D80 since 2026-12-09). Not in `main` yet. broninx asked for it. It is step 4 of 4 of the design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`, with the `Door` part (added later on the same day). It changes `core/debug_panel/debug_panel.gd`, the lead's file.
+- **`DialogueTrigger`.** It had its own copy of the rule code (hours, moods, events). Now it fills one `StoryCondition` from its fields at each check, as `ConditionGate` does (D77). The fields in the scenes did not change, so no level changed. New fields: `min_day`, `max_day`, `min_distortion`. A trigger can now be for one day only, which the day-2 thoughts need.
+- A mood name that is not a mood gives one warning. A trigger that has only such names never starts, as before.
+- **`Door` (added later, 2026-12-09).** First broninx decided to leave it. Then broninx asked for it. The door fills one `StoryCondition` from its fields, as the trigger does. `open_hours` keeps its name, so no level changed (the pub door and the Town Hall door). New fields: `min_day`, `max_day`, `required_events`, `blocked_events`. The Inspector group is now "Open When". A door that the story closes starts its closed dialogue, with the reason. A door has one closed dialogue: with more than one reason, the dialogue file chooses the text. The door has no mood and no Distortion field: no door needs them.
+- **The debug panel.** A new label at the end shows one line for each NPC: `ROGER: here, town_shelter_front > busy (next: town_mayor_car > car)`. The words are `here`, `away`, `waits` and `no row`. The `NpcDirector` makes the text (`get_debug_lines()`). The panel finds the director in the group `npc_director` and only shows the text, so it holds no game logic. The lines refresh with the other text, on `EventManager.event_changed`, and each second with a `Timer`: an NPC arrives and a level loads with no manager signal.
+- **A defect of D80, found and fixed here.** The rule of D78 was: an NPC that must leave stays until the next level load "with the dialogue of its old row". When the clock jumps over a row (a dialogue or the debug panel moves it from 08:00 to 12:30 in one step), the old row was `route_morning`, so Roger outside his shelter gave the first-meeting talk at 12:30. Before D80 he gave the "busy" line. The test of D80 moved the clock hour by hour, so it did not see this.
+- **Rule (it replaces the one of D78):** an NPC that stays takes the dialogue of the LAST row of its place. So the last row of each place must have a title that works at each hour. For Roger these are `busy` (outside and inside the shelter) and `car`. `NpcData.get_last_appearance_at(spot_id)` gives the row.
+- Tested headless (a temporary scene, removed), 12 checks:
+  - 5 checks of the behaviour of a trigger before the change (hours, moods, events, `once_event`, the game state) pass before and after.
+  - The 3 new fields: failed before, pass now.
+  - The debug lines of the director and the label of the panel, in the real town at 08:00 and after a jump to 12:30.
+  - Clock jumps: for each start hour, each end hour and each state of Roger's 3 events (4416 cases), Roger gives the same first line as the routers gave before D80 (the record of D80). With the old rule 584 cases were wrong. Now 0.
+  - The project starts with no script error and the spot check gives 0 problems. In 1 of 2 runs the test printed the known engine errors of the threaded level load in headless mode (D78).
+- `Door`, tested headless (a temporary scene, removed), 11 checks: 5 of the hours before the change (no rule, a range, a range across midnight, 2 ranges) pass before and after. 6 for the new fields failed before and pass now (the first day, the last day, a required event, a blocked event, hours and an event together, a click on a door that an event closes starts the closed dialogue).
+- broninx tested the door in the game (2026-12-09), with a test rule on the shelter door (`Required Events` = `ROGER_D1_met`, not committed): the door is closed before the talk with Roger and it opens after the talk. The shelter door has no closed dialogue, so a click on the closed door does nothing, as for each door with no closed dialogue.
+- broninx tested the door hours in the game (2026-12-09), after the door change: the Town Hall door (08:00 to 18:00) and the pub door (07:00 to 10:00, 17:00 to 02:00) open in their hours, and they show their closed dialogue out of their hours.
+- broninx tested it in the game (2026-12-09): the NPC lines in the F1 panel, Roger at 12:30 after a clock jump (the `busy` line, and `next: town_mayor_car > car` in the panel), the thoughts of day 1 that a trigger starts. All work.
+
+### D82. The Inspector shows event names, mood names and dialogue titles as dropdowns
+**Status:** In code (2026-12-09), on the branch `t15-inspector-dropdowns` (made from `broninx-experiments`). Not in `main` yet. broninx asked for it.
+- Problem: a level maker typed event names, mood names and dialogue titles by hand. One wrong letter gives a rule that is never true or an empty dialogue.
+- **Decision:** the built-in `_validate_property()` gives the Inspector the hint `PROPERTY_HINT_ENUM` and the list of names. A new helper, `InspectorHints` (`scenes/components/inspector_hints/`), has the lists: the events of `data/events.json`, the 5 moods, the titles of a dialogue file. 18 fields in 9 scripts are dropdowns now (the table is in the README).
+- Not chosen: an editor plugin of our own. It needs a new plugin in `project.godot` and more code.
+- No field name, no field type and no scene changed. The game reads the same text as before.
+- `_validate_property()` runs only in a `@tool` script. New `@tool` scripts: `StoryCondition`, `NpcAppearance`, `DialogueTrigger`, `Door`, `EventSwitch`. The 3 node scripts return at the start of `_ready()` in the editor. `MoodPreset` and the glass rain use `@export_enum` and are not `@tool`.
+- A title list follows the dialogue field of the same object: that field has a setter that calls `notify_property_list_changed()` in the editor. `Locked Title` of a `ConditionGate` uses the file of its `Interaction`.
+- A name that is not in the list stays. The dropdown shows its text with no item selected. The warnings for an unknown event did not change.
+- Tested in Godot 4.7.2 with a temporary scene in the headless editor (removed). It makes an `EditorInspector` for each object and reads the items of each dropdown. 21 checks, 20 failed before the change: the 10 event fields have the 28 events, the 3 mood fields have the 5 moods, the 5 title fields have the titles of the file, a title with no file is a text box, the list follows a new file, a name that is not in the list stays.
+- The 5 levels and `main.tscn` open in the headless editor with no error. The project starts with no script error and the spot check gives 0 problems.
+- **A defect of the first version, found and fixed the same day.** After broninx saved `town_exterior.tscn`, each door and trigger had new lines such as `required_events = PackedStringArray()`. Cause: Godot 4.7.2 cannot read the default of a field that is written as `= PackedStringArray()` (the default that the editor sees is null). A script that is not `@tool` hides this. A `@tool` script has the real empty list, which is not equal to null, so the editor saves it. `ConditionGate` had the same fault since D77.
+- **Rule (it extends D67):** an exported `PackedStringArray` has NO start value. `= []` loses the values in an export (D67). `= PackedStringArray()` saves each empty list from a `@tool` script. Changed: 10 fields in `StoryCondition`, `ConditionGate`, `DialogueTrigger`, `Door`.
+- Tested with a second temporary scene in the headless editor (removed). It saves the 5 levels, `main.tscn` and 2 NPC data files again and compares the lines. Before the fix: 58 new lines. After: 0 new lines, and no list with values is lost. A test scene with the 3 forms shows: with no start value, a filled list stays after a new pack of the scene, also in a script that is not `@tool`; with `= []` it is lost (this is the fault of D67).
+- The NPC data files have 2 old lines with an empty list in each condition. The editor removes them at the next save of the file. They have no effect.
+- Not in this change: the sound names (`Door.open_sfx`) and the spot ids of the NPC rows.
+- broninx saw it in the Inspector (2026-12-09): `Dialogue Title` of an object of the home (`Interactables/Bed`) is a dropdown.
+- broninx saw it in the Inspector (2026-12-09): `Required Events` of a door shows the events of `data/events.json`, and `Moods` and `Once Event` of the trigger `StoryTriggers/FogFirstVisit` are dropdowns. The game after the change: broninx played it for the door hours of D81.
+- **Check:** `interaction_component.gd` (used by all) and `art/vfx/glass_rain/glass_rain.gd` (art) changed. Tell their owners.
+
+### D83. More checks against typing errors: 2 dropdowns, editor warnings, events in the debug panel, a type warning and the project check
+**Status:** In code (2026-12-09), on the branch `t15-editor-checks` (made from `broninx-experiments`). Not in `main` yet. broninx asked for it after D82.
+- Problem: D82 stopped the typing errors in some Inspector fields. Other places had no guard: the names that a writer types in a `.dialogue` file, a title that a writer renames later, a door that can be closed and says nothing, and code with no type. A test of a door or an NPC row needed the full talk that sets its event.
+- **Decision 1, 2 more dropdowns (as D82).** `Open Sfx` of a `Door` shows the sound names (the keys of `SFX_PATHS`, read from the script of `AudioManager`). `Spot Id` of an NPC row shows the ids of the `NpcSpot` markers. `InspectorHints` reads them from the text of the level files, so a new spot is in the list after a save of its level.
+- **Decision 2, yellow warnings** with the built-in `_get_configuration_warnings()`: a title that is not in the dialogue file (`InteractionComponent`, `DialogueTrigger`, `Door`, `ConditionGate`), an unknown event (`DialogueTrigger` and `Door`, as `ConditionGate` had), a door with a rule in "Open When" and no `Closed Dialogue`, a door with `Max Day` smaller than `Min Day`. The fields got setters that call `update_configuration_warnings()`. An NPC row is a resource and has no warning icon: the `NpcDirector` (at the start of the game) and the spot check report a row with a title that is not in its file.
+- A title of an imported file (`car/start`) is correct. An empty title and a missing file give no title warning.
+- **A defect found by the test:** `ConditionGate` read the event names one time for each editor session. A new event of `data/events.json` got the warning "Unknown event" until the editor restarted, while the dropdown of D82 showed it. Now the 3 nodes use `InspectorHints.get_unknown_events()`, which reads the file again when it changes.
+- **Decision 3, the debug panel** (`core/debug_panel/debug_panel.gd`, the lead's file): one tick box for each event, in a scroll box, and a `+1 day` button. A tick calls `EventManager.set_event()`. The panel now listens to `EventManager.events_reloaded` too. It calls only the public API of the managers.
+- **Decision 4, a Godot warning for code with no type:** `debug/gdscript/warnings/untyped_declaration` = Warn (1) in `project.godot` (the lead's file). The setting name was read from Godot 4.7.2, not guessed. Level "Warn", not "Error": the game still runs. `addons/` is excluded by Godot's default rule. Counted with one test run at the level "Error" (then set back): 2 places in the project, both in `scenes/ui/sub_uis/journal.gd` (lines 133 and 313, a lambda with no return type). Not fixed here: the file has an owner.
+- **Decision 5, the project check** (`scenes/test/project_check/`): one headless command reads the 45 dialogue files, the scenes and the text files. It checks the event, sound, mood, emotion and evidence names of the dialogue files, each manager and function name in them, the titles that the scenes use, and each quoted `res://` path. It also runs the NPC spot check (`npc_spot_check.gd` now has `run()`, and its own command still works). It prints the speakers with no portrait as a note, not as a problem.
+- The 7 wrong paths of D79 are in the list `KNOWN_PROBLEMS` of the tool. They print as `OLD PROBLEM` and they are not in the count, so the check is `0 problems` today and a new wrong path is a problem. Not chosen: to count them (the check would be red from the first day, and people stop reading a red check) and to hide them (the owners must still fix them).
+- Not chosen for the speaker names: a problem for each speaker with no portrait. MC, the inner voices and Chris have no portrait, and this is correct or not decided.
+- No field name, no field type and no scene changed. All the code is for the editor, a test tool or the debug build.
+- Tested in Godot 4.7.2 with 3 temporary scenes (removed):
+  - Headless editor, 22 checks, 12 failed before the change: the 2 dropdowns, each warning with a wrong value and with a correct value, a title with an alias, a door with no rule, a new event that is known at once, and no new warning in the 5 levels and `main.tscn`.
+  - Debug panel in the game, 9 checks. Before the change the tick boxes and the button were not there (3 checks failed, the other 6 could not run). Now all pass: a tick sets and clears the event, an event that the game sets ticks the box, a reset clears it, `+1 day` gives day 2 at the same time.
+  - Project check, 19 checks. Before the change the tool was not there, so no check could run. Now all pass: each kind of wrong name gives its problem with the file and the line, a comment line and a correct text give none, and the real project gives 0 problems and the 7 old ones.
+- The save-again test of D82 on the 5 levels, `main.tscn`, `door.tscn` and `dialogue_trigger.tscn`: 0 new lines. The 5 levels open in the headless editor with no script error. The import gives 0 errors, the project starts with no script error, the spot check gives 0 problems.
+- broninx saw it in Godot (2026-12-09): the new part of the F1 panel fits the screen; a door with `Open Hours` and no `Closed Dialogue` gets the yellow triangle and its text; `Open Sfx` of `Doors/PubDoor` and `Spot Id` of a row of `roger_d1.tres` are dropdowns; the script editor lists the 2 warnings of `journal.gd`.
+- **Check:** after a pull, each person must reload the project (`project.godot` changed).
+- **Check:** the owner of `journal.gd` gets 2 new yellow warnings. `interaction_component.gd` (used by all) changed again.
+- Not in this change: the door destination as a marker, the group names in one place, and a GitHub action that runs the project check on each pull request.
+- **4 of the 7 old wrong paths are fixed (2026-12-09), broninx asked for it.** The 4 scenes in `art/portraits/` (`portrait_major`, `portrait_neha`, `portrait_pragent`, `portrait_roger`) had a picture path in `res://art/portrait/` (no `s`) and a picture id that no file has, so they did not load. The pictures are in `art/portraits/images/`. Each scene now has that path and the id of the `.import` file of its picture (the same ids as the dialogue balloon uses). No other file uses these 4 scenes. Tested headless (a temporary scene, removed): the 4 scenes failed to load before, and now each one loads with its picture. `KNOWN_PROBLEMS` has 3 items now: the 2 shaders of `journal.tscn` and the folder name in `audio_manager.gd`. broninx saw it in Godot (2026-12-09): `portrait_roger.tscn` opens with no error and shows the portrait.

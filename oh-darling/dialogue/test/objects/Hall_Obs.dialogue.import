@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cj24jgyg1oory"
+path="res://.godot/imported/Hall_Obs.dialogue-0755474c65c187e747666bee3f457013.tres"
+
+[deps]
+
+source_file="res://dialogue/test/objects/Hall_Obs.dialogue"
+dest_files=["res://.godot/imported/Hall_Obs.dialogue-0755474c65c187e747666bee3f457013.tres"]
+
+[params]
+
+defaults=true

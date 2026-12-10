@@ -6,7 +6,7 @@ A project for the 2026 Videogame Design and Programming (VDP) course at the Poli
 This file explains how to work in the Godot project. Read it before you add code.
 
 Game design: see `gdd.md`. Engine: **Godot 4.7**. Language: typed GDScript.
-Open the project, wait for the first import, and press Play. The main scene is `scenes/test/test_scene.tscn`.
+Open the project, wait for the first import, and press Play. The main scene is `scenes/world/main.tscn`.
 
 ---
 
@@ -15,11 +15,16 @@ Open the project, wait for the first import, and press Play. The main scene is `
 ```
 core/        the autoloads (managers) and core/debug_panel/
 data/        Resource scripts and .tres data (moods, schedules) and JSON data (events,evidence)
-dialogue/    .dialogue files, one folder for each character
+             (data/npcs/ = the NPC data: where each NPC is, and with which dialogue)
+dialogue/    .dialogue files: characters/ (one folder for each character),
+             places/ (one folder for each place), thoughts/ and test/
 scenes/      scenes AND their scripts, grouped by feature
              (scenes/components/ = reusable parts: interactables, condition_gate,
-              interior_zone)
-             (scenes/world/ = the town, the places, the props)
+              interior_zone, npc_spot, npc_director)
+             (scenes/world/ = the main scene main.tscn, and the levels in levels/)
+             (scenes/test/ = test tools, and temporary test scenes.
+              npc_spot_check/ checks the NPC spots,
+              project_check/ checks the names in the whole project)
              (scenes/characters/ = the player and the NPCs in npcs/)
 art/         models, textures, portraits, shaders
 audio/       music stems and sound effects
@@ -126,14 +131,29 @@ Home (Node3D)
 ```
 
 The roof and the upper walls block the sun, so the room is dark. Light comes in only through the windows and from the lamps.
-- An NPC that is in two places during the day has one instance in each place. A `ConditionGate` with hours shows the correct one.
+- A level has no NPC instance. It has `NpcSpot` markers under `Npcs`, and the `NpcDirector` puts each NPC at the spot of its active row (see "NPC places" in section 5). The only exception is the Mayor that a `DialogueCue` shows at the archive desk.
 
 ### Player
 
 The game runs at 1920 x 1080 (`project.godot`, display settings).
 
 
-`player.tscn` is a `CharacterBody3D`. It moves with **WASD**, relative to the camera, and stops outside `EXPLORATION`. The camera is a child of the player.
+`player.tscn` is a `CharacterBody3D`. The camera is a child of the player. The player moves in two ways, and stops outside `EXPLORATION`:
+
+| Way | Input | What the player does |
+| --- | --- | --- |
+| Keys | **WASD** | Moves relative to the camera. Shift (hold) jogs. |
+| Click walk | Left click on the ground | Walks to that point, around walls and furniture. |
+| Click walk | Left click on an object or a person | Walks near it. Then the interaction starts by itself. |
+| Click walk | Double click | The same as a click, but the player jogs. |
+
+- A new click replaces the walk. A WASD key stops it.
+- The player stops near an object at `approach_distance` (an export of `player.tscn`, 1.6 m), or at the `interaction_range` of the object if that is smaller.
+- The second click of a double click only starts the jog. It does not choose a new target.
+- A click on the ground shows a splash of paint on the target: `MoveMarker` (`scenes/components/move_marker/`, a child node of `player.tscn`). A click on an object or a person shows no marker.
+- The click walk is a queue of `PlayerAction` items (`MOVE`, then `INTERACT`). Other code can use it: `walk_to(point)`, `approach(interaction)`, `cancel_actions()`, `has_actions()`.
+- The path comes from `LevelNavigation` (`scenes/components/level_navigation/`, a child node of `player.tscn`). It makes the navigation mesh from the static collision of the level, each time a level loads. So a level scene needs no `NavigationRegion3D`. Only a `StaticBody3D` is an obstacle for the path.
+- The town mesh takes about 4 seconds, on a thread. Until the mesh is ready, the player walks in a straight line.
 
 ### Input Map
 
@@ -144,6 +164,8 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 | `debug_toggle` | F1 |
 | `highlight_interactables` | Ctrl, or right mouse button |
 | `jog` | Shift (hold) |
+
+The left mouse button (the click walk and the interaction) is not an action. The scripts read the button directly.
 
 ---
 
@@ -161,8 +183,10 @@ The game runs at 1920 x 1080 (`project.godot`, display settings).
 1. Do not edit `npc.tscn`. Choose *Scene → New Inherited Scene* from `scenes/components/interactables/npc.tscn`.
 2. On `InteractionComponent`, set `dialogue_resource` and `dialogue_title`. `target_mesh` and the click shape (a capsule) are already set.
 3. For a colour, set `surface_material_override/0` on `Model/Character/Armature/GeneralSkeleton/Mannequin`. For a real model, see "Add a character model".
-4. Save it in `scenes/characters/npcs/` (see `scenes/characters/npcs/mayor.tscn` for an example).
-5. Put the dialogue files in the folder of the character in `dialogue/`.
+4. Save it in `scenes/characters/npcs/`.
+5. Put the dialogue files in the folder of the character: `dialogue/characters/<name>/`.
+
+The 4 characters of the game do not use these steps. They are in `scenes/characters/npcs/models/` (for example `neha_model.tscn`), each with its own model, and they do not inherit `npc.tscn`. The 4 greybox examples that were made with these steps are in `_unused/scenes/characters/npcs/` (D79).
 
 ### Add a character model
 
@@ -203,13 +227,13 @@ Make a scene with a `Node3D` root, a `MeshInstance3D` and an instance of `intera
 
 ### How `InteractionComponent` works
 
-It makes one object clickable. The mouse is over the object and the player is close enough: the object shows an outline. A left click sends the signal `interacted` and starts the dialogue (if one is set). While the player holds `highlight_interactables`, all usable objects show a highlight. It works only in `EXPLORATION`.
+It makes one object clickable. The mouse is over the object and the player is close enough: the object shows an outline. A left click makes the player walk near the object first (the click walk, see **Player** in section 4). Then it sends the signal `interacted` and starts the dialogue (if one is set). So a click on a far object works too, after the walk. While the player holds `highlight_interactables`, all usable objects show a highlight. It works only in `EXPLORATION`.
 
 | Field | Meaning |
 | --- | --- |
 | `target_mesh` | The `MeshInstance3D` that gets the overlays. The collision shape is made from it. |
 | `dialogue_resource`, `dialogue_title` | What a click starts. The default title is `start`. |
-| `interaction_range` | The player must be this close (meters). Default 6. `0` means no limit. |
+| `interaction_range` | The outline shows, and the interaction starts, only when the player is this close (meters). Default 6. `0` means no limit, and no walk: the click works from any distance. |
 | `hover_material`, `highlight_material` | The two overlays. |
 | `enabled` | The owner's switch. |
 
@@ -245,7 +269,8 @@ Use a `ConditionGate` (`scenes/components/condition_gate/condition_gate.tscn`) w
 | From Hour / To Hour | Hour range. 22 to 4 crosses midnight. 0 to 24 = any time. |
 | Moods | Ticked moods only. None ticked = any mood. |
 | Min Distortion | Lowest Distortion level. |
-| Required Flags | Story flags (T15). Always false until `StoryFlags` exists. |
+| Required Events | Events of `data/events.json` that must all be true. |
+| Blocked Events | If one of these events is true, the gate is false. |
 | Invert | Reverse the result. |
 
 | Effects | Meaning |
@@ -257,6 +282,147 @@ Use a `ConditionGate` (`scenes/components/condition_gate/condition_gate.tscn`) w
 Examples: a note from day 2 = Min Day 2 + Hide Target. An NPC away at night = From 7, To 22 + Hide Target. A shop closed after 19:00 = From 9, To 19 + Interaction + Locked Title.
 
 It checks when the scene loads. After that it checks only in `EXPLORATION`, so a change waits for the dialogue to end (Staging Rule). For another effect, connect to its signal `changed(met)`. For a rule the fields cannot express, extend the script and override `_extra_check() -> bool`. It saves nothing.
+
+### NPC places: `NpcSpot`, `NpcData`, `NpcDirector`
+
+The 4 NPCs use this system (D78, D80). Design: `docs/superpowers/specs/2026-12-08-npc-appearances-design.md`.
+
+| NPC | `id` | Data | Spots |
+| --- | --- | --- | --- |
+| Roger | `ROGER` | `data/npcs/roger/` | `town_shelter_front`, `town_mayor_car`, `shelter_bed` |
+| Neha | `NEHA` | `data/npcs/neha/` | `pub_counter` |
+| The Mayor | `CHRIS` | `data/npcs/chris/` | `hall_mayor_office` |
+| The PR agent | `PR_AGENT` | `data/npcs/pr_agent/` | `hall_pr_desk` |
+
+| Part | File | What it is |
+| --- | --- | --- |
+| `NpcSpot` | `scenes/components/npc_spot/` | A `Marker3D` in a level with a `spot_id`. Its position and rotation are the place and the look direction. |
+| `NpcAppearance` | `data/npcs/npc_appearance.gd` | One row: a `spot_id`, a `StoryCondition`, a dialogue file and a title. |
+| `NpcSchedule` | `data/npcs/npc_schedule.gd` | The rows of one NPC, in order. File: `data/npcs/roger/roger_d1.tres`. |
+| `NpcData` | `data/npcs/npc_data.gd` | The `id`, the scene and the schedules of one NPC. File: `data/npcs/roger/roger.tres`. |
+| `Npc` | `scenes/characters/npcs/npc.gd` | The script on the root of the NPC scene. `go_to_spot()` is the only function that moves an NPC. |
+| `NpcDirector` | `scenes/components/npc_director/` | One node in `main.tscn`. It makes each NPC at the spot of its active row. |
+
+- **The first true row wins.** Put the special cases on top and the normal day below.
+- A row has no level path. The NPC is in the level that has the spot. If no row is true, the NPC is not in the world.
+- There is one node of each NPC, or none. Do not put an instance of an NPC in a level.
+- The NPC scenes have no dialogue of their own. The row gives the dialogue file and the title.
+- **The row chooses by the clock. The title chooses by the story.** A row says "from 7 to 10, the title `route_morning`". The title has the event checks ("you already talked"). Do not write a title `start` that reads the clock and jumps: add a row.
+- A clock check stays in a title only when it chooses a line for an NPC that stayed after its hours (the last case of the table below). Examples: `car` and `busy` of Roger, `closed` of Neha.
+- **The last row of each place must have a title that works at each hour.** An NPC that stays in a place after its hours takes that row (the last case of the table below). Example: Roger outside his shelter has the rows `route_morning` and `busy`. `busy` is the last one, and it has a line for each hour.
+- A second body that a level holds itself (the Mayor of the `DialogueCue` at the archive desk) gets the same dialogue as the node of the NPC. The director does not move it.
+
+When a change applies (Staging Rule: the player never sees a jump):
+
+| Case | When |
+| --- | --- |
+| A level loads | At once. |
+| The NPC stays at its spot, only the row changes | The dialogue changes at once. |
+| The NPC arrives in the loaded level | Only when the camera does not show the spot. |
+| The NPC leaves or moves to another spot | At the next level load. Until then it stays, with the dialogue of the last row of its place. |
+
+The last three cases are checked only in `EXPLORATION`.
+
+To add a place or a talk for an NPC (the example is Roger):
+
+1. In the level scene, add a `Marker3D` with the script `npc_spot.gd` (or instance `npc_spot.tscn`). Put it on the floor.
+2. Set **Spot Id**. The id is unique in the whole game, and it starts with the place (`town_mayor_car`).
+3. Open `data/npcs/roger/roger_d1.tres` in the Inspector. Add a row to **Appearances**, above the normal rows: the spot id, a condition, the dialogue and the title. For a new talk in a place that exists, do only this step and the next one.
+4. Run the spot check. The last line must be `SPOT CHECK: 0 problems`.
+
+```
+godot --headless --path . res://scenes/test/npc_spot_check/npc_spot_check.tscn
+```
+
+### Start a dialogue with no click: `DialogueTrigger`
+
+Add `scenes/components/dialogue_trigger/dialogue_trigger.tscn` to a level. The comment at the top of its script lists the 5 ways to start (**When**). Its conditions are the same as those of a `ConditionGate` and of an NPC row, and the same script checks them (`StoryCondition`):
+
+| Field | Meaning |
+| --- | --- |
+| `Min Day`, `Max Day` | The day is in this range. `Max Day` 0: no last day. |
+| `Hours` | The clock is in one of the ranges. Empty: any time. |
+| `Moods` | Mood names, for example `fog`. Empty: any mood. |
+| `Min Distortion` | The Distortion level is this or higher. |
+| `Required Events`, `Blocked Events` | Events of `data/events.json`. |
+| `Once Event` | The trigger sets it when it starts, so the dialogue comes only once. |
+| `Skip Levels` | Levels where the trigger does nothing. |
+
+### Close a door for the hour or for the story: `Door`
+
+A door (`scenes/components/door/door.tscn`) has the group **Open When**. All its rules must be true, and the same script checks them (`StoryCondition`):
+
+| Field | Meaning |
+| --- | --- |
+| `Open Hours` | The clock is in one of the ranges. Empty: any time. |
+| `Min Day`, `Max Day` | The day is in this range. `Max Day` 0: no last day. |
+| `Required Events`, `Blocked Events` | Events of `data/events.json`. |
+
+A click on a closed door starts its **Closed Dialogue**. The door has one closed dialogue for all the rules. If a door can be closed for more than one reason, the dialogue file chooses the text with `if` lines.
+
+Use a door rule when the player must read why the door is closed. Use a `ConditionGate` when the door must be hidden or must not answer a click.
+
+### Choose a name in the Inspector, do not type it: `InspectorHints`
+
+These fields are dropdowns in the Inspector. You choose a name that exists, so a wrong letter is not possible:
+
+| You choose | Fields | The names come from |
+| --- | --- | --- |
+| An event name | `Required Events` and `Blocked Events` (`ConditionGate`, `DialogueTrigger`, `Door`, the condition of an NPC row), `Once Event` (`DialogueTrigger`), `Event Id` (`EventSwitch`) | `data/events.json` |
+| A mood name | `Moods` (`DialogueTrigger`), `Mood` (a `MoodPreset`, the glass rain) | The 5 moods |
+| A dialogue title | `Dialogue Title` (`InteractionComponent`), `Title` (`DialogueTrigger`, an NPC row), `Closed Title` (`Door`), `Locked Title` (`ConditionGate`) | The dialogue file of the same object |
+| A sound name | `Open Sfx` (`Door`) | The sound table of `AudioManager` (`SFX_PATHS`) |
+| A spot id | `Spot Id` (an NPC row) | The `NpcSpot` markers in the saved levels |
+
+- **A new event:** add it to `data/events.json`. Then select the node again, and the name is in the list.
+- **A new spot:** save its level. Then the id is in the list.
+- **A title:** first set the dialogue file. With no file, the field is a text box.
+- **A name that is not in the list** stays in the scene. The dropdown shows its text, but no item of the list is selected. This means that the name is wrong.
+- **To empty a field** (for example `Once Event`), click the revert arrow of the Inspector.
+- **A new field of this kind:** read the comment at the top of `scenes/components/inspector_hints/inspector_hints.gd`. The script with the field must be a `@tool` script, and a `@tool` node script must return at the start of `_ready()` in the editor.
+- **A list field has no start value:** write `@export var names: PackedStringArray`. Do not write `= []` (an export loses the values, D67) and do not write `= PackedStringArray()` (a `@tool` script saves the empty list in each scene, D82).
+
+### Yellow warnings in the editor
+
+A node with a wrong value has a yellow triangle in the Scene panel. Put the mouse on the triangle to read the text. These warnings find a name that was correct and became wrong later (for example, a writer renamed a title).
+
+| Warning | Nodes |
+| --- | --- |
+| The title is not in the dialogue file | `InteractionComponent`, `DialogueTrigger`, `Door` (`Closed Title`), `ConditionGate` (`Locked Title`) |
+| An event is not in `data/events.json` | `ConditionGate`, `DialogueTrigger`, `Door` |
+| The door can be closed, but it has no `Closed Dialogue`. A click on the closed door does nothing. | `Door` |
+| `Max Day` is smaller than `Min Day` | `ConditionGate`, `Door` |
+
+An NPC row is not a node, so it has no triangle. The `NpcDirector` prints a warning in the Output panel when the game starts, and the project check finds it too.
+
+### Check the names before a pull request: the project check
+
+A wrong name in a `.dialogue` file gives no error when you save the file. You see it only when the player gets to that line. The project check reads all the files in some seconds and finds these errors. Run it before a pull request:
+
+```
+godot --headless --path . res://scenes/test/project_check/project_check.tscn
+```
+
+Or open the scene in the editor and press F6. The last line must be `PROJECT CHECK: 0 problems`. A problem has the file and the line:
+
+```
+PROBLEM: dialogue/characters/roger/roger_day1_shelter.dialogue:41: unknown event 'ROGER_D1_meet'.
+```
+
+| It checks | Against |
+| --- | --- |
+| Event names in the dialogue files (`set_event`, `check_event`) | `data/events.json` |
+| Sound names (`play_sfx`, `stop_sfx`) | The sound table of `AudioManager` |
+| Mood names (after `get_mood()`) and emotion names (`EmotionManager.shift`) | The names of `EmotionManager` |
+| Evidence ids and their NPC ids | `data/evidence.json` |
+| Each manager and each function of a manager in a dialogue file | The autoloads |
+| The titles that the scenes use | The dialogue file of each node |
+| Each quoted `res://` path in the text files | The files and folders of the project |
+| All that the NPC spot check checks | See "NPC places" |
+
+- **The speakers.** It prints the speaker names that have no portrait, with the number of their lines. This is not a problem. Read the list: a name with 1 or 2 lines can be a typing error.
+- **Old problems.** 3 wrong paths were there before this tool (D79): 2 shaders of `journal.tscn` and a folder name in `audio_manager.gd`. They print as `OLD PROBLEM` and they are not in the count. The list is `KNOWN_PROBLEMS` in `project_check.gd`. When you fix one, remove it from the list.
+- **Limits.** It reads the text. It does not find a wrong story, and it does not check a name that the code makes at runtime.
 
 ### Make something depend on the mood
 
@@ -300,7 +466,7 @@ do EvidenceManager.discover_evidence("harvest_flyer")
 	Roger: Now that is what I call a clean desk!
 ```
 
-Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test_characters/` are tests.
+Dialogue files ask only for the mood **name**. The thresholds stay in `EmotionManager`. The files in `dialogue/test/` are tests.
 
 ### Add a new screen
 
@@ -324,7 +490,7 @@ Do not call `create_tween()` before you know that you will add at least one twee
 
 ## 6. Debug panel
 
-Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
+Press **F1** in any scene. It shows the state, the mood, the Distortion level, the day and the time. It has buttons to change the energy value and to move the clock (`+10 min`, `+60 min`, `+1 day`). The list **Events** has one tick box for each story event of `data/events.json`: a tick sets the event to true. Use it to test a door, an NPC row or a trigger with no need to play the dialogue that sets the event. The last lines show each NPC: `here` (in this level), `away` (its place is in another level), `waits` (it comes when the camera does not show its place) or `no row`, with the place and the title (`town_shelter_front > busy`). `next:` is the row that the NPC gets at the next level load. It is an autoload, so you do not add it to a scene. It does not exist in a release build.
 
 In a debug build, `GameManager` starts a new game when it loads, and this deletes the save file.
 
@@ -333,6 +499,7 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 ## 7. Code style
 
 - Use **static types**: `var day: int = 1`, `func advance(amount: int) -> void:`.
+  The script editor of Godot marks a variable, a parameter or a function with no type with a yellow warning (project setting `debug/gdscript/warnings/untyped_declaration`, level "Warn"). The game still runs. The plugins in `addons/` are not checked.
 - Use `##` for documentation comments on public functions and signals.
 - Use tabs, not spaces.
 - Start private names with `_`: `_recalculate()`.
@@ -346,7 +513,12 @@ In a debug build, `GameManager` starts a new game when it loads, and this delete
 ### Overview
 
 - **Use `shift()` for the answers only.** The character's own push (barista, love interest) lives in `EmotionImpact`. The dialogue can still decide how big it is and which lines give it, but with tags. See "Character pushes" below.
-- **Dialogue files:** `dialogue/`, one folder for each character. The files in `dialogue/test_characters/` are tests.
+- **Dialogue files:** `dialogue/` has 4 folders (D79). The file names are in lower case, with `_` and no spaces.
+  - `characters/<name>/`: the talks with a person (`roger`, `neha`, `chris`, `mayor`, `pr_agent`).
+  - `places/<place>/`: the objects, the doors and the thoughts of one place (`home`, `town_hall`, `neon_padma`, `roger_shelter`).
+  - `thoughts/`: thoughts of the MC that do not belong to one place.
+  - `test/`: test files. The game does not use them.
+  - A dialogue path is plain text in the scenes, in other dialogue files (`import`) and in `project.godot`. Godot does not change it when a file moves outside the editor. Move a dialogue file in the Godot FileSystem dock, or search the project for the old path.
 - **Emotions:** `core/emotion_manager.gd` (autoload `EmotionManager`). It is the only script that changes emotion values.
 - **Character push:** the `EmotionImpact` component in `scenes/components/emotion_impact/`. It is a child node of each NPC.
 
@@ -483,7 +655,7 @@ Proposed in the group chat on 2026-11-25. Wait for the team to agree (see `docum
 - **Places:** home, Town Hall, Neon Padma, Roger's shelter, and the streets with a part of the town outside.
 - **One scene:** all places are in one town scene (see section 4). There is no level loading.
 - **No save:** the prototype does not save or load.
-- **No NPC schedules:** put each NPC where it is on day 1. If an NPC moves, use one instance for each place and a `ConditionGate` with hours.
+- **No NPC schedules:** put each NPC where it is on day 1. If an NPC moves, use one instance for each place and a `ConditionGate` with hours. Roger does not follow this rule from 2026-12-09: he uses the `NpcDirector` (D78).
 - **Rule:** make a system only if the game uses it 3 or more times. Otherwise, use an `if` in the `.dialogue` file or a `ConditionGate`.
 
 The cut systems are not lost. We can add them after the prototype.
@@ -532,7 +704,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T02 Dialogue balloon.** A custom balloon for the Dialogue Manager plugin, in the style of Disco Elysium: a scrolling log, inner voices, numbered choices, locked choices, a theme that follows the mood. It opens only through `GameManager.start_dialogue()`. If the plugin does not send `dialogue_ended`, the balloon calls `GameManager.end_dialogue()` when it closes. It may call `GameManager.on_choice_made()` after each choice (autosave). It must stop its own input, so a click on it does not reach the world.
 
-**T03 Player and movement.** WASD movement in `EXPLORATION` only. The player walks (1.35 m/s) and jogs with Shift (4.0 m/s). No sprint. Contract: group `player`.
+**T03 Player and movement.** WASD movement and the click walk (a left click on the ground, an object or a person), in `EXPLORATION` only. The player walks (1.35 m/s), and jogs with Shift or a double click (4.0 m/s). No sprint. Contract: group `player`, and the click walk functions `walk_to()`, `approach()`, `cancel_actions()` and `has_actions()`.
 
 **T04 Camera rig.** A fixed-angle isometric camera that follows a target. It reacts to `mood_changed`: in Storm it sways a little, in Fog it moves back. Now the camera is a child of the player, with `scenes/camera/player_camera.gd` (Disco Elysium style): the mouse wheel zooms, and the camera moves a little toward the mouse when the mouse leaves the screen centre. Both only in `EXPLORATION`. The script only moves the camera, it never turns it. If the rig becomes separate, the player movement code (which reads the camera direction) must change too.
 
@@ -542,6 +714,7 @@ The column "Prototype" shows what the prototype needs:
 
 **T07 NPC schedules.** `NpcData` (`id`, `display_name`, `portrait`, list of `ScheduleEntry`). `ScheduleEntry` has `start_hour`, `end_hour` and `spot_id`. A `ScheduleComponent` on the NPC finds the active entry with `TimeManager.is_between()` and puts the NPC at the matching spot (`Marker3D` in the group `spots`). With no active entry, it calls `block(&"schedule")` on the `InteractionComponent`. (A `ConditionGate` with hours can do the simple cases.) The NPC changes place only through one function (`go_to_spot()`). Schedules are `.tres` files.
 *Prototype: not needed. Put one NPC instance in each place, with a `ConditionGate` for the hours.*
+*Status (2026-12-09): the 4 NPCs use the `NpcDirector` (D78, D80, branch `t07-npc-director`). The text above is the old plan. The design `docs/superpowers/specs/2026-12-08-npc-appearances-design.md` replaces `ScheduleEntry`, `ScheduleComponent` and the group `spots` with `NpcAppearance`, `NpcDirector` and the group `npc_spots`.*
 
 **T08 World greybox.** A walkable town made of boxes: Town Hall with archive, Square, Neon Padma, Park and shelter, protagonist's home, two stores. Each place has a `Location` node with a `LocationData` Resource (`id`, `open_hour`, `close_hour`), and `is_open()` reads `TimeManager`. The scene holds the `spots` markers for T07. Keep node names stable.
 *Prototype: one town scene (`scenes/world/town.tscn`) with home, Town Hall, Neon Padma, Roger's shelter, the streets and a part of the town outside (see section 4). Each place is a sub-scene. Not needed yet: `LocationData` and the `spots` markers. Open map (no doors).*

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://brm76s18pifme"
+path="res://.godot/imported/pub_door.dialogue-2193a9d60e78c0a9c0156a8243bb4a8b.tres"
+
+[deps]
+
+source_file="res://dialogue/places/neon_padma/pub_door.dialogue"
+dest_files=["res://.godot/imported/pub_door.dialogue-2193a9d60e78c0a9c0156a8243bb4a8b.tres"]
+
+[params]
+
+defaults=true

@@ -139,9 +139,9 @@ const _MOVING_TAGS: String = "shake|wave|tornado|pulse|rainbow|glitch|fade"
 
 @export_group("Animation")
 ## Seconds for the panel to come in (0 = at once).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var open_time: float = 0.3
+@export_range(0.0, 1.0, 0.01, "suffix:s") var open_time: float = 0.6
 ## Seconds for the panel to go out (0 = at once).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var close_time: float = 0.16
+@export_range(0.0, 1.0, 0.01, "suffix:s") var close_time: float = 0.32
 ## How far to the right the panel starts and ends (pixels). 0 = no slide:
 ## the panel only appears with the paint strokes.
 @export_range(0.0, 400.0, 1.0, "suffix:px") var slide_distance: float = 0.0

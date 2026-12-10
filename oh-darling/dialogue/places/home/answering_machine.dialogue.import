@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bsd2fw35btfwu"
+path="res://.godot/imported/answering_machine.dialogue-dc607e5f2d66d27121ad992150336c0e.tres"
+
+[deps]
+
+source_file="res://dialogue/places/home/answering_machine.dialogue"
+dest_files=["res://.godot/imported/answering_machine.dialogue-dc607e5f2d66d27121ad992150336c0e.tres"]
+
+[params]
+
+defaults=true

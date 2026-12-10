@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cfrcgqswgweu6"
+path="res://.godot/imported/Pub_Obs.dialogue-d8be2b7685b5f883020fe01ab4c38d1d.tres"
+
+[deps]
+
+source_file="res://dialogue/test/objects/Pub_Obs.dialogue"
+dest_files=["res://.godot/imported/Pub_Obs.dialogue-d8be2b7685b5f883020fe01ab4c38d1d.tres"]
+
+[params]
+
+defaults=true

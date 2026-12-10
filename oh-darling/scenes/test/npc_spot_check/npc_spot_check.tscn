@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/npc_spot_check/npc_spot_check.gd" id="1_check"]
+
+[node name="NpcSpotCheck" type="Node"]
+script = ExtResource("1_check")

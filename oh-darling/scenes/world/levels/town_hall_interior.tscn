@@ -1,0 +1,509 @@
+[gd_scene format=3 uid="uid://bif0y8xa6xdi3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_archive.wav" id="amb_archive"]
+[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_hall.wav" id="amb_town_hall"]
+[ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="6_m830k"]
+[ext_resource type="PackedScene" uid="uid://7vocgfdvg6rq" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
+[ext_resource type="PackedScene" uid="uid://dvu2trhs4rntu" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
+[ext_resource type="PackedScene" uid="uid://dg450tueofjkt" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
+[ext_resource type="PackedScene" uid="uid://ccl1hr7e54a36" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
+[ext_resource type="PackedScene" path="res://art/models/town/day1_props_hall.glb" id="d1_day1_props_hall"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Resource" path="res://dialogue/places/town_hall/archive_room.dialogue" id="dlg_archive_room"]
+[ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_archive_files.dialogue" id="dlg_archive_files"]
+[ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_owners_list.dialogue" id="dlg_owners_list"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
+[ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
+[ext_resource type="Script" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_large.tres" id="cam_preset"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y4a8e"]
+size = Vector3(20.8, 6, 14.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v7nxb"]
+size = Vector3(20.8, 6, 14.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dckkr"]
+size = Vector3(20.8, 6, 14.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q7m1b"]
+size = Vector3(20.7, 6, 14.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice0"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice1"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice2"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone1"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone2"]
+size = Vector3(23.8, 6, 17.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_camerazone3"]
+size = Vector3(23.7, 6, 17.7)
+
+[node name="TownHallLevel" type="Node3D" unique_id=947876999]
+
+[node name="HallArchive" parent="." unique_id=1979674240 instance=ExtResource("m_HallArchive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 480, 0, 40)
+
+[node name="HallGround" parent="." unique_id=1842626952 instance=ExtResource("m_HallGround")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 20)
+
+[node name="HallFirst" parent="." unique_id=1430010205 instance=ExtResource("m_HallFirst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 0)
+
+[node name="HallSecond" parent="." unique_id=785571482 instance=ExtResource("m_HallSecond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 0, -20)
+
+[node name="Lights" type="Node3D" parent="." unique_id=1812222905]
+
+[node name="HallArchive" type="Node3D" parent="Lights" unique_id=1821815555]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallArchive" unique_id=169530888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 484.8, 1.7, 38.8)
+light_color = Color(0.25, 1, 0.5, 1)
+light_energy = 2.8
+omni_range = 6.4
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallArchive" unique_id=398913938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.6, 2.4, 36)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.9
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallArchive" unique_id=314558184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486.4, 2.6, 29.7)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.9
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallArchive" unique_id=523276551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.6, 2.5, 29.6)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.9
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallArchive" unique_id=919914650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.1, 2.3, 34.4)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallArchive" unique_id=686527910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 492.2, 2.1, 38.6)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallArchive" unique_id=469250746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.4, 2.4, 28.1)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.35
+omni_range = 8.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallArchive" unique_id=1230808093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.4, 2.3, 33)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.8
+omni_range = 8.0
+
+[node name="Light09" type="OmniLight3D" parent="Lights/HallArchive" unique_id=521355262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.5, 3.1, 33)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.0
+
+[node name="Light10" type="OmniLight3D" parent="Lights/HallArchive" unique_id=731835812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.5, 3.1, 29.8)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 8.0
+
+[node name="Light11" type="OmniLight3D" parent="Lights/HallArchive" unique_id=151293568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 2.6, 28.6)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.1
+omni_range = 9.7
+
+[node name="Light12" type="OmniLight3D" parent="Lights/HallArchive" unique_id=160317132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 3.6, 33.4)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 4.9
+omni_range = 11.3
+
+[node name="Light13" type="OmniLight3D" parent="Lights/HallArchive" unique_id=994547714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.6, 2.4, 38.2)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.8
+omni_range = 8.0
+
+[node name="HallGround" type="Node3D" parent="Lights" unique_id=337417194]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallGround" unique_id=1919345099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.6, 17.5)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallGround" unique_id=1933912663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 2.6, 13.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallGround" unique_id=916148064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182.5, 2.4, 9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallGround" unique_id=1391170588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 2.8, 17.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallGround" unique_id=1660602326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 3, 10.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallGround" unique_id=182814872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.4, 17.5)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallGround" unique_id=1010488827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.3, 2.4, 9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallGround" unique_id=1182554685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197, 2.4, 13.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="HallFirst" type="Node3D" parent="Lights" unique_id=857184646]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1200671389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 283, 2.5, -2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallFirst" unique_id=493987885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 283, 2.5, -6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1021955491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282.8, 2.5, -11.8)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallFirst" unique_id=127376963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 2.7, -2.4)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallFirst" unique_id=60181987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 2.7, -11)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallFirst" unique_id=192065104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 297, 2.5, -2.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallFirst" unique_id=1400571298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 297, 2.5, -10)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallFirst" unique_id=742301253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286.8, 2.6, -9)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="HallSecond" type="Node3D" parent="Lights" unique_id=963921342]
+
+[node name="Light01" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1689073455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 383.5, 2.6, -24)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light02" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1797496459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 383.5, 2.6, -29.4)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light03" type="OmniLight3D" parent="Lights/HallSecond" unique_id=316537599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 2.6, -22)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light04" type="OmniLight3D" parent="Lights/HallSecond" unique_id=503338127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 3.4, -31.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light05" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1954121845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 396.5, 2.4, -29.2)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light06" type="OmniLight3D" parent="Lights/HallSecond" unique_id=170450590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 396.8, 2.4, -22.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light07" type="OmniLight3D" parent="Lights/HallSecond" unique_id=1773971907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 394.5, 2.4, -32)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Light08" type="OmniLight3D" parent="Lights/HallSecond" unique_id=963171730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 387.2, 2.6, -29.6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Doors" type="Node3D" parent="." unique_id=1914809502]
+
+[node name="HallExit" parent="Doors" unique_id=937104178 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 0, 19.88)
+destination = Vector3(0, 1.1, -16.462)
+destination_scene = "res://scenes/world/levels/town_exterior.tscn"
+
+[node name="MeshInstance3D" parent="Doors/HallExit" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/HallExit" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Exit_Door")
+
+[node name="GroundToFirst" parent="Doors" unique_id=2019324814 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1.5, 6.25)
+destination = Vector3(288.5, 0.1, -12.8)
+
+[node name="MeshInstance3D" parent="Doors/GroundToFirst" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/GroundToFirst" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Stairs_Door")
+
+[node name="FirstToGround" parent="Doors" unique_id=2032936562 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.0973, 0, -13.946679)
+destination = Vector3(190, 0.1, 10.4)
+
+[node name="MeshInstance3D" parent="Doors/FirstToGround" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/FirstToGround" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallFirst/SM_Hall_1st_Stairs_Door")
+
+[node name="MayorSpiralUp" parent="Doors" unique_id=1317354915 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 298.5, 0, -12.5)
+destination = Vector3(396.75, 0.1, -32.5)
+
+[node name="MeshInstance3D" parent="Doors/MayorSpiralUp" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/MayorSpiralUp" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallFirst/SM_Hall_1st_MeetingPlanning_Structure_01")
+
+[node name="MayorSpiralDown" parent="Doors" unique_id=250368931 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.5, 0, -32.5)
+destination = Vector3(298.4, 0.1, -10.75)
+
+[node name="MeshInstance3D" parent="Doors/MayorSpiralDown" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/MayorSpiralDown" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallSecond/SM_Hall_2nd_MayorOffice_Brass_01")
+
+[node name="GroundToArchive" parent="Doors" unique_id=1490902728 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.8, 0, 7.9)
+destination = Vector3(481.8, 1.7, 29.4)
+
+[node name="MeshInstance3D" parent="Doors/GroundToArchive" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/GroundToArchive" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallGround/SM_Hall_Gnd_Walls_Brass_01")
+
+[node name="ArchiveToGround" parent="Doors" unique_id=119865269 instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.35, 1.6, 27.5)
+destination = Vector3(182.85, 0.1, 10.2)
+
+[node name="MeshInstance3D" parent="Doors/ArchiveToGround" index="0" unique_id=338424483]
+visible = false
+
+[node name="InteractionComponent" parent="Doors/ArchiveToGround" index="1" unique_id=2042955081 node_paths=PackedStringArray("target_mesh")]
+target_mesh = NodePath("../../../HallArchive/SM_Hall_Arc_Gallery_SpiralStair")
+
+[node name="InteriorZoneGround" parent="." unique_id=1327183340 node_paths=PackedStringArray("exterior") instance=ExtResource("6_m830k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+exterior = NodePath("../HallGround/SM_Hall_Gnd_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneGround" unique_id=1732615773]
+shape = SubResource("BoxShape3D_y4a8e")
+
+[node name="InteriorZoneFirst" parent="." unique_id=162198809 node_paths=PackedStringArray("exterior") instance=ExtResource("6_m830k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+exterior = NodePath("../HallFirst/SM_Hall_1st_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneFirst" unique_id=1707150588]
+shape = SubResource("BoxShape3D_v7nxb")
+
+[node name="InteriorZoneSecond" parent="." unique_id=166882181 node_paths=PackedStringArray("exterior") instance=ExtResource("6_m830k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+exterior = NodePath("../HallSecond/SM_Hall_2nd_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneSecond" unique_id=284685222]
+shape = SubResource("BoxShape3D_dckkr")
+
+[node name="InteriorZoneArchive" parent="." unique_id=447651672 node_paths=PackedStringArray("exterior") instance=ExtResource("6_m830k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+exterior = NodePath("../HallArchive/SM_Hall_Arc_Exterior")
+
+[node name="Shape" type="CollisionShape3D" parent="InteriorZoneArchive" unique_id=352279205]
+shape = SubResource("BoxShape3D_q7m1b")
+
+[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
+shape = SubResource("BoxShape3D_camerazone0")
+
+[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
+shape = SubResource("BoxShape3D_camerazone1")
+
+[node name="CameraZoneSecond" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneSecond"]
+shape = SubResource("BoxShape3D_camerazone2")
+
+[node name="CameraZoneArchive" parent="." instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneArchive"]
+shape = SubResource("BoxShape3D_camerazone3")
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="HallMayorOffice" type="Marker3D" parent="Npcs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.6, 0, -31)
+script = ExtResource("npc_spot")
+spot_id = "hall_mayor_office"
+
+[node name="HallPrDesk" type="Marker3D" parent="Npcs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 287.2, 0, -4.7)
+script = ExtResource("npc_spot")
+spot_id = "hall_pr_desk"
+
+[node name="MayorArchive" type="Node3D" parent="Npcs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 495.1, 0, 33.4)
+script = ExtResource("dialogue_cue")
+cue_id = &"mayor_archive"
+
+[node name="MayorModel" parent="Npcs/MayorArchive" instance=ExtResource("t_mayor")]
+
+[node name="Day1Props" type="Node3D" parent="." unique_id=1050946268 instance=ExtResource("d1_day1_props_hall")]
+
+[node name="Interactables" type="Node3D" parent="." unique_id=2067462521]
+
+[node name="ArchiveBoxes" parent="Interactables" unique_id=1317405736 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor")
+dialogue_resource = ExtResource("dlg_archive_room")
+
+[node name="ArchiveBox17" parent="Interactables" unique_id=496033779 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Boxes_14_22_Decor/SM_Hall_Arc_Box_17")
+dialogue_resource = ExtResource("dlg_archive_room")
+
+[node name="ArchiveStack" parent="Interactables" unique_id=327643668 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Stack")
+dialogue_resource = ExtResource("dlg_archive_files")
+
+[node name="ArchiveStackImpact" type="Node" parent="Interactables" node_paths=PackedStringArray("interaction")]
+script = ExtResource("emotion_impact")
+interaction = NodePath("../ArchiveStack")
+metadata/_custom_type_script = "uid://c0l50y50y4iox"
+
+[node name="NameList" parent="Interactables" unique_id=1225878966 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
+target_mesh = NodePath("../../Day1Props/SM_Hall_NameList")
+dialogue_resource = ExtResource("dlg_owners_list")
+
+[editable path="Doors/HallExit"]
+[editable path="Doors/GroundToFirst"]
+[editable path="Doors/FirstToGround"]
+[editable path="Doors/MayorSpiralUp"]
+[editable path="Doors/MayorSpiralDown"]
+[editable path="Doors/GroundToArchive"]
+[editable path="Doors/ArchiveToGround"]
+
+[node name="AmbienceOffice" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town_hall")
+volume_db = -3.0
+
+[node name="Shape0" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+shape = SubResource("BoxShape3D_ambienceoffice0")
+
+[node name="Shape1" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+shape = SubResource("BoxShape3D_ambienceoffice1")
+
+[node name="Shape2" type="CollisionShape3D" parent="AmbienceOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+shape = SubResource("BoxShape3D_ambienceoffice2")
+
+[node name="AmbienceArchive" parent="." instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_archive")
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+shape = SubResource("BoxShape3D_ambiencearchive0")

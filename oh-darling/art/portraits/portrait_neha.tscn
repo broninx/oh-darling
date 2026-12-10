@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c53r7pwli7x10"]
 
-[ext_resource type="Texture2D" uid="uid://33442vdop3n5" path="res://art/portrait/portrait_neha.jpg" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://brnpwxgni8gws" path="res://art/portraits/images/portrait_neha.jpg" id="1_tex"]
 [ext_resource type="PackedScene" uid="uid://c7oxem4w2prf" path="res://art/shaders/mood_filter.tscn" id="2_mood"]
 
 [node name="TestPortrait" type="Control" unique_id=527595597]
