@@ -57,8 +57,28 @@ Use the skills of the superpowers plugin (https://github.com/obra/superpowers) i
 | Review comments from the team | `superpowers:receiving-code-review` |
 
 - The rules of this file win when a skill says something different. Examples: the time estimate first, the writing style, ask before you change a shared file, small changes, the Git rules.
-- Use the skills that start subagents or Git worktrees (`subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`) only when the user asks for them.
 - These skills are for code. Do not use them for texts, Figma or Blender work.
+
+## Parallel subagents and model choice
+
+You can start subagents (also with `superpowers:dispatching-parallel-agents` or `superpowers:subagent-driven-development`) when this costs fewer tokens or less time than doing the work yourself. Each subagent must read the files it needs again, and its result comes back as a summary, so a split pays only in these cases:
+
+- The task has 2 or more parts that are independent, each large enough to be worth a new agent (for example, research in different folders, or components that do not share files).
+- Each part has a clear goal and a short result.
+
+Do the work yourself for small tasks, for tasks where each step needs the result of the step before, and for work on one file. Before you start subagents, tell the user how many, for which parts, and why this is faster or cheaper.
+
+Parallel agents must not edit the same file. Give each agent its own files, or its own Git worktree (`superpowers:using-git-worktrees`). The work rules stay for each agent: an agent does not change a shared file (`project.godot`, autoloads in `core/`, `.tscn` files of other people) without the user's approval.
+
+Choose the model of each subagent by the difficulty of its part:
+
+| Model | Use it for |
+| --- | --- |
+| Haiku | Searches, reading files, simple lists and checks |
+| Sonnet | Normal code changes with a clear plan, tests, dialogue files |
+| Opus | Design, difficult bugs, changes across many systems |
+
+You cannot change the model of the main session. If the main model is too strong or too weak for the task, tell the user to change it with `/model`.
 
 ## 3D modeling with Blender
 
@@ -134,6 +154,6 @@ If the `godot` command does not exist, you cannot run the check. Tell the user, 
 ## Tasks
 
 The task list is in `README.md`. The status of each task is on the team Figma board.
-Until December 6, the team works on the prototype (day 1 only). The "Prototype" column in the README task list shows what is in it. Do not build a system that the column marks "After". Each task has one owner. If the user asks for work that belongs to another task, tell the user which task and which folder it is.
+The prototype (day 1 only) is done. The team now works on the beta. The systems that the "Prototype" column of the README marks "After" can now be built. The beta scope is not written down yet: if you are not sure that a task is in the beta, ask the user. Each task has one owner. If the user asks for work that belongs to another task, tell the user which task and which folder it is.
 
 `documents/decisions.md` is the decision log: it says WHY the code is built this way. Read the entries for a system before you change it. Use only entries with the status `In code` or `Planned`; for `Check`, ask the team.
