@@ -61,14 +61,14 @@ Use the skills of the superpowers plugin (https://github.com/obra/superpowers) i
 
 ## Parallel subagents and model choice
 
-You can start subagents (also with `superpowers:dispatching-parallel-agents` or `superpowers:subagent-driven-development`) when this costs fewer tokens or less time than doing the work yourself. Each subagent must read the files it needs again, and its result comes back as a summary, so a split pays only in these cases:
+You can start subagents (also with `superpowers:dispatching-parallel-agents` or `superpowers:subagent-driven-development`) when this takes less time than doing the work yourself and does not cost many more tokens. Each subagent must read the files it needs again, and its result comes back as a summary, so a split pays only in these cases:
 
 - The task has 2 or more parts that are independent, each large enough to be worth a new agent (for example, research in different folders, or components that do not share files).
 - Each part has a clear goal and a short result.
 
 Do the work yourself for small tasks, for tasks where each step needs the result of the step before, and for work on one file. Before you start subagents, tell the user how many, for which parts, and why this is faster or cheaper.
 
-Parallel agents must not edit the same file. Give each agent its own files, or its own Git worktree (`superpowers:using-git-worktrees`). The work rules stay for each agent: an agent does not change a shared file (`project.godot`, autoloads in `core/`, `.tscn` files of other people) without the user's approval.
+Parallel agents must not edit the same file. Give each agent its own files, or its own Git worktree (`superpowers:using-git-worktrees`). Merge each worktree branch into the task branch at the end, and delete it, so that the task keeps one branch. The work rules stay for each agent: an agent does not change a shared file (`project.godot`, autoloads in `core/`, `.tscn` files of other people) without the user's approval.
 
 Choose the model of each subagent by the difficulty of its part:
 
@@ -154,6 +154,6 @@ If the `godot` command does not exist, you cannot run the check. Tell the user, 
 ## Tasks
 
 The task list is in `README.md`. The status of each task is on the team Figma board.
-The prototype (day 1 only) is done. The team now works on the beta. The systems that the "Prototype" column of the README marks "After" can now be built. The beta scope is not written down yet: if you are not sure that a task is in the beta, ask the user. Each task has one owner. If the user asks for work that belongs to another task, tell the user which task and which folder it is.
+The team works on the beta. You can build the systems that the "Prototype" column of the README marks "After". The prototype limits in the README and in `documents/decisions.md` (D23, D25, D26) are replaced by D84. The beta scope is not written down yet: if you are not sure that a task is in the beta, ask the user. Each task has one owner. If the user asks for work that belongs to another task, tell the user which task and which folder it is.
 
-`documents/decisions.md` is the decision log: it says WHY the code is built this way. Read the entries for a system before you change it. Use only entries with the status `In code` or `Planned`; for `Check`, ask the team.
+`documents/decisions.md` is the decision log: it says WHY the code is built this way. Read the entries for a system before you change it. Use only entries with the status `In code` or `Planned`; for `Check`, ask the team. Many `In code` entries name another branch or say "Not committed": check that the code is on the current branch before you rely on it.

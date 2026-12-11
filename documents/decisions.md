@@ -471,7 +471,7 @@ Do not call `create_tween()` before you know that you will add at least one twee
 Proposed in the group chat on 2026-11-25. The team has not answered yet. When the team agrees, change the status of D23 to D26 to **Planned**.
 
 ### D23. The prototype is day 1 only
-**Status:** Check
+**Status:** Replaced by D84 (2026-12-11).
 - Deadline: 2026-12-06. The prototype is day 1 of the story, playable from start to end. It is the vertical slice (T16).
 - The full game is one in-game week, about 2 to 6 hours. (The example in D12 says 10 days. The number of days is not final.)
 - Places: home, Town Hall, Neon Padma, Roger's shelter, and the streets with a part of the town outside.
@@ -487,14 +487,14 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - After the prototype, if the town is too big for 60 FPS, the doors can load a scene. A door then changes only the way it moves the player.
 
 ### D25. No save in the prototype
-**Status:** Check
+**Status:** Replaced by D84 (2026-12-11).
 - The prototype does not save or load. The main menu has no Continue button.
 - The code of `SaveManager` stays. Only `on_choice_made()` saves. The dialogue balloon must not call it in the prototype.
 - In a debug build, `GameManager.new_game()` deletes the save file. This is not a problem, because the prototype does not save.
 - T14 and Q2 wait until after the prototype.
 
 ### D26. No NPC schedules in the prototype
-**Status:** Check
+**Status:** Replaced by D84 (2026-12-11).
 - Put each NPC where it is on day 1. If an NPC moves during the day, put one instance in each place. A `ConditionGate` with hours shows the correct one.
 - T07 (`NpcData`, `ScheduleEntry`, `ScheduleComponent`, `go_to_spot()`) waits until after the prototype. D14 stays for later.
 - 2026-12-09: Roger does not follow this entry now. He is one node, and the `NpcDirector` places him (D78). The other 3 NPCs still follow it.
@@ -542,6 +542,12 @@ Proposed in the group chat on 2026-11-25. The team has not answered yet. When th
 - Older entries (D40, D42) name `town_v3.tscn` and `town_hills.tscn` with their old paths. The files are now under `_unused/`.
 - `scenes/test/graphics_demo/` now instances `scenes/test/town_v4/town_v4.tscn`. A stop can give a `level`: the demo asks the `LevelLoader` to load it and to move the player (the pub and the archive stops). The spots are town v4 positions.
 - The greybox town (`scenes/world/town.tscn` and `places/`) did not move. It is the T08 scene of the README.
+
+### D84. The prototype is done. The team works on the beta.
+**Status:** In code (2026-12-11). broninx decided it. This replaces D23, D25 and D26.
+- The prototype (day 1) is done. The team now works on the beta.
+- The limits of the prototype stop: the systems that the "Prototype" column of the README marks "After" can be built (for example save and load, T14, and NPC schedules, T07).
+- The beta scope is not written down yet. If you are not sure that a task is in the beta, ask the team.
 
 ---
 

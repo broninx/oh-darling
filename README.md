@@ -646,9 +646,11 @@ To add one:
 
 ---
 
-# PROTOTYPE (December 6)
+# PROTOTYPE (December 6, done)
 
-Proposed in the group chat on 2026-11-25. Wait for the team to agree (see `documents/decisions.md`, D23 to D26).
+The prototype is done. The team works on the beta (see `documents/decisions.md`, D84). The limits below were for the prototype only. They do not apply to the beta.
+
+Proposed in the group chat on 2026-11-25 (see `documents/decisions.md`, D23 to D26).
 
 - **Goal:** day 1 of the story, playable from start to end.
 - **Why:** the full game is one in-game week (about 2 to 6 hours). The prototype needs only day 1. The time goes into dialogues and story, as the professors said.
