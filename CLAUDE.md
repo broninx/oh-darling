@@ -6,7 +6,7 @@ Engine: **Godot 4.7**. Language: **typed GDScript**. Dialogue: **Dialogue Manage
 ## Read these files first
 
 - `documents/gdd.md`: the game design document. It says WHAT the game is. Do not change it unless the user asks.
-- `README.md`: the project guide. It says HOW we work. It has the folders, the autoloads, the rules, the code style and the task list (T00 to T17). Follow it.
+- `README.md`: the project guide. It says HOW we work. It has the folders, the autoloads, the rules, the code style and the task list. Follow it.
 - The comment at the top of each autoload script. It lists the task, the data, the signals and the rules of that script. Read it before you change the script.
 
 If the README and the code disagree, tell the user. Do not choose one by yourself.
@@ -22,8 +22,8 @@ If the README and the code disagree, tell the user. Do not choose one by yoursel
 
 ## Time estimate
 
-- ALWAYS estimate how long a task takes.
-- If the estimate is more than 2 minutes, tell the user the estimated time FIRST, before you do anything else (before tool calls and before questions).
+- Estimate how long each task takes.
+- If the estimate is more than 2 minutes, tell the user the estimated time first, before tool calls and before questions.
 - If the task has more than one step (for example a skill, or a plan with steps), give the total time for all the steps. You can also give the time for each step.
 
 ## Work rules
@@ -48,7 +48,7 @@ Use the skills of the superpowers plugin (https://github.com/obra/superpowers) i
 
 | When | Skill |
 | --- | --- |
-| A new feature, system or change of behaviour | `superpowers:brainstorming`, then `superpowers:writing-plans` for work with more than one step |
+| A new feature or system whose design is not clear yet | `superpowers:brainstorming`, then `superpowers:writing-plans` for work with more than one step |
 | You do the steps of a plan | `superpowers:executing-plans` |
 | A bug, a wrong result or a Godot error | `superpowers:systematic-debugging`, before you change code |
 | New logic that you can test | `superpowers:test-driven-development`. Write a temporary headless test scene first (in `scenes/test/_tmp_<name>/`), see it fail, then write the code. Remove the test scene at the end. |
@@ -62,9 +62,9 @@ Use the skills of the superpowers plugin (https://github.com/obra/superpowers) i
 
 ## 3D modeling with Blender
 
-ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
+When you model in Blender, use the Blender skills from https://github.com/arjun988/blender-skills, not your own method. If the skills are not installed, tell the user before you start.
 
-### How to split a model into objects (all models, from 2026-12-04)
+### How to split a model into objects (all models)
 
 - Walls, floors, floor tiles, rugs, roofs, windows and other structure: ONE editable mesh for each level (`SM_<building>_<level>_Shell`).
 - Separate objects only for props that need detail or can become interactive: chairs, tables, desks, cabinets, lamps, notes, story props. A prop that stands on a piece of furniture is a child of that furniture.
@@ -136,4 +136,4 @@ If the `godot` command does not exist, you cannot run the check. Tell the user, 
 The task list is in `README.md`. The status of each task is on the team Figma board.
 Until December 6, the team works on the prototype (day 1 only). The "Prototype" column in the README task list shows what is in it. Do not build a system that the column marks "After". Each task has one owner. If the user asks for work that belongs to another task, tell the user which task and which folder it is.
 
-@documents/decisions.md
+`documents/decisions.md` is the decision log: it says WHY the code is built this way. Read the entries for a system before you change it. Use only entries with the status `In code` or `Planned`; for `Check`, ask the team.
