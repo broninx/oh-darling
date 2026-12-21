@@ -432,6 +432,40 @@ For an object that appears or hides by mood, use a `ConditionGate`. For anything
 2. Read `EmotionManager.get_mood()` once, to set the first state.
 3. Do **not** change an object while the player looks at it (GDD: Staging Rule). Change it when it leaves the frame, or after a dialogue.
 
+### Show the Distortion (T10)
+
+The Distortion is 0 to 3, only in fog and storm (D15). The effects use the engine, not a screen shader. The files are in `scenes/components/distortion/`.
+
+| Level | What the player sees | How |
+| --- | --- | --- |
+| 1 | An object is out of place | A `DistortionAnomaly` in the level. |
+| 2 | The room sways and tilts | `DistortionMotion`. It is in `art/shaders/distortion_filter.tscn`, so `main.tscn` has it. |
+| 3 | The room sways more, and some props float | `DistortionMotion`, and the props in the group `distortion_break`. |
+
+- **An object out of place (level 1).** Instance `distortion_anomaly.tscn` in the level. Add a `Marker3D` where the object must not be. Set `Target` (the object, with its collision) and `Wrong Spot` (the marker). From `Min Level` up, the object goes to the marker. It moves only when the camera does not see the object and the marker, or after a dialogue (Staging Rule). It sends `anomaly_changed(active)`.
+- **A floating prop (level 3).** Add the MESH node of the prop (not the body with the collision) to the group `distortion_break`. At level 3 it goes up a little and turns slowly. At level 2 or lower it goes back.
+- **The sway (levels 2 and 3).** The world image (`WorldView`) moves and tilts, and zooms in a little so the window edges never show. The camera does not turn, so the movement and the clicks stay correct. Tune it on the node `DistortionMotion`: `Tilt Degrees`, `Sway Offset`, `Sway Speed`, `Level 3 Factor`.
+- **Test.** Press F1, go to storm (energy up), and move dereism: 0.25 = level 1, 0.5 = level 2, 0.75 = level 3. Or set `Preview Level` on `DistortionMotion`.
+
+### The emotion chain
+
+`EmotionChain` (`scenes/components/emotion_chain/`) makes one step of the chain of the hidden axes at the end of each dialogue, because time moves only in dialogues:
+
+```
+mood -> self perception -> dereism -> Distortion (echoes) -> paranoia -> energy -> mood
+```
+
+| Step | What happens |
+| --- | --- |
+| Mood -> self perception | Bright and storm push it up, overcast and fog down (storm and fog twice). In clear it goes back towards 0. |
+| Self perception -> dereism | In fog or storm, far from 0 (past `Self Gate`), dereism goes up. Otherwise it goes down (`Dereism Only Fog Storm`, on by default). |
+| Echoes -> paranoia | With Distortion 1 to 3 paranoia goes up, with 0 it goes down. The echoes (T11) do not exist yet, so Distortion stands for them. |
+| Paranoia -> energy | Paranoia pushes energy further to the side the player is on. |
+
+- It needs one node in `scenes/world/main.tscn` (the lead adds it).
+- The speeds are fields in the Inspector. They are placeholders.
+- It changes the axes only with `EmotionManager.shift()`. Each step is written in the Output panel (`chain: ...`).
+
 ### Write a dialogue
 
 Files use the Dialogue Manager plugin format (`.dialogue`). Use tabs. The title (`~ start`) must match `dialogue_title`.
@@ -749,4 +783,4 @@ For name coherence, current APIs: `set_event()`, `check_event()` and `event_chan
 **T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
 *Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
 
-**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects. 
+**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects.
