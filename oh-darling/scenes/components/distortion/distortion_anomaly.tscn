@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/distortion/distortion_anomaly.gd" id="1_anomaly"]
+
+[node name="DistortionAnomaly" type="Node"]
+script = ExtResource("1_anomaly")
