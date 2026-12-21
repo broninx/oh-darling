@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/emotion_chain/emotion_chain.gd" id="1_chain"]
+
+[node name="EmotionChain" type="Node"]
+script = ExtResource("1_chain")
