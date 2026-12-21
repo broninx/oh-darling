@@ -12,7 +12,7 @@ if EventManager.check_event("CML_D1_MORNING1")
 	=> END
 
 do EmotionManager.shift("paranoia", 0.05)
-Chris MacLean: There you are, looking sharp. How are you settling in? Are the archives dark enough? [#impact=-0.5]
+Chris MacLean: There you are, looking sharp. How are you settling in? Are the archives dark enough? [#impact=-0.3]
 - "A bit slowly..."
 	do EmotionManager.shift("self_perception", -0.10)
 	do EmotionManager.shift("paranoia", 0.05)

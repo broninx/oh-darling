@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jodxy1qnefop"]
 
-[ext_resource type="Script" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
-[ext_resource type="PackedScene" path="res://art/models/characters/mayor/mayor.glb" id="2_character"]
-[ext_resource type="AnimationNodeBlendSpace1D" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="4_w2yf6"]
+[ext_resource type="Script" uid="uid://dh1m2q5v8jkrr" path="res://scenes/components/character_model/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://dcnaulonw342c" path="res://art/models/characters/mayor/mayor.glb" id="2_character"]
+[ext_resource type="AnimationNodeBlendSpace1D" uid="uid://bnqlec5nwwgkg" path="res://scenes/components/character_model/locomotion_mc.tres" id="3_locomotion"]
+[ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="4_w2yf6"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="6_tdg4c"]
 [ext_resource type="Script" uid="uid://ncut61dakgw2" path="res://scenes/characters/npcs/npc.gd" id="7_npc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_762el"]
@@ -26,8 +27,8 @@ anim_player = NodePath("../Character/AnimationPlayer")
 parameters/blend_position = 0.0
 
 [node name="NameLabel" type="Label3D" parent="." unique_id=589639072]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+visible = false
 billboard = 1
 text = "Mayor"
 font_size = 48
@@ -39,5 +40,9 @@ fit_collision_to_mesh = false
 [node name="CollisionShape3D" parent="InteractionComponent" index="0" unique_id=1263871887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("CapsuleShape3D_762el")
+
+[node name="EmotionImpact" type="Node" parent="." unique_id=1585610349 node_paths=PackedStringArray("interaction")]
+script = ExtResource("6_tdg4c")
+interaction = NodePath("../InteractionComponent")
 
 [editable path="InteractionComponent"]
