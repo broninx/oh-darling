@@ -1,0 +1,33 @@
+{
+  "format": "oh_darling_map",
+  "version": 1,
+  "about": "Units: metres and degrees. Axes: the same as Blender (Z is up). Read tools/map_editor/CLAUDE.md before you change this file.",
+  "kind": "interior",
+  "label": "Shelter",
+  "order": 5,
+  "floor": {
+    "width": 9,
+    "depth": 8,
+    "height": 2.65
+  },
+  "objects": [
+    {"id":"7649f86a","name":"Room","kind":"asset","asset":"shelter_interior","position":[0,0,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"fb3b024f","name":"Shelter bed","kind":"asset","asset":"shelter_bed","position":[-1.42,1.36,0],"rotation":[0,0,-180],"scale":[1,1,1]},
+    {"id":"dc65a1d8","name":"Shelter armchair","kind":"asset","asset":"shelter_armchair","position":[1.8,0.8,0],"rotation":[0,0,-60],"scale":[1,1,1]},
+    {"id":"2d4843ba","name":"Shelter shelf","kind":"asset","asset":"shelter_shelf","position":[0.55,1.75,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"b5975a97","name":"Shelter crate table","kind":"asset","asset":"shelter_crate_table","position":[-2.05,0.45,0],"rotation":[0,0,8],"scale":[1,1,1]},
+    {"id":"1cc0f379","name":"Shelter lantern","kind":"asset","asset":"shelter_lantern","position":[-1.95,0.5,0.459],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"7eb261f2","name":"Junk pile","kind":"asset","asset":"junk_pile","position":[1.8,-1.2,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"0c726439","name":"Moving box","kind":"asset","asset":"moving_box","position":[-2.1,-0.95,0],"rotation":[0,0,85],"scale":[1,1,1]},
+    {"id":"166fea14","name":"Moving box.001","kind":"asset","asset":"moving_box","position":[-2.1,-0.95,0.3],"rotation":[0,0,95],"scale":[1,1,1]},
+    {"id":"3232ee75","name":"Moving box.002","kind":"asset","asset":"moving_box","position":[-2.0,-1.6,0],"rotation":[0,0,100],"scale":[1,1,1]},
+    {"id":"6bac1a6d","name":"Shelter papers","kind":"asset","asset":"shelter_papers","position":[0.1,-0.1,0.01],"rotation":[0,0,20],"scale":[1,1,1]},
+    {"id":"42b48009","name":"Candle group","kind":"asset","asset":"candle_group","position":[0.75,1.1,0],"rotation":[0,0,30],"scale":[1,1,1]},
+    {"id":"779c0a34","name":"Candle group.001","kind":"asset","asset":"candle_group","position":[-0.9,0.55,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"a9bdfd15","name":"Shelter evidence","kind":"asset","asset":"wall_shelter_evidence","position":[-2.5,-0.75,1.6],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"e9b16882","name":"Tire stack","kind":"asset","asset":"tire_stack","position":[-0.95,-1.68,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"3f08fe61","name":"Paper stack","kind":"asset","asset":"paper_stack","position":[-1.0,-0.6,0],"rotation":[0,0,20],"scale":[1,1,1]},
+    {"id":"c0154f17","name":"Front door","kind":"asset","asset":"shelter_door","position":[0.6,-2.1,0.0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"42fac663","name":"Exit","kind":"marker","marker":"door","to":"town","position":[0.6,-1.5,0],"rotation":[0,0,0],"scale":[0.4,0.4,0.4]}
+  ]
+}

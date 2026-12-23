@@ -1,0 +1,40 @@
+{
+  "format": "oh_darling_map",
+  "version": 1,
+  "about": "Units: metres and degrees. Axes: the same as Blender (Z is up). Read tools/map_editor/CLAUDE.md before you change this file.",
+  "kind": "interior",
+  "label": "Lavender & Co",
+  "order": 7,
+  "floor": {
+    "width": 12,
+    "depth": 12,
+    "height": 3
+  },
+  "objects": [
+    {"id":"2802f933","name":"Room","kind":"asset","asset":"lavender_interior","position":[0,0,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"b5f15a85","name":"Front door","kind":"asset","asset":"door_shop_glass","position":[3.6,-2.2,0],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"8b31f077","name":"Exit","kind":"marker","marker":"door","to":"town","position":[2.8,-2.2,0],"rotation":[0,0,90],"scale":[0.4,0.4,0.4]},
+    {"id":"fcd04e96","name":"Lavender table display","kind":"asset","asset":"lavender_table_display","position":[0,-1.2,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"8f130c93","name":"Lavender counter","kind":"asset","asset":"lavender_counter","position":[-1.6,0.7,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"bf5cc834","name":"Lavender shelf","kind":"asset","asset":"lavender_shelf","position":[-3.28,-0.9,0],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"f7bd4cb8","name":"Lavender shelf.001","kind":"asset","asset":"lavender_shelf","position":[-3.28,-2.6,0],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"67f3da7c","name":"Stool wood","kind":"asset","asset":"stool_wood","position":[-1.5,1.25,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"097a30a3","name":"Cash register","kind":"asset","asset":"cash_register","position":[-1.0,0.7,0.905],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"4edae1f4","name":"Gift boxes","kind":"asset","asset":"gift_boxes","position":[1.0,-3.6,0],"rotation":[0,0,10],"scale":[1,1,1]},
+    {"id":"7ce48a57","name":"Flower buckets","kind":"asset","asset":"flower_buckets","position":[3.15,-0.45,0],"rotation":[0,0,88],"scale":[1,1,1]},
+    {"id":"b17142c0","name":"Flower buckets.001","kind":"asset","asset":"flower_buckets","position":[3.15,0.75,0],"rotation":[0,0,92],"scale":[1,1,1]},
+    {"id":"ec858007","name":"Lavender crate","kind":"asset","asset":"lavender_crate","position":[2.7,2.4,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"7694d886","name":"Lavender crate.001","kind":"asset","asset":"lavender_crate","position":[2.0,3.6,0],"rotation":[0,0,8],"scale":[1,1,1]},
+    {"id":"beb6e81a","name":"Apothecary cabinet","kind":"asset","asset":"apothecary_cabinet","position":[0,3.73,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"c3c87204","name":"Lavender bundle","kind":"asset","asset":"lavender_bundle","position":[-2.2,0.65,0.91],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"f1b678ce","name":"Soap stack","kind":"asset","asset":"soap_stack","position":[-1.65,0.7,0.905],"rotation":[0,0,8],"scale":[1,1,1]},
+    {"id":"d5e1e072","name":"Table dining round","kind":"asset","asset":"table_dining_round","position":[-2.0,2.8,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"b249e17f","name":"Lavender bundle.001","kind":"asset","asset":"lavender_bundle","position":[-2.15,2.8,0.76],"rotation":[0,0,30],"scale":[1,1,1]},
+    {"id":"2c5308cf","name":"Tea jars","kind":"asset","asset":"tea_jars","position":[-1.85,3.05,0.76],"rotation":[0,0,10],"scale":[1,1,1]},
+    {"id":"0ab17408","name":"Watering can","kind":"asset","asset":"watering_can","position":[-1.8,2.6,0.76],"rotation":[0,0,40],"scale":[1,1,1]},
+    {"id":"3aea3c54","name":"Dried flowers","kind":"asset","asset":"ceiling_dried_flowers","position":[-2.0,2.8,2.95],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"d757e6df","name":"Dried flowers.001","kind":"asset","asset":"ceiling_dried_flowers","position":[2.4,2.7,2.95],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"3f867757","name":"Plant fern","kind":"asset","asset":"plant_fern","position":[3.05,-3.6,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"d27cb22c","name":"Lavender crate.002","kind":"asset","asset":"lavender_crate","position":[-0.6,-3.65,0],"rotation":[0,0,-6],"scale":[1,1,1]}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "format": "oh_darling_map",
+  "version": 1,
+  "about": "Units: metres and degrees. Axes: the same as Blender (Z is up). Read tools/map_editor/CLAUDE.md before you change this file.",
+  "kind": "interior",
+  "label": "Bakery",
+  "order": 6,
+  "floor": {
+    "width": 12,
+    "depth": 12,
+    "height": 3
+  },
+  "objects": [
+    {"id":"cc35b692","name":"Room","kind":"asset","asset":"bakery_interior","position":[0,0,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"7881e2ac","name":"Front door","kind":"asset","asset":"door_shop_glass","position":[3.6,-2.2,0],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"b73080cd","name":"Back door","kind":"asset","asset":"door_inside_wood","position":[-3.6,2.6,0],"rotation":[0,0,-90],"scale":[1,1,1]},
+    {"id":"c64cd37b","name":"Exit","kind":"marker","marker":"door","to":"town","position":[2.8,-2.2,0],"rotation":[0,0,90],"scale":[0.4,0.4,0.4]},
+    {"id":"75a68b4c","name":"Bakery counter","kind":"asset","asset":"bakery_counter","position":[-1.3,-0.3,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"6032b2ce","name":"Bakery shelf","kind":"asset","asset":"bakery_wall_shelf","position":[-3.28,-1.9,0],"rotation":[0,0,90],"scale":[1,1,1]},
+    {"id":"202ae717","name":"Bakery oven","kind":"asset","asset":"bakery_oven","position":[-0.2,3.42,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"9487483c","name":"Dough table","kind":"asset","asset":"dough_table","position":[0.5,2.0,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"87ae4c70","name":"Mixer floor","kind":"asset","asset":"mixer_floor","position":[-2.7,3.4,0],"rotation":[0,0,20],"scale":[1,1,1]},
+    {"id":"3e16b78d","name":"Flour sacks","kind":"asset","asset":"flour_sacks","position":[2.8,3.5,0],"rotation":[0,0,-15],"scale":[1,1,1]},
+    {"id":"11a6aed5","name":"Baker rack","kind":"asset","asset":"baker_rack","position":[1.35,3.68,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"c5d34106","name":"Stool wood","kind":"asset","asset":"stool_wood","position":[1.7,2.0,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"2b31491d","name":"Menu board","kind":"asset","asset":"menu_board","position":[2.4,-3.3,0],"rotation":[0,0,50],"scale":[1,1,1]},
+    {"id":"5f14d15e","name":"Cake stand","kind":"asset","asset":"cake_stand","position":[-0.7,-0.15,0.94],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"a7c8a6ce","name":"Cash register","kind":"asset","asset":"cash_register","position":[-1.9,-0.1,1.3],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"0f7235b9","name":"Bread loaves","kind":"asset","asset":"bread_loaves","position":[-1.3,-0.15,0.94],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"a015e5c6","name":"Clock","kind":"asset","asset":"wall_clock","position":[2.6,4,2.1],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"5a4f2fc8","name":"Calendar","kind":"asset","asset":"wall_calendar","position":[2.05,4,1.6],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"48b3be33","name":"Table cafe round","kind":"asset","asset":"table_cafe_round","position":[2.9,0.2,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"afc802ab","name":"Chair cafe","kind":"asset","asset":"chair_cafe","position":[2.9,0.86,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"93718481","name":"Mug","kind":"asset","asset":"mug","position":[2.95,0.2,0.756],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"fd3bd2b1","name":"Curtain cafe","kind":"asset","asset":"wall_curtain_cafe","position":[-1.85,4,1.25],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"b727fb6d","name":"Curtain cafe.001","kind":"asset","asset":"wall_curtain_cafe","position":[-0.95,4,1.25],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"82fdd6b3","name":"Plant snake","kind":"asset","asset":"plant_snake","position":[3.2,-3.7,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"2e0267c6","name":"Waste bin","kind":"asset","asset":"waste_bin","position":[-3.2,-3.75,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"43abf123","name":"Stool wood.001","kind":"asset","asset":"stool_wood","position":[-2.7,-3.6,0],"rotation":[0,0,0],"scale":[1,1,1]},
+    {"id":"d610925e","name":"Crate apples","kind":"asset","asset":"crate_apples","position":[2.9,2.6,0],"rotation":[0,0,95],"scale":[1,1,1]}
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="editor-token" content="__TOKEN__">
+<title>Map editor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 12 6 4l3 4 2-2 4 6z' fill='%23f5792a'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="viewport" tabindex="-1"><canvas id="canvas"></canvas><div id="box"></div><svg id="draw"></svg></main>
+<aside id="shelf" aria-label="Assets"></aside>
+<button id="dock-show" title="Show the assets (T)">Assets</button>
+<div id="hud">
+  <div id="top-left" class="panel bar">
+    <button id="back" hidden></button>
+    <div id="places" role="tablist" aria-label="Places"></div>
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button data-mode="object" role="tab">Map</button><button data-mode="terrain" role="tab">Terrain</button>
+    </div>
+    <span id="asset-name"></span>
+  </div>
+  <div id="hint-top" role="status"></div>
+  <div id="top-right" class="panel bar">
+    <span id="save-state" role="status"></span>
+    <button id="t-walk" class="icon wide" title="Walk in the map (Shift + `)"><span>Walk</span></button>
+    <button id="t-snap" class="icon" title="Snap to surfaces (Shift+Tab)"></button>
+    <button id="t-grid" class="icon" title="Grid"></button>
+    <button id="t-streets" class="icon" title="Street points"></button>
+    <button id="t-out" class="icon" title="Outer walls and roof of the rooms"></button>
+    <button id="t-lines" class="icon" title="Height lines"></button>
+    <button id="t-list" class="icon" title="List of objects"></button>
+    <button id="menu-view" class="icon" title="View"></button>
+    <button id="godot" class="icon" title="Build in Godot"></button>
+  </div>
+  <svg id="axes" width="72" height="72" viewBox="-46 -46 92 92" aria-label="View direction"></svg>
+  <nav id="tools" class="panel" aria-label="Brushes"></nav>
+  <aside id="side" class="panel" aria-label="Properties"></aside>
+  <section id="list" class="panel" aria-label="Objects" hidden></section>
+  <button id="help" class="panel" title="All keys (?)">?</button>
+  <section id="talk" class="panel" aria-label="Conversation with Claude" hidden>
+    <div id="talk-log"></div>
+    <div class="talk-foot"><button id="talk-new" class="link">New conversation</button><button id="talk-close" class="link">Hide</button></div>
+  </section>
+  <form id="ask" class="panel">
+    <button type="button" id="ask-toggle" class="icon" title="Conversation"></button>
+    <span id="ask-target"></span>
+    <textarea id="ask-text" rows="1" placeholder="Ask Claude" aria-label="Message to Claude"></textarea>
+    <span id="ask-images"></span>
+    <button type="button" id="ask-image" class="icon" title="Add a picture"></button>
+    <button type="submit" id="ask-send" class="icon" title="Send (Enter)"></button>
+    <button type="button" id="ask-stop" class="icon" title="Stop" hidden></button>
+    <input type="file" id="ask-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  </form>
+</div>
+<div id="walk" hidden>
+  <div id="walk-fade"></div>
+  <button id="walk-leave" class="panel">Editor <b>Esc</b></button>
+  <button id="walk-door" class="panel" hidden><b>E</b> <span></span></button>
+  <div id="walk-keys" class="panel"><b>WASD</b> or click: walk <b>Shift</b> or double click: jog <b>Wheel</b> zoom</div>
+</div>
+<div id="popup" class="panel" hidden></div>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

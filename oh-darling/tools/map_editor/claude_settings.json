@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Glob", "Grep", "Edit", "Write", "Skill",
+      "Bash(node tools/map_editor/cli.mjs *)"
+    ],
+    "deny": [
+      "Edit(project.godot)", "Write(project.godot)",
+      "Edit(addons/**)", "Write(addons/**)",
+      "Edit(tools/map_editor/claude_settings.json)", "Write(tools/map_editor/claude_settings.json)"
+    ]
+  }
+}

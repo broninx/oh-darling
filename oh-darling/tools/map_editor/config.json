@@ -1,0 +1,12 @@
+{
+  "port": 5178,
+  "map": "data/maps/town",
+  "interiors": "data/maps/interiors",
+  "assets": "art/models/map_assets",
+  "godot_output": "scenes/world/town_map",
+  "godot_interiors": "scenes/world/interiors",
+  "claude_command": "",
+  "claude_model": "",
+  "blender_path": "",
+  "godot_path": ""
+}

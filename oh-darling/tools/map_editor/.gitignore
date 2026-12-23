@@ -1,0 +1,7 @@
+.skills/
+.refs/
+.backup/
+.claude_settings.run.json
+config.local.json
+workspace/
+*.tmp
