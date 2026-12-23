@@ -62,7 +62,7 @@ Use the skills of the superpowers plugin (https://github.com/obra/superpowers) i
 
 ## 3D modeling with Blender
 
-ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/arjun988/blender-skills when asked to model. NEVER use your default blender method.
+ONLY WHEN 3D MODELING WITH BLENDER: Always use, with ZERO EXCEPTION, the blender skills installed from https://github.com/EL4CTEO/blender-skills when asked to model. NEVER use your default blender method.
 
 ### How to split a model into objects (all models, from 2026-12-04)
 
