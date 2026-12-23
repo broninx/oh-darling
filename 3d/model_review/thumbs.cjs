@@ -1,0 +1,6 @@
+// node thumbs.cjs SITE TODO.json DONE.json : pictures of the models for the library
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const [, , site, todo, done] = process.argv;
+const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const s = http.createServer((q, r) => { const f = path.join(site, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+s.listen(0, async () => { let bad = 0; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(), out = {}; await p.goto(`http://localhost:${s.address().port}/`); await p.waitForFunction('globalThis.odThumb && document.querySelector("#grid .card")'); await p.waitForTimeout(1500);
+  for (const id of JSON.parse(fs.readFileSync(todo))) try { out[id] = await p.evaluate((i) => odThumb(i), id); } catch (e) { bad++; console.log('no picture:', id, e.message.split('\n')[0]); } fs.writeFileSync(done, JSON.stringify(out)); console.log(Object.keys(out).length, 'pictures,', bad, 'failed'); await b.close(); s.close(); });

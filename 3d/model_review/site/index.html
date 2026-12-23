@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oh Darling model review</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A dark 3D review tool for the models of a video game. A person selects a model in the library, turns it in 3D, puts numbered marks on it, draws on it, tries other colours and sizes, adds reference images, and sends remake requests to Claude. Also called an asset audit page, a model viewer or a reference board.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="view"><canvas id="canvas"></canvas><div id="pins"></div><canvas id="draw" hidden></canvas><div id="empty">Loading the models…</div></main>
+<section id="refs" class="page" hidden></section>
+<section id="reqs" class="page" hidden></section>
+<div id="top" class="panel bar">
+  <button id="t-lib" class="icon" title="Library (T)"></button>
+  <div id="tabs" role="tablist"><button data-v="model" role="tab">Models</button><button data-v="refs" role="tab">References</button><button data-v="reqs" role="tab">Requests</button></div>
+</div>
+<div id="tools" class="panel bar"></div>
+<div id="right" class="panel bar"><span id="save" role="status"></span><claude-comment></claude-comment><claude-share></claude-share><button id="t-side" class="icon" title="Review panel (N)"></button><button id="t-help" class="icon" title="Keys (?)">?</button></div>
+<aside id="lib" class="panel" aria-label="Library">
+  <div class="line"><input id="q" type="search" placeholder="Search models" aria-label="Search models"><button id="add" class="icon" title="Ask for a new model"></button></div>
+  <div class="line"><select id="f-place" aria-label="Place"></select><select id="f-cat" aria-label="Category"></select></div>
+  <div class="line"><select id="f-st" aria-label="Status"></select></div>
+  <div id="grid"></div>
+  <div id="count" class="note"></div>
+</aside>
+<aside id="side" class="panel" aria-label="Review"></aside>
+<div id="strip" class="panel"></div>
+<div id="float" class="panel" hidden><header><span></span><input type="range" min="10" max="100" value="100" title="Opacity" aria-label="Opacity"><button class="icon" title="Close"></button></header><img alt=""></div>
+<div id="pop" class="panel" hidden></div>
+<div id="hint" role="status"></div>
+<div id="toast" hidden></div>
+<div id="drop" hidden>Drop the images to add them as references</div>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

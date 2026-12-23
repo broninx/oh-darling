@@ -1,0 +1,5902 @@
+[
+ {
+  "id": "home_ground",
+  "batch": 1,
+  "category": "rooms",
+  "size_m": [
+   9.4,
+   8.9,
+   4.3
+  ],
+  "tris_max": 14000,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now (plans.json). Stairs up on the west wall are part of the shell. Warm white walls, oak planks, pale tile in the kitchen and WC"
+ },
+ {
+  "id": "home_first",
+  "batch": 1,
+  "category": "rooms",
+  "size_m": [
+   9.4,
+   8.9,
+   3.25
+  ],
+  "tris_max": 14000,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Stair hole with railing, bedroom, bathroom. Large window for the heavy curtains"
+ },
+ {
+  "id": "mayor_interior",
+  "batch": 1,
+  "category": "rooms",
+  "size_m": [
+   10.4,
+   8.9,
+   3.45
+  ],
+  "tris_max": 14000,
+  "places": [
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Study, bedroom, bathroom, living room. Navy and cream, dark parquet, perfect symmetry"
+ },
+ {
+  "id": "pr_agent_interior",
+  "batch": 1,
+  "category": "rooms",
+  "size_m": [
+   8.4,
+   8.4,
+   3.25
+  ],
+  "tris_max": 14000,
+  "places": [
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Bedroom, dressing office, living room, bathroom. Rose and cream, light planks"
+ },
+ {
+  "id": "contractor_interior",
+  "batch": 1,
+  "category": "rooms",
+  "size_m": [
+   8.9,
+   8.4,
+   3.25
+  ],
+  "tris_max": 14000,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Living room with workshop corner, kitchen, bedroom, bathroom. Olive and raw wood"
+ },
+ {
+  "id": "door_inside_white",
+  "batch": 1,
+  "category": "doors",
+  "size_m": [
+   0.94,
+   0.14,
+   2.1
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "mayor_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Leaf + frame, 4 panels, brass knob. Leaf = layer 'leaf', closed"
+ },
+ {
+  "id": "door_inside_wood",
+  "batch": 1,
+  "category": "doors",
+  "size_m": [
+   0.94,
+   0.14,
+   2.1
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "bakery",
+   "lavender_co",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Same as above, walnut, 2 panels"
+ },
+ {
+  "id": "door_front_home",
+  "batch": 1,
+  "category": "doors",
+  "size_m": [
+   1.0,
+   0.18,
+   2.2
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Inside view of a front door: lock, chain, letter slot, small window at the top"
+ },
+ {
+  "id": "stair_railing",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   1.0,
+   0.08,
+   0.95
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "1 m module, repeats along X"
+ },
+ {
+  "id": "bed_double",
+  "batch": 1,
+  "category": "beds",
+  "size_m": [
+   1.75,
+   2.1,
+   1.05
+  ],
+  "tris_max": 1600,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Walnut frame, olive cover, 2 pillows, one corner of the cover folded back"
+ },
+ {
+  "id": "bed_double_padded",
+  "batch": 1,
+  "category": "beds",
+  "size_m": [
+   1.8,
+   2.15,
+   1.25
+  ],
+  "tris_max": 1800,
+  "places": [
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "High padded headboard, rose velvet, many pillows"
+ },
+ {
+  "id": "bed_four_poster",
+  "batch": 1,
+  "category": "beds",
+  "size_m": [
+   1.9,
+   2.2,
+   2.1
+  ],
+  "tris_max": 2000,
+  "places": [
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Dark wood, 4 posts, navy cover without one fold"
+ },
+ {
+  "id": "bed_double_plain",
+  "batch": 1,
+  "category": "beds",
+  "size_m": [
+   1.6,
+   2.05,
+   0.9
+  ],
+  "tris_max": 1400,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Rough pine frame, checked wool blanket (big squares)"
+ },
+ {
+  "id": "bedside_table",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   0.45,
+   0.42,
+   0.55
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One drawer, round knob"
+ },
+ {
+  "id": "bedside_table_fancy",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   0.45,
+   0.42,
+   0.6
+  ],
+  "tris_max": 700,
+  "places": [
+   "mayor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Curved legs, brass knob"
+ },
+ {
+  "id": "wardrobe",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   1.3,
+   0.6,
+   2.05
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "2 doors, small gap in one door"
+ },
+ {
+  "id": "wardrobe_mirror",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   1.5,
+   0.6,
+   2.1
+  ],
+  "tris_max": 1000,
+  "places": [
+   "pr_agent_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Mirror doors"
+ },
+ {
+  "id": "dresser",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   1.3,
+   0.48,
+   0.88
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "6 drawers, one a little open"
+ },
+ {
+  "id": "bookcase_low",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   1.4,
+   0.35,
+   0.9
+  ],
+  "tris_max": 1000,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "mayor_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "With books as groups of 3 to 6 blocks"
+ },
+ {
+  "id": "bookcase_tall",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   1.0,
+   0.35,
+   2.1
+  ],
+  "tris_max": 1800,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "town_hall_archive",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "With books, 2 empty places, 1 small object"
+ },
+ {
+  "id": "bench_bed",
+  "batch": 1,
+  "category": "seating",
+  "size_m": [
+   1.2,
+   0.42,
+   0.48
+  ],
+  "tris_max": 600,
+  "places": [
+   "mc_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Soft top, wood legs"
+ },
+ {
+  "id": "desk_home",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   1.3,
+   0.62,
+   0.76
+  ],
+  "tris_max": 800,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Two drawers, thin legs"
+ },
+ {
+  "id": "desk_mayor_home",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   1.8,
+   0.85,
+   0.78
+  ],
+  "tris_max": 1400,
+  "places": [
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Heavy pedestal desk, leather top"
+ },
+ {
+  "id": "vanity_table",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   1.2,
+   0.48,
+   1.45
+  ],
+  "tris_max": 1200,
+  "places": [
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round mirror with 8 warm bulbs"
+ },
+ {
+  "id": "workbench",
+  "batch": 1,
+  "category": "tables",
+  "size_m": [
+   1.8,
+   0.7,
+   0.95
+  ],
+  "tris_max": 1500,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Vice, tool shelf below, wood dust colour spots"
+ },
+ {
+  "id": "wall_tool_board",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   1.4,
+   0.09,
+   0.9
+  ],
+  "tris_max": 1200,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hammer, saw, level, wrench: each tool has a painted outline behind it"
+ },
+ {
+  "id": "wall_mirror_tall",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.62,
+   0.06,
+   1.7
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "SENSITIVE OBJECT (GDD). Mirror = layer 'glass'"
+ },
+ {
+  "id": "wall_curtains_open",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   2.6,
+   0.2,
+   2.45
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "SENSITIVE. Heavy fabric, deep folds, rod with rings"
+ },
+ {
+  "id": "wall_curtains_closed",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   2.6,
+   0.2,
+   2.45
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "SENSITIVE. Same rod and position as wall_curtains_open"
+ },
+ {
+  "id": "wall_curtain_cafe",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   1.0,
+   0.1,
+   0.45
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home",
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Half-height kitchen curtain"
+ },
+ {
+  "id": "pill_organizer",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.22,
+   0.08,
+   0.04
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "7 lids, one open. Story object"
+ },
+ {
+  "id": "answering_machine",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.26,
+   0.2,
+   0.12
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Red light = layer 'light'. Story object"
+ },
+ {
+  "id": "alarm_clock",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.12,
+   0.07,
+   0.15
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Two bells"
+ },
+ {
+  "id": "wall_calendar",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.3,
+   0.02,
+   0.42
+  ],
+  "tris_max": 200,
+  "places": [
+   "mc_home",
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One day with a red ring"
+ },
+ {
+  "id": "wall_fridge_papers",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.55,
+   0.02,
+   0.5
+  ],
+  "tris_max": 250,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Letter, flyer, routine sheet, 4 magnets."
+ },
+ {
+  "id": "shoe_bench",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   0.9,
+   0.36,
+   0.45
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "With 2 pairs of shoes below"
+ },
+ {
+  "id": "wall_coat_rack",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.8,
+   0.2,
+   0.75
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One coat on it"
+ },
+ {
+  "id": "suitcase_open",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.75,
+   0.6,
+   0.5
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Not unpacked yet"
+ },
+ {
+  "id": "moving_box",
+  "batch": 1,
+  "category": "storage",
+  "size_m": [
+   0.5,
+   0.4,
+   0.38
+  ],
+  "tris_max": 250,
+  "places": [
+   "mc_home",
+   "town_hall_archive",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Cardboard, tape, one flap up"
+ },
+ {
+  "id": "wall_award_shelf",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   1.2,
+   0.3,
+   0.45
+  ],
+  "tris_max": 1000,
+  "places": [
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Trophies in exact order, a small brass pig in the centre"
+ },
+ {
+  "id": "wall_mayor_portrait",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.9,
+   0.07,
+   1.15
+  ],
+  "tris_max": 500,
+  "places": [
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Gold frame, simple painted shape of the Mayor in 6 to 10 flat colour pieces"
+ },
+ {
+  "id": "wall_corkboard_dirt",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   1.2,
+   0.06,
+   0.85
+  ],
+  "tris_max": 700,
+  "places": [
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Photos, notes and strings."
+ },
+ {
+  "id": "model_house",
+  "batch": 1,
+  "category": "decor",
+  "size_m": [
+   0.6,
+   0.5,
+   0.45
+  ],
+  "tris_max": 700,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Unfinished doll house, a gift"
+ },
+ {
+  "id": "armchair_reading",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.86,
+   0.88,
+   0.96
+  ],
+  "tris_max": 2000,
+  "places": [
+   "mc_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "done",
+  "note": "Sample, done"
+ },
+ {
+  "id": "armchair_leather",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.9,
+   0.88,
+   0.95
+  ],
+  "tris_max": 1800,
+  "places": [
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Button back, brass nails as one strip"
+ },
+ {
+  "id": "armchair_velvet",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.8,
+   0.78,
+   0.8
+  ],
+  "tris_max": 1600,
+  "places": [
+   "pr_agent_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round shell back, plum or rose"
+ },
+ {
+  "id": "sofa_two_seat",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   1.7,
+   0.88,
+   0.85
+  ],
+  "tris_max": 2000,
+  "places": [
+   "mc_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "2 seat cushions, 1 loose cushion, short legs"
+ },
+ {
+  "id": "sofa_three_seat",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   2.15,
+   0.92,
+   0.85
+  ],
+  "tris_max": 2000,
+  "places": [
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Straight, formal, navy"
+ },
+ {
+  "id": "sofa_old",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   1.8,
+   0.9,
+   0.82
+  ],
+  "tris_max": 1800,
+  "places": [
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Soft, low in the middle, folded blanket on the arm"
+ },
+ {
+  "id": "stool_wood",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.36,
+   0.36,
+   0.46
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "bakery",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round seat"
+ },
+ {
+  "id": "chair_dining",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.45,
+   0.48,
+   0.9
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Curved back rail, 3 slats"
+ },
+ {
+  "id": "chair_dining_padded",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.5,
+   0.55,
+   1.0
+  ],
+  "tris_max": 1000,
+  "places": [
+   "mayor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Padded seat and back"
+ },
+ {
+  "id": "chair_desk",
+  "batch": 2,
+  "category": "seating",
+  "size_m": [
+   0.6,
+   0.6,
+   1.0
+  ],
+  "tris_max": 1100,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "5 feet with wheels, fabric seat"
+ },
+ {
+  "id": "table_dining_round",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   1.0,
+   1.0,
+   0.76
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One central leg"
+ },
+ {
+  "id": "table_dining_long",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   1.9,
+   0.95,
+   0.76
+  ],
+  "tris_max": 800,
+  "places": [
+   "mayor_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "coffee_table",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   1.1,
+   0.6,
+   0.42
+  ],
+  "tris_max": 600,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One book and one cup are separate assets, not here"
+ },
+ {
+  "id": "coffee_table_glass",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   1.1,
+   0.65,
+   0.4
+  ],
+  "tris_max": 500,
+  "places": [
+   "pr_agent_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Glass top, brass frame"
+ },
+ {
+  "id": "side_table",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   0.42,
+   0.42,
+   0.52
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round top"
+ },
+ {
+  "id": "console_table",
+  "batch": 2,
+  "category": "tables",
+  "size_m": [
+   1.0,
+   0.35,
+   0.8
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "rug_round",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   1.8,
+   1.8,
+   0.02
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "2 colour rings"
+ },
+ {
+  "id": "rug_rectangle",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   2.4,
+   1.7,
+   0.02
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Border + field, short fringe"
+ },
+ {
+  "id": "rug_persian",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   2.8,
+   2.0,
+   0.02
+  ],
+  "tris_max": 900,
+  "places": [
+   "mayor_home",
+   "town_hall_archive",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Big simple pattern, no thin lines"
+ },
+ {
+  "id": "floor_lamp",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.42,
+   0.42,
+   1.65
+  ],
+  "tris_max": 800,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "done",
+  "note": "Sample, done"
+ },
+ {
+  "id": "table_lamp",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.28,
+   0.28,
+   0.45
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Fabric shade, ceramic base"
+ },
+ {
+  "id": "desk_lamp",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.25,
+   0.42,
+   0.48
+  ],
+  "tris_max": 600,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "town_hall_offices",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Metal arm"
+ },
+ {
+  "id": "ceiling_lamp_shade",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.5,
+   0.5,
+   0.8
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Origin at the ceiling"
+ },
+ {
+  "id": "ceiling_chandelier",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.9,
+   0.9,
+   1.0
+  ],
+  "tris_max": 1800,
+  "places": [
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "8 arms"
+ },
+ {
+  "id": "wall_sconce",
+  "batch": 2,
+  "category": "lighting",
+  "size_m": [
+   0.18,
+   0.2,
+   0.32
+  ],
+  "tris_max": 350,
+  "places": [
+   "mayor_home",
+   "town_hall_offices",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "kitchen_counter",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.6,
+   0.62,
+   0.9
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module 0.6 m, repeats along X. Sage doors, wood top, back at +Y"
+ },
+ {
+  "id": "kitchen_counter_corner",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.95,
+   0.95,
+   0.9
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "kitchen_sink",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.8,
+   0.62,
+   1.15
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Counter module with sink and tap"
+ },
+ {
+  "id": "kitchen_stove",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.6,
+   0.64,
+   0.92
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hob and oven, 4 burners"
+ },
+ {
+  "id": "wall_kitchen_cabinet",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.8,
+   0.34,
+   0.7
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "2 doors"
+ },
+ {
+  "id": "fridge",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.72,
+   0.7,
+   1.8
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round 50s corners. Door = layer 'door'"
+ },
+ {
+  "id": "kettle",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.24,
+   0.17,
+   0.24
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "dish_rack",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.42,
+   0.3,
+   0.22
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 plates, 1 cup"
+ },
+ {
+  "id": "pots_set",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.55,
+   0.3,
+   0.28
+  ],
+  "tris_max": 600,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "2 pots, 1 pan"
+ },
+ {
+  "id": "mug",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.12,
+   0.09,
+   0.1
+  ],
+  "tris_max": 250,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "town_hall_offices",
+   "bakery",
+   "lavender_co",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "plate_meal",
+  "batch": 2,
+  "category": "kitchen",
+  "size_m": [
+   0.26,
+   0.26,
+   0.05
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "neon_padma",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Food as 3 to 4 simple shapes"
+ },
+ {
+  "id": "watering_can",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.36,
+   0.16,
+   0.26
+  ],
+  "tris_max": 450,
+  "places": [
+   "mc_home",
+   "lavender_co",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "toilet",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.4,
+   0.66,
+   0.8
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "sink_bathroom",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.6,
+   0.46,
+   0.9
+  ],
+  "tris_max": 800,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Cabinet below, tap"
+ },
+ {
+  "id": "bathtub",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   1.7,
+   0.78,
+   0.6
+  ],
+  "tris_max": 1200,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Free-standing, rolled rim"
+ },
+ {
+  "id": "shower",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.9,
+   0.9,
+   2.05
+  ],
+  "tris_max": 700,
+  "places": [
+   "contractor_home",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Glass on 2 sides"
+ },
+ {
+  "id": "wall_bathroom_cabinet",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.55,
+   0.17,
+   0.65
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "SENSITIVE. Mirror door = layer 'door'"
+ },
+ {
+  "id": "wall_towel_rail",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.6,
+   0.1,
+   0.5
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Origin like a wall asset"
+ },
+ {
+  "id": "laundry_basket",
+  "batch": 2,
+  "category": "bathroom",
+  "size_m": [
+   0.42,
+   0.42,
+   0.55
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "plant_monstera",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.95,
+   0.95,
+   1.15
+  ],
+  "tris_max": 1600,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "neon_padma",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "8 to 10 large leaves, terracotta pot"
+ },
+ {
+  "id": "plant_snake",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.3,
+   0.3,
+   0.75
+  ],
+  "tris_max": 600,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "pr_agent_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Stiff vertical leaves"
+ },
+ {
+  "id": "plant_fern",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.65,
+   0.65,
+   0.5
+  ],
+  "tris_max": 1400,
+  "places": [
+   "mc_home",
+   "neon_padma",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hanging leaves"
+ },
+ {
+  "id": "plant_rubber_tree",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.8,
+   0.8,
+   1.6
+  ],
+  "tris_max": 1500,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "plant_succulent",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.16,
+   0.16,
+   0.16
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "plant_ivy_pot",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.35,
+   0.35,
+   0.45
+  ],
+  "tris_max": 900,
+  "places": [
+   "mc_home",
+   "bakery",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Falls over the edge of a shelf"
+ },
+ {
+  "id": "plant_wilted",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   0.5,
+   0.5,
+   0.55
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "For the days with no care"
+ },
+ {
+  "id": "plant_bench",
+  "batch": 2,
+  "category": "plants",
+  "size_m": [
+   1.1,
+   0.32,
+   0.45
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Wood bench for 3 pots"
+ },
+ {
+  "id": "books_stack",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.26,
+   0.2,
+   0.2
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home",
+   "town_hall_archive",
+   "pr_agent_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "5 books, not aligned"
+ },
+ {
+  "id": "books_row",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.6,
+   0.2,
+   0.27
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "town_hall_archive",
+   "mayor_home",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "10 to 12 books, 2 lean"
+ },
+ {
+  "id": "cushion_loose",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.42,
+   0.16,
+   0.42
+  ],
+  "tris_max": 250,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "mayor_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "television_old",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.7,
+   0.48,
+   0.75
+  ],
+  "tris_max": 700,
+  "places": [
+   "mc_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "With a small stand"
+ },
+ {
+  "id": "radio_old",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.36,
+   0.16,
+   0.24
+  ],
+  "tris_max": 350,
+  "places": [
+   "mc_home",
+   "contractor_home",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "telephone",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.24,
+   0.2,
+   0.14
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "town_hall_offices",
+   "mayor_home",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Handset = layer 'handset'"
+ },
+ {
+  "id": "wall_clock",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.34,
+   0.06,
+   0.34
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "town_hall_offices",
+   "bakery",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hands = layer 'hands', both at 12"
+ },
+ {
+  "id": "wall_painting_landscape",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.9,
+   0.05,
+   0.65
+  ],
+  "tris_max": 400,
+  "places": [
+   "mc_home",
+   "mayor_home",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "6 to 8 flat colour pieces"
+ },
+ {
+  "id": "wall_painting_small",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.38,
+   0.04,
+   0.5
+  ],
+  "tris_max": 300,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "wall_photo_group",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.95,
+   0.04,
+   0.65
+  ],
+  "tris_max": 500,
+  "places": [
+   "mc_home",
+   "pr_agent_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "5 frames"
+ },
+ {
+  "id": "fireplace",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   1.5,
+   0.45,
+   1.2
+  ],
+  "tris_max": 1200,
+  "places": [
+   "mayor_home",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Fire glow = layer 'fire'. Back at +Y"
+ },
+ {
+  "id": "waste_bin",
+  "batch": 2,
+  "category": "decor",
+  "size_m": [
+   0.28,
+   0.28,
+   0.34
+  ],
+  "tris_max": 250,
+  "places": [
+   "mc_home",
+   "town_hall_offices",
+   "pr_agent_home",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "pub_interior",
+  "batch": 3,
+  "category": "rooms",
+  "size_m": [
+   14.8,
+   18.8,
+   3.95
+  ],
+  "tris_max": 20000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now, straight walls. Warm wood, ochre and teal. Sites for bar, lounge, tables, WC, store. Mosaic path in the floor"
+ },
+ {
+  "id": "bakery_interior",
+  "batch": 3,
+  "category": "rooms",
+  "size_m": [
+   7.4,
+   8.4,
+   3.25
+  ],
+  "tris_max": 14000,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "done",
+  "note": "Sample, done"
+ },
+ {
+  "id": "lavender_interior",
+  "batch": 3,
+  "category": "rooms",
+  "size_m": [
+   7.4,
+   8.4,
+   3.25
+  ],
+  "tris_max": 14000,
+  "places": [
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Tea, soap and flower shop. Lavender and cream walls, light planks, large window to the east"
+ },
+ {
+  "id": "door_shop_glass",
+  "batch": 3,
+  "category": "doors",
+  "size_m": [
+   1.0,
+   0.2,
+   2.2
+  ],
+  "tris_max": 1000,
+  "places": [
+   "bakery",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Glass leaf (layer 'leaf'), bell at the top, OPEN/CLOSED sign"
+ },
+ {
+  "id": "door_pub",
+  "batch": 3,
+  "category": "doors",
+  "size_m": [
+   1.3,
+   0.2,
+   2.3
+  ],
+  "tris_max": 1200,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Double, carved wood, coloured glass lotus"
+ },
+ {
+  "id": "bar_counter",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   1.6,
+   0.75,
+   1.1
+  ],
+  "tris_max": 1000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module 1.6 m, repeats along X. Front with teal tiles, brass foot rail"
+ },
+ {
+  "id": "bar_counter_end",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   0.9,
+   0.75,
+   1.1
+  ],
+  "tris_max": 900,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round end"
+ },
+ {
+  "id": "bar_back_shelf",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   1.6,
+   0.45,
+   2.3
+  ],
+  "tris_max": 2000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module. Bottles as groups, mirror behind, warm strip = layer 'neon'"
+ },
+ {
+  "id": "banyan_tree",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   3.8,
+   2.0,
+   3.3
+  ],
+  "tris_max": 6000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hero object behind the bar: wide trunk, hanging roots, leaves. Trunk and leaves are 2 layers"
+ },
+ {
+  "id": "bar_stool",
+  "batch": 3,
+  "category": "seating",
+  "size_m": [
+   0.4,
+   0.4,
+   0.78
+  ],
+  "tris_max": 700,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round seat, foot ring"
+ },
+ {
+  "id": "beer_taps",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   0.6,
+   0.22,
+   0.45
+  ],
+  "tris_max": 600,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 brass taps"
+ },
+ {
+  "id": "coffee_machine",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   0.75,
+   0.5,
+   0.52
+  ],
+  "tris_max": 1000,
+  "places": [
+   "neon_padma",
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Copper and steel"
+ },
+ {
+  "id": "cash_register",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.38,
+   0.4,
+   0.36
+  ],
+  "tris_max": 700,
+  "places": [
+   "neon_padma",
+   "bakery",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Old mechanical type"
+ },
+ {
+  "id": "cocktail_glasses",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   0.4,
+   0.26,
+   0.2
+  ],
+  "tris_max": 600,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 different glasses"
+ },
+ {
+  "id": "bottle_group",
+  "batch": 3,
+  "category": "bar",
+  "size_m": [
+   0.42,
+   0.2,
+   0.34
+  ],
+  "tris_max": 600,
+  "places": [
+   "neon_padma",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "5 bottles"
+ },
+ {
+  "id": "tea_jars",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.6,
+   0.2,
+   0.26
+  ],
+  "tris_max": 600,
+  "places": [
+   "neon_padma",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "4 jars with labels"
+ },
+ {
+  "id": "tea_set",
+  "batch": 3,
+  "category": "kitchen",
+  "size_m": [
+   0.4,
+   0.3,
+   0.2
+  ],
+  "tris_max": 700,
+  "places": [
+   "neon_padma",
+   "lavender_co",
+   "mc_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Pot, 2 cups, tray"
+ },
+ {
+  "id": "apothecary_cabinet",
+  "batch": 3,
+  "category": "storage",
+  "size_m": [
+   1.6,
+   0.45,
+   2.1
+  ],
+  "tris_max": 2000,
+  "places": [
+   "neon_padma",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Dadima's cabinet: 24 small drawers, herbs on top"
+ },
+ {
+  "id": "shrine_small",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   0.6,
+   0.4,
+   0.85
+  ],
+  "tris_max": 1300,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Small home shrine: arch, candle, flowers. Respectful, no caricature"
+ },
+ {
+  "id": "table_cafe_round",
+  "batch": 3,
+  "category": "tables",
+  "size_m": [
+   0.72,
+   0.72,
+   0.75
+  ],
+  "tris_max": 700,
+  "places": [
+   "neon_padma",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Coloured top, iron leg"
+ },
+ {
+  "id": "table_pub_long",
+  "batch": 3,
+  "category": "tables",
+  "size_m": [
+   2.2,
+   0.85,
+   0.76
+  ],
+  "tris_max": 900,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Thick wood"
+ },
+ {
+  "id": "chair_cafe",
+  "batch": 3,
+  "category": "seating",
+  "size_m": [
+   0.44,
+   0.48,
+   0.88
+  ],
+  "tris_max": 900,
+  "places": [
+   "neon_padma",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Curved wood back"
+ },
+ {
+  "id": "bench_pub_padded",
+  "batch": 3,
+  "category": "seating",
+  "size_m": [
+   1.8,
+   0.6,
+   1.0
+  ],
+  "tris_max": 900,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Along a wall"
+ },
+ {
+  "id": "lotus_lounge",
+  "batch": 3,
+  "category": "seating",
+  "size_m": [
+   2.6,
+   2.6,
+   0.95
+  ],
+  "tris_max": 3000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round sofa, back made of lotus petals"
+ },
+ {
+  "id": "floor_cushion",
+  "batch": 3,
+  "category": "seating",
+  "size_m": [
+   0.6,
+   0.6,
+   0.2
+  ],
+  "tris_max": 350,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "wall_mandala_a",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   1.3,
+   0.08,
+   1.3
+  ],
+  "tris_max": 1800,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Painted wood by day. Neon lines = layer 'neon'"
+ },
+ {
+  "id": "wall_mandala_b",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   1.0,
+   0.08,
+   1.0
+  ],
+  "tris_max": 1500,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Same rule, other pattern"
+ },
+ {
+  "id": "wall_mandala_c",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   0.8,
+   0.08,
+   0.8
+  ],
+  "tris_max": 2000,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Same rule, other pattern"
+ },
+ {
+  "id": "ceiling_glass_lamp_a",
+  "batch": 3,
+  "category": "lighting",
+  "size_m": [
+   0.32,
+   0.32,
+   1.1
+  ],
+  "tris_max": 600,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Coloured glass drop, warm bulb"
+ },
+ {
+  "id": "ceiling_glass_lamp_b",
+  "batch": 3,
+  "category": "lighting",
+  "size_m": [
+   0.4,
+   0.4,
+   0.9
+  ],
+  "tris_max": 700,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Wide moroccan shape"
+ },
+ {
+  "id": "ceiling_glass_lamp_c",
+  "batch": 3,
+  "category": "lighting",
+  "size_m": [
+   0.24,
+   0.24,
+   1.4
+  ],
+  "tris_max": 500,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Small ball"
+ },
+ {
+  "id": "menu_board",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.65,
+   0.55,
+   1.1
+  ],
+  "tris_max": 400,
+  "places": [
+   "neon_padma",
+   "bakery",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "A-shape, chalk marks, no readable text"
+ },
+ {
+  "id": "guitar_corner",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   0.9,
+   0.8,
+   1.15
+  ],
+  "tris_max": 1300,
+  "places": [
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Guitar on a stand, small amplifier"
+ },
+ {
+  "id": "bakery_counter",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   2.0,
+   0.8,
+   1.3
+  ],
+  "tris_max": 1300,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Glass display with 2 shelves"
+ },
+ {
+  "id": "bakery_wall_shelf",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   2.0,
+   0.4,
+   2.1
+  ],
+  "tris_max": 2400,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Bread in baskets"
+ },
+ {
+  "id": "bakery_oven",
+  "batch": 3,
+  "category": "kitchen",
+  "size_m": [
+   1.5,
+   1.1,
+   1.9
+  ],
+  "tris_max": 1400,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Brick and iron, fire = layer 'fire'"
+ },
+ {
+  "id": "dough_table",
+  "batch": 3,
+  "category": "kitchen",
+  "size_m": [
+   1.6,
+   0.8,
+   0.9
+  ],
+  "tris_max": 900,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Flour, dough, rolling pin"
+ },
+ {
+  "id": "flour_sacks",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.9,
+   0.6,
+   0.7
+  ],
+  "tris_max": 600,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 sacks"
+ },
+ {
+  "id": "bread_basket",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.5,
+   0.36,
+   0.3
+  ],
+  "tris_max": 900,
+  "places": [
+   "bakery",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bread_loaves",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.55,
+   0.35,
+   0.16
+  ],
+  "tris_max": 700,
+  "places": [
+   "bakery",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 loaves"
+ },
+ {
+  "id": "cake_stand",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.3,
+   0.3,
+   0.36
+  ],
+  "tris_max": 600,
+  "places": [
+   "bakery",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Pie under a glass cover"
+ },
+ {
+  "id": "baker_rack",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.7,
+   0.55,
+   1.7
+  ],
+  "tris_max": 1300,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Trays with pastry"
+ },
+ {
+  "id": "mixer_floor",
+  "batch": 3,
+  "category": "kitchen",
+  "size_m": [
+   0.55,
+   0.75,
+   1.25
+  ],
+  "tris_max": 1000,
+  "places": [
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "lavender_counter",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   1.8,
+   0.7,
+   0.95
+  ],
+  "tris_max": 1000,
+  "places": [
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Paper roll, ribbon"
+ },
+ {
+  "id": "lavender_shelf",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   1.6,
+   0.4,
+   2.0
+  ],
+  "tris_max": 2200,
+  "places": [
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Soap, candles, oil bottles in exact rows"
+ },
+ {
+  "id": "lavender_table_display",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   1.2,
+   1.2,
+   1.1
+  ],
+  "tris_max": 1800,
+  "places": [
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Round, 3 levels of products"
+ },
+ {
+  "id": "lavender_bundle",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.25,
+   0.2,
+   0.45
+  ],
+  "tris_max": 700,
+  "places": [
+   "lavender_co",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "lavender_crate",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.6,
+   0.4,
+   0.5
+  ],
+  "tris_max": 1400,
+  "places": [
+   "lavender_co",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Wood crate full of lavender"
+ },
+ {
+  "id": "ceiling_dried_flowers",
+  "batch": 3,
+  "category": "decor",
+  "size_m": [
+   1.2,
+   0.4,
+   0.7
+  ],
+  "tris_max": 1500,
+  "places": [
+   "lavender_co",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Bunches on a wood bar"
+ },
+ {
+  "id": "soap_stack",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.35,
+   0.25,
+   0.16
+  ],
+  "tris_max": 350,
+  "places": [
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "flower_buckets",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.9,
+   0.5,
+   0.75
+  ],
+  "tris_max": 1800,
+  "places": [
+   "lavender_co",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 zinc buckets"
+ },
+ {
+  "id": "gift_boxes",
+  "batch": 3,
+  "category": "shop",
+  "size_m": [
+   0.5,
+   0.4,
+   0.35
+  ],
+  "tris_max": 350,
+  "places": [
+   "lavender_co",
+   "pr_agent_home",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hall_ground",
+  "batch": 4,
+  "category": "rooms",
+  "size_m": [
+   20.5,
+   14.6,
+   3.75
+  ],
+  "tris_max": 24000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Entrance, main stairs (in the shell), wedding room, office of smiles, town model room. Marble checker, navy base, oxblood line"
+ },
+ {
+  "id": "hall_first",
+  "batch": 4,
+  "category": "rooms",
+  "size_m": [
+   20.5,
+   14.6,
+   3.75
+  ],
+  "tris_max": 22000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Open office, meeting room, PR agent office, planning room"
+ },
+ {
+  "id": "hall_second",
+  "batch": 4,
+  "category": "rooms",
+  "size_m": [
+   20.5,
+   14.6,
+   3.75
+  ],
+  "tris_max": 22000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Council, Mayor's office, dressing room. Big clock wall"
+ },
+ {
+  "id": "hall_archive",
+  "batch": 4,
+  "category": "rooms",
+  "size_m": [
+   20.5,
+   14.6,
+   4.2
+  ],
+  "tris_max": 22000,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Old basement: grey plaster with damp marks, worn stone, wood gallery and spiral stair in the shell, small high windows"
+ },
+ {
+  "id": "door_hall_double",
+  "batch": 4,
+  "category": "doors",
+  "size_m": [
+   2.0,
+   0.25,
+   2.7
+  ],
+  "tris_max": 1400,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Oxblood, brass panels"
+ },
+ {
+  "id": "door_hall_office",
+  "batch": 4,
+  "category": "doors",
+  "size_m": [
+   1.0,
+   0.18,
+   2.3
+  ],
+  "tris_max": 800,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Glass top half, name plate"
+ },
+ {
+  "id": "door_archive",
+  "batch": 4,
+  "category": "doors",
+  "size_m": [
+   1.05,
+   0.2,
+   2.1
+  ],
+  "tris_max": 800,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Iron and wood, heavy"
+ },
+ {
+  "id": "column_marble",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   0.55,
+   0.55,
+   3.4
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "desk_office",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   1.5,
+   0.75,
+   0.76
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "White side panels, wood top"
+ },
+ {
+  "id": "desk_mayor",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   2.3,
+   1.1,
+   0.8
+  ],
+  "tris_max": 1800,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Dark, large, carved front"
+ },
+ {
+  "id": "desk_archivist",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   1.9,
+   0.9,
+   1.2
+  ],
+  "tris_max": 1800,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Raised back with small drawers. The player's workplace"
+ },
+ {
+  "id": "chair_office",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.6,
+   0.6,
+   1.0
+  ],
+  "tris_max": 1100,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Navy"
+ },
+ {
+  "id": "chair_mayor",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.8,
+   0.8,
+   1.45
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Throne-like, oxblood leather, brass"
+ },
+ {
+  "id": "chair_archivist",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.58,
+   0.58,
+   0.95
+  ],
+  "tris_max": 1000,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Old wood, turning"
+ },
+ {
+  "id": "chair_council",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.55,
+   0.55,
+   0.95
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "chair_wedding",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.45,
+   0.48,
+   0.95
+  ],
+  "tris_max": 800,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "White, ribbon"
+ },
+ {
+  "id": "bench_waiting",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   1.8,
+   0.55,
+   0.85
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "council_desk_curved",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   2.6,
+   1.5,
+   0.95
+  ],
+  "tris_max": 1200,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "One segment of 45 degrees, inside radius 3.0 m. 4 segments make a half circle. Origin at the centre of the base"
+ },
+ {
+  "id": "council_podium",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.8,
+   0.6,
+   1.15
+  ],
+  "tris_max": 800,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Microphone, brass sun"
+ },
+ {
+  "id": "meeting_table_oval",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   3.4,
+   1.6,
+   0.76
+  ],
+  "tris_max": 1200,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "reception_counter",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   3.0,
+   0.75,
+   1.1
+  ],
+  "tris_max": 1300,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Office of smiles: brass bars"
+ },
+ {
+  "id": "rope_post",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.32,
+   0.32,
+   1.0
+  ],
+  "tris_max": 400,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "rope_section",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   1.2,
+   0.06,
+   0.35
+  ],
+  "tris_max": 300,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Rope only, hangs between 2 posts. Origin at the floor, rope at 0.6 to 0.9 m"
+ },
+ {
+  "id": "filing_cabinet",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.48,
+   0.62,
+   1.35
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_offices",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "4 drawers, one open 10 cm"
+ },
+ {
+  "id": "filing_cabinet_red",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.48,
+   0.62,
+   1.35
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "archive_shelf",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   2.0,
+   0.55,
+   2.2
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Metal, module. Boxes and folders as groups, some gaps"
+ },
+ {
+  "id": "archive_shelf_empty",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   2.0,
+   0.55,
+   2.2
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "archive_shelf_small",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   1.2,
+   0.45,
+   1.5
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "card_catalog",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   1.4,
+   0.5,
+   1.35
+  ],
+  "tris_max": 2200,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "40 small drawers, 2 open"
+ },
+ {
+  "id": "archive_box",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.32,
+   0.42,
+   0.27
+  ],
+  "tris_max": 250,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "archive_box_open",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.32,
+   0.42,
+   0.34
+  ],
+  "tris_max": 400,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Papers visible"
+ },
+ {
+  "id": "archive_box_17",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.32,
+   0.42,
+   0.27
+  ],
+  "tris_max": 300,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Story object: a red label"
+ },
+ {
+  "id": "paper_stack",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.3,
+   0.35,
+   0.18
+  ],
+  "tris_max": 300,
+  "places": [
+   "town_hall_archive",
+   "town_hall_offices",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "folder_open",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.45,
+   0.32,
+   0.03
+  ],
+  "tris_max": 200,
+  "places": [
+   "town_hall_archive",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "name_list",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.23,
+   0.32,
+   0.02
+  ],
+  "tris_max": 150,
+  "places": [
+   "town_hall_archive",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Story object"
+ },
+ {
+  "id": "archive_table",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   2.0,
+   1.0,
+   0.76
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Large reading table, worn"
+ },
+ {
+  "id": "archive_trolley",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.9,
+   0.5,
+   1.0
+  ],
+  "tris_max": 1100,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "With books"
+ },
+ {
+  "id": "archive_ladder",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   0.5,
+   0.9,
+   2.2
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "map_cabinet",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   1.2,
+   0.9,
+   0.95
+  ],
+  "tris_max": 1000,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Flat drawers"
+ },
+ {
+  "id": "wall_corkboard_archive",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   1.6,
+   0.08,
+   1.1
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Papers and a red string"
+ },
+ {
+  "id": "wall_pipes",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   3.0,
+   0.25,
+   0.6
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "cage_wall",
+  "batch": 4,
+  "category": "archive",
+  "size_m": [
+   2.0,
+   0.08,
+   2.3
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Wire wall module: thick bars, 8 cm step"
+ },
+ {
+  "id": "typewriter",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.38,
+   0.36,
+   0.24
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_archive",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "computer_old",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.48,
+   0.52,
+   0.45
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Screen = layer 'screen'"
+ },
+ {
+  "id": "printer_office",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.6,
+   0.6,
+   1.05
+  ],
+  "tris_max": 800,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "water_cooler",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.34,
+   0.36,
+   1.25
+  ],
+  "tris_max": 600,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "stamp_set",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.24,
+   0.12,
+   0.16
+  ],
+  "tris_max": 350,
+  "places": [
+   "town_hall_offices",
+   "town_hall_archive"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "desk_set",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.5,
+   0.3,
+   0.14
+  ],
+  "tris_max": 500,
+  "places": [
+   "town_hall_offices",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Pen holder, small tray, name plate"
+ },
+ {
+  "id": "town_model",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   3.6,
+   2.6,
+   1.1
+  ],
+  "tris_max": 6000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Table with the town: 14 simple houses, square, park. The market is larger than it is"
+ },
+ {
+  "id": "drafting_table",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   1.4,
+   0.95,
+   1.15
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "plan_rolls",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.4,
+   0.4,
+   0.95
+  ],
+  "tris_max": 500,
+  "places": [
+   "town_hall_offices",
+   "contractor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "In a bucket"
+ },
+ {
+  "id": "flag_stand",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   0.5,
+   0.5,
+   2.3
+  ],
+  "tris_max": 600,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Oxblood and gold"
+ },
+ {
+  "id": "topiary_pot",
+  "batch": 4,
+  "category": "plants",
+  "size_m": [
+   0.7,
+   0.7,
+   1.5
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 cubes with round corners, no loose leaf"
+ },
+ {
+  "id": "bust_mayor",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   0.45,
+   0.4,
+   1.7
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "On a base, simple head"
+ },
+ {
+  "id": "wall_medallion_sun",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   1.0,
+   0.1,
+   1.0
+  ],
+  "tris_max": 900,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Sun rays. Later an Echo (Freyr)"
+ },
+ {
+  "id": "wall_clock_hall_giant",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   2.4,
+   0.3,
+   2.4
+  ],
+  "tris_max": 2000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Hands = layer 'hands'."
+ },
+ {
+  "id": "wedding_arch",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   2.2,
+   0.6,
+   2.3
+  ],
+  "tris_max": 3000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "White and rose flowers"
+ },
+ {
+  "id": "throne_wedding",
+  "batch": 4,
+  "category": "seating",
+  "size_m": [
+   0.75,
+   0.7,
+   1.4
+  ],
+  "tris_max": 1300,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "wardrobe_rail_suits",
+  "batch": 4,
+  "category": "storage",
+  "size_m": [
+   1.8,
+   0.6,
+   1.75
+  ],
+  "tris_max": 1600,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "12 navy suits, all the same"
+ },
+ {
+  "id": "wall_mirror_triple",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   1.8,
+   0.35,
+   1.9
+  ],
+  "tris_max": 600,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "trophy_cabinet",
+  "batch": 4,
+  "category": "storage",
+  "size_m": [
+   1.4,
+   0.45,
+   1.9
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town_hall_offices",
+   "mayor_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "balloon_group",
+  "batch": 4,
+  "category": "decor",
+  "size_m": [
+   0.8,
+   0.8,
+   1.9
+  ],
+  "tris_max": 1000,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "PR office"
+ },
+ {
+  "id": "camera_tripod",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   0.7,
+   0.7,
+   1.5
+  ],
+  "tris_max": 700,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "ring_light",
+  "batch": 4,
+  "category": "lighting",
+  "size_m": [
+   0.6,
+   0.5,
+   1.7
+  ],
+  "tris_max": 600,
+  "places": [
+   "town_hall_offices",
+   "pr_agent_home"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "notice_board_smiles",
+  "batch": 4,
+  "category": "office",
+  "size_m": [
+   1.2,
+   0.5,
+   1.7
+  ],
+  "tris_max": 600,
+  "places": [
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Posters with smiles, no readable text"
+ },
+ {
+  "id": "home_mc",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   9.7,
+   13.5,
+   11.1
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Home of the MC. Dusty blue door, cream trim, low garden wall"
+ },
+ {
+  "id": "home_hs_n1",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   12.5,
+   9.3,
+   10.8
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Home of the MAYOR. The most perfect: symmetric windows, white fence, brass details, topiary spots"
+ },
+ {
+  "id": "home_cl_1",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   11.3,
+   13.7,
+   10.8
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Home of the PR AGENT. Rose door, flower boxes, elegant porch"
+ },
+ {
+  "id": "home_sr_1",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   14.2,
+   11.2,
+   11.1
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Home of the HEAD CONTRACTOR. Solid timber porch, one repair in progress behind the house"
+ },
+ {
+  "id": "home_cl_2",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   8.5,
+   13.4,
+   11.1
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "home_hs_s1",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   14.7,
+   13.6,
+   10.5
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "home_hs_s2",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   15.4,
+   13.9,
+   10.8
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "home_sr_2",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   13.6,
+   12.6,
+   10.5
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "home_sr_e1",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   13.8,
+   10.6,
+   11.1
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "home_sr_e2",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   13.3,
+   11.0,
+   10.5
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Neighbour"
+ },
+ {
+  "id": "bakery",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   13.7,
+   9.8,
+   11.2
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Shop front to the east, oxblood and cream awning, bread sign"
+ },
+ {
+  "id": "store_a",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   12.6,
+   12.2,
+   11.2
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "LAVENDER & CO. Lavender shop front, flower shelf outside, cream awning"
+ },
+ {
+  "id": "coffee",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   16.2,
+   10.4,
+   12.2
+  ],
+  "tris_max": 14000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Coffee shop, exterior only. Dark green front"
+ },
+ {
+  "id": "store_b",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   9.6,
+   9.8,
+   9.9
+  ],
+  "tris_max": 12000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Grocery, exterior only. Mustard front"
+ },
+ {
+  "id": "neon_padma",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   17.9,
+   21.3,
+   13.6
+  ],
+  "tris_max": 24000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Teal and wood ground floor, large amber windows. Sign letters and lotus = layer 'neon'"
+ },
+ {
+  "id": "town_hall",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   22.2,
+   20.0,
+   25.8
+  ],
+  "tris_max": 30000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Portico, clock tower, gold dome. Clock hands = layer 'hands'. Sandblasted, exact"
+ },
+ {
+  "id": "roger_shelter",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   9.8,
+   9.1,
+   2.9
+  ],
+  "tris_max": 12000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Pallets, corrugated metal, tarps, doors as walls. Nothing is parallel"
+ },
+ {
+  "id": "shed",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   4.8,
+   5.7,
+   2.6
+  ],
+  "tris_max": 3000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "shed_2",
+  "batch": 5,
+  "category": "buildings",
+  "size_m": [
+   4.7,
+   6.7,
+   2.6
+  ],
+  "tris_max": 3000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "shelter_interior",
+  "batch": 6,
+  "category": "rooms",
+  "size_m": [
+   5.4,
+   4.4,
+   2.9
+  ],
+  "tris_max": 12000,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Same plan as now. Wall made of planks, sheets and doors with different tones. Mud, cardboard and carpet floor"
+ },
+ {
+  "id": "bench",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.46,
+   1.8,
+   0.85
+  ],
+  "tris_max": 900,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "KEEP the direction: long side on Y. Iron sides, olive slats"
+ },
+ {
+  "id": "street_lamp",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.42,
+   0.42,
+   4.3
+  ],
+  "tris_max": 900,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Lamp head = glow material, SOCKET light_1"
+ },
+ {
+  "id": "fountain",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   4.9,
+   4.9,
+   1.9
+  ],
+  "tris_max": 6100,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Water = layer 'water'"
+ },
+ {
+  "id": "litter_bin",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.45,
+   0.45,
+   0.95
+  ],
+  "tris_max": 500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Clean, brass ring"
+ },
+ {
+  "id": "planter_box",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   1.2,
+   0.5,
+   0.8
+  ],
+  "tris_max": 1200,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Exact flowers"
+ },
+ {
+  "id": "flower_bed",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   2.0,
+   1.0,
+   0.4
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "post_box",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.5,
+   0.45,
+   1.3
+  ],
+  "tris_max": 600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "sign_post",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.9,
+   0.9,
+   2.6
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "3 arrows, no readable text"
+ },
+ {
+  "id": "notice_board_town",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   1.6,
+   0.4,
+   2.0
+  ],
+  "tris_max": 800,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Harvest festival posters"
+ },
+ {
+  "id": "cafe_set",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   1.9,
+   1.4,
+   2.4
+  ],
+  "tris_max": 1600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Table, 2 chairs, sun umbrella"
+ },
+ {
+  "id": "bollard",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   0.2,
+   0.2,
+   0.9
+  ],
+  "tris_max": 250,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "fence_white",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   2.0,
+   0.08,
+   0.95
+  ],
+  "tris_max": 500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module 2 m"
+ },
+ {
+  "id": "fence_iron",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   2.0,
+   0.08,
+   1.2
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module 2 m"
+ },
+ {
+  "id": "garden_wall",
+  "batch": 6,
+  "category": "street",
+  "size_m": [
+   2.0,
+   0.3,
+   0.75
+  ],
+  "tris_max": 300,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Module 2 m"
+ },
+ {
+  "id": "bicycle",
+  "batch": 6,
+  "category": "vehicles",
+  "size_m": [
+   1.75,
+   0.55,
+   1.05
+  ],
+  "tris_max": 1800,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "mayor_car",
+  "batch": 6,
+  "category": "vehicles",
+  "size_m": [
+   5.0,
+   2.1,
+   1.45
+  ],
+  "tris_max": 4000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Long 60s car, navy and chrome. Wheels = layer 'wheels'"
+ },
+ {
+  "id": "wall_car_paint_mark",
+  "batch": 6,
+  "category": "vehicles",
+  "size_m": [
+   0.6,
+   0.04,
+   0.6
+  ],
+  "tris_max": 100,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Red spray paint for the car, thin separate part."
+ },
+ {
+  "id": "harvest_flyer",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.44,
+   0.43,
+   0.01
+  ],
+  "tris_max": 60,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "spray_can",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.19,
+   0.15,
+   0.07
+  ],
+  "tris_max": 150,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Lies on its side"
+ },
+ {
+  "id": "wall_harvest_banner",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.0,
+   0.1,
+   0.7
+  ],
+  "tris_max": 900,
+  "places": [
+   "town",
+   "town_hall_offices"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Origin like a wall asset"
+ },
+ {
+  "id": "bunting_string",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   4.0,
+   0.1,
+   0.7
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Between 2 points at 3 m height, origin at the floor"
+ },
+ {
+  "id": "market_stall_1",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.1,
+   2.2,
+   2.6
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Fruit. Oxblood and cream roof"
+ },
+ {
+  "id": "market_stall_2",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.2,
+   2.5,
+   2.6
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Vegetables. Olive roof"
+ },
+ {
+  "id": "market_stall_3",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.1,
+   2.2,
+   2.6
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Bread and pies. Mustard roof"
+ },
+ {
+  "id": "market_stall_4",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.5,
+   3.0,
+   2.6
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Honey, jam, cheese. Dusty blue roof"
+ },
+ {
+  "id": "market_stall_5",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   3.5,
+   3.2,
+   2.6
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Flowers and lavender. Lavender roof"
+ },
+ {
+  "id": "crate_apples",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.6,
+   0.4,
+   0.32
+  ],
+  "tris_max": 700,
+  "places": [
+   "town",
+   "bakery"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "crate_vegetables",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.6,
+   0.4,
+   0.34
+  ],
+  "tris_max": 900,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "crate_pumpkins",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.8,
+   0.6,
+   0.45
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "cheese_wheels",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.5,
+   0.4,
+   0.3
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "honey_jars",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   0.45,
+   0.25,
+   0.2
+  ],
+  "tris_max": 500,
+  "places": [
+   "town",
+   "lavender_co"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hay_bale",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   1.0,
+   0.5,
+   0.45
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hand_cart",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   1.7,
+   0.9,
+   1.0
+  ],
+  "tris_max": 1400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "truffle_stand",
+  "batch": 6,
+  "category": "market",
+  "size_m": [
+   1.4,
+   0.8,
+   1.7
+  ],
+  "tris_max": 1600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Black truffles under glass, very expensive"
+ },
+ {
+  "id": "playground_base",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   10.6,
+   8.9,
+   0.3
+  ],
+  "tris_max": 500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "slide",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   3.1,
+   1.4,
+   2.3
+  ],
+  "tris_max": 1400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "swings",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   3.3,
+   1.9,
+   2.5
+  ],
+  "tris_max": 1100,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Each seat = 1 layer"
+ },
+ {
+  "id": "spring_rider",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   0.85,
+   0.51,
+   0.83
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "A pig"
+ },
+ {
+  "id": "sandbox",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   2.4,
+   2.0,
+   0.35
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "topiary",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   1.0,
+   1.0,
+   1.35
+  ],
+  "tris_max": 500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hedge_1",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   14.0,
+   2.5,
+   1.1
+  ],
+  "tris_max": 1200,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Exact edges, small round corners"
+ },
+ {
+  "id": "hedge_2",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   2.7,
+   7.0,
+   1.1
+  ],
+  "tris_max": 900,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hedge_3",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   5.1,
+   1.5,
+   0.9
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hedge_4",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   5.1,
+   1.5,
+   0.9
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hedge_5",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   4.1,
+   1.5,
+   0.8
+  ],
+  "tris_max": 600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hedge_6",
+  "batch": 6,
+  "category": "park",
+  "size_m": [
+   4.1,
+   1.8,
+   0.8
+  ],
+  "tris_max": 600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_1",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   4.2,
+   4.5,
+   6.3
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Town trees 1 to 8: round, cut, 4 to 6 large leaf masses. The trunk stays at the origin"
+ },
+ {
+  "id": "tree_2",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   5.1,
+   7.5,
+   6.6
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_3",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   5.0,
+   3.8,
+   6.3
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_4",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   4.1,
+   4.7,
+   6.9
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_5",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   3.5,
+   5.5,
+   6.6
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_6",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   5.1,
+   4.1,
+   6.6
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_7",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   4.0,
+   6.9,
+   6.8
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_8",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   5.4,
+   4.0,
+   6.8
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hill_tree_1",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   4.4,
+   4.8,
+   5.6
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Hill trees 1 to 6: background, wilder shape"
+ },
+ {
+  "id": "hill_tree_2",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   2.9,
+   2.5,
+   5.7
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hill_tree_3",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   5.3,
+   5.6,
+   6.7
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hill_tree_4",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   4.2,
+   3.6,
+   7.9
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hill_tree_5",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   3.8,
+   3.7,
+   5.8
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "hill_tree_6",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   3.9,
+   3.8,
+   6.4
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bush_1",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   1.2,
+   1.0,
+   0.85
+  ],
+  "tris_max": 300,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bush_2",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   2.1,
+   2.0,
+   1.2
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bush_3",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   0.58,
+   0.49,
+   0.64
+  ],
+  "tris_max": 200,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bush_4",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   2.1,
+   2.0,
+   0.95
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "bush_5",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   0.59,
+   0.57,
+   0.64
+  ],
+  "tris_max": 200,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "grass_tuft",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   0.5,
+   0.5,
+   0.35
+  ],
+  "tris_max": 200,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "rock_group",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   1.2,
+   0.9,
+   0.6
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tree_stump",
+  "batch": 6,
+  "category": "nature",
+  "size_m": [
+   0.7,
+   0.7,
+   0.45
+  ],
+  "tris_max": 400,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "margins_ground",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   17.3,
+   12.2,
+   1.2
+  ],
+  "tris_max": 3000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Mud and dry grass ground with low bushes"
+ },
+ {
+  "id": "camp_1",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   2.9,
+   2.0,
+   1.3
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Blue tent"
+ },
+ {
+  "id": "camp_2",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   3.2,
+   2.4,
+   1.3
+  ],
+  "tris_max": 1500,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Green tent"
+ },
+ {
+  "id": "camp_3",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   3.1,
+   1.8,
+   0.46
+  ],
+  "tris_max": 900,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Mattress and bags"
+ },
+ {
+  "id": "junk_sculpture_1",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   0.68,
+   0.7,
+   2.1
+  ],
+  "tris_max": 2000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "junk_sculpture_2",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   2.2,
+   0.25,
+   2.6
+  ],
+  "tris_max": 2000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "junk_sculpture_3",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   1.3,
+   0.6,
+   2.4
+  ],
+  "tris_max": 2000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "pig_sculpture",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   1.9,
+   0.74,
+   1.2
+  ],
+  "tris_max": 2600,
+  "places": [
+   "town"
+  ],
+  "replaces_current": true,
+  "status": "todo",
+  "note": "Hero object, the \"town's savior\": oil drums, taps, car lamps"
+ },
+ {
+  "id": "oil_drum_fire",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   0.65,
+   0.65,
+   1.3
+  ],
+  "tris_max": 700,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Fire = layer 'fire'"
+ },
+ {
+  "id": "shopping_cart",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   0.95,
+   0.6,
+   1.05
+  ],
+  "tris_max": 1000,
+  "places": [
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Full of bags"
+ },
+ {
+  "id": "junk_pile",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   1.4,
+   1.3,
+   1.3
+  ],
+  "tris_max": 1800,
+  "places": [
+   "town",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "tire_stack",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   0.75,
+   0.75,
+   0.65
+  ],
+  "tris_max": 600,
+  "places": [
+   "town",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "trash_bags",
+  "batch": 6,
+  "category": "margins",
+  "size_m": [
+   1.0,
+   0.8,
+   0.6
+  ],
+  "tris_max": 500,
+  "places": [
+   "town",
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "shelter_bed",
+  "batch": 6,
+  "category": "beds",
+  "size_m": [
+   2.0,
+   1.1,
+   0.5
+  ],
+  "tris_max": 1200,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Mattress on pallets, 3 blankets"
+ },
+ {
+  "id": "shelter_armchair",
+  "batch": 6,
+  "category": "seating",
+  "size_m": [
+   1.0,
+   1.0,
+   0.95
+  ],
+  "tris_max": 1200,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Torn, one leg is a brick"
+ },
+ {
+  "id": "shelter_crate_table",
+  "batch": 6,
+  "category": "tables",
+  "size_m": [
+   0.7,
+   0.6,
+   0.48
+  ],
+  "tris_max": 600,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "shelter_shelf",
+  "batch": 6,
+  "category": "storage",
+  "size_m": [
+   1.5,
+   0.3,
+   1.35
+  ],
+  "tris_max": 1800,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Boards on bricks, bottles and cans"
+ },
+ {
+  "id": "shelter_lantern",
+  "batch": 6,
+  "category": "lighting",
+  "size_m": [
+   0.2,
+   0.2,
+   0.38
+  ],
+  "tris_max": 500,
+  "places": [
+   "roger_shelter",
+   "town"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": ""
+ },
+ {
+  "id": "candle_group",
+  "batch": 6,
+  "category": "lighting",
+  "size_m": [
+   0.4,
+   0.35,
+   0.28
+  ],
+  "tris_max": 500,
+  "places": [
+   "roger_shelter",
+   "town",
+   "neon_padma"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "5 candles, flames = glow"
+ },
+ {
+  "id": "shelter_papers",
+  "batch": 6,
+  "category": "decor",
+  "size_m": [
+   1.3,
+   1.1,
+   0.04
+  ],
+  "tris_max": 350,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Papers on the floor"
+ },
+ {
+  "id": "wall_shelter_evidence",
+  "batch": 6,
+  "category": "decor",
+  "size_m": [
+   1.4,
+   0.08,
+   1.0
+  ],
+  "tris_max": 1000,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Roger's proof wall: maps, photos, a pig, red lines"
+ },
+ {
+  "id": "shelter_door",
+  "batch": 6,
+  "category": "doors",
+  "size_m": [
+   0.95,
+   0.15,
+   2.0
+  ],
+  "tris_max": 700,
+  "places": [
+   "roger_shelter"
+  ],
+  "replaces_current": false,
+  "status": "todo",
+  "note": "Car door and planks"
+ }
+]

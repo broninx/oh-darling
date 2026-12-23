@@ -1,0 +1,5 @@
+// The low points of an asset (x, y), to find objects that stand on a street.
+import * as S from '../package/tools/map_editor/lib/store.mjs'; import fs from 'node:fs'; import { readGlb } from '../package/tools/map_editor/app/shared/glb.js';
+const seen = new Map(); export function mesh(id, top) { if (seen.has(id)) return seen.get(id); const b = fs.readFileSync(S.assetFile(id)), { json, bin } = readGlb(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), out = [], dv = new DataView(bin.buffer, bin.byteOffset);
+  for (const n of json.nodes) if (n.mesh !== undefined && !/colonly/.test(n.name)) for (const p of json.meshes[n.mesh].primitives) { const a = json.accessors[p.attributes.POSITION], v = json.bufferViews[a.bufferView], s = v.byteStride || 12, o = (v.byteOffset || 0) + (a.byteOffset || 0), t = n.translation || [0, 0, 0]; for (let i = 0; i < a.count; i++) { const g = (k) => dv.getFloat32(o + i * s + k * 4, true) + t[k]; if (g(1) < top) out.push([g(0), -g(2)]); } }
+  seen.set(id, out); return out; }

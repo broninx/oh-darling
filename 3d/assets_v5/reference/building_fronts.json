@@ -1,0 +1,163 @@
+{
+ "bakery": {
+  "front_deg": 354,
+  "rz_for_kit": 84,
+  "house_width_with_roof": 9.5,
+  "house_depth_with_roof": 12.1,
+  "house_centre": [
+   -0.34,
+   0.43
+  ]
+ },
+ "coffee": {
+  "front_deg": 354,
+  "rz_for_kit": 84,
+  "house_width_with_roof": 10.2,
+  "house_depth_with_roof": 15.0,
+  "house_centre": [
+   -0.11,
+   0.42
+  ]
+ },
+ "home_cl_1": {
+  "front_deg": 255,
+  "rz_for_kit": 345,
+  "house_width_with_roof": 8.9,
+  "house_depth_with_roof": 11.4,
+  "house_centre": [
+   0.66,
+   1.4
+  ]
+ },
+ "home_cl_2": {
+  "front_deg": 268,
+  "rz_for_kit": 358,
+  "house_width_with_roof": 8.2,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   0.0,
+   1.48
+  ]
+ },
+ "home_hs_n1": {
+  "front_deg": 356,
+  "rz_for_kit": 86,
+  "house_width_with_roof": 8.6,
+  "house_depth_with_roof": 10.1,
+  "house_centre": [
+   -0.94,
+   0.0
+  ]
+ },
+ "home_hs_s1": {
+  "front_deg": 327,
+  "rz_for_kit": 57,
+  "house_width_with_roof": 10.9,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   -0.13,
+   1.39
+  ]
+ },
+ "home_hs_s2": {
+  "front_deg": 327,
+  "rz_for_kit": 57,
+  "house_width_with_roof": 8.1,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   -1.25,
+   0.8
+  ]
+ },
+ "home_mc": {
+  "front_deg": 277,
+  "rz_for_kit": 7,
+  "house_width_with_roof": 8.1,
+  "house_depth_with_roof": 10.1,
+  "house_centre": [
+   -0.21,
+   1.23
+  ]
+ },
+ "home_sr_1": {
+  "front_deg": 15,
+  "rz_for_kit": 105,
+  "house_width_with_roof": 8.1,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   -1.13,
+   -0.38
+  ]
+ },
+ "home_sr_2": {
+  "front_deg": 12,
+  "rz_for_kit": 102,
+  "house_width_with_roof": 8.6,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   -0.97,
+   -1.05
+  ]
+ },
+ "home_sr_e1": {
+  "front_deg": 189,
+  "rz_for_kit": 279,
+  "house_width_with_roof": 8.7,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   1.22,
+   0.26
+  ]
+ },
+ "home_sr_e2": {
+  "front_deg": 195,
+  "rz_for_kit": 285,
+  "house_width_with_roof": 8.1,
+  "house_depth_with_roof": 10.2,
+  "house_centre": [
+   0.68,
+   0.25
+  ]
+ },
+ "store_a": {
+  "front_deg": 355,
+  "rz_for_kit": 85,
+  "house_width_with_roof": 8.2,
+  "house_depth_with_roof": 11.2,
+  "house_centre": [
+   -0.39,
+   -1.56
+  ]
+ },
+ "store_b": {
+  "front_deg": 290,
+  "rz_for_kit": 20,
+  "house_width_with_roof": 7.6,
+  "house_depth_with_roof": 7.1,
+  "house_centre": [
+   0.0,
+   0.28
+  ]
+ },
+ "neon_padma": {
+  "front_deg": 0,
+  "rz_for_kit": 90,
+  "note": "front to the east; the map turns the building",
+  "house_width_with_roof": 19.3,
+  "house_depth_with_roof": 15.7,
+  "house_centre": [
+   0,
+   0
+  ]
+ },
+ "town_hall": {
+  "front_deg": 270,
+  "rz_for_kit": 0,
+  "house_width_with_roof": 22.2,
+  "house_depth_with_roof": 20,
+  "house_centre": [
+   0,
+   0
+  ]
+ }
+}
