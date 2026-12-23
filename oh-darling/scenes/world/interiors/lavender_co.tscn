@@ -1,0 +1,165 @@
+[gd_scene format=3 uid="uid://de3oo8wara64h"]
+
+[ext_resource type="PackedScene" path="res://art/models/map_assets/rooms/lavender_interior.glb" id="1_30kwl"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/doors/door_shop_glass.glb" id="2_ykhfe"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/lavender_table_display.glb" id="3_bqteb"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/lavender_counter.glb" id="4_hd4uh"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/lavender_shelf.glb" id="5_b75u7"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/seating/stool_wood.glb" id="6_1m2cf"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/cash_register.glb" id="7_tc6nc"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/gift_boxes.glb" id="8_7kin8"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/flower_buckets.glb" id="9_oo2bx"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/lavender_crate.glb" id="10_urxxi"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/storage/apothecary_cabinet.glb" id="11_0spmw"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/lavender_bundle.glb" id="12_nhsnf"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/soap_stack.glb" id="13_ewe7s"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/tables/table_dining_round.glb" id="14_f8vf2"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/shop/tea_jars.glb" id="15_m00mn"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/watering_can.glb" id="16_1srka"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/ceiling_dried_flowers.glb" id="17_a88y5"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/plants/plant_fern.glb" id="18_rfywj"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p11vg"]
+size = Vector3(12, 0.5, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_df2r1"]
+size = Vector3(1.2, 0.7019702, 0.4009375)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_royks"]
+size = Vector3(1.2, 0.7019702, 0.4009375)
+
+[node name="LavenderCo" type="Node3D" unique_id=1296891733 groups=["interiors"]]
+metadata/made_by = "tools/map_editor. Do not edit this scene: the next build replaces it."
+metadata/place_id = "lavender_co"
+metadata/label = "Lavender & Co"
+
+[node name="SafeFloor" type="StaticBody3D" parent="." unique_id=2055283758]
+
+[node name="Shape" type="CollisionShape3D" parent="SafeFloor" unique_id=1008040618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_p11vg")
+
+[node name="Assets" type="Node3D" parent="." unique_id=866728862]
+
+[node name="Room" parent="Assets" unique_id=1997724814 instance=ExtResource("1_30kwl")]
+metadata/map_id = "2802f933"
+
+[node name="lavender_interior_exterior" parent="Assets/Room/lavender_interior" parent_id_path=PackedInt32Array(1997724814, 415283763) index="1" unique_id=2025877901 groups=["interior_exterior"]]
+visible = false
+
+[node name="Front_door" parent="Assets" unique_id=1781685765 instance=ExtResource("2_ykhfe")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.6, 0, 2.2)
+metadata/map_id = "b5f15a85"
+
+[node name="Lavender_table_display" parent="Assets" unique_id=310481998 instance=ExtResource("3_bqteb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+metadata/map_id = "fcd04e96"
+
+[node name="Lavender_counter" parent="Assets" unique_id=641663990 instance=ExtResource("4_hd4uh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -0.7)
+metadata/map_id = "8f130c93"
+
+[node name="Lavender_shelf" parent="Assets" unique_id=1541409069 instance=ExtResource("5_b75u7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.28, 0, 0.9)
+metadata/map_id = "bf5cc834"
+
+[node name="Lavender_shelf_001" parent="Assets" unique_id=161139687 instance=ExtResource("5_b75u7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.28, 0, 2.6)
+metadata/map_id = "f7bd4cb8"
+
+[node name="Stool_wood" parent="Assets" unique_id=2098307471 instance=ExtResource("6_1m2cf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.25)
+metadata/map_id = "67f3da7c"
+
+[node name="Cash_register" parent="Assets" unique_id=634129590 instance=ExtResource("7_tc6nc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.905, -0.7)
+metadata/map_id = "097a30a3"
+
+[node name="Gift_boxes" parent="Assets" unique_id=372696019 instance=ExtResource("8_7kin8")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 1, 0, 3.6)
+metadata/map_id = "4edae1f4"
+
+[node name="Flower_buckets" parent="Assets" unique_id=277124558 instance=ExtResource("9_oo2bx")]
+transform = Transform3D(0.034899496, 0, 0.99939084, 0, 1, 0, -0.99939084, 0, 0.034899496, 3.15, 0, 0.45)
+metadata/map_id = "7ce48a57"
+
+[node name="Flower_buckets_001" parent="Assets" unique_id=799720309 instance=ExtResource("9_oo2bx")]
+transform = Transform3D(-0.034899462, 0, 0.99939084, 0, 1, 0, -0.99939084, 0, -0.034899462, 3.15, 0, -0.75)
+metadata/map_id = "b17142c0"
+
+[node name="Lavender_crate" parent="Assets" unique_id=988791858 instance=ExtResource("10_urxxi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, -2.4)
+metadata/map_id = "ec858007"
+
+[node name="Lavender_crate_001" parent="Assets" unique_id=2064734527 instance=ExtResource("10_urxxi")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 2, 0, -3.6)
+metadata/map_id = "7694d886"
+
+[node name="Apothecary_cabinet" parent="Assets" unique_id=1935231856 instance=ExtResource("11_0spmw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.73)
+metadata/map_id = "beb6e81a"
+
+[node name="Lavender_bundle" parent="Assets" unique_id=1906247884 instance=ExtResource("12_nhsnf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.91, -0.65)
+metadata/map_id = "c3c87204"
+
+[node name="Soap_stack" parent="Assets" unique_id=510570583 instance=ExtResource("13_ewe7s")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -1.65, 0.905, -0.7)
+metadata/map_id = "f1b678ce"
+
+[node name="Table_dining_round" parent="Assets" unique_id=1803166563 instance=ExtResource("14_f8vf2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2.8)
+metadata/map_id = "d5e1e072"
+
+[node name="Lavender_bundle_001" parent="Assets" unique_id=1807928073 instance=ExtResource("12_nhsnf")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -2.15, 0.76, -2.8)
+metadata/map_id = "b249e17f"
+
+[node name="Tea_jars" parent="Assets" unique_id=1523855984 instance=ExtResource("15_m00mn")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -1.85, 0.76, -3.05)
+metadata/map_id = "2c5308cf"
+
+[node name="Watering_can" parent="Assets" unique_id=215563097 instance=ExtResource("16_1srka")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -1.8, 0.76, -2.6)
+metadata/map_id = "0ab17408"
+
+[node name="Dried_flowers" parent="Assets" unique_id=1066565799 instance=ExtResource("17_a88y5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.95, -2.8)
+metadata/map_id = "3aea3c54"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Dried_flowers" unique_id=731770857]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Dried_flowers/BoxCollision" unique_id=1506955374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3509851, 0.0003171116)
+shape = SubResource("BoxShape3D_df2r1")
+
+[node name="Dried_flowers_001" parent="Assets" unique_id=452173673 instance=ExtResource("17_a88y5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.95, -2.7)
+metadata/map_id = "d757e6df"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Dried_flowers_001" unique_id=985192871]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Dried_flowers_001/BoxCollision" unique_id=1430376094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3509851, 0.0003171116)
+shape = SubResource("BoxShape3D_royks")
+
+[node name="Plant_fern" parent="Assets" unique_id=19325513 instance=ExtResource("18_rfywj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, 3.6)
+metadata/map_id = "3f867757"
+
+[node name="Lavender_crate_002" parent="Assets" unique_id=1593306506 instance=ExtResource("10_urxxi")]
+transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, -0.6, 0, 3.65)
+metadata/map_id = "d27cb22c"
+
+[node name="Blocks" type="Node3D" parent="." unique_id=235372961]
+
+[node name="Markers" type="Node3D" parent="." unique_id=185720783]
+
+[node name="Exit" type="Marker3D" parent="Markers" unique_id=1368996839 groups=["doors"]]
+transform = Transform3D(-1.7484556e-08, 0, 0.4, 0, 0.4, 0, -0.4, 0, -1.7484556e-08, 2.8, 0, 2.2)
+metadata/spot_id = "Exit"
+metadata/target_place = "town"
+metadata/target_scene = "res://scenes/world/town_map/town_map.tscn"
+metadata/map_id = "8b31f077"
+
+[editable path="Assets/Room"]

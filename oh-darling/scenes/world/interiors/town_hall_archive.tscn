@@ -1,0 +1,373 @@
+[gd_scene format=3 uid="uid://80gpcdwbjqci"]
+
+[ext_resource type="PackedScene" path="res://art/models/map_assets/rooms/hall_archive.glb" id="1_qwvpa"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_shelf.glb" id="2_l4y3r"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_shelf_empty.glb" id="3_v4cuy"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_ladder.glb" id="4_65d70"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_trolley.glb" id="5_w84r8"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_table.glb" id="6_r6ky1"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/office/folder_open.glb" id="7_qdtco"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/lighting/desk_lamp.glb" id="8_r2ck8"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/telephone.glb" id="9_22gg1"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/books_stack.glb" id="10_1ndnj"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/seating/chair_archivist.glb" id="11_lxwq2"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/card_catalog.glb" id="12_oe5ls"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/map_cabinet.glb" id="13_8j6k6"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/office/desk_archivist.glb" id="14_nh6n8"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/office/typewriter.glb" id="15_eulns"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/kitchen/mug.glb" id="16_3big1"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/waste_bin.glb" id="17_1yjcb"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/filing_cabinet.glb" id="18_bo27b"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/cage_wall.glb" id="19_yn4f3"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_shelf_small.glb" id="20_3nd1h"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_box_17.glb" id="21_fkd7q"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_box.glb" id="22_434qp"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/archive_box_open.glb" id="23_878ka"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/paper_stack.glb" id="24_evb7u"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/office/name_list.glb" id="25_xbe0e"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/wall_corkboard_archive.glb" id="26_dnpjn"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/wall_pipes.glb" id="27_ba6vs"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/seating/bench_waiting.glb" id="28_h6sq3"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/storage/moving_box.glb" id="29_hdiqu"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/wall_clock.glb" id="30_s1wir"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/storage/bookcase_low.glb" id="31_j0ky4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mly3b"]
+size = Vector3(23, 0.5, 17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ci7xh"]
+size = Vector3(0.4500342, 0.029430404, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nhx11"]
+size = Vector3(0.25113267, 0.19099998, 0.19101894)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jne8n"]
+size = Vector3(0.4500342, 0.029430404, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y8vmr"]
+size = Vector3(0.38, 0.23952076, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u1r8i"]
+size = Vector3(0.11592859, 0.1, 0.085001476)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yqm8f"]
+size = Vector3(0.23, 0.02, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t2x0e"]
+size = Vector3(1.5999999, 1.1, 0.070499994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_554we"]
+size = Vector3(0.333467, 0.333467, 0.055000015)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_whdwh"]
+size = Vector3(0.25113267, 0.19099998, 0.19101894)
+
+[node name="TownHallArchive" type="Node3D" unique_id=593592161 groups=["interiors"]]
+metadata/made_by = "tools/map_editor. Do not edit this scene: the next build replaces it."
+metadata/place_id = "town_hall_archive"
+metadata/label = "Archive"
+
+[node name="SafeFloor" type="StaticBody3D" parent="." unique_id=832403303]
+
+[node name="Shape" type="CollisionShape3D" parent="SafeFloor" unique_id=338158855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_mly3b")
+
+[node name="Assets" type="Node3D" parent="." unique_id=1717644665]
+
+[node name="Room" parent="Assets" unique_id=1190738782 instance=ExtResource("1_qwvpa")]
+metadata/map_id = "324c5770"
+
+[node name="hall_archive_exterior" parent="Assets/Room/hall_archive" parent_id_path=PackedInt32Array(1190738782, 91121134) index="1" unique_id=973943541 groups=["interior_exterior"]]
+visible = false
+
+[node name="Archive_shelf" parent="Assets" unique_id=1595521549 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2.5)
+metadata/map_id = "f0217005"
+
+[node name="Archive_shelf_001" parent="Assets" unique_id=1191150978 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2.5)
+metadata/map_id = "fdbdfc7c"
+
+[node name="Archive_shelf_empty" parent="Assets" unique_id=686289670 instance=ExtResource("3_v4cuy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+metadata/map_id = "1455d607"
+
+[node name="Archive_shelf_002" parent="Assets" unique_id=256023209 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2.5)
+metadata/map_id = "12423016"
+
+[node name="Archive_shelf_003" parent="Assets" unique_id=1105542083 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0.1)
+metadata/map_id = "b65e7e63"
+
+[node name="Archive_shelf_empty_001" parent="Assets" unique_id=721642453 instance=ExtResource("3_v4cuy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0.1)
+metadata/map_id = "69dd9bd2"
+
+[node name="Archive_shelf_004" parent="Assets" unique_id=150397548 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+metadata/map_id = "dd0a2705"
+
+[node name="Archive_shelf_005" parent="Assets" unique_id=463956586 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.1)
+metadata/map_id = "6d4dcbbc"
+
+[node name="Archive_shelf_006" parent="Assets" unique_id=837356001 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2.7)
+metadata/map_id = "45af37e9"
+
+[node name="Archive_shelf_007" parent="Assets" unique_id=830530796 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2.7)
+metadata/map_id = "dfb0f57b"
+
+[node name="Archive_shelf_empty_002" parent="Assets" unique_id=1165485748 instance=ExtResource("3_v4cuy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.7)
+metadata/map_id = "785c617d"
+
+[node name="Archive_shelf_008" parent="Assets" unique_id=990370298 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2.7)
+metadata/map_id = "f7eb576f"
+
+[node name="Archive_ladder" parent="Assets" unique_id=1917946278 instance=ExtResource("4_65d70")]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 4, 0, -1.2)
+metadata/map_id = "88a93a43"
+
+[node name="Archive_trolley" parent="Assets" unique_id=1907345427 instance=ExtResource("5_w84r8")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 4, 0, 2.9)
+metadata/map_id = "027ebe31"
+
+[node name="Archive_table" parent="Assets" unique_id=1771189526 instance=ExtResource("6_r6ky1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0.6)
+metadata/map_id = "3aa6d0ab"
+
+[node name="Folder_open" parent="Assets" unique_id=170771812 instance=ExtResource("7_qdtco")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 6.8, 0.76, 0.6)
+metadata/map_id = "dcf2c80b"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Folder_open" unique_id=746464299]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Folder_open/BoxCollision" unique_id=1373657925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014412633, 0)
+shape = SubResource("BoxShape3D_ci7xh")
+
+[node name="Desk_lamp" parent="Assets" unique_id=3099829 instance=ExtResource("8_r2ck8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0.76, 0.4)
+metadata/map_id = "8718beac"
+
+[node name="Telephone" parent="Assets" unique_id=425579857 instance=ExtResource("9_22gg1")]
+transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 7.5, 0.76, 0.35)
+metadata/map_id = "5d3dc949"
+
+[node name="Books_stack" parent="Assets" unique_id=708650215 instance=ExtResource("10_1ndnj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.76, 0.35)
+metadata/map_id = "d7234378"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Books_stack" unique_id=746889067]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Books_stack/BoxCollision" unique_id=915516982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09549999, -0.0012890995)
+shape = SubResource("BoxShape3D_nhx11")
+
+[node name="Chair_archivist" parent="Assets" unique_id=2069223730 instance=ExtResource("11_lxwq2")]
+transform = Transform3D(-0.9961947, 0, 0.08715564, 0, 1, 0, -0.08715564, 0, -0.9961947, 7.1, 0, 1.5)
+metadata/map_id = "15a556a6"
+
+[node name="Card_catalog" parent="Assets" unique_id=1602317848 instance=ExtResource("12_oe5ls")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.7, 0, -1.3)
+metadata/map_id = "c37327e4"
+
+[node name="Map_cabinet" parent="Assets" unique_id=1592064541 instance=ExtResource("13_8j6k6")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.6, 0, 6.4)
+metadata/map_id = "afbf1396"
+
+[node name="Folder_open_001" parent="Assets" unique_id=359711982 instance=ExtResource("7_qdtco")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 1.6, 0.959, 6.4)
+metadata/map_id = "2f4fff66"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Folder_open_001" unique_id=2022573884]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Folder_open_001/BoxCollision" unique_id=1488320349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014412633, 0)
+shape = SubResource("BoxShape3D_jne8n")
+
+[node name="Desk_archivist" parent="Assets" unique_id=902077516 instance=ExtResource("14_nh6n8")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7, 0, 6.4)
+metadata/map_id = "d5016441"
+
+[node name="Chair_archivist_001" parent="Assets" unique_id=762839693 instance=ExtResource("11_lxwq2")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 7, 0, 5.55)
+metadata/map_id = "0a0f3035"
+
+[node name="Typewriter" parent="Assets" unique_id=133613009 instance=ExtResource("15_eulns")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.9, 0.768, 6.15)
+metadata/map_id = "45ffe0d6"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Typewriter" unique_id=87238397]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Typewriter/BoxCollision" unique_id=918107090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.124760374, 0)
+shape = SubResource("BoxShape3D_y8vmr")
+
+[node name="Mug" parent="Assets" unique_id=1696704990 instance=ExtResource("16_3big1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.76, 6.05)
+metadata/map_id = "92866783"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Mug" unique_id=1253082815]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Mug/BoxCollision" unique_id=1994260461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0024635568, 0.05, 0)
+shape = SubResource("BoxShape3D_u1r8i")
+
+[node name="Desk_lamp_001" parent="Assets" unique_id=1763585314 instance=ExtResource("8_r2ck8")]
+transform = Transform3D(-0.9848077, 0, -0.1736483, 0, 1, 0, 0.1736483, 0, -0.9848077, 6.25, 0.76, 6.15)
+metadata/map_id = "b4b28d26"
+
+[node name="Waste_bin" parent="Assets" unique_id=2036192182 instance=ExtResource("17_1yjcb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, 6.6)
+metadata/map_id = "b7da1fbe"
+
+[node name="Filing_cabinet" parent="Assets" unique_id=1514368565 instance=ExtResource("18_bo27b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.66, 0, 6.2)
+metadata/map_id = "e453364f"
+
+[node name="Filing_cabinet_001" parent="Assets" unique_id=664263836 instance=ExtResource("18_bo27b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.66, 0, 5.7)
+metadata/map_id = "d203be12"
+
+[node name="Filing_cabinet_002" parent="Assets" unique_id=14716168 instance=ExtResource("18_bo27b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.66, 0, 5.2)
+metadata/map_id = "cf925e0f"
+
+[node name="Filing_cabinet_003" parent="Assets" unique_id=704159391 instance=ExtResource("18_bo27b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.66, 0, 4.7)
+metadata/map_id = "8a26e9a5"
+
+[node name="Filing_cabinet_004" parent="Assets" unique_id=747501778 instance=ExtResource("18_bo27b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.66, 0, 4.2)
+metadata/map_id = "39917310"
+
+[node name="Cage_wall" parent="Assets" unique_id=1241446136 instance=ExtResource("19_yn4f3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -3.2)
+metadata/map_id = "f7f06db0"
+
+[node name="Cage_wall_001" parent="Assets" unique_id=951103596 instance=ExtResource("19_yn4f3")]
+transform = Transform3D(0.88, 0, 0, 0, 1, 0, 0, 0, 1, 9.08, 0, -3.2)
+metadata/map_id = "5258cc2c"
+
+[node name="Archive_shelf_small" parent="Assets" unique_id=1438098636 instance=ExtResource("20_3nd1h")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.72, 0, -4.6)
+metadata/map_id = "6fa4af35"
+
+[node name="Archive_shelf_009" parent="Assets" unique_id=1918132956 instance=ExtResource("2_l4y3r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -6.68)
+metadata/map_id = "942dc4ac"
+
+[node name="Archive_box_17" parent="Assets" unique_id=1577118739 instance=ExtResource("21_fkd7q")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 7.5, 0, -5.3)
+metadata/map_id = "8574ca1b"
+
+[node name="Archive_box" parent="Assets" unique_id=1557291153 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, 8, 0, -5.1)
+metadata/map_id = "a0f81806"
+
+[node name="Archive_box_001" parent="Assets" unique_id=1896243509 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.9975641, 0, 0.06975647, 0, 1, 0, -0.06975647, 0, 0.9975641, 6.9, 0, -5.4)
+metadata/map_id = "d768773d"
+
+[node name="Archive_box_open" parent="Assets" unique_id=191498932 instance=ExtResource("23_878ka")]
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 6.9, 0.27, -5.4)
+metadata/map_id = "5cde4cc9"
+
+[node name="Paper_stack" parent="Assets" unique_id=490612131 instance=ExtResource("24_evb7u")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 8.05, 0, -5.75)
+metadata/map_id = "62ad4846"
+
+[node name="Name_list" parent="Assets" unique_id=354617413 instance=ExtResource("25_xbe0e")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 7.5, 0.274, -5.3)
+metadata/map_id = "9c563f78"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Name_list" unique_id=2135020321]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Name_list/BoxCollision" unique_id=1600563047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00975, 0)
+shape = SubResource("BoxShape3D_yqm8f")
+
+[node name="Corkboard_archive" parent="Assets" unique_id=1968111487 instance=ExtResource("26_dnpjn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.75, -7)
+metadata/map_id = "4d2977b3"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Corkboard_archive" unique_id=1473647045]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Corkboard_archive/BoxCollision" unique_id=99845876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.037249997)
+shape = SubResource("BoxShape3D_t2x0e")
+
+[node name="Pipes" parent="Assets" unique_id=1199740690 instance=ExtResource("27_ba6vs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 2.25, -7)
+metadata/map_id = "2d637ad4"
+
+[node name="Bench_waiting" parent="Assets" unique_id=1876050018 instance=ExtResource("28_h6sq3")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.8, 0, 6.68)
+metadata/map_id = "75aef684"
+
+[node name="Archive_box_002" parent="Assets" unique_id=744914366 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.99254614, 0, 0.12186935, 0, 1, 0, -0.12186935, 0, 0.99254614, -5.8, 0, 6.6)
+metadata/map_id = "7f0ffc9b"
+
+[node name="Archive_box_003" parent="Assets" unique_id=1078534946 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.9961947, 0, -0.08715574, 0, 1, 0, 0.08715574, 0, 0.9961947, -5.35, 0, 6.65)
+metadata/map_id = "68d116b8"
+
+[node name="Archive_box_004" parent="Assets" unique_id=879507404 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, -5.8, 0.27, 6.6)
+metadata/map_id = "7ab805c7"
+
+[node name="Moving_box" parent="Assets" unique_id=1877046934 instance=ExtResource("29_hdiqu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 6.6)
+metadata/map_id = "281f11d6"
+
+[node name="Archive_shelf_small_001" parent="Assets" unique_id=833081871 instance=ExtResource("20_3nd1h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, -6.7)
+metadata/map_id = "93f86cd7"
+
+[node name="Clock" parent="Assets" unique_id=732938666 instance=ExtResource("30_s1wir")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10, 2.9, -1.2)
+metadata/map_id = "fd57cac3"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Clock" unique_id=415476483]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Clock/BoxCollision" unique_id=472577879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0275)
+shape = SubResource("BoxShape3D_554we")
+
+[node name="Archive_box_005" parent="Assets" unique_id=968830465 instance=ExtResource("22_434qp")]
+transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, -9.5, 1.512, -2.5)
+metadata/map_id = "887b5d98"
+
+[node name="Books_stack_001" parent="Assets" unique_id=407057520 instance=ExtResource("10_1ndnj")]
+transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, -9.5, 1.512, -3.1)
+metadata/map_id = "474efc8e"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Books_stack_001" unique_id=1109466778]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Books_stack_001/BoxCollision" unique_id=238973602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09549999, -0.0012890995)
+shape = SubResource("BoxShape3D_whdwh")
+
+[node name="Bookcase_low" parent="Assets" unique_id=1225710286 instance=ExtResource("31_j0ky4")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.8, 1.512, -1)
+metadata/map_id = "a7086286"
+
+[node name="Blocks" type="Node3D" parent="." unique_id=998970480]
+
+[node name="Markers" type="Node3D" parent="." unique_id=1699467929]
+
+[node name="Exit" type="Marker3D" parent="Markers" unique_id=13891716 groups=["doors"]]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -9, 1.512, -4)
+metadata/spot_id = "Exit"
+metadata/target_place = "town_hall_offices"
+metadata/target_scene = "res://scenes/world/interiors/town_hall_offices.tscn"
+metadata/map_id = "23936b2f"
+
+[editable path="Assets/Room"]

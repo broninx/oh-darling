@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://b0y38ly5alvp1"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/interiors/town_hall_offices.tscn" id="1_so34b"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="2_6chpu"]
+
+[sub_resource type="Environment" id="Environment_fkxo2"]
+background_mode = 1
+background_color = Color(0.4862745, 0.5529412, 0.59607846, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7882353, 0.827451, 0.85490197, 1)
+ambient_light_energy = 0.6
+
+[node name="TownHallOfficesPlay" type="Node3D" unique_id=519307471]
+
+[node name="TownHallOffices" parent="." unique_id=1948873006 instance=ExtResource("1_so34b")]
+
+[node name="Player" parent="." unique_id=1543590871 instance=ExtResource("2_6chpu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.2, -2.3)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2109107420]
+transform = Transform3D(0.7771459, 0.46767622, -0.42109752, 0, 0.66913056, 0.74314487, 0.6293204, -0.577532, 0.5200121, 0, 0, 0)
+light_color = Color(1, 0.94509804, 0.84705883, 1)
+light_energy = 0.8
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1412442174]
+environment = SubResource("Environment_fkxo2")

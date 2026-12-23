@@ -1,0 +1,151 @@
+[gd_scene format=3 uid="uid://dawvqm01oyld3"]
+
+[ext_resource type="PackedScene" path="res://art/models/map_assets/rooms/shelter_interior.glb" id="1_buktm"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/beds/shelter_bed.glb" id="2_itkas"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/seating/shelter_armchair.glb" id="3_kqksa"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/storage/shelter_shelf.glb" id="4_axpeo"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/tables/shelter_crate_table.glb" id="5_ir2kk"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/lighting/shelter_lantern.glb" id="6_r0sx7"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/margins/junk_pile.glb" id="7_eu6k1"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/storage/moving_box.glb" id="8_j7emu"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/shelter_papers.glb" id="9_lvyt8"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/lighting/candle_group.glb" id="10_h7876"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/decor/wall_shelter_evidence.glb" id="11_0ltnn"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/margins/tire_stack.glb" id="12_1lt3v"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/archive/paper_stack.glb" id="13_u3iuc"]
+[ext_resource type="PackedScene" path="res://art/models/map_assets/doors/shelter_door.glb" id="14_b1qng"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i7v8b"]
+size = Vector3(9, 0.5, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p13t7"]
+size = Vector3(1.2899458, 0.0429, 1.0834675)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mus2h"]
+size = Vector3(0.4, 0.28000003, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l56m0"]
+size = Vector3(0.4, 0.28000003, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ncrmv"]
+size = Vector3(1.4, 1, 0.105500005)
+
+[node name="RogerShelter" type="Node3D" unique_id=329778281 groups=["interiors"]]
+metadata/made_by = "tools/map_editor. Do not edit this scene: the next build replaces it."
+metadata/place_id = "roger_shelter"
+metadata/label = "Shelter"
+
+[node name="SafeFloor" type="StaticBody3D" parent="." unique_id=1720568244]
+
+[node name="Shape" type="CollisionShape3D" parent="SafeFloor" unique_id=1568616797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_i7v8b")
+
+[node name="Assets" type="Node3D" parent="." unique_id=1877930364]
+
+[node name="Room" parent="Assets" unique_id=1221783715 instance=ExtResource("1_buktm")]
+metadata/map_id = "7649f86a"
+
+[node name="shelter_interior_exterior" parent="Assets/Room/shelter_interior" parent_id_path=PackedInt32Array(1221783715, 805770756) index="1" unique_id=1820817610 groups=["interior_exterior"]]
+visible = false
+
+[node name="Shelter_bed" parent="Assets" unique_id=1273806402 instance=ExtResource("2_itkas")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -1.42, 0, -1.36)
+metadata/map_id = "fb3b024f"
+
+[node name="Shelter_armchair" parent="Assets" unique_id=1920630922 instance=ExtResource("3_kqksa")]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 1.8, 0, -0.8)
+metadata/map_id = "dc65a1d8"
+
+[node name="Shelter_shelf" parent="Assets" unique_id=700148807 instance=ExtResource("4_axpeo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -1.75)
+metadata/map_id = "2d4843ba"
+
+[node name="Shelter_crate_table" parent="Assets" unique_id=493265496 instance=ExtResource("5_ir2kk")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -2.05, 0, -0.45)
+metadata/map_id = "b5975a97"
+
+[node name="Shelter_lantern" parent="Assets" unique_id=213204780 instance=ExtResource("6_r0sx7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0.459, -0.5)
+metadata/map_id = "1cc0f379"
+
+[node name="Junk_pile" parent="Assets" unique_id=1264325541 instance=ExtResource("7_eu6k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 1.2)
+metadata/map_id = "7eb261f2"
+
+[node name="Moving_box" parent="Assets" unique_id=1877046934 instance=ExtResource("8_j7emu")]
+transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, -2.1, 0, 0.95)
+metadata/map_id = "0c726439"
+
+[node name="Moving_box_001" parent="Assets" unique_id=1720568906 instance=ExtResource("8_j7emu")]
+transform = Transform3D(-0.08715577, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715577, -2.1, 0.3, 0.95)
+metadata/map_id = "166fea14"
+
+[node name="Moving_box_002" parent="Assets" unique_id=370215739 instance=ExtResource("8_j7emu")]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, -2, 0, 1.6)
+metadata/map_id = "3232ee75"
+
+[node name="Shelter_papers" parent="Assets" unique_id=1638204542 instance=ExtResource("9_lvyt8")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 0.1, 0.01, 0.1)
+metadata/map_id = "6bac1a6d"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Shelter_papers" unique_id=61724235]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Shelter_papers/BoxCollision" unique_id=448556845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0014798641, 0.02145, 0.03947097)
+shape = SubResource("BoxShape3D_p13t7")
+
+[node name="Candle_group" parent="Assets" unique_id=392135590 instance=ExtResource("10_h7876")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0.75, 0, -1.1)
+metadata/map_id = "42b48009"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Candle_group" unique_id=1500561688]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Candle_group/BoxCollision" unique_id=1473288442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14000002, 0)
+shape = SubResource("BoxShape3D_mus2h")
+
+[node name="Candle_group_001" parent="Assets" unique_id=399807933 instance=ExtResource("10_h7876")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.55)
+metadata/map_id = "779c0a34"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Candle_group_001" unique_id=1939966807]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Candle_group_001/BoxCollision" unique_id=439474570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14000002, 0)
+shape = SubResource("BoxShape3D_l56m0")
+
+[node name="Shelter_evidence" parent="Assets" unique_id=885550881 instance=ExtResource("11_0ltnn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5, 1.6, 0.75)
+metadata/map_id = "a9bdfd15"
+
+[node name="BoxCollision" type="StaticBody3D" parent="Assets/Shelter_evidence" unique_id=352811181]
+
+[node name="Shape" type="CollisionShape3D" parent="Assets/Shelter_evidence/BoxCollision" unique_id=792354888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.052750003)
+shape = SubResource("BoxShape3D_ncrmv")
+
+[node name="Tire_stack" parent="Assets" unique_id=1407137502 instance=ExtResource("12_1lt3v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, 1.68)
+metadata/map_id = "e9b16882"
+
+[node name="Paper_stack" parent="Assets" unique_id=490612131 instance=ExtResource("13_u3iuc")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -1, 0, 0.6)
+metadata/map_id = "3f08fe61"
+
+[node name="Front_door" parent="Assets" unique_id=1814905885 instance=ExtResource("14_b1qng")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 2.1)
+metadata/map_id = "c0154f17"
+
+[node name="Blocks" type="Node3D" parent="." unique_id=375309329]
+
+[node name="Markers" type="Node3D" parent="." unique_id=783193364]
+
+[node name="Exit" type="Marker3D" parent="Markers" unique_id=174743324 groups=["doors"]]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0.6, 0, 1.5)
+metadata/spot_id = "Exit"
+metadata/target_place = "town"
+metadata/target_scene = "res://scenes/world/town_map/town_map.tscn"
+metadata/map_id = "42fac663"
+
+[editable path="Assets/Room"]
