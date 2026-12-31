@@ -432,6 +432,190 @@ For an object that appears or hides by mood, use a `ConditionGate`. For anything
 2. Read `EmotionManager.get_mood()` once, to set the first state.
 3. Do **not** change an object while the player looks at it (GDD: Staging Rule). Change it when it leaves the frame, or after a dialogue.
 
+### Distortion and Echoes: a guide (T10, T11)
+
+The player sees the world wrong when the mind is far from clear. There are two tools for this:
+
+- the **Distortion** changes the whole room (an object out of place, the room sways, props float);
+- an **Echo** changes one object (the calendar with every day crossed out, a figure at the window).
+
+Both exist only in **fog** and **storm**. Both follow the GDD Staging Rule: a change happens only when the camera does not see the object, or when a dialogue ends. The player never sees an object change under the eyes.
+
+All the objects in the day 1 levels are **examples**. They show how the components work. The level owners choose the final objects, and can move or remove them.
+
+#### When they show
+
+| Dereism | Distortion level | What the player sees |
+| --- | --- | --- |
+| below 0.25 | 0 | Nothing |
+| 0.25 | 1 | One object out of place (`DistortionAnomaly`) |
+| 0.5 | 2 | The room sways and tilts (`DistortionMotion`). The Echoes with `Min Distortion` 2 show. |
+| 0.75 | 3 | The room sways more, and the props in `distortion_break` float. The Echoes with `Min Distortion` 3 show. |
+
+- The **level** comes from dereism. The **mood** (fog or storm) decides which variant shows.
+- The **Echo zone** is a different thing: the mental state past 0.75 (`EmotionManager.is_echo_zone()`). It is only for the text of the dialogues (a wrong name, a line nobody said). It does not show or hide any object.
+
+The files:
+
+| Folder | What is inside |
+| --- | --- |
+| `scenes/components/distortion/` | `DistortionAnomaly` (level 1), `DistortionMotion` (levels 2 and 3) |
+| `scenes/components/echoes/` | `EchoSpot` (one Echo), `ViewCheck` (the helper that answers "can the camera see this?") |
+| `art/echoes/` | Placeholder art: flat yellow shapes for storm, dark blue shapes for fog. Read `PLACEHOLDER.md`. |
+
+#### Level 1: an object out of place
+
+1. Open the level. Select the node `Interactables`.
+2. **Add child node** (Ctrl+A), search `DistortionAnomaly`. It is a component, not an `InteractionComponent`.
+3. Add a `Marker3D` as a child of the anomaly. Call it `WrongSpot`. Put it where the object must **not** be, and turn it.
+4. In the Inspector set:
+   - `Target`: the object that moves (with its collision). Example: the alarm clock in `home_interior.tscn`.
+   - `Wrong Spot`: the marker.
+   - `Min Level`: 1.
+5. Put the marker **inside the room**, near the object. A marker near the origin of the scene is far from the house, and the player never sees it.
+
+It sends `anomaly_changed(active)`.
+
+#### Level 2: the sway
+
+There is nothing to add. `DistortionMotion` is in `art/shaders/distortion_filter.tscn`, so `main.tscn` already has it.
+
+The world image (`WorldView`) moves and tilts, and zooms in a little so the window edges never show. The camera does not turn, so the movement and the clicks stay correct. Tune it on the node `DistortionMotion`: `Tilt Degrees`, `Sway Offset`, `Sway Speed`, `Level 3 Factor`.
+
+#### Level 3: floating props
+
+1. Select the **mesh** node of the prop (not the body with the collision).
+2. In the **Node** tab, **Groups**, add it to `distortion_break`. A scene group is enough: it does not need to be global.
+3. At level 3 it goes up a little and turns slowly. At level 2 or lower it goes back.
+
+Tune it on `DistortionMotion`: `Break Lift`, `Break Bob`, `Break Turn`, `Break Speed`.
+
+#### Echoes: one object, seen wrong
+
+An `EchoSpot` changes one object in its own way:
+
+- it **changes**: the real object hides and a variant shows (`Storm Echo`, `Fog Echo`);
+- it **moves**: the object goes to a `Marker3D` (`Storm Spot`, `Fog Spot`), with its turn;
+- **both**: the variant shows at the marker.
+
+Storm is grand (gold light, everything turns to the protagonist). Fog is threatening (figures that turn away, objects that accuse).
+
+**How to add one**
+
+1. Select `Interactables`. **Add child node**, search `EchoSpot`. Put it on the object. Give it a clear name (`CalendarEcho`).
+2. `Normal`: the real object. It can be a mesh inside a `.glb` (Editable Children). Leave it empty for an Echo that appears from nothing (the figure at the window).
+3. For a **change**: add the variant as a child of the spot, and set `Storm Echo` or `Fog Echo`.
+   - Use a **`Sprite3D`** with a texture from `art/echoes/`. Do **not** use a `Decal`: the project uses the Compatibility renderer, and it does not draw decals.
+   - Only visuals: no collision and no `InteractionComponent`. A collision would hide the Echo from `ViewCheck`.
+4. For a **move**: add a `Marker3D` where the object goes, turn it, and set `Storm Spot` or `Fog Spot`.
+5. Set `Min Distortion`: 1 for small things, 2 for presences and symbols, 3 for the big ones. Default 2.
+6. Leave a field empty for "nothing in that mood". A spot can have only `Fog Echo` (the window).
+
+The variants are hidden when the scene starts. The real object stays clickable. The dialogue chooses the text with `if EmotionManager.get_mood() == ...`.
+
+**Make it visible.** The painted filter (`PaintBake`) erases thin lines (under 2 or 3 cm) and dark colours on a dark background, above all in fog.
+
+- Use **full** shapes, big, with no thin lines.
+- Storm: full yellow, with `Modulate` gold (1, 0.75, 0).
+- Fog: dark blue on a light surface, **black** on a dark place (the figure at the window).
+- Put the sprite **2 cm** in front of the surface, or the surface covers it.
+- For an object hidden by furniture (box 17 among the shelves), a sign that floats above it is a placeholder. The final place is not decided yet.
+
+**The examples of day 1**
+
+| Level | Spot | Object | Storm | Fog |
+| --- | --- | --- | --- | --- |
+| `home_interior.tscn` | `CalendarEcho` | The calendar | Gold sheet | Blue label |
+| `home_interior.tscn` | `WindowEcho` | The bedroom window | — | Black figure |
+| `town_exterior.tscn` | `FlyerEcho` | The flyer near the mayor's car | Gold sheet | Blue sheet |
+| `town_exterior.tscn` | `FlyerRogerEcho` | The flyer in front of Roger's shelter | Gold sheet | Blue sheet |
+| `town_hall_interior.tscn` | `Box17Echo` | Box 17 on the shelves | Gold sign above | Blue sign above |
+
+| Level | Node | What |
+| --- | --- | --- |
+| `home_interior.tscn` | `DistortionAnomaly` | The alarm clock goes to `WrongSpot` (level 1) |
+| `home_interior.tscn` | 5 plants `SM_Home4_Bedroom_Plant_*` | In `distortion_break` (level 3) |
+
+**Signals.** `echo_changed(mood)`: `"storm"`, `"fog"` or `""` (normal), once at start too. `echo_seen(level)`: the player saw the Echo.
+
+#### Echoes feed the paranoia
+
+When the player keeps an Echo on screen for `Seen Time` seconds (1 by default) while exploring, the spot calls `add_seen_echo()` on the `EmotionChain`. Paranoia goes up at the end of the next dialogue. Each spot counts once per day.
+
+This works only with `Echoes From Spots` on, on the `EmotionChain` node of `main.tscn`. It is on now. With it off, any Distortion level 1 to 3 counts as one Echo seen.
+
+#### The paint bake
+
+Fog, clear and overcast are painted once in tiles (`PaintBake`). Storm is painted live. Live, only the player, the NPCs and the clickable objects are painted again.
+
+So an object that moves or appears in fog would keep its old picture. For this, `EchoSpot`, `DistortionAnomaly` and `DistortionMotion` call `invalidate()` on the group `paint_bake` after each change, like the `InteriorZone`. If you write a new component that moves or hides a prop, do the same:
+
+```gdscript
+get_tree().call_group(&"paint_bake", &"invalidate")
+```
+
+Press **F9** to switch the paint off and check if a problem comes from the paint.
+
+#### Test
+
+1. Press **F1** (debug panel).
+2. Push energy up for storm, or down for fog.
+3. Move dereism: 0.25 = level 1, 0.5 = level 2, 0.75 = level 3.
+4. **Look away** from the object, or open and close a dialogue. The change happens then (Staging Rule).
+5. Look at the Echo for 1 second. The Output shows the step of the chain at the end of the next dialogue.
+
+To see only the sway, set `Preview Level` on `DistortionMotion`.
+
+**If you see no difference**
+
+- The mood is clear, bright or overcast: there is no Distortion.
+- Dereism went down: the chain lowers it after a dialogue when self perception is near 0 (under `Self Gate`, 0.4). Set it again with F1.
+- The camera sees the object: the change waits until it leaves the frame.
+- `Min Distortion` is higher than the level.
+- The Echo is too thin or too dark for the paint (see "Make it visible").
+- A `Decal` in place of a `Sprite3D`.
+- The marker of an anomaly is far from the room.
+
+#### Why it works like this
+
+| Choice | Why |
+| --- | --- |
+| Engine effects, not a screen shader | The team chose an effect with no broken screen. A screen shader would cover the whole image, the UI too. Moving objects and the world image keeps the picture clean. |
+| The sway moves `WorldView`, not the camera | If the camera turned, the clicks would hit the wrong place. Moving the image keeps the clicks and the movement correct. |
+| Changes only off camera or after a dialogue | GDD Staging Rule. |
+| Dereism gives the level, the mood gives the variant | Dereism is how far the mind is from reality, so it decides how much changes. The mood decides the tone: storm grand, fog threatening. One object can have both. |
+| The Echo zone is separate | The Echo zone is about the mental state, not dereism. It changes the text (unreliable lines). Objects follow the Distortion. |
+| A marker for the wrong place or the move | The level owner places it in the editor and sees where it goes, with its turn. No numbers in the code. |
+| Only the mesh floats at level 3 | The collision stays in place. The player does not get stuck, and the clicks stay correct. The float is only visual. |
+| `ViewCheck` uses the centre, the 8 corners and rays | One point is not enough: a big object can be on screen with its centre outside. The rays stop the check through walls. |
+| Seen for 1 second, while exploring | A glance by chance does not count. In a dialogue the camera does not move freely, so it does not count there. |
+| Once per spot per day | Without it, looking at one Echo many times would push the paranoia up with no limit. |
+| Paranoia goes up at the end of a dialogue | Time moves only in dialogues, so the whole chain makes its step there. |
+| `Echoes From Spots` can be off | It is the old way, from before the EchoSpots: Distortion stands for an Echo. It stays as a fallback for a level with no spots. |
+| `invalidate()` after each change | Fog is painted once in tiles. Without a new paint, the player would still see the old picture of the object. |
+| Full shapes, strong colours, 2 cm out | The paint filter erases thin lines and dark on dark. A sprite on the surface flickers with it (z-fighting). |
+| The objects of day 1 are examples | They show the components working in the real levels. The level owners choose the final objects. |
+| The sign above box 17 | The shelves hide the box from the camera. A sign above it is visible. The final place, if it'll be final, still to decide. |
+
+### The emotion chain
+
+`EmotionChain` (`scenes/components/emotion_chain/`) makes one step of the chain of the hidden axes at the end of each dialogue, because time moves only in dialogues:
+
+```
+mood -> self perception -> dereism -> Distortion (echoes) -> paranoia -> energy -> mood
+```
+
+| Step | What happens |
+| --- | --- |
+| Mood -> self perception | Bright and storm push it up, overcast and fog down (storm and fog twice). In clear it goes back towards 0. |
+| Self perception -> dereism | In fog or storm, far from 0 (past `Self Gate`), dereism goes up. Otherwise it goes down (`Dereism Only Fog Storm`, on by default). |
+| Echoes -> paranoia | Each Echo seen since the last dialogue pushes paranoia up (`Paranoia Per Echo`, more for a higher level). With no Echo it goes down. With `Echoes From Spots` off, Distortion 1 to 3 stands for one Echo. |
+| Paranoia -> energy | Paranoia pushes energy further to the side the player is on. |
+
+- It is one node in `scenes/world/main.tscn`, with `Echoes From Spots` on.
+- The speeds are fields in the Inspector. They are placeholders.
+- It changes the axes only with `EmotionManager.shift()`. Each step is written in the Output panel (`chain: ...`).
+
 ### Write a dialogue
 
 Files use the Dialogue Manager plugin format (`.dialogue`). Use tabs. The title (`~ start`) must match `dialogue_title`.
@@ -540,11 +724,11 @@ The side is the sign of `self_perception + energy`. Then:
 
 | Mental state | Mood |
 | --- | --- |
-| -1 to -0.5 | `fog` (below -0.75: Echo zone, still fog for now) |
+| -1 to -0.5 | `fog` (below -0.75: Echo zone, see `is_echo_zone()`) |
 | -0.5 to -0.25 | `overcast` |
 | -0.25 to 0.25 | `clear` |
 | 0.25 to 0.5 | `bright` |
-| 0.5 to 1 | `storm` (above 0.75: Echo zone, still storm for now) |
+| 0.5 to 1 | `storm` (above 0.75: Echo zone, see `is_echo_zone()`) |
 
 - **Distortion** exists only in fog and storm: dereism 0.25 gives 1, 0.5 gives 2, 0.75 gives 3. In the other moods it is 0.
 - The weights and thresholds live only in `emotion_manager.gd`. A dialogue never repeats them.
@@ -749,4 +933,4 @@ For name coherence, current APIs: `set_event()`, `check_event()` and `event_chan
 **T23 Interactive evidences.**  For the prototype a couple of props that can be collected or photographed and put into the journal with MC's thoughts.
 *Thoughts are stacked based on MC actions, such as talking with someone about it or observing the evidence in a new mood.*
 
-**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects. 
+**T24 Title and evidence's art.** 5 different title art, each for mood. Evidences (for the prototype, a flyer and two photos, one portraying a list of names and one about G.E.R.D.A.) are mostly photographs of objects.
