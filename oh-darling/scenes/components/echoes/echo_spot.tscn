@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/echoes/echo_spot.gd" id="1_echo"]
+
+[node name="EchoSpot" type="Node3D"]
+script = ExtResource("1_echo")
