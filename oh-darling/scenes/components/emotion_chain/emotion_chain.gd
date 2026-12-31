@@ -8,9 +8,13 @@
 #    2. Self_perception -> dereism. Far from 0 (past self_gate) dereism goes
 #       up. Near 0 it goes down. This is the gate between a changed mood and
 #       the loss of contact with reality.
-#    3. Echoes -> paranoia. With Distortion 1 to 3 the player sees echoes, so
-#       paranoia goes up (more with a higher Distortion). With Distortion 0
-#       it goes down.
+#    3. Echoes -> paranoia. The echoes seen since the last step make
+#       paranoia go up (more with a higher Distortion). No echo: it goes down.
+#       Two ways to count them (echoes_from_spots):
+#       - off (today): Distortion 1 to 3 at the end of the dialogue counts as
+#         one echo seen, because the levels have no EchoSpot yet;
+#       - on: only the echoes that the player really saw (EchoSpot calls
+#         add_seen_echo()).
 #    4. Paranoia -> energy. Paranoia pushes energy further to the side the
 #       player is on (bright / storm = up, overcast / fog = down). This loop
 #       keeps the player in fog or storm.
@@ -58,6 +62,8 @@ signal step_done(note: String)
 @export var dereism_only_fog_storm: bool = true
 ## Paranoia up with echoes, at Distortion 3 (Distortion 1: one third).
 @export_range(0.0, 1.0, 0.01) var paranoia_per_echo: float = 0.2
+## On: count only the echoes really seen (EchoSpot). Off: Distortion 1 to 3 stands for them.
+@export var echoes_from_spots: bool = false
 ## Paranoia down with no echo.
 @export_range(0.0, 1.0, 0.01) var paranoia_back: float = 0.1
 ## How much paranoia pushes energy (times paranoia).
@@ -68,11 +74,14 @@ signal step_done(note: String)
 ## What the last step changed (debug).
 var last_note: String = ""
 
+## The Distortion levels of the echoes seen since the last step (EchoSpot).
+var _echoes_seen: Array[int] = []
 ## +1 = bright / storm side, -1 = overcast / fog side. Starts like the EmotionManager.
 var _side: int = -1
 
 
 func _ready() -> void:
+	add_to_group(&"emotion_chain")
 	GameManager.state_changed.connect(_on_state_changed)
 
 
@@ -82,6 +91,11 @@ func _on_state_changed(new_state: GameManager.State, old_state: GameManager.Stat
 	if new_state == GameManager.State.DIALOGUE or new_state == GameManager.State.PAUSED:
 		return
 	step.call_deferred() # After the pushes of the characters.
+
+
+## An EchoSpot calls this (call_group) when the player saw its Echo.
+func add_seen_echo(level: int) -> void:
+	_echoes_seen.append(level)
 
 
 ## One step of the chain. Public, so a test or a debug button can call it.
@@ -100,11 +114,19 @@ func step() -> void:
 	var rises: bool = far and (extreme or not dereism_only_fog_storm)
 	_shift("dereism", dereism_step if rises else -dereism_step, notes)
 	# 3. echoes -> paranoia
-	var distortion: int = EmotionManager.get_distortion()
-	if distortion > 0:
-		_shift("paranoia", paranoia_per_echo * distortion / 3.0, notes)
-	else:
+	var echo_levels: Array[int] = _echoes_seen.duplicate()
+	_echoes_seen.clear()
+	if not echoes_from_spots:
+		echo_levels.clear()
+		if EmotionManager.get_distortion() > 0:
+			echo_levels.append(EmotionManager.get_distortion())
+	if echo_levels.is_empty():
 		_shift("paranoia", -paranoia_back, notes)
+	else:
+		var rise: float = 0.0
+		for echo_level: int in echo_levels:
+			rise += paranoia_per_echo * echo_level / 3.0
+		_shift("paranoia", rise, notes)
 	# 4. paranoia -> energy, to the side the player is on
 	_update_side()
 	_shift("energy", paranoia_to_energy * EmotionManager.debug_get_axis("paranoia") * _side, notes)

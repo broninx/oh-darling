@@ -23,6 +23,9 @@
 #  PUBLIC API
 #    - get_mood() -> String        : "fog" | "overcast" | "clear" | "bright" | "storm"
 #    - get_distortion() -> int     : 0 to 3
+#    - is_echo_zone() -> bool      : true past 0.75 on either side (the Echo
+#                                    zone). Dialogue files use it for
+#                                    unreliable text.
 #    - shift(axis, amount)         : change one hidden value
 #    - get_save_data() / load_save_data(data) / reset()
 #
@@ -71,11 +74,13 @@ const W_PARANOIA: float = 0.15
 const CLEAR_MAX: float = 0.25
 const OVERCAST_BRIGHT_MAX: float = 0.5
 const FOG_STORM_MAX: float = 0.75
-# From -0.75 to -1 and from 0.75 to 1: ECHO zone (still fog / storm for now).
+# From -0.75 to -1 and from 0.75 to 1: ECHO zone. The mood stays fog / storm;
+# is_echo_zone() says it, so the dialogues can make the text unreliable.
 
 var _axes: Dictionary = _default_axes()
 var _mood: String = MOOD_CLEAR
 var _distortion: int = 0
+var _echo_zone: bool = false
 ## Last side: -1 overcast / fog, +1 bright / storm. Negative at game start.
 var _branch: int = -1
 
@@ -86,6 +91,12 @@ func get_mood() -> String:
 
 func get_distortion() -> int:
 	return _distortion
+
+
+## True when the mental state is past 0.75, on the fog or the storm side.
+## Dialogue files use it for unreliable text (a wrong name, a line nobody said).
+func is_echo_zone() -> bool:
+	return _echo_zone
 
 
 func shift(axis: String, amount: float) -> void:
@@ -131,6 +142,7 @@ func _recalculate(force_emit: bool = false) -> void:
 	var old_distortion: int = _distortion
 	_mood = _calculate_mood(mental_state)
 	_distortion = _calculate_distortion()
+	_echo_zone = absf(mental_state) > FOG_STORM_MAX
 	if force_emit or _mood != old_mood:
 		mood_changed.emit(_mood, old_mood)
 	if force_emit or _distortion != old_distortion:
@@ -168,7 +180,7 @@ func _calculate_mood(mental_state: float) -> String:
 		return MOOD_OVERCAST if mental_state < 0.0 else MOOD_BRIGHT
 	if distance <= FOG_STORM_MAX:
 		return MOOD_FOG if mental_state < 0.0 else MOOD_STORM
-	# ECHO zone: the mood stays fog / storm for now.
+	# ECHO zone: the mood stays fog / storm (see is_echo_zone()).
 	return MOOD_FOG if mental_state < 0.0 else MOOD_STORM
 
 
