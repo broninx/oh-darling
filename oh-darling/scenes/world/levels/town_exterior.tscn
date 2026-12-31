@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://bwp1xltb7hpr3"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/components/echoes/echo_spot.tscn" id="20_nq78u"]
+[ext_resource type="Script" uid="uid://fchaenxyttpo" path="res://scenes/components/echoes/echo_spot.gd" id="21_yvs2u"]
+[ext_resource type="Texture2D" uid="uid://bk7k8u6cbmyi0" path="res://art/echoes/echo_flyer_storm_gold.png" id="22_cw05d"]
+[ext_resource type="Texture2D" uid="uid://bics3gmw2vany" path="res://art/echoes/echo_box17_fog_label.png" id="22_nanv0"]
 [ext_resource type="AudioStream" uid="uid://ct4gaegjlckc1" path="res://audio/ambience/amb_town.wav" id="amb_town"]
 [ext_resource type="AudioStream" uid="uid://bi4u5ir0l44uq" path="res://audio/ambience/amb_town_night.wav" id="amb_town_night"]
 [ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
@@ -443,6 +447,39 @@ dialogue_resource = ExtResource("dlg_harvest_flyer")
 [node name="HarvestFlyerRoger" parent="Interactables" unique_id=944889997 node_paths=PackedStringArray("target_mesh") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../RogerMargins/SM_Roger_Flyer")
 dialogue_resource = ExtResource("dlg_harvest_flyer_roger")
+
+[node name="FlyerEcho" parent="Interactables" unique_id=1202651785 node_paths=PackedStringArray("storm_echo", "fog_echo") instance=ExtResource("20_nq78u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.052, -9.3)
+storm_echo = NodePath("Storm")
+fog_echo = NodePath("Fog")
+
+[node name="Storm" type="Sprite3D" parent="Interactables/FlyerEcho" unique_id=478284269]
+transform = Transform3D(0.92104954, -0.38944545, -1.70232e-08, 0, -4.371139e-08, 1, -0.38944545, -0.92104954, -4.0260353e-08, 0, 0.02, 0)
+modulate = Color(1, 0.75, 0, 1)
+pixel_size = 0.0003
+texture = ExtResource("22_cw05d")
+
+[node name="Fog" type="Sprite3D" parent="Interactables/FlyerEcho" unique_id=1502312201]
+transform = Transform3D(-0.38944548, -0.92104954, -1.70232e-08, -4.371139e-08, 1.9106855e-15, 1, -0.92104954, 0.38944548, -4.0260353e-08, 0, 0.02, 0)
+pixel_size = 0.00043
+texture = ExtResource("22_nanv0")
+
+[node name="FlyerRogerEcho" type="Node3D" parent="Interactables" unique_id=980397604 node_paths=PackedStringArray("storm_echo", "fog_echo") instance=ExtResource("20_nq78u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.55, 0.025, -24.15)
+script = ExtResource("21_yvs2u")
+storm_echo = NodePath("Storm")
+fog_echo = NodePath("Fog")
+
+[node name="Storm" type="Sprite3D" parent="Interactables/FlyerRogerEcho" unique_id=1344849444]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
+modulate = Color(1, 0.75, 0, 1)
+pixel_size = 0.0003
+texture = ExtResource("22_cw05d")
+
+[node name="Fog" type="Sprite3D" parent="Interactables/FlyerRogerEcho" unique_id=291336166]
+transform = Transform3D(-4.371139e-08, -1, 0, -4.371139e-08, 1.9106855e-15, 1, -1, 4.371139e-08, -4.371139e-08, 0, 0.02, 0)
+pixel_size = 0.00043
+texture = ExtResource("22_nanv0")
 
 [node name="AmbienceZone" parent="." unique_id=1146581602 instance=ExtResource("amb_zone")]
 stream = ExtResource("amb_town")

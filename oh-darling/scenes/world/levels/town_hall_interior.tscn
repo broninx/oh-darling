@@ -1,25 +1,28 @@
 [gd_scene format=3 uid="uid://bif0y8xa6xdi3"]
 
-[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
-[ext_resource type="AudioStream" path="res://audio/ambience/amb_archive.wav" id="amb_archive"]
-[ext_resource type="AudioStream" path="res://audio/ambience/amb_town_hall.wav" id="amb_town_hall"]
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="6_m830k"]
+[ext_resource type="PackedScene" path="res://scenes/components/echoes/echo_spot.tscn" id="18_h701j"]
+[ext_resource type="Texture2D" uid="uid://bk7k8u6cbmyi0" path="res://art/echoes/echo_flyer_storm_gold.png" id="19_2uuuu"]
+[ext_resource type="Texture2D" uid="uid://bics3gmw2vany" path="res://art/echoes/echo_box17_fog_label.png" id="21_14rxv"]
+[ext_resource type="AudioStream" uid="uid://cv17emmhsc2kf" path="res://audio/ambience/amb_archive.wav" id="amb_archive"]
+[ext_resource type="AudioStream" uid="uid://q7b58tx1airm" path="res://audio/ambience/amb_town_hall.wav" id="amb_town_hall"]
+[ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_large.tres" id="cam_preset"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
+[ext_resource type="PackedScene" uid="uid://4f3v4pxlmahb" path="res://art/models/town/day1_props_hall.glb" id="d1_day1_props_hall"]
+[ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
+[ext_resource type="Script" uid="uid://c2vcqxd86istl" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
+[ext_resource type="Resource" uid="uid://b7488eieanmg5" path="res://dialogue/places/town_hall/d1_archive_files.dialogue" id="dlg_archive_files"]
+[ext_resource type="Resource" uid="uid://tjlod0wiujv3" path="res://dialogue/places/town_hall/archive_room.dialogue" id="dlg_archive_room"]
+[ext_resource type="Resource" uid="uid://3jbdd8sdn5uj" path="res://dialogue/places/town_hall/d1_owners_list.dialogue" id="dlg_owners_list"]
+[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
 [ext_resource type="PackedScene" uid="uid://7vocgfdvg6rq" path="res://art/models/town/townhall_v4_archive.gltf" id="m_HallArchive"]
 [ext_resource type="PackedScene" uid="uid://dvu2trhs4rntu" path="res://art/models/town/townhall_v4_first.gltf" id="m_HallFirst"]
 [ext_resource type="PackedScene" uid="uid://dg450tueofjkt" path="res://art/models/town/townhall_v4_ground.gltf" id="m_HallGround"]
 [ext_resource type="PackedScene" uid="uid://ccl1hr7e54a36" path="res://art/models/town/townhall_v4_second.gltf" id="m_HallSecond"]
-[ext_resource type="PackedScene" path="res://art/models/town/day1_props_hall.glb" id="d1_day1_props_hall"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
-[ext_resource type="Resource" path="res://dialogue/places/town_hall/archive_room.dialogue" id="dlg_archive_room"]
-[ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_archive_files.dialogue" id="dlg_archive_files"]
-[ext_resource type="Resource" path="res://dialogue/places/town_hall/d1_owners_list.dialogue" id="dlg_owners_list"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
 [ext_resource type="Script" uid="uid://bwxca4qd6dmtv" path="res://scenes/components/npc_spot/npc_spot.gd" id="npc_spot"]
-[ext_resource type="Script" path="res://scenes/components/dialogue_cue/dialogue_cue.gd" id="dialogue_cue"]
-[ext_resource type="Script" uid="uid://c0l50y50y4iox" path="res://scenes/components/emotion_impact/emotion_impact.gd" id="emotion_impact"]
-[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
-[ext_resource type="Resource" path="res://data/camera/interior_large.tres" id="cam_preset"]
+[ext_resource type="PackedScene" uid="uid://jodxy1qnefop" path="res://scenes/characters/npcs/models/mayor_model.tscn" id="t_mayor"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_y4a8e"]
 size = Vector3(20.8, 6, 14.8)
@@ -33,18 +36,6 @@ size = Vector3(20.8, 6, 14.8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_q7m1b"]
 size = Vector3(20.7, 6, 14.7)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice0"]
-size = Vector3(40, 20, 40)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice1"]
-size = Vector3(40, 20, 40)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice2"]
-size = Vector3(40, 20, 40)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
-size = Vector3(40, 20, 40)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
 size = Vector3(23.8, 6, 17.8)
 
@@ -56,6 +47,18 @@ size = Vector3(23.8, 6, 17.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_camerazone3"]
 size = Vector3(23.7, 6, 17.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice0"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice1"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambienceoffice2"]
+size = Vector3(40, 20, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencearchive0"]
+size = Vector3(40, 20, 40)
 
 [node name="TownHallLevel" type="Node3D" unique_id=947876999]
 
@@ -404,54 +407,54 @@ exterior = NodePath("../HallArchive/SM_Hall_Arc_Exterior")
 [node name="Shape" type="CollisionShape3D" parent="InteriorZoneArchive" unique_id=352279205]
 shape = SubResource("BoxShape3D_q7m1b")
 
-[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
+[node name="CameraZoneGround" parent="." unique_id=701513890 instance=ExtResource("cam_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
 preset = ExtResource("cam_preset")
 
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround" unique_id=475175056]
 shape = SubResource("BoxShape3D_camerazone0")
 
-[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
+[node name="CameraZoneFirst" parent="." unique_id=1979514454 instance=ExtResource("cam_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
 preset = ExtResource("cam_preset")
 
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst" unique_id=790724465]
 shape = SubResource("BoxShape3D_camerazone1")
 
-[node name="CameraZoneSecond" parent="." instance=ExtResource("cam_zone")]
+[node name="CameraZoneSecond" parent="." unique_id=2132185254 instance=ExtResource("cam_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
 preset = ExtResource("cam_preset")
 
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneSecond"]
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneSecond" unique_id=1875897872]
 shape = SubResource("BoxShape3D_camerazone2")
 
-[node name="CameraZoneArchive" parent="." instance=ExtResource("cam_zone")]
+[node name="CameraZoneArchive" parent="." unique_id=84102510 instance=ExtResource("cam_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
 preset = ExtResource("cam_preset")
 
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneArchive"]
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneArchive" unique_id=3577680]
 shape = SubResource("BoxShape3D_camerazone3")
 
-[node name="Npcs" type="Node3D" parent="."]
+[node name="Npcs" type="Node3D" parent="." unique_id=1646610807]
 
-[node name="HallMayorOffice" type="Marker3D" parent="Npcs"]
+[node name="HallMayorOffice" type="Marker3D" parent="Npcs" unique_id=1979966049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.6, 0, -31)
 script = ExtResource("npc_spot")
 spot_id = "hall_mayor_office"
 
-[node name="HallPrDesk" type="Marker3D" parent="Npcs"]
+[node name="HallPrDesk" type="Marker3D" parent="Npcs" unique_id=1812852987]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 287.2, 0, -4.7)
 script = ExtResource("npc_spot")
 spot_id = "hall_pr_desk"
 
-[node name="MayorArchive" type="Node3D" parent="Npcs"]
+[node name="MayorArchive" type="Node3D" parent="Npcs" unique_id=1225558516]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 495.1, 0, 33.4)
 script = ExtResource("dialogue_cue")
 cue_id = &"mayor_archive"
 
-[node name="MayorModel" parent="Npcs/MayorArchive" instance=ExtResource("t_mayor")]
+[node name="MayorModel" parent="Npcs/MayorArchive" unique_id=1106709808 instance=ExtResource("t_mayor")]
 
-[node name="Day1Props" type="Node3D" parent="." unique_id=1050946268 instance=ExtResource("d1_day1_props_hall")]
+[node name="Day1Props" parent="." unique_id=1050946268 instance=ExtResource("d1_day1_props_hall")]
 
 [node name="Interactables" type="Node3D" parent="." unique_id=2067462521]
 
@@ -467,7 +470,7 @@ dialogue_resource = ExtResource("dlg_archive_room")
 target_mesh = NodePath("../../Day1Props/SM_Hall_Arc_Stack")
 dialogue_resource = ExtResource("dlg_archive_files")
 
-[node name="ArchiveStackImpact" type="Node" parent="Interactables" node_paths=PackedStringArray("interaction")]
+[node name="ArchiveStackImpact" type="Node" parent="Interactables" unique_id=330639604 node_paths=PackedStringArray("interaction")]
 script = ExtResource("emotion_impact")
 interaction = NodePath("../ArchiveStack")
 metadata/_custom_type_script = "uid://c0l50y50y4iox"
@@ -476,6 +479,48 @@ metadata/_custom_type_script = "uid://c0l50y50y4iox"
 target_mesh = NodePath("../../Day1Props/SM_Hall_NameList")
 dialogue_resource = ExtResource("dlg_owners_list")
 
+[node name="Box17Echo" parent="Interactables" unique_id=685944140 node_paths=PackedStringArray("storm_echo", "fog_echo") instance=ExtResource("18_h701j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 491.396, 0.236, 33.208)
+storm_echo = NodePath("Storm")
+fog_echo = NodePath("Fog")
+
+[node name="Storm" type="Sprite3D" parent="Interactables/Box17Echo" unique_id=1847616190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+modulate = Color(1, 0.75, 0, 1)
+pixel_size = 0.0008
+billboard = 2
+texture = ExtResource("19_2uuuu")
+
+[node name="Fog" type="Sprite3D" parent="Interactables/Box17Echo" unique_id=1934706805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+pixel_size = 0.0008
+billboard = 2
+texture = ExtResource("21_14rxv")
+
+[node name="AmbienceOffice" parent="." unique_id=1277569109 instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_town_hall")
+volume_db = -3.0
+
+[node name="Shape0" type="CollisionShape3D" parent="AmbienceOffice" unique_id=786359235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
+shape = SubResource("BoxShape3D_ambienceoffice0")
+
+[node name="Shape1" type="CollisionShape3D" parent="AmbienceOffice" unique_id=893173149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
+shape = SubResource("BoxShape3D_ambienceoffice1")
+
+[node name="Shape2" type="CollisionShape3D" parent="AmbienceOffice" unique_id=1741565439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
+shape = SubResource("BoxShape3D_ambienceoffice2")
+
+[node name="AmbienceArchive" parent="." unique_id=926678274 instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_archive")
+volume_db = -3.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceArchive" unique_id=192832389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
+shape = SubResource("BoxShape3D_ambiencearchive0")
+
 [editable path="Doors/HallExit"]
 [editable path="Doors/GroundToFirst"]
 [editable path="Doors/FirstToGround"]
@@ -483,27 +528,3 @@ dialogue_resource = ExtResource("dlg_owners_list")
 [editable path="Doors/MayorSpiralDown"]
 [editable path="Doors/GroundToArchive"]
 [editable path="Doors/ArchiveToGround"]
-
-[node name="AmbienceOffice" parent="." instance=ExtResource("amb_zone")]
-stream = ExtResource("amb_town_hall")
-volume_db = -3.0
-
-[node name="Shape0" type="CollisionShape3D" parent="AmbienceOffice"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 1, 13)
-shape = SubResource("BoxShape3D_ambienceoffice0")
-
-[node name="Shape1" type="CollisionShape3D" parent="AmbienceOffice"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290, 1, -7)
-shape = SubResource("BoxShape3D_ambienceoffice1")
-
-[node name="Shape2" type="CollisionShape3D" parent="AmbienceOffice"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 1, -27)
-shape = SubResource("BoxShape3D_ambienceoffice2")
-
-[node name="AmbienceArchive" parent="." instance=ExtResource("amb_zone")]
-stream = ExtResource("amb_archive")
-volume_db = -3.0
-
-[node name="Shape" type="CollisionShape3D" parent="AmbienceArchive"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490, 1, 33)
-shape = SubResource("BoxShape3D_ambiencearchive0")

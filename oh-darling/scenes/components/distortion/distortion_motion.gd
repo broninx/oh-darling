@@ -32,6 +32,9 @@
 #      node puts the same scale back (with its zoom) at each frame, and the
 #      exact values of the WorldView when the effect ends.
 #    - At level 0 and 1 it does not run (_process off), so it costs nothing.
+#    - While props float it calls invalidate() in the group "paint_bake" at
+#      each frame: in the baked moods (fog) the tiles would show them still.
+#      So at level 3 the whole picture is painted live, as in storm.
 #    - The paused game pauses the sway too.
 #
 # ==============================================================================
@@ -39,6 +42,7 @@ extends Node
 ## Distortion levels 2 and 3: the world image sways and tilts, and the props in the group "distortion_break" float.
 
 const BREAK_GROUP: StringName = &"distortion_break"
+const PAINT_BAKE_GROUP: StringName = &"paint_bake"
 const WORLD_VIEW_GROUP: StringName = &"world_view"
 
 @export_group("Sway (levels 2 and 3)")
@@ -188,10 +192,14 @@ func _apply_break() -> void:
 		var lift: float = (break_lift + break_bob * sin(w)) * _break
 		var turn: float = deg_to_rad(break_turn) * _break * sin(w * 0.8 + 1.0)
 		node.transform = Transform3D(Basis(axis, turn) * base.basis, base.origin + Vector3.UP * lift)
+	if not _bases.is_empty():
+		get_tree().call_group(PAINT_BAKE_GROUP, &"invalidate") # Moving props: no baked tiles.
 
 
 func _reset_props() -> void:
 	for prop: Variant in _bases.keys():
 		if is_instance_valid(prop):
 			(prop as Node3D).transform = _bases[prop]
+	if not _bases.is_empty():
+		get_tree().call_group(PAINT_BAKE_GROUP, &"invalidate") # The props are back in place.
 	_bases.clear()

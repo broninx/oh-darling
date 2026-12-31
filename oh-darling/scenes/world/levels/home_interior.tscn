@@ -2,28 +2,30 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/door/door.tscn" id="4_door"]
 [ext_resource type="PackedScene" path="res://scenes/components/interior_zone/interior_zone.tscn" id="4_jslnb"]
+[ext_resource type="Script" uid="uid://72s68nbqtxie" path="res://scenes/components/distortion/distortion_anomaly.gd" id="16_cjmgo"]
+[ext_resource type="PackedScene" path="res://scenes/components/echoes/echo_spot.tscn" id="17_vltsg"]
+[ext_resource type="Texture2D" uid="uid://bk7k8u6cbmyi0" path="res://art/echoes/echo_flyer_storm_gold.png" id="18_qu1it"]
+[ext_resource type="Texture2D" uid="uid://bics3gmw2vany" path="res://art/echoes/echo_box17_fog_label.png" id="19_vltsg"]
+[ext_resource type="Texture2D" uid="uid://ba3ubjr5ophd4" path="res://art/echoes/echo_window_fog_silhouette.png" id="21_j10vt"]
 [ext_resource type="AudioStream" uid="uid://co5055ve51fg7" path="res://audio/ambience/amb_home.wav" id="amb_home"]
 [ext_resource type="PackedScene" path="res://scenes/components/ambience_zone/ambience_zone.tscn" id="amb_zone"]
+[ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
+[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
 [ext_resource type="Resource" uid="uid://bsd2fw35btfwu" path="res://dialogue/places/home/answering_machine.dialogue" id="d1_answering_machine"]
 [ext_resource type="PackedScene" uid="uid://ixyg4uapykm8" path="res://scenes/components/interactables/interaction_component.tscn" id="d1_interaction_component"]
 [ext_resource type="Resource" uid="uid://bpre8wlb0wvav" path="res://dialogue/places/home/pill_organizer.dialogue" id="d1_pill_organizer"]
 [ext_resource type="Resource" uid="uid://cnsj2l5u5785w" path="res://dialogue/places/home/bed.dialogue" id="dlg_bed"]
 [ext_resource type="Resource" uid="uid://bq5bpy35a7wbh" path="res://dialogue/places/home/calendar.dialogue" id="dlg_calendar"]
 [ext_resource type="Resource" uid="uid://d2h08i7jhdi8g" path="res://dialogue/places/home/curtains.dialogue" id="dlg_curtains"]
+[ext_resource type="Resource" uid="uid://dox1v04nrj73p" path="res://dialogue/places/home/fridge_door.dialogue" id="dlg_fridge_door"]
+[ext_resource type="Resource" uid="uid://d0cxwe4ju4qds" path="res://dialogue/places/home/front_door.dialogue" id="dlg_front_door"]
+[ext_resource type="Resource" uid="uid://dresiuo0g3h2o" path="res://dialogue/places/home/wake_up.dialogue" id="dlg_wake_up"]
 [ext_resource type="ArrayMesh" path="res://art/models/town/doors/town_v4_home_mc_door.res" id="d_home_mc"]
 [ext_resource type="Script" uid="uid://i7n1t1q16qsg" path="res://scenes/components/event_switch/event_switch.gd" id="event_switch"]
+[ext_resource type="Material" path="res://scenes/components/interactables/hover_tint.tres" id="mat_hover_tint"]
 [ext_resource type="PackedScene" uid="uid://7qkasqchl5xx" path="res://art/models/town/home_v4_first.glb" id="m_HomeFirst"]
 [ext_resource type="PackedScene" uid="uid://c2jly6dhqs1le" path="res://art/models/town/home_v4_ground.glb" id="m_HomeGround"]
 [ext_resource type="PackedScene" path="res://scenes/components/dialogue_trigger/dialogue_trigger.tscn" id="trg_dialogue_trigger"]
-[ext_resource type="Resource" uid="uid://dresiuo0g3h2o" path="res://dialogue/places/home/wake_up.dialogue" id="dlg_wake_up"]
-[ext_resource type="Resource" uid="uid://d0cxwe4ju4qds" path="res://dialogue/places/home/front_door.dialogue" id="dlg_front_door"]
-[ext_resource type="Resource" uid="uid://dox1v04nrj73p" path="res://dialogue/places/home/fridge_door.dialogue" id="dlg_fridge_door"]
-[ext_resource type="Material" path="res://scenes/components/interactables/hover_tint.tres" id="mat_hover_tint"]
-[ext_resource type="PackedScene" path="res://scenes/components/camera_zone/camera_zone.tscn" id="cam_zone"]
-[ext_resource type="Resource" path="res://data/camera/interior_medium.tres" id="cam_preset"]
-
-[sub_resource type="BoxShape3D" id="Box_fridge_papers"]
-size = Vector3(0.42, 0.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bqhx8"]
 size = Vector3(9.6, 6, 9.1)
@@ -31,14 +33,17 @@ size = Vector3(9.6, 6, 9.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_dne6o"]
 size = Vector3(9.6, 6, 9.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
-size = Vector3(2000, 400, 2000)
+[sub_resource type="BoxShape3D" id="Box_fridge_papers"]
+size = Vector3(0.42, 0.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_camerazone0"]
 size = Vector3(12.6, 6, 12.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_camerazone1"]
 size = Vector3(12.6, 6, 12.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ambiencezone0"]
+size = Vector3(2000, 400, 2000)
 
 [node name="HomeLevel" type="Node3D" unique_id=2135525362]
 
@@ -47,8 +52,18 @@ size = Vector3(12.6, 6, 12.1)
 [node name="HomeFirst" parent="." unique_id=771176705 instance=ExtResource("m_HomeFirst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
 
-[node name="SM_Home4_Bedroom_Curtains_Open" parent="HomeFirst" index="13" unique_id=806574468]
+[node name="SM_Home4_Bedroom_Plant_08" parent="HomeFirst/SM_Home4_Bedroom_Bookcase" parent_id_path=PackedInt32Array(771176705, 821464731) index="3" unique_id=564179747 groups=["distortion_break"]]
+
+[node name="SM_Home4_Bedroom_Curtains_Open" parent="HomeFirst" index="13" unique_id=564223499]
 visible = false
+
+[node name="SM_Home4_Bedroom_Plant_01" parent="HomeFirst/SM_Home4_Bedroom_Desk" parent_id_path=PackedInt32Array(771176705, 1935279845) index="2" unique_id=677978407 groups=["distortion_break"]]
+
+[node name="SM_Home4_Bedroom_Plant_03" parent="HomeFirst/SM_Home4_Bedroom_PlantBench" parent_id_path=PackedInt32Array(771176705, 1835445938) index="1" unique_id=1010017503 groups=["distortion_break"]]
+
+[node name="SM_Home4_Bedroom_Plant_04" parent="HomeFirst/SM_Home4_Bedroom_PlantBench" parent_id_path=PackedInt32Array(771176705, 1835445938) index="2" unique_id=1906738698 groups=["distortion_break"]]
+
+[node name="SM_Home4_Bedroom_Plant_06" parent="HomeFirst/SM_Home4_Bedroom_SideTable" parent_id_path=PackedInt32Array(771176705, 650205167) index="0" unique_id=421723618 groups=["distortion_break"]]
 
 [node name="Lights" type="Node3D" parent="." unique_id=1812222905]
 
@@ -137,6 +152,13 @@ destination_scene = "res://scenes/world/levels/town_exterior.tscn"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 mesh = ExtResource("d_home_mc")
 
+[node name="FrontDoorThought" parent="Doors/HomeExit" unique_id=1364470328 instance=ExtResource("trg_dialogue_trigger")]
+dialogue = ExtResource("dlg_front_door")
+when = 4
+hours = Array[Vector2i]([Vector2i(4, 12)])
+blocked_events = PackedStringArray("HOME_D1_took_pill")
+once_event = "HOME_D1_front_door_thought"
+
 [node name="HomeStairsUp" parent="Doors" unique_id=1719839214 instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.1, 0, 0.8)
 destination = Vector3(253.5, 0.1, 17.2)
@@ -194,43 +216,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255.54, 0.4, 20.8)
 target_mesh = NodePath("../../HomeFirst/SM_Home4_Bedroom_Bed")
 dialogue_resource = ExtResource("dlg_bed")
 
-[node name="CurtainsSwitch" type="Node" parent="." unique_id=2003630746 node_paths=PackedStringArray("shown_when_on", "shown_when_off")]
-script = ExtResource("event_switch")
-event_id = "HOME_D1_curtains_open"
-shown_when_on = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Open")
-shown_when_off = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
-
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1722595153 groups=["player_spawn"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
-
-[node name="CameraZoneGround" parent="." instance=ExtResource("cam_zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
-preset = ExtResource("cam_preset")
-
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround"]
-shape = SubResource("BoxShape3D_camerazone0")
-
-[node name="CameraZoneFirst" parent="." instance=ExtResource("cam_zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 1, 20.75)
-preset = ExtResource("cam_preset")
-
-[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst"]
-shape = SubResource("BoxShape3D_camerazone1")
-
-[node name="AmbienceZone" parent="." unique_id=1514105032 instance=ExtResource("amb_zone")]
-stream = ExtResource("amb_home")
-volume_db = -6.0
-
-[node name="Shape" type="CollisionShape3D" parent="AmbienceZone" unique_id=1359157097]
-shape = SubResource("BoxShape3D_ambiencezone0")
-
-[node name="FrontDoorThought" parent="Doors/HomeExit" unique_id=1364470328 instance=ExtResource("trg_dialogue_trigger")]
-dialogue = ExtResource("dlg_front_door")
-when = 4
-hours = Array[Vector2i]([Vector2i(4, 12)])
-blocked_events = PackedStringArray("HOME_D1_took_pill")
-once_event = "HOME_D1_front_door_thought"
-
 [node name="FridgeDoor" parent="Interactables" unique_id=257515836 node_paths=PackedStringArray("target_mesh", "extra_meshes") instance=ExtResource("d1_interaction_component")]
 target_mesh = NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_RoutineSheet")
 extra_meshes = [NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_TownHallLetter"), NodePath("../../HomeGround/SM_Home4_Fridge/SM_Home4_Fridge_Flyer")]
@@ -241,6 +226,71 @@ hover_material = ExtResource("mat_hover_tint")
 [node name="CollisionShape3D" parent="Interactables/FridgeDoor" index="0" unique_id=1263871887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.83, 1.28, -2.79)
 shape = SubResource("Box_fridge_papers")
+
+[node name="DistortionAnomaly" type="Node" parent="Interactables" unique_id=677657405 node_paths=PackedStringArray("target", "wrong_spot")]
+script = ExtResource("16_cjmgo")
+target = NodePath("../../HomeFirst/SM_Home4_Bedroom_BedsideTable_North/SM_Home4_Bedroom_AlarmClock")
+wrong_spot = NodePath("WrongSpot")
+metadata/_custom_type_script = "uid://72s68nbqtxie"
+
+[node name="WrongSpot" type="Marker3D" parent="Interactables/DistortionAnomaly" unique_id=632442646]
+transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 255.25, 0.752, 16.95)
+
+[node name="CalendarEcho" parent="Interactables" unique_id=5661296 node_paths=PackedStringArray("storm_echo", "fog_echo") instance=ExtResource("17_vltsg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.17, 0.944, -2.796)
+storm_echo = NodePath("Storm")
+fog_echo = NodePath("Fog")
+
+[node name="Storm" type="Sprite3D" parent="Interactables/CalendarEcho" unique_id=1824570244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+modulate = Color(1, 0.75, 0, 1)
+pixel_size = 0.000255
+texture = ExtResource("18_qu1it")
+
+[node name="Fog" type="Sprite3D" parent="Interactables/CalendarEcho" unique_id=1499857937]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.00036
+texture = ExtResource("19_vltsg")
+
+[node name="WindowEcho" parent="Interactables" unique_id=1913200194 node_paths=PackedStringArray("fog_echo") instance=ExtResource("17_vltsg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.9, 0.93, 17.1)
+fog_echo = NodePath("Fog")
+
+[node name="Fog" type="Sprite3D" parent="Interactables/WindowEcho" unique_id=1907221488]
+modulate = Color(0, 0, 0, 1)
+pixel_size = 0.0018
+billboard = 2
+texture = ExtResource("21_j10vt")
+
+[node name="CurtainsSwitch" type="Node" parent="." unique_id=2003630746 node_paths=PackedStringArray("shown_when_on", "shown_when_off")]
+script = ExtResource("event_switch")
+event_id = "HOME_D1_curtains_open"
+shown_when_on = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Open")
+shown_when_off = NodePath("../HomeFirst/SM_Home4_Bedroom_Curtains_Closed")
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1722595153 groups=["player_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.2, 0.1, 20.8)
+
+[node name="CameraZoneGround" parent="." unique_id=1579470214 instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 1, 0.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneGround" unique_id=1393476671]
+shape = SubResource("BoxShape3D_camerazone0")
+
+[node name="CameraZoneFirst" parent="." unique_id=1928091945 instance=ExtResource("cam_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 1, 20.75)
+preset = ExtResource("cam_preset")
+
+[node name="Shape" type="CollisionShape3D" parent="CameraZoneFirst" unique_id=658462758]
+shape = SubResource("BoxShape3D_camerazone1")
+
+[node name="AmbienceZone" parent="." unique_id=1514105032 instance=ExtResource("amb_zone")]
+stream = ExtResource("amb_home")
+volume_db = -6.0
+
+[node name="Shape" type="CollisionShape3D" parent="AmbienceZone" unique_id=1359157097]
+shape = SubResource("BoxShape3D_ambiencezone0")
 
 [node name="FridgeFlyerSwitch" type="Node" parent="." unique_id=2773309 node_paths=PackedStringArray("shown_when_off")]
 script = ExtResource("event_switch")

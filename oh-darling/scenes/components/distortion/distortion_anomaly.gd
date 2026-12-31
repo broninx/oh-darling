@@ -29,8 +29,12 @@
 #  RULES
 #    - It only reads the Distortion. It never changes game data.
 #    - It checks the camera only while a change waits (_process off otherwise).
-#    - Limit: the camera check uses two points (home and wrong spot), not the
-#      size of the object. Put the Marker3D at the centre of the object.
+#    - The camera check uses ViewCheck: the centre and the corners of the
+#      object, at home and at the wrong spot, inside the frame and not behind
+#      a wall.
+#    - After each change it calls invalidate() in the group "paint_bake", like
+#      the InteriorZone: in the baked moods (fog) the painted tiles would
+#      keep the old picture.
 #
 #  MUST NOT
 #    - Save anything. After a load it reads the Distortion again.
@@ -41,6 +45,8 @@ extends Node
 
 ## Sent when the object moves, and once when the scene loads.
 signal anomaly_changed(active: bool)
+
+const PAINT_BAKE_GROUP: StringName = &"paint_bake"
 
 ## The object that goes out of place.
 @export var target: Node3D
@@ -54,6 +60,8 @@ var is_active: bool = false
 
 var _home: Transform3D
 var _want: bool = false
+var _home_points: PackedVector3Array
+var _wrong_points: PackedVector3Array
 
 
 func _ready() -> void:
@@ -62,6 +70,11 @@ func _ready() -> void:
 		push_warning("%s: set Target and Wrong Spot in the Inspector." % get_path())
 		return
 	_home = target.global_transform
+	_home_points = ViewCheck.points_of(target)
+	# The same points, moved with the object to the wrong spot.
+	var move: Transform3D = wrong_spot.global_transform * _home.affine_inverse()
+	for point: Vector3 in _home_points:
+		_wrong_points.append(move * point)
 	EmotionManager.distortion_changed.connect(_on_distortion_changed)
 	GameManager.state_changed.connect(_on_state_changed)
 	_want = EmotionManager.get_distortion() >= min_level
@@ -87,14 +100,12 @@ func _process(_delta: float) -> void:
 
 func _is_seen() -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
-		return false
-	return camera.is_position_in_frustum(_home.origin) \
-			or camera.is_position_in_frustum(wrong_spot.global_position)
+	return ViewCheck.can_see(camera, _home_points) or ViewCheck.can_see(camera, _wrong_points)
 
 
 func _apply() -> void:
 	is_active = _want
 	target.global_transform = wrong_spot.global_transform if is_active else _home
 	set_process(false)
+	get_tree().call_group(PAINT_BAKE_GROUP, &"invalidate") # Fog tiles are baked.
 	anomaly_changed.emit(is_active)
